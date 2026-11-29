@@ -1,0 +1,118 @@
+{
+ "W2100954602": {
+  "title": "On selfish behavior in CSMA/CA networks",
+  "doi": "https://doi.org/10.1109/infcom.2005.1498536",
+  "url": "https://infoscience.epfl.ch/server/api/core/bitstreams/facf6fff-4719-46ad-8ea4-a6cf9975ab6a/content"
+ },
+ "W2117303846": {
+  "title": "DOMINO: Detecting MAC Layer Greedy Behavior in IEEE 802.11 Hotspots",
+  "doi": "https://doi.org/10.1109/tmc.2006.183",
+  "url": "https://infoscience.epfl.ch/server/api/core/bitstreams/4d3c57ee-0bcf-463a-a2c6-ffdf055cc0d5/content"
+ },
+ "W1975726216": {
+  "title": "Modeling the 802.11 Distributed Coordination Function in Nonsaturated Heterogeneous Conditions",
+  "doi": "https://doi.org/10.1109/tnet.2006.890136",
+  "url": "http://eprints.maynoothuniversity.ie/1514/1/MaloneModeling.pdf"
+ },
+ "W2101382610": {
+  "title": "MAC Layer Channel Quality Measurement in 802.11",
+  "doi": "https://doi.org/10.1109/lcomm.2007.061289",
+  "url": "http://eprints.maynoothuniversity.ie/1436/1/MaloneMac.pdf"
+ },
+ "W2109731152": {
+  "title": "Detecting selfish configurations in 802.11 WLANs",
+  "doi": "https://doi.org/10.1109/lcomm.2010.02.092026",
+  "url": "https://dspace.networks.imdea.org/bitstream/20.500.12761/821/1/Detecting-Selfish-Configurations-in-802_11-WLANs-2010-EN.pdf"
+ },
+ "W2147189535": {
+  "title": "Measuring Transmission Opportunities in 802.11 Links",
+  "doi": "https://doi.org/10.1109/tnet.2010.2051038",
+  "url": "http://eprints.maynoothuniversity.ie/2210/2/DM-Measuring-transition.pdf"
+ },
+ "W2043658523": {
+  "title": "Comparison of pre-backoff and post-backoff procedures for IEEE 802.11 distributed coordination function",
+  "doi": "https://doi.org/10.1587/elex.8.2035",
+  "url": "https://www.jstage.jst.go.jp/article/elex/8/24/8_24_2035/_pdf"
+ },
+ "W1968517161": {
+  "title": "On the Asymptotic Validity of the Decoupling Assumption for Analyzing 802.11 MAC Protocol",
+  "doi": "https://doi.org/10.1109/tit.2012.2208582",
+  "url": "https://arxiv.org/pdf/1106.6328"
+ },
+ "W2176202866": {
+  "failed": [
+   "https://ieeexplore.ieee.org/ielx7/6746241/6758464/06758508.pdf (HTTPError)"
+  ],
+  "title": "Estimating contention of IEEE 802.11 broadcasts based on inter-frame idle slots",
+  "doi": "https://doi.org/10.1109/lcnw.2013.6758508",
+  "url": null
+ },
+ "W2022128735": {
+  "title": "How penalty leads to improvement: A measurement study of wireless backoff in IEEE 802.11 networks",
+  "doi": "https://doi.org/10.1016/j.comnet.2014.09.008",
+  "url": "https://arxiv.org/pdf/1208.6318"
+ },
+ "W2025515330": {
+  "title": "Experimenting With Commodity 802.11 Hardware: Overview and Future Directions",
+  "doi": "https://doi.org/10.1109/comst.2015.2417493",
+  "url": "https://dspace.networks.imdea.org/bitstream/20.500.12761/47/1/experimenting_with_commodity_802.11_hardware_overview_and_future_directions_2015.pdf"
+ },
+ "W2104994834": {
+  "title": "Modeling the 802.11 distributed coordination function in non-saturated conditions",
+  "doi": "https://doi.org/10.1109/lcomm.2005.1496592",
+  "url": "http://eprints.maynoothuniversity.ie/1439/1/MaloneModelingDistributedIEEE.pdf"
+ },
+ "W2119059256": {
+  "title": "On the Linear Behaviour of the Throughput of IEEE 802.11 DCF in Non-Saturated Conditions",
+  "doi": "https://doi.org/10.1109/lcomm.2007.071149",
+  "url": "https://arxiv.org/pdf/0710.5238"
+ },
+ "W1989659920": {
+  "title": "Unsaturated Throughput Analysis of IEEE 802.11 in Presence of Non Ideal Transmission Channel and Capture Effects",
+  "doi": "https://doi.org/10.1109/twc.2008.060859",
+  "url": "https://arxiv.org/pdf/0710.5235"
+ },
+ "W2603760794": {
+  "title": "Performance analysis of general backoff protocols",
+  "doi": "https://doi.org/10.24138/jcomss.v4i1.233",
+  "url": "https://jcoms.fesb.unist.hr/pdfs/jcomss_v4n1_march2008_13-21.pdf"
+ },
+ "W1998685896": {
+  "title": "On the validity of the fixed point equation and decoupling assumption for analyzing the 802.11 mac protocol",
+  "doi": "https://doi.org/10.1145/1870178.1870191",
+  "url": "https://infoscience.epfl.ch/bitstreams/66492b01-9a42-467e-8cf5-10a0e1305e02/download"
+ },
+ "W1991053736": {
+  "title": "Thwarting Selfish Behavior in 802.11 WLANs",
+  "doi": "https://doi.org/10.1109/tnet.2014.2369535",
+  "url": "https://dspace.networks.imdea.org/bitstream/20.500.12761/18/1/thwarting_selfish_behaviour_in_802.11_wlans_2016.pdf"
+ },
+ "W1891292888": {
+  "title": "Policing 802.11 MAC Misbehaviours",
+  "doi": "https://doi.org/10.1109/tmc.2015.2478436",
+  "url": "http://eprints.maynoothuniversity.ie/10045/1/DM-Policing-2016.pdf"
+ },
+ "W2048628968": {
+  "title": "Fundamentals of the Backoff Process in 802.11: Dichotomy of the Aggregation",
+  "doi": "https://doi.org/10.1109/tit.2015.2404795",
+  "url": "https://arxiv.org/pdf/0904.4155"
+ },
+ "W2499174571": {
+  "title": "Analytical Modeling of IEEE 802.11-Type CSMA/CA Networks With Short Term Unfairness",
+  "doi": "https://doi.org/10.1109/tnet.2017.2747406",
+  "url": "https://arxiv.org/pdf/1607.07021"
+ },
+ "W2979558859": {
+  "failed": [
+   "https://ieeexplore.ieee.org/ielx7/6287639/8600701/08865118.pdf (HTTPError)"
+  ],
+  "title": "On MAC Access Delay Distribution for IEEE 802.11p Broadcast in Vehicular Networks",
+  "doi": "https://doi.org/10.1109/access.2019.2946989",
+  "url": null
+ },
+ "W2123257175": {
+  "title": "Experimental Assessment of the Backoff Behavior of Commercial IEEE 802.11b Network Cards",
+  "doi": "https://doi.org/10.1109/infcom.2007.141",
+  "url": null
+ }
+}

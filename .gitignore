@@ -99,3 +99,24 @@ docs/literature/uncited/
 # only be distributed together with a copy of the LaTeX base system" (2026-10-27)
 paper/sn-jnl.cls
 paper/sn-mathphys-num.bst
+# The hardware-matched model's survey (2026-11-29): papers fetched by Mohamed through his library, held and read, never redistributed
+docs/literature/kumar2007.pdf
+docs/literature/ramaiyan2008.pdf
+docs/literature/kong2004.pdf
+docs/literature/robinson2004.pdf
+docs/literature/tinnirello2009.pdf
+docs/literature/hassan2011.pdf
+docs/literature/felemban2011.pdf
+docs/literature/cali2000.pdf
+docs/literature/byung-jaekwak2005.pdf
+docs/literature/zheng2016.pdf
+docs/literature/bianchi2000.pdf
+docs/literature/chuanhengfoh2005.pdf
+docs/literature/babich2010.pdf
+docs/literature/qiongyang2011.pdf
+docs/literature/ma2011.pdf
+docs/literature/gao2013.pdf
+docs/literature/sakurai2007.pdf
+docs/literature/konorski2006.pdf
+# open copies of the matched-model survey's works (2026-11-29), named by OpenAlex ID; held, never redistributed
+docs/literature/matched_survey/

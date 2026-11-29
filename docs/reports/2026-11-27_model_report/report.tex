@@ -301,8 +301,8 @@ and the collision loss is the sum of three mechanisms:
 +\underbrace{2\delta\nu(1+a)}_{\text{detection window}}. \tag{G5}\label{eq:G5}
 \end{equation}
 \src{the same-slot tie of stations that found the medium busy is counted in
-\cite{machen2008,ma2009dsrc,bazzi2016beaconing,cao2021dsrc}; the busy-medium share follows
-\cite{sepulcre2022analytical}; the DIFS-gap and detection-window terms are added in this project
+\cite{machen2008,ma2009dsrc,bazzi2016beaconing,cao2021dsrc}; the busy-medium share has the form
+of \cite{hassan2011dsrc} (their Eq.~6), restated later by \cite{sepulcre2022analytical}; the DIFS-gap and detection-window terms are added in this project
 (none of the four has a counterpart of the detection window).}
 Without capture or link loss, the loss is $p=\pcoll$.
 
@@ -736,12 +736,13 @@ Ma \& Chen \cite{machen2007}, \emph{IEEE Commun.\ Lett.} & August 2007 & broadca
 Ma \& Chen \cite{machen2008}, \emph{IEEE Trans.\ Veh.\ Technol.} & November 2008 & broadcast DCF loss, \eqref{eq:G5} \\
 Ma, Chen \& Refai \cite{ma2009dsrc}, \emph{EURASIP JWCN} & January 2009 (online) & concurrent transmissions, \eqref{eq:G5} \\
 Tinnirello, Bianchi \& Xiao \cite{tinnirello2010}, \emph{IEEE Trans.\ Veh.\ Technol.} & March 2010 & refinements of DCF models \\
+Hassan, Vu \& Sakurai \cite{hassan2011dsrc}, \emph{IEEE Trans.\ Veh.\ Technol.} & October 2011 & busy-medium share, \eqref{eq:G5}; periodic broadcast \\
 Bazzi et al.\ \cite{bazzi2016beaconing}, PIMRC & September 2016 & beacon-rate bound, \eqref{eq:G5}, \eqref{eq:G9} \\
 Haxhibeqiri et al.\ \cite{haxhibeqiri2017lora}, \emph{Sensors} & May 2017 (online) & LoRa duty cycle, \eqref{eq:G20} \\
 IEEE Std 802.11-2020 \cite{ieee80211std2020} & 2020 (designation) & the access rules and timing \\
 Cao et al.\ \cite{cao2021dsrc}, arXiv:2102.07023 & February 2021 & periodic broadcast, ties, \eqref{eq:G4} \\
 Zirak et al.\ \cite{zirak2021swarm}, ICIT & July 2021 & LoRa flying ad-hoc networks, \eqref{eq:G20} \\
-Sepulcre et al.\ \cite{sepulcre2022analytical}, \emph{IEEE Trans.\ Veh.\ Technol.} & January 2022 & busy-medium share, \eqref{eq:G5} \\
+Sepulcre et al.\ \cite{sepulcre2022analytical}, \emph{IEEE Trans.\ Veh.\ Technol.} & January 2022 & busy-medium share, later form, \eqref{eq:G5} \\
 ns-3 \cite{nsnam} & release 3.48, 2026 & the simulator \\
 \bottomrule
 \end{tabularx}
@@ -751,7 +752,8 @@ gives no date; its designation year is shown.}
 \end{table}
 
 \textbf{What is new here, and what is not.} The loss of broadcast DCF counted through the frames that
-wait together is prior work \cite{machen2008,ma2009dsrc,cao2021dsrc}, as is the airtime form of a
+wait together is prior work \cite{machen2008,ma2009dsrc,cao2021dsrc}, as are the busy-medium share of
+periodic broadcast \cite{hassan2011dsrc} and the airtime form of a
 broadcast capacity bound \cite{bazzi2016beaconing} and the periodic-source queue
 \cite{roberts1991superposition}. Added in this project: the DIFS-gap and detection-window terms of
 \eqref{eq:G5}; the two constants that make the capacity explicit, \eqref{eq:G6}--\eqref{eq:G9}; the

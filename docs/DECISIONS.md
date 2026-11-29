@@ -343,6 +343,20 @@ questions. Branch `p14-frame-level-campaign`.
 | **UJ's scope sentence (its outcomes table's "stop and ask" row: the frozen source on the safe side in both new cells, by 0.07 and 0.30 %)** | **Frozen phases are excluded from the safe-side claim.** "The root of (G5) is on the safe side for timers with jitter or clock drift (5 of 5 new cells, 68 of 68 stored); frozen phases lower ns-3's capacity by about 4 %, to the root or past it (stored C, D), so they are outside the claim" | Rests on two new frozen cells at the root and two stored ones past it; real timers and the radios' redrawn sends are not frozen. The law (G9) was optimistic under frozen phases in all four |
 | **Issue 3: UD failed ±5 % at 802.11b, 15–37 stations** | **A registered test (UD2)** of (G25) on new 802.11b cells (200 B at 10/s, 320 B at 8/s) at W = 8, 16, 32 and ε = 2, 5, 10 %, ±5 %. **UD stays failed as registered** | Up to about 4 300 runs (seven node counts per target, finer than U-D's grid), not the ~1 500 estimated. UG25 covered only W = 32 and ε ≤ 5 % at 802.11b |
 
+## Decided by Mohamed, 2026-11-29 — a separate hardware-matched model from a literature survey
+
+Prompt: "first check the pi's window setting; if it's a blocked road, then I want a separate model
+that matches the hardware, with a proper survey of literature work on it, then derive the formulas
+from the literature work, all with math with its corresponding reference". Plan approved the same
+day, with his answers to four questions and, later, two more.
+
+| decision | chosen | what it costs, or leaves open |
+|---|---|---|
+| **The Pis' window setting** | **A blocked road** (checked 2026-11-28, read-only): `iw` 5.19 sets only queue lengths; the Raspberry Pi brcmfmac driver has no `set_txq_params` operation and only reads the firmware's EDCA values; the backoff is in closed firmware (BCM4345/6 7.45.265, BCM43430/1 7.45.98). Firmware patching (Nexmon) is not proposed | The radios' rule must be an input of the model, not a setting |
+| **The matched model's form** | A **LaTeX document**; a **focused, documented survey** (30–40 sources, protocol written first); **both hypotheses** for the busy-medium rule until C2; **both** few- and many-station forms | The survey found 38 sources; the core 18 were fetched by Mohamed through his library, held locally and never committed |
+| **The tie probability per count** | **Exact form, 1 − ∏(1 − κ)**, as derived from Tinnirello and Bianchi 2009's per-cycle rule. It equals (G5)'s tie term exactly in the many-station limit (an identity for geometric counts) and FS only to first order | The gap from FS's k/(W + k) is reported at the 12 U-FS cells; FS stays as validated |
+| **Credit for the busy-medium share** | **Corrected in the model report now:** a = ν(T_f − δ)(1 − p/2) has the form of Hassan, Vu and Sakurai 2011, Eq. (6), which predates Sepulcre 2022 | The model document's text is changed only with his approval of the proposed note |
+
 > **Open items live in [`OPEN_ITEMS.md`](OPEN_ITEMS.md)** — the single tracked list of
 > everything assumed, deferred, unvalidated or accepted-as-a-limitation. Decisions live here.
 > **What each decision COST is in the trade-off register at the end of this file** (formerly

@@ -12,6 +12,70 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-11-29 — the hardware-matched model: the window check, the survey, the derivation, and a desk check whose first form failed
+
+**Asked** (Mohamed): check whether the Pi's window can be set; if it is a blocked road, a separate
+model that matches the hardware, from a proper literature survey, every formula with its reference.
+
+**The window is a blocked road** (read-only): `iw` 5.19 sets only queue limits; the RPi kernel's
+`brcmfmac` has no `set_txq_params` and only reads `wme_ac_sta`; the backoff is in closed firmware.
+Nexmon is not proposed. Recorded in DECISIONS 2026-11-29 and OPEN_ITEMS U9.
+
+**The survey.** Protocol first (`docs/reports/2026-11-29_matched_model/survey_protocol.md`).
+Semantic Scholar refused automated access (429), so OpenAlex. 440 works logged one by one in
+`survey_log.csv`, 38 included. Eighteen full texts were behind paywalls or bot checks (HAL's was
+not circumvented); Mohamed downloaded them. Two works already cited in the model report (Bazzi
+2016, Hu 2020) had been screened out by title; they are included now, with the correction stated
+in the log. **Prior work found on the way:** the busy-medium share of (G5) is Hassan et al. 2011's
+Eq. 6, earlier than the Sepulcre 2022 we credited; the report was corrected (Mohamed's choice).
+
+**The derivation** (`src/authbc/models/matched_station.py`, 26 unit tests): a collision kernel
+from Tinnirello and Bianchi's per-cycle model, with times in place of whole-slot offsets; with the
+standard rule it is (G5) and (G25) to 1e-12, and the few-station form differs from FS only in the
+tie per count (Mohamed chose the exact form; at N = 3 the gap is exactly 1/W).
+
+**The desk check** (`analysis/matched_check.py` against a new event simulation,
+`src/authbc/sim/dcf_matched.py`, which shares no code with the model).
+* **The first run used 30 seeds of 60 s and was too noisy at the lowest losses:** the trio under
+  the standard rule gave 0.140 % at 52 frames/s and three Pi 4s 0.178 % at 53.6, the same rule and
+  nearly the same load; sixty seeds gave 0.155 and 0.165 %, the first thirty 0.140 and the next
+  thirty 0.171. The check now runs 60 seeds of 120 s. *Small-sample means again.*
+* **The first form failed under H-all:** model over simulation 0.98–1.24 (few) and 1.18–1.29
+  (many), where the standard rule and H-post sat within ±10 %. Kept as
+  `results/raw/matched_check_unsplit.csv` (30 seeds; its model column is the first form).
+* **Cause, found before changing anything:** an instrumented copy of the simulation counted the
+  co-waiting frames (K) and split tie losses by where the colliding counters were drawn. Under
+  the standard rule the two kinds tie equally (0.71 vs 0.70 % at 30 Pi 4s, u = 0.5); under H-all
+  4.73 vs 0.54 %. A counter left from an earlier busy period is never zero (a counter at zero
+  sends), so a fresh draw of zero cannot tie with it: κ against leftovers is (1 − q0)/(W − 1) =
+  0.041, not Σp² = 0.237. Tinnirello and Bianchi's model uses the counter carried into the cycle
+  (§III-C Eq. 2; Case 2). The split is now counted by the simulation itself (`tie_same`,
+  `tie_other`; no random draw added, the losses bit-identical).
+* **A second, smaller miss found on the way:** at three stations (G4)'s split put 11–22 % of the
+  co-waiters in other busy periods where the simulation showed 2–10 %. With periodic sources the
+  station that made the busy period does not send again within the wait, so a different-period
+  co-waiter needs a third bystander: share (m − 1)/m. The first form had matched at N = 3 only
+  because two errors cancelled (too few same-period, too many different-period co-waiters).
+* **After the fix:** every cell within 0.92–1.18 (the 1.18 is FS with the standard rule, at 0.15 %
+  loss); under H-post and H-all within 8 %. Under H-all the many-station form is optimistic by up to
+  8 % at u = 0.5. A mean-only form (geometric draw, Calì 2000) gives 0.54–0.83 under H-all: the
+  shape matters. At δ = 15 µs every rule over-predicts, the standard one too: the window term of
+  (G5), not the kernel.
+* An independent recomputation by hand matched the module to 6e-13; fresh seeds 61–120 gave
+  1.952 ± 0.013 % against 1.929 ± 0.015 %.
+
+**Lost and recovered.** The machine rebooted at 15:59 and /tmp was wiped, with the 22 open PDFs
+fetched to scratch and their URLs. Re-fetched through OpenAlex into `docs/literature/matched_survey/`
+(held, git-ignored); two IEEE Xplore copies could not be fetched again (bot refusal, not
+circumvented). Nothing in the repository was lost. Manifest:
+`docs/reports/2026-11-29_matched_model/HELD_LOCALLY.csv`.
+
+**Where it lives.** The document `docs/reports/2026-11-29_matched_model/matched_model.tex` (16 pages,
+`build.sh`; numbers by `analysis/matched_numbers.py`, checked by `tests/test_matched_document.py`).
+**A proposal:** nothing registered until Mohamed accepts the derivation.
+
+---
+
 # 2026-11-05, night — the boards, W1d's S0, and a stop
 
 **Asked:** set up the boards; "use a channel that does not overlap my home Wi-Fi after

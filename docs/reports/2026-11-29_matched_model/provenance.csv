@@ -1,0 +1,77 @@
+macro,value,source
+mmQzeroFour,46.4,results/raw/c1_c1_2026-11-27.csv (via analysis/matched_check.py)
+mmWmOneFour,13,results/raw/c1_c1_2026-11-27.csv (via analysis/matched_check.py)
+mmDFour,50,results/raw/c1_c1_2026-11-27.csv (via analysis/matched_check.py)
+mmQzeroThree,3.4,results/raw/c1_c1_2026-11-27.csv (via analysis/matched_check.py)
+mmWmOneThree,24,results/raw/c1_c1_2026-11-27.csv (via analysis/matched_check.py)
+mmDThree,93,results/raw/c1_c1_2026-11-27.csv (via analysis/matched_check.py)
+mmOffset,43,results/raw/c1_c1_2026-11-27.csv (via analysis/matched_check.py)
+mmMeanAll,3.75,results/raw/c1_c1_2026-11-27.csv (via analysis/matched_check.py)
+mmMeanPost,6.50,results/raw/c1_c1_2026-11-27.csv (via analysis/matched_check.py)
+mmGeoZero,21,results/raw/c1_c1_2026-11-27.csv (via analysis/matched_check.py)
+mmKapZero,0.464,results/raw/c1_c1_2026-11-27.csv (via analysis/matched_check.py)
+mmKapSame,0.237,results/raw/c1_c1_2026-11-27.csv (via analysis/matched_check.py)
+mmKapLeft,0.0413,results/raw/c1_c1_2026-11-27.csv (via analysis/matched_check.py)
+mmKapRatio,5.7,results/raw/c1_c1_2026-11-27.csv (via analysis/matched_check.py)
+mmCells,45,results/raw/matched_check.csv
+mmCases,15,results/raw/matched_check.csv
+mmSeeds,60,analysis/matched_check.py
+mmSimS,120,analysis/matched_check.py
+mmDelta,4,analysis/matched_check.py
+mmDeltaWide,15,analysis/matched_check.py
+mmSlot,20,analysis/matched_check.py
+mmTf,1864,analysis/matched_check.py
+mmRngStdFew,0.94--1.18,results/raw/matched_check.csv
+mmRngStdMany,1.00--1.07,results/raw/matched_check.csv
+mmRngMeanStd,0.96--1.20,results/raw/matched_check.csv
+mmRngPostFew,0.93--1.07,results/raw/matched_check.csv
+mmRngPostMany,1.02--1.07,results/raw/matched_check.csv
+mmRngMeanPost,0.95--1.12,results/raw/matched_check.csv
+mmRngAllFew,0.98--1.07,results/raw/matched_check.csv
+mmRngAllMany,0.92--0.98,results/raw/matched_check.csv
+mmRngMeanAll,0.54--0.83,results/raw/matched_check.csv
+mmRngEvery,0.92--1.18,results/raw/matched_check.csv
+mmWorstRatio,1.18,results/raw/matched_check.csv
+mmWorstRule,standard,results/raw/matched_check.csv
+mmWorstN,3,results/raw/matched_check.csv
+mmWorstU,0.3,results/raw/matched_check.csv
+mmWorstLoss,0.15,results/raw/matched_check.csv
+mmMaxDevMatched,8,results/raw/matched_check.csv
+mmRngOldAllFew,0.98--1.24,results/raw/matched_check.csv; results/raw/matched_check_unsplit.csv
+mmRngOldAllMany,1.18--1.29,results/raw/matched_check.csv; results/raw/matched_check_unsplit.csv
+mmManyAllShort,8,results/raw/matched_check.csv
+mmMeanAllShort,46,results/raw/matched_check.csv
+mmSplitAllSame,4.73,results/raw/matched_check.csv
+mmSplitAllOther,0.54,results/raw/matched_check.csv
+mmSplitStdSame,0.71,results/raw/matched_check.csv
+mmSplitStdOther,0.70,results/raw/matched_check.csv
+mmSplitPostSame,1.56,results/raw/matched_check.csv
+mmSplitPostOther,1.19,results/raw/matched_check.csv
+mmShareSameAll,90--98,results/raw/matched_check.csv
+mmTrioSep,1.51--1.62,results/raw/matched_check.csv
+mmTrioLoads,"52, 70, 87",results/raw/matched_check.csv
+mmTrioOcc,0.29--0.49,results/raw/matched_check.csv
+mmWideStd,1.07--1.27,results/raw/matched_delta15.csv
+mmWidePost,1.06--1.22,results/raw/matched_delta15.csv
+mmWideAll,1.06--1.18,results/raw/matched_delta15.csv
+mmTieGapB,3.13--3.57,results/raw/matched_fs_gap.csv
+mmWB,32,results/raw/matched_fs_gap.csv
+mmTieGapA,6.25--7.01,results/raw/matched_fs_gap.csv
+mmWA,16,results/raw/matched_fs_gap.csv
+mmLossGap,1.4--5.1,results/raw/matched_fs_gap.csv
+mmFsErr,$-11.9$ to $+4.1$,results/raw/matched_fs_gap.csv
+mmMatchedErr,$-8.6$ to $+6.2$,results/raw/matched_fs_gap.csv
+mmFsCells,12,results/raw/matched_fs_gap.csv
+mmCrossHand,1.9063,results/raw/matched_crosscheck.csv
+mmCrossModule,1.9063,results/raw/matched_crosscheck.csv
+mmCrossDiff,6\times10^{-13},results/raw/matched_crosscheck.csv
+mmCrossSim,1.929,results/raw/matched_check.csv
+mmCrossSimSe,0.015,results/raw/matched_check.csv
+mmCrossFresh,1.952,results/raw/matched_crosscheck.csv
+mmCrossFreshSe,0.013,results/raw/matched_crosscheck.csv
+mmCrossFreshSeeds,61--120,results/raw/matched_crosscheck.csv
+mmCrossFps,89.4,results/raw/matched_crosscheck.csv
+mmScreened,440,docs/reports/2026-11-29_matched_model/survey_log.csv
+mmIncluded,38,docs/reports/2026-11-29_matched_model/survey_log.csv
+mmExcluded,402,docs/reports/2026-11-29_matched_model/survey_log.csv
+mmExcludedRead,10,docs/reports/2026-11-29_matched_model/survey_log.csv

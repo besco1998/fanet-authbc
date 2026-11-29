@@ -1,0 +1,603 @@
+% The hardware-matched loss model: a proposal. Every result comes from numbers.tex or tables/
+% (analysis/matched_numbers.py), every figure from analysis/matched_figures.py, every symbol from
+% notation.tex. build.sh builds it.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+\usepackage{placeins}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlist{itemsep=0.15em,topsep=0.3em}
+\input{notation}
+\input{numbers}
+\graphicspath{{figures/}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\plain}[1]{\par\smallskip\noindent\fcolorbox{black!20}{black!3}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\textbf{In plain words.} #1}}\par\smallskip}
+\crefname{equation}{}{}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\floatpagefraction}{0.8}
+
+\title{\textbf{A Hardware-Matched Loss Model for Broadcast DCF}\\[0.4em]
+\large Derived from the literature and checked against an event simulation\\[0.2em]
+\normalsize A proposal: nothing is registered against it until it is accepted}
+\author{Mohamed A. Farouk}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+% ==================================================================================================
+\section{Summary}
+% ==================================================================================================
+
+\textbf{Why a second model.} The closed form of the model report assumes the standard's access
+rule \cite{ieee80211std2020}: a frame that finds the medium busy waits DIFS and then a
+counter drawn uniformly from $0\ldots\Wnd-1$. Its first direct hardware test, V1a, failed as
+stated, and ns-3 with the standard rule missed in the same way, so the gap lies in the rule, not in
+the closed form's algebra. Test C1 then measured the radios' rule from the sniffer's timestamps:
+the Raspberry Pi~4s send \mmQzeroFour\,\% of their frames at DIFS with no backoff and draw the
+rest over $1\ldots\mmWmOneFour$ slots; the Pi~3 waits a fixed \mmOffset\us{} longer than DIFS and
+draws over about \mmWmOneThree{} slots. The window cannot be set on these radios
+(\cref{sec:window}). So the model must take each radio's rule as an input.
+
+\textbf{What this document gives.}
+\begin{itemize}
+\item A survey of \mmScreened{} candidate works (\mmIncluded{} included) on five questions, logged
+  one by one (\cref{sec:survey}).
+\item A loss model in two forms, few-station and many-station, whose inputs are each radio's fixed
+  wait $\dJ$ and counter distribution $\pj(k)$. Every equation is followed by its source
+  (\cref{sec:model}).
+\item Two readings of the one rule C1 could not see, \Hpost{} and \Hall{}, carried side by side
+  until test C2 decides between them.
+\item A desk check against an event simulation that shares no code with the model
+  (\cref{sec:check}). It is not a validation: no hardware loss enters it.
+\end{itemize}
+
+\textbf{What the desk check found.} Over \mmCells{} cells, model over simulation lies in
+\mmRngEvery. The first form of the model did not: under \Hall{} it over-predicted by up to
+\mmRngOldAllMany{} (many-station form). The cause is physical. A co-waiter left from an earlier
+busy period holds a counted-down counter that is never zero, so a fresh draw of zero cannot tie
+with it. Tinnirello and Bianchi's per-cycle model makes the same distinction
+\cite{tinnirello2010edca}. With it, \Hall{} comes to \mmRngAllFew{} (few-station) and
+\mmRngAllMany{} (many-station).
+
+\textbf{What is asked.} Whether to accept the derivation. If it is accepted, C2 measures the
+busy-medium rule and the detection window, and V1b tests the few-station form at new loads
+(\cref{sec:next}).
+
+\plain{The radios do not wait the way the textbook says: the Pi~4s often send at once, and the
+Pi~3 always waits a little longer. The new model takes each radio's measured waiting habit as an
+input. Every formula comes from a published model, with what we added stated. A simulator written
+separately agrees with it within \mmMaxDevMatched{} per cent under both readings of the radios'
+rule, in every case tried.}
+
+% ==================================================================================================
+\section{The problem}
+% ==================================================================================================
+
+\subsection{What the radios do}
+
+C1 saturated one radio at a time and timed the gaps between its frames with a sniffer, the method
+of Bianchi et al.\ \cite{bianchi2007cards} (p.~5). \Cref{tab:inputs} gives the medians over C1's
+saturated windows. These shapes are what this model takes as inputs; nothing else from the
+hardware enters it.
+
+\begin{table}[ht]
+\centering\small
+\caption{The radios' measured rule (C1, medians over the saturated windows). $q_j$ is the share of
+frames sent at the fixed wait with no backoff; the rest are spread evenly over $1\ldots\Wnd_j-1$
+slots of \mmSlot\us.}\label{tab:inputs}
+\begin{tabular}{lrrrl}
+\toprule
+radio & $q_j$ (\%) & $\Wnd_j-1$ & $\dJ$ (\us) & mean counter (slots) \\
+\midrule
+Raspberry Pi 4 (BCM4345/6) & \mmQzeroFour & \mmWmOneFour & \mmDFour & \mmMeanAll{} (\Hall), \mmMeanPost{} (\Hpost) \\
+Raspberry Pi 3 (BCM43430/1) & \mmQzeroThree & \mmWmOneThree & \mmDThree & -- \\
+standard (802.11b) & -- & 31 & 50 & 15.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+What C1 could not see is the counter that a frame draws when it \emph{finds the medium busy}. A
+saturated radio always has its next frame queued behind its own, so every gap C1 timed followed
+the radio's own frame. Bianchi et al.\ measured six chipsets under both conditions and found the
+shapes differ for most of them, Broadcom's included \cite{bianchi2007cards} (Fig.~3, p.~5). They
+also give a mechanism for frames sent at DIFS with no backoff: ``whenever the forwarding delay is
+higher than the time required for expiring the post-backoff counter, the new frame finds the MAC
+idle and is transmitted after a further DIFS time'' (p.~6). Two readings follow:
+\begin{itemize}
+\item \textbf{\Hpost:} the mass at zero belongs to the post-transmission counter only. A frame that
+  finds the medium busy draws uniformly over $0\ldots\Wnd_j-1$.
+\item \textbf{\Hall:} a frame that finds the medium busy draws from the measured shape, the mass at
+  zero included.
+\end{itemize}
+Both are carried through every equation; test C2 is to decide (\cref{sec:next}).
+
+\subsection{Why the window cannot be set}\label{sec:window}
+
+Checked read-only on 2026-11-28:
+\begin{itemize}
+\item \texttt{iw} 5.19 sets only the transmit queue's limits, not CWmin or CWmax.
+\item The Raspberry Pi kernel's \texttt{brcmfmac} driver (rpi-6.12.y) has no
+  \texttt{set\_txq\_params} operation; it only \emph{reads} the firmware's EDCA values
+  (\texttt{wme\_ac\_sta}).
+\item The backoff is in closed firmware (BCM4345/6 7.45.265, BCM43430/1 7.45.98). Patching it
+  (Nexmon) is not proposed.
+\end{itemize}
+
+\plain{We cannot make the radios follow the textbook, so the model has to follow the radios.}
+
+% ==================================================================================================
+\section{The survey}\label{sec:survey}
+% ==================================================================================================
+
+\textbf{The protocol} (\texttt{survey\_protocol.md}, written before the search) asked five
+questions:
+\begin{enumerate}[label=Q\arabic*.]
+\item collision models for an arbitrary backoff distribution;
+\item stations with different windows and fixed waits (the 802.11e EDCA/AIFS models);
+\item unsaturated DCF with immediate access and post-backoff;
+\item periodic broadcast with a fixed window and no retransmission;
+\item measurements of commercial cards' real backoff.
+\end{enumerate}
+Searches ran on OpenAlex (Semantic Scholar refused automated access), with forward and backward
+snowballing from the anchor works. Every candidate is logged with its decision and reason in
+\texttt{survey\_log.csv}: \mmScreened{} screened, \mmIncluded{} included, \mmExcluded{} excluded
+(\mmExcludedRead{} of them after reading the full text). A work is included if it gives an
+analytical relation or a measurement this model uses or must be positioned against. The included
+works are listed in \cref{app:survey}.
+
+\textbf{What each equation is taken from.} \Cref{tab:sources} lists the works an equation of
+\cref{sec:model} rests on. Each was read in the paper itself; the page is the journal's.
+
+\begin{table}[ht]
+\centering\small
+\caption{The sources of the model's equations.}\label{tab:sources}
+\begin{tabularx}{\linewidth}{p{3.4cm}LL}
+\toprule
+source & what is read there & used in \\
+\midrule
+Bianchi 2000 \cite{bianchi2000} & Eq.~(8), p.~539: with a constant window, $\tau=2/(\Wnd+1)$ & the standard rule, \cref{prop:g5} \\
+Kumar et al.\ 2007 \cite{kumar2007} & Eq.~(1) and Remark~1, p.~590: the attempt rate needs only the mean backoff, ``the distribution of the backoff durations does not matter'' & $\eta_i$ in \eqref{eq:H3}; the mean-only comparison (\cref{sec:meanonly}) \\
+Ramaiyan et al.\ 2008 \cite{ramaiyan2008} & Eqs.~(1)--(2), p.~1082: a node-specific attempt rate and the per-node coupling & the type shares $x_c$ in \eqref{eq:H7} \\
+Tinnirello \& Bianchi 2010 \cite{tinnirello2010edca} & Eq.~(1), p.~543: the idle time is $\min_k(b_k+\delta_k)$ and two stations at that minimum collide; Eq.~(2), p.~544: the statistics are those of the counter a station carries into the cycle; Case~2, p.~545: a counter not involved is decremented and stays above zero & \eqref{eq:H1}, \eqref{eq:H5}, \eqref{eq:H6} \\
+Hassan et al.\ 2011 \cite{hassan2011dsrc} & \S III-B, p.~3886: a packet that finds the channel idle for DIFS is sent ``without performing a backoff process''; Eq.~(6): $p_b=(N-1)\lambda T(1-p_{dc}/2)$ & $a$ in \eqref{eq:H3}; the gap term \eqref{eq:H8} \\
+Felemban \& Ekici 2011 \cite{felemban2011} & Eqs.~(4)--(5): a counter freezes while a third party uses the channel & the countdown of rule set A \\
+Calì et al.\ 2000 \cite{cali2000} & \S II--III: a geometric backoff ``closely approximates the standard protocol with the same average backoff window size'' & the mean-only comparison (\cref{sec:meanonly}) \\
+Bianchi et al.\ 2007 \cite{bianchi2007cards} & Fig.~3, p.~5; p.~6: the shapes after a card's own frame and after another's busy period differ; the forwarding-delay mechanism & \Hpost{} and \Hall{} \\
+Ma \& Chen 2008, Ma et al.\ 2009, Cao et al.\ 2021 \cite{machen2008,ma2009dsrc,cao2021dsrc} & the same-slot tie of stations that found the medium busy, in broadcast & the tie terms \eqref{eq:H7}, \eqref{eq:H11} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Prior work.} No surveyed work models broadcast DCF with a per-station counter distribution,
+fixed waits that are not whole slots, and periodic sources. The closest are Tinnirello and Bianchi
+\cite{tinnirello2010edca} (per-cycle, whole-slot offsets, saturated unicast EDCA) and Hassan et al.\
+\cite{hassan2011dsrc} (broadcast and immediate access, but mean-only and identical stations). What
+this model adds to them is stated at each equation.
+
+\textbf{A credit corrected on the way.} The busy-medium share $a=\nu(\Tf-\delta)(1-p/2)$ of the
+model report's (G5) has the form of Hassan et al.'s Eq.~(6) (2011), which predates the source the
+report first gave \cite{sepulcre2022analytical}. The report now credits Hassan et al.\ (decided on
+2026-11-29).
+
+% ==================================================================================================
+\section{The model}\label{sec:model}
+% ==================================================================================================
+
+\subsection{Inputs and the start of a contender}
+
+A station of radio type $j$ has a fixed wait $\dJ$ after the medium turns idle and a counter
+distribution $\pj(k)$ over $k=0,1,\ldots$ slots of length $\slot$. A frame of $j$ that holds a
+counter $c_j$ when the medium turns idle starts at
+\begin{equation}
+t_j=\dJ+\slot\,c_j. \tag{H1}\label{eq:H1}
+\end{equation}
+\src{Tinnirello and Bianchi \cite{tinnirello2010edca}, Eq.~(1), p.~543, where the offset
+$\delta_k$ is a whole number of slots; here $\dJ$ is a time, because the Pi~3's extra
+\mmOffset\us{} is not a whole number of \mmSlot\us{} slots.}
+
+For a frame that finds the medium busy, $\pj$ is uniform under \Hpost{} and C1's shape under
+\Hall:
+\begin{equation}
+\pj^{\mathrm{H\text{-}post}}(k)=\frac{1}{\Wnd_j},\qquad
+\pj^{\mathrm{H\text{-}all}}(k)=q_j\one{k=0}+\frac{1-q_j}{\Wnd_j-1}\one{1\le k\le\Wnd_j-1}. \tag{H2}\label{eq:H2}
+\end{equation}
+\src{C1 (\cref{tab:inputs}); the two readings from Bianchi et al.\ \cite{bianchi2007cards}, Fig.~3
+and p.~6. The standard rule is $\pj=1/\Wnd$ with $\Wnd=32$ and $\dJ=\Difs$
+\cite{ieee80211std2020}.}
+
+\subsection{Loads and the co-waiting count}
+
+A tagged station of type $i$ shares the channel with others whose frames start at a total rate
+$\nu=(N-1)f$, each of airtime $\Tf$. Three loads describe what a tagged frame meets:
+\begin{equation}
+a=\nu(\Tf-\delta)\Bigl(1-\frac p2\Bigr),\qquad
+\gamma_i=\nu\,d_i,\qquad
+\eta_i=\nu\,\slot\sum_k k\,p_i(k). \tag{H3}\label{eq:H3}
+\end{equation}
+\src{$a$, the probability that a frame arrives to a busy medium, has the form of Hassan et al.\
+\cite{hassan2011dsrc}, Eq.~(6), as in (G5); $\gamma_i$ is (G5)'s $\nu\,\Difs$ with the radio's own
+wait; $\eta_i$ is (G4)'s $\nu\slot(\Wnd-1)/2$ with the mean of the radio's draw in place of the
+uniform's, the quantity Kumar et al.\ show the attempt rate depends on \cite{kumar2007} (Eq.~(1),
+Remark~1).}
+
+The mean number of frames a deferred frame contends with is (G4), with the periodic ratio $\Rper$
+of (G25):
+\begin{equation}
+\KG=\frac{a(1+\gamma_i+2\eta_i)}{1-\gamma_i-a},\qquad
+\Kbar=\Rper\,\KG,\qquad
+\wsame=\frac{a}{\KG}. \tag{H4}\label{eq:H4}
+\end{equation}
+\src{(G4) and (G25) of the model report, derived there from the M/G/1 busy-period count and the
+tie counting of Cao et al.\ \cite{cao2021dsrc}. The share $\wsame$ is read off (G4)'s own
+derivation, $\KG=a\,(2\,\mathbb E[M]-1)$: of the frames a deferred frame meets, $a$ arrived in the
+same busy period as it did, and the rest in earlier or later ones (added here, 2026-11-29).}
+
+\subsection{Two collision kernels}
+
+Counters run down and freeze together \cite{felemban2011}, so co-waiting frames go out in counter
+order and two collide when they start closer than the detection window $\delta$. A frame of $i$
+with counter $k$ and a \emph{fresh} draw of $j$, made in the same busy period, collide with
+probability
+\begin{equation}
+\kap_{ij}(k)=\sum_l \pj(l)\,\one{|\dJ+\slot l-d_i-\slot k|<\delta}. \tag{H5}\label{eq:H5}
+\end{equation}
+\src{Tinnirello and Bianchi \cite{tinnirello2010edca}, Eq.~(1): a collision is two stations at the
+same minimum of counter plus offset; generalised from whole-slot offsets to times, with the
+detection window $\delta$ of (G5).}
+
+A co-waiter left from an \emph{earlier} busy period does not hold a fresh draw. It holds the
+counter it was frozen at, decremented, and that counter is never zero: a counter that reaches zero
+sends. So its distribution is approximated by the draw conditioned on being nonzero, and the
+kernel against it, averaged over the pair and over which of the two is the fresh one, is
+\begin{equation}
+\ptil_j(l)=\frac{\pj(l)}{1-\pj(0)}\one{l\ge1},\qquad
+\kapL_{ij}=\frac12\sum_k\Bigl[p_i(k)\sum_l\ptil_j(l)\,\one{|\dJ+\slot l-d_i-\slot k|<\delta}
++(i\leftrightarrow j)\Bigr]. \tag{H6}\label{eq:H6}
+\end{equation}
+\src{Tinnirello and Bianchi \cite{tinnirello2010edca}: the collision statistics are those of the
+counter a station carries into the cycle (\S III-C, Eq.~(2), p.~544), which for a station the
+cycle did not involve is its counter decremented and above zero (\S IV, Case~2, p.~545). The
+conditioning is the approximation added here; it is exact on average whenever $p_i$ is flat over
+$1\ldots\Wnd-1$, which holds for the standard draw and for C1's shapes, whatever the leftover's
+true shape.}
+
+For a uniform window and equal waits both kernels are $1/\Wnd$. For the Pi~4s under \Hall{} they
+are far apart: $\kap(0)=\mmKapZero$ and the pair average $\sum_k p(k)\kap(k)=\mmKapSame$, against
+$\kapL=\mmKapLeft$, a ratio of \mmKapRatio.
+
+\plain{Two frames that both found the channel busy collide if their countdowns end together. A
+frame that just drew its countdown can end at zero; one that has been waiting through several
+busy periods cannot, because it would already have gone. With the Pi~4s' habit of drawing zero
+almost half the time, that difference matters.}
+
+\subsection{The many-station form}
+
+With radio types $c$ in shares $x_c$, the loss of a frame of type $i$ is the sum of three terms. The
+\emph{tie}:
+\begin{equation}
+\mathrm{tie}_i=a\sum_k p_i(k)\,\frac{\Kbar\,\bar\kap_i(k)}{1+\Kbar\,\bar\kap_i(k)},\qquad
+\bar\kap_i(k)=\sum_c x_c\bigl[\wsame\,\kap_{ic}(k)+(1-\wsame)\,\kapL_{ic}\bigr]. \tag{H7}\label{eq:H7}
+\end{equation}
+\src{the same-slot tie of stations that found the medium busy is counted in broadcast by
+\cite{machen2008,ma2009dsrc,cao2021dsrc}; for a geometric co-waiting count $M$ of mean $\Kbar$,
+$\mathbb E[(1-\kap)^M]=1/(1+\Kbar\kap)$, the identity that gives (G5)'s $\Kbar/(\Wnd+\Kbar)$; the
+per-type coupling follows Ramaiyan et al.\ \cite{ramaiyan2008}, Eqs.~(1)--(2). Counting a tie
+per counter value $k$ and splitting the co-waiters into two kinds are added here.}
+
+The \emph{gap} term: a frame that arrives while the medium has been idle for less than its wait
+goes out when the wait ends, at once; with $q_c(t)=\sum_l p_c(l)\,\one{|d_c+\slot l-t|<\delta}$,
+\begin{equation}
+\mathrm{gap}_i=\gamma_i\Bigl[a\sum_c x_c\,q_c(d_i)+\nu\sum_c x_c\,d_c\one{|d_c-d_i|<\delta}\Bigr]
++a\sum_k p_i(k)\,\nu\sum_c x_c\,d_c\one{|d_c-d_i-\slot k|<\delta}. \tag{H8}\label{eq:H8}
+\end{equation}
+\src{(G5)'s DIFS-gap term $\gamma(2a/\Wnd+\gamma)$, with every start placed at its radio's own
+time; immediate access is Hassan et al.\ \cite{hassan2011dsrc}, \S III-B, case~1. The Pi~3's
+immediate frames start \mmOffset\us{} after the Pi~4s' and so never meet them.}
+
+The \emph{detection window} and the loss:
+\begin{equation}
+\mathrm{win}=2\delta\nu(1+a),\qquad
+p_i=\mathrm{tie}_i+\mathrm{gap}_i+\mathrm{win}, \tag{H9}\label{eq:H9}
+\end{equation}
+\src{(G5), unchanged: the term does not depend on the counter's distribution. $p_i$ enters $a$, and
+the loss is taken at the damped fixed point, as for (G5).}
+
+The capacity of a swarm is the $N$ at which $\sum_c x_c\,p_c$, with $p=\eps$ inside $a$, reaches
+$\eps$ (the root used for (G9)).
+
+\subsection{The few-station form}
+
+With $N$ stations listed one by one, $n=N-1$ others and $m=N-2$ bystanders (the station whose
+frame makes the busy period is neither co-waiting nor a gap sender), each bystander co-waits with
+probability $\pi=K_N/m$:
+\begin{equation}
+a_1=\tfrac mn a,\quad K_N=\frac{a_1(1+\tfrac mn\gamma_i+2\tfrac mn\eta_i)}{1-\tfrac mn\gamma_i-a_1},\quad
+\pi=\frac{K_N}{m},\quad
+\wsame_N=1-\Bigl(1-\frac{a_1}{K_N}\Bigr)\frac{m-1}{m}. \tag{H10}\label{eq:H10}
+\end{equation}
+\src{the finite-station form (FS) of the model report, for $K_N$ and $\pi$. The share $\wsame_N$ is
+added here: with periodic sources, the station that made the tagged frame's busy period has just
+sent and does not send again within the wait (the argument by which FS already excludes it), so a
+co-waiter from a different busy period needs a third bystander. Only $(m-1)/m$ of (G4)'s
+different-period share is open, and none at $N=3$.}
+
+The tie is a Poisson-binomial over the bystanders $B_T$ (all but $i$ and the transmitter $T$),
+averaged over which station transmits:
+\begin{equation}
+\mathrm{tie}_i=\frac an\sum_{T\ne i}\Bigl[1-\sum_k p_i(k)\prod_{j\in B_T}\Bigl(1-\pi\bigl[\wsame_N\kap_{ij}(k)+(1-\wsame_N)\kapL_{ij}\bigr]\Bigr)\Bigr], \tag{H11}\label{eq:H11}
+\end{equation}
+\src{FS, with each bystander's own kernel; the product is exact for independent bystanders (the
+decoupling approximation, Tinnirello and Bianchi's first \cite{tinnirello2010edca}).}
+
+The gap term counts each bystander once:
+\begin{equation}
+\mathrm{gap}_i=\frac1n\sum_{T\ne i}\sum_{j\in B_T}\Bigl\{\gamma_i\Bigl[\frac an\,q_j(d_i)+f\dJ\one{|\dJ-d_i|<\delta}\Bigr]
++a\sum_k p_i(k)\,f\dJ\one{|\dJ-d_i-\slot k|<\delta}\Bigr\}, \tag{H12}\label{eq:H12}
+\end{equation}
+\src{FS's gap term with every start at its radio's own time, as \eqref{eq:H8}.} The window term
+is \eqref{eq:H9}, and a trio's measured loss is compared with the mean of $p_i$ over its stations.
+
+\subsection{Known answers}
+
+\begin{enumerate}[label=\textbf{K\arabic*.},ref=K\arabic*]
+\item\label{prop:g5} \textbf{The standard rule gives (G5) and (G25) exactly.} With $\pj=1/\Wnd$
+  over $0\ldots\Wnd-1$, $\dJ=\Difs$ and $\delta<\slot$: $\kap=\kapL=1/\Wnd$ for every $k$, so
+  \eqref{eq:H7} is $a\Kbar/(\Wnd+\Kbar)$ and \eqref{eq:H8} is $\gamma(2a/\Wnd+\gamma)$. Checked
+  to $10^{-12}$ in the unit tests, at 802.11a and 802.11b, for the loss and for the capacity.
+\item\label{prop:fs} \textbf{The few-station form differs from FS only in the tie per count.} FS
+  averages $M/(\Wnd+M)$ over the number of co-waiters $M$; \eqref{eq:H11} uses the exact
+  $1-(1-\pi/\Wnd)^m$. At $N=3$ the ratio is exactly $1+1/\Wnd$: with one bystander FS gives
+  $a\pi/(\Wnd+1)$ where the probability of meeting one uniform co-waiter is $a\pi/\Wnd$. Mohamed
+  chose this exact form and asked for the gap to be reported (\cref{sec:fsgap}).
+\item\label{prop:zero} \textbf{All mass at zero.} Every co-waiter leaves at the first idle, none
+  is left over ($\kapL=0$), and a frame ties exactly when another arrived in its own busy period:
+  $\mathrm{tie}=a\cdot a\Rper/(1+a\Rper)$.
+\item\label{prop:three} \textbf{Three identical stations} have only same-period co-waiters
+  ($\wsame_N=1$), and the tie is $a\pi\sum_k p(k)^2$; checked by hand in \cref{sec:cross}.
+\end{enumerate}
+
+\subsection{Assumptions}
+
+\Cref{tab:assume} lists what each part of the model assumes; \cref{sec:limits} says which of
+them the desk check could not test.
+
+\begin{table}[ht]
+\centering\small
+\caption{What each part assumes.}\label{tab:assume}
+\begin{tabularx}{\linewidth}{lL}
+\toprule
+part & assumption \\
+\midrule
+all & one collision domain; equal power, no capture; broadcast, no retransmission; periodic sources, each frame at an instant drawn anew in its period \\
+\eqref{eq:H3}--\eqref{eq:H4} & (G4)'s busy-period count and (G25)'s periodic ratio; loss below about 15\,\% (the gap and window terms are first order) \\
+\eqref{eq:H5}--\eqref{eq:H6} & counters freeze per whole idle slot; one $\delta$ for every radio (\mmDelta\us, ns-3's; the radios' is unknown); a leftover counter is the draw conditioned on nonzero \\
+\eqref{eq:H7}, \eqref{eq:H11} & co-waiters independent (decoupling); the same-period share from (G4)'s count, and from the third-bystander argument at few stations \\
+\eqref{eq:H2} & C1's shapes hold at the loads used; the busy-medium rule is one of \Hpost{} and \Hall{} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==================================================================================================
+\section{The desk check}\label{sec:check}
+% ==================================================================================================
+
+\subsection{The event simulation}
+
+\texttt{authbc.sim.dcf\_matched} simulates broadcast DCF in continuous time with a rule per
+station: a fixed wait, a deferral distribution (the counter a frame finding the medium busy draws)
+and a post-transmission distribution (drawn after the station's own frame, run even with an empty
+queue). Counters fall per whole idle slot and freeze while the medium is busy; every station whose
+start falls within $\delta$ of the first start also sends; overlapping frames are lost. It shares
+no code with the model. With the standard rule it agrees with the project's other event
+simulation, \texttt{dcf\_own\_queue} (W1c's), within three standard errors (unit test), and it is
+deterministic per seed.
+
+The check runs \mmCases{} cases, each under the three rules, so \mmCells{} cells: the trio
+(two Pi~4s and the Pi~3) at \mmTrioLoads{} frames/s, three to five Pi~4s at occupancy $u=0.3$ and
+$0.5$ (few-station form), and 10, 20 and 30 Pi~4s at the same occupancies (many-station form).
+Frames are 145\,B of UDP payload, $\Tf=\mmTf\us$ at 1\,Mb/s; $\slot=\mmSlot\us$,
+$\delta=\mmDelta\us$; \mmSeeds{} seeds of \mmSimS\,s per cell. A first run with thirty seeds of
+60\,s was too noisy at the lowest losses (the LOGBOOK, 2026-11-29), so the seeds were doubled
+and the runs lengthened before any result was read off.
+
+\subsection{The first form failed under \Hall}
+
+The first form used the fresh-draw kernel \eqref{eq:H5} for every co-waiter. Under the standard
+rule and \Hpost{} it agreed with the simulation; under \Hall{} it over-predicted, by
+\mmRngOldAllFew{} at few stations and \mmRngOldAllMany{} at many (\cref{fig:hall}, orange). That
+is beyond what the approximations explain, so the cause was looked for before going on.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{fig_hall}
+\caption{Model over simulation under \Hall, every case. Orange squares: the first form; aqua
+triangles: with the two kinds of co-waiter, \eqref{eq:H6}--\eqref{eq:H7}; blue circles: a
+geometric draw with the same mean (\cref{sec:meanonly}). The band is $\pm10\,\%$. At three
+stations the first form and the final one coincide: there all co-waiters drew in the same busy
+period.}\label{fig:hall}
+\end{figure}
+
+\textbf{The diagnosis.} The simulation classes each lost frame that held a counter by where the
+counters it collided with were drawn. At 30 Pi~4s and $u=0.5$:
+\begin{itemize}
+\item under the standard rule, \mmSplitStdSame\,\% of frames are lost to a tie with a counter drawn
+  in the same busy period and \mmSplitStdOther\,\% to one drawn in another: the same, as a uniform
+  draw must give;
+\item under \Hall{}, \mmSplitAllSame\,\% against \mmSplitAllOther\,\%. Across all \Hall{} cells the
+  same-period share of tie losses is \mmShareSameAll\,\% (\cref{tab:split}).
+\end{itemize}
+The first form charged leftover co-waiters the fresh kernel, \mmKapSame{} per pair on average,
+where the true value is \mmKapLeft. The fix is \eqref{eq:H6} with the share \eqref{eq:H4}, and at
+few stations \eqref{eq:H10}. It was derived from the mechanism, not fitted: it has no free
+parameter, and with a uniform draw it changes nothing (\cref{prop:g5}).
+
+\begin{table}[ht]
+\centering\small
+\caption{Simulated tie losses under \Hall, by where the colliding counters were drawn (per cent of
+all frames).}\label{tab:split}
+\input{tables/split}
+\end{table}
+
+\subsection{Results}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{fig_check}
+\caption{Model over simulation for every cell, the final form. The band is $\pm10\,\%$; all values
+are in \cref{app:check}.}\label{fig:check}
+\end{figure}
+
+\begin{table}[ht]
+\centering\small
+\caption{Model over simulation, range over the cells of each form and rule.}\label{tab:ranges}
+\begin{tabular}{lll}
+\toprule
+rule & few-station form & many-station form \\
+\midrule
+standard (FS and (G5) as stated) & \mmRngStdFew & \mmRngStdMany \\
+\Hpost & \mmRngPostFew & \mmRngPostMany \\
+\Hall & \mmRngAllFew & \mmRngAllMany \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item Under each reading the matched model is as close to the simulation as (G5) and FS are with
+  the standard rule (\cref{tab:ranges}, \cref{fig:check}).
+\item \textbf{One miss is on the optimistic side.} Under \Hall{} the many-station form predicts
+  less loss than simulated, by up to \mmManyAllShort\,\% at $u=0.5$. The model report's ``misses
+  are on the safe side'' does not carry over to it.
+\item The largest relative miss, \mmWorstRatio{} at \mmWorstN{} Pi~4s and $u=\mmWorstU$, is
+  the \mmWorstRule{} rule's (FS as stated), at a simulated loss of \mmWorstLoss\,\%.
+\end{itemize}
+
+\subsection{Does the shape matter, or only its mean?}\label{sec:meanonly}
+
+Kumar et al.\ show that in the saturated fixed point only the mean backoff matters
+\cite{kumar2007}, and Calì et al.\ that a geometric draw with the standard's mean approximates the
+standard \cite{cali2000}. Replacing each radio's draw by a geometric one with the same mean
+(\mmMeanAll{} slots for the Pi~4s under \Hall) tests that here. Under the standard rule and
+\Hpost{} the mean-only form gives \mmRngMeanStd{} and \mmRngMeanPost{}, about as good. Under \Hall{}
+it gives \mmRngMeanAll{} (\cref{fig:hall}, blue): up to \mmMeanAllShort\,\% too little loss. A
+geometric draw with that mean puts only \mmGeoZero\,\% at zero, against C1's \mmQzeroFour\,\%. For these
+radios the shape matters, and the per-count kernel is needed.
+
+\subsection{A wider detection window}
+
+The radios' $\delta$ is not known. With $\delta=\mmDeltaWide\us$ instead of \mmDelta\us, in model
+and simulation alike, the few-station form over-predicts under every rule: standard \mmWideStd,
+\Hpost{} \mmWidePost, \Hall{} \mmWideAll{} (\texttt{matched\_delta15.csv}). The kernels do not
+change (on a \mmSlot\us{} lattice, a window of 4 or \mmDeltaWide\us{} catches the same counters);
+the excess comes from the window term $2\delta\nu(1+a)$, taken unchanged from (G5), and the
+standard rule shows it as much as the matched ones. If C2 finds a $\delta$ well above 4\us, that
+term must be revisited before V1b.
+
+\subsection{An independent recomputation}\label{sec:cross}
+
+At three Pi~4s, $f=\mmCrossFps$ frames/s, under \Hall{}, the loss was recomputed by hand from
+\cref{prop:three}, \eqref{eq:H10}, \eqref{eq:H12} and \eqref{eq:H9}, with no code of the module:
+\mmCrossHand\,\% against the module's \mmCrossModule\,\% (relative difference
+$\mmCrossDiff$). The simulation of the same cell on fresh seeds (\mmCrossFreshSeeds) gives
+\mmCrossFresh\,$\pm$\,\mmCrossFreshSe\,\%, against \mmCrossSim\,$\pm$\,\mmCrossSimSe\,\% on the
+check's seeds.
+
+\subsection{The tie per count against FS}\label{sec:fsgap}
+
+With the standard rule the few-station form differs from FS only in its tie per count
+(\cref{prop:fs}). At U-FS's \mmFsCells{} cells the tie of this form is higher by \mmTieGapB\,\% at
+802.11b ($\Wnd=\mmWB$) and \mmTieGapA\,\% at 802.11a ($\Wnd=\mmWA$), and the loss by
+\mmLossGap\,\% (\cref{tab:fsgap}). Against U-FS's ns-3 losses, FS errs by \mmFsErr\,\% and this
+form by \mmMatchedErr\,\%, both inside U-FS's $\pm15\,\%$. These ns-3 data were seen before, so
+this is a comparison, not a test.
+
+\begin{table}[ht]
+\centering\scriptsize
+\caption{The tie per count at U-FS's cells, standard rule: this form's tie relative to FS's, both
+losses, and both against ns-3.}\label{tab:fsgap}
+\input{tables/fsgap}
+\end{table}
+
+\plain{A separately written simulator agrees with the new model within \mmMaxDevMatched{} per
+cent in every case tried, under both readings of the radios' rule. Getting there needed one correction, found
+by the check itself and explained by how countdowns work, not tuned to the simulator.}
+
+% ==================================================================================================
+\section{What C2 must decide, and how V1b would test it}\label{sec:next}
+% ==================================================================================================
+
+\textbf{C2 must measure three things:}
+\begin{enumerate}
+\item \textbf{The busy-medium rule.} Each sender logs the enqueue time and sequence number of
+  every frame; the sniffer gives each frame's start. Frames enqueued while another radio was
+  transmitting found the medium busy: the distribution of their delay after that busy period ends
+  is \Hpost{}'s uniform or \Hall{}'s mass at zero. The signal strength of every sender is logged,
+  as for every hardware session.
+\item \textbf{The detection window $\delta$} of the radios, or a bound on it, since a $\delta$
+  well above 4\us{} changes the window term.
+\item \textbf{C1's shapes again} on the session's own day, since the inputs must be the radios'
+  as used.
+\end{enumerate}
+
+\textbf{How V1b would test the few-station form.} V1b would be registered only after C2 and after
+the derivation is accepted, with the predictions of the reading C2 selects written before the run.
+Its points must be new: V1a's loads (\mmTrioLoads{} frames/s) have been seen, so V1b uses other
+loads or another station count. At the trio the two readings differ by a factor of \mmTrioSep{}
+in predicted loss, so the choice C2 makes is not a fine one.
+
+\textbf{What this document does not do.} It does not use V1a's measured loss, and it does not
+choose between \Hpost{} and \Hall{}.
+
+% ==================================================================================================
+\section{Limits}\label{sec:limits}
+% ==================================================================================================
+\begin{itemize}
+\item The desk check is against a simulation built on the same reading of the rules; it shows the
+  algebra is right for those rules, not that the radios follow them.
+\item The leftover counter's shape is approximated in \eqref{eq:H6}, exactly on average only for draws
+  flat over $1\ldots\Wnd-1$.
+\item The same-period share comes from (G4)'s count. At 10--30 stations the many-station form
+  under \Hall{} is optimistic by up to \mmManyAllShort\,\%; the share is the likeliest place for the
+  error.
+\item The window term is (G5)'s and is pessimistic at $\delta=\mmDeltaWide\us$.
+\item One collision domain, no capture, no hidden stations, static radios.
+\end{itemize}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\appendix
+% ==================================================================================================
+\section{Every cell of the desk check}\label{app:check}
+% ==================================================================================================
+{\small ``ratio'' is model over simulation; ``first form'' is the first form's ratio, which
+differs from the final one only under \Hall{} (``='' elsewhere); ``mean-only'' is the ratio with a
+geometric draw of the same mean. Simulated values are means over \mmSeeds{} seeds $\pm$ one
+standard error. Source: \texttt{results/raw/matched\_check.csv}.}
+\renewcommand{\longcap}{Model against simulation, every cell.}
+{\scriptsize\setlength{\tabcolsep}{3.5pt}\input{tables/check}}
+
+% ==================================================================================================
+\section{The included works}\label{app:survey}
+% ==================================================================================================
+{\small All \mmIncluded{} included works, from \texttt{survey\_log.csv}. Q is the protocol's question;
+``what it gives'' is the reason logged at inclusion. Only the works of \cref{tab:sources} supply an
+equation; the others position the model.}
+\renewcommand{\longcap}{The works the survey included.}
+{\scriptsize\setlength{\tabcolsep}{3pt}\input{tables/survey}}
+
+\end{document}
