@@ -56,7 +56,7 @@ Every document: [`README.md`](README.md).
   16 pages, from a logged survey (440 works, 38 included); desk check against a new event simulation
   within 0.92–1.18 over 45 cells. The radios' window cannot be set (U9).
 
-**The gate.** `make all` = lint + mypy + 3163 fast tests + the 43-test frozen gate. The paper has
+**The gate.** `make all` = lint + mypy + 3199 fast tests + the 43-test frozen gate. The paper has
 References **55** rendered (85 in the shared bibliography).
 
 **How to edit the paper.** Edit `paper/main.tex` directly. Every number is a macro from
