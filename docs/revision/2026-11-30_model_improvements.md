@@ -17,8 +17,8 @@ the remote before their scored runs.
   not compared (Mohamed, 2026-11-30).
 * **B, mixed swarm.** Derived (§B); scenario built and gated (9/9 identical); registered; the
   ns-3 runs are under way. Result: §B, filled in when the runs end.
-* **C, error bars.** The elasticities of (G9) are exact (sympy and finite differences agree to
-  10⁻⁶). ⚠️ **They do not meet the brief's 1 % test against the root of (G5) with (G25):** 64 of 70
+* **C, error bars.** The elasticities of (G9) are exact (finite differences agree to 10⁻⁶, sympy
+  to 5 decimals). ⚠️ **They do not meet the brief's 1 % test against the root of (G5) with (G25):** 64 of 70
   checked values differ by more than 1 % relative (at most 0.077 absolute). (G9) is the tangent of
   the root at ρ*, and (G25) adds a dependence on N; neither is a bug. The bands are therefore taken
   from the root itself. In the standard's setting the band is narrow (≤ 4.7 % without δ; up to
@@ -194,8 +194,10 @@ the light one, the output file equals the audit twin's, 9 of 9 cell-seeds each.
 ### Elasticities of N_max − 1, (G9), in closed form
 
 e_x = x·∂ln(N_max − 1)/∂x, written out in `analysis/sensitivity_closed_form.py` (docstring). They
-equal finite differences of (G9) and sympy's symbolic derivative to 10⁻⁶ at all ten configurations
-(`tests/test_sensitivity_closed_form.py`), and obey the scaling identity
+equal finite differences of (G9) to 10⁻⁶ at all ten configurations
+(`tests/test_sensitivity_closed_form.py`), and sympy's symbolic derivative to 5 decimals at six
+(C, D, E at both PHYs; run once in a scratch environment because sympy is not a project
+dependency), and obey the scaling identity
 e_T + e_δ + e_σ + e_DIFS = e_f = −1 (every time scaled by λ and f by 1/λ leaves N_max unchanged).
 
 Each cell: (G9)'s elasticity, and in brackets the finite difference of the root of (G5) with (G25)

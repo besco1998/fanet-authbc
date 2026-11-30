@@ -17,8 +17,10 @@ more for f. The partial derivatives, written out below (`elasticities`):
   D_W = τ0_W|ρ + τ0_ρ·ρ*_W, with τ0_ρ and τ0_W|ρ from the quotient rule on c_eff/g
   (`_tau0_partials`).
 
-They are checked against sympy (symbolic differentiation of the same G9, a check only) and against
-central finite differences of the root of (G5) with (G25) (`fd_root`), the brief's 1 % test.
+They are checked against finite differences of (G9) (`fd_g9`, in the tests), once against sympy's
+symbolic derivative of (G9) (2026-11-30, in a scratch environment: sympy is not a project
+dependency; 6 configurations, agreement to 5 decimals), and against central finite differences of
+the root of (G5) with (G25) (`fd_root`), the brief's 1 % test.
 
 **Bands** (`bands`), each from a stated source, never fitted:
 
@@ -167,21 +169,6 @@ def fd_g9(p: Point) -> dict[str, float]:
 def fd_root(p: Point, h: float = 2e-3) -> dict[str, float]:
     """Central differences of the root; h large enough that the bisection's 2^-80 is noise-free."""
     return {k: _fd(m_root, p, k, h) for k in _FIELD}
-
-
-def sympy_check(p: Point) -> dict[str, float]:
-    """The same elasticities by sympy's symbolic derivative of (G9): a check, not the derivation."""
-    import sympy as sp  # noqa: PLC0415  (dev dependency, used only here)
-    tf, f, eps, w, s, df, dl = sp.symbols("tf f eps w s df dl", positive=True)
-    rho = (-eps * (w - 1) + sp.sqrt(eps ** 2 * (w - 1) ** 2 + 4 * eps * w)) / 2
-    d0 = w - (w - 1) * rho
-    c = (rho ** 2 * w * ((df + s * (w - 1)) * (1 - rho) + df) / d0 ** 2 + 2 * rho * df / w
-         + 2 * dl * (1 + rho))
-    g = (2 * rho * d0 + (w - 1) * rho ** 2) / d0 ** 2
-    lnm = sp.log(rho) - sp.log(f) - sp.log((1 - eps / 2) * (tf - dl) + c / g)
-    sub = {tf: p.tf, f: p.f, eps: p.eps, w: p.w, s: p.sigma, df: p.difs, dl: p.delta}
-    sym = {"T_f": tf, "f": f, "delta": dl, "eps": eps, "W": w, "sigma": s, "DIFS": df}
-    return {k: float((v * sp.diff(lnm, v)).subs(sub)) for k, v in sym.items()}
 
 
 # --- the configurations ------------------------------------------------------------------------

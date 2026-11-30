@@ -19,7 +19,7 @@ each with its evidence in `docs/revision/2026-11-30_model_improvements.md`.
    root's finite differences). The band table for C, D, H, B, E at both PHYs. The sentence for the
    hardware: "the contention window, not the slot/DIFS family, dominates the hardware band".
 4. **§7, "The constants belong to a rule set".** Add that variants C and D (a backoff expiry exempt
-   from the detection window) raise capacity by up to 4.7 % at 802.11a and under 1.5 % at 802.11b
-   at the thesis configurations; A, B and S stay within 1 % of each other.
+   from the detection window) raise capacity by up to 4.7 % at 802.11a and 1.2 % at 802.11b
+   at the thesis configurations (20 seeds); B and S stay within 1.6 % of A.
 5. **Literature note.** Ma & Chen 2008: two apparent misprints (eq. (19)'s last line; Table IV's
    "W0 = 64" rows are W0 = 128), no erratum found.
