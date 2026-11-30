@@ -78,8 +78,8 @@ early countdown, and C2 tells the readings apart by predicted histograms, scored
 
 \textbf{What the development check found.}
 \begin{itemize}
-\item \textbf{The first form failed under \Hall:} up to \mmRngOldRecMany{} at many stations as
-  recorded (\mmRngOldAllMany{} against the corrected simulation). The cause is physical: a co-waiter
+\item \textbf{The first form failed under \Hall:} \mmRngOldRecMany{} times the simulated loss at
+  many stations as recorded (\mmRngOldAllMany{} against the corrected simulation). The cause is physical: a co-waiter
   left from an earlier busy period holds a counted-down counter that is never zero, so a fresh draw
   of zero cannot tie with it. Tinnirello and Bianchi's per-cycle model makes the same distinction
   \cite{tinnirello2010edca}.
@@ -498,7 +498,7 @@ included (\cref{sec:results}).
 \subsection{The first form failed under \Hall}
 
 The first form used the fresh-draw kernel \eqref{eq:H5} for every co-waiter. Under the standard
-rule and \Hpost{} it agreed with the simulation; under \Hall{} it over-predicted, by
+rule and \Hpost{} it agreed with the simulation; under \Hall{} model over simulation was
 \mmRngOldRecFew{} at few stations and \mmRngOldRecMany{} at many, as recorded on 2026-11-29. That
 failure stays recorded. Against the corrected simulation the same model values give
 \mmRngOldAllFew{} and \mmRngOldAllMany{} (\cref{fig:hall}, orange). It was beyond what the
