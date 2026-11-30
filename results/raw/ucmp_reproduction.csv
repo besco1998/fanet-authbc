@@ -1,0 +1,70 @@
+# python=3.12.3
+# platform=Linux-6.18.44-fc-v880-x86_64-with-glibc2.39
+# cpu=Intel(R) Xeon(R) Processor @ 2.10GHz
+# governor=WSL, governor uncontrolled
+# cryptography=45.0.7
+# blspy=2.0.3
+# cbor2=5.8.0
+# msgpack=1.2.4
+# run=ucmp_reproduction
+model,point,printed,ours,error,criterion,held
+ma_chen_2008,W0=32 n=5,0.7793,0.77935,+0.006 %,≤ 2 % rel.,True
+ma_chen_2008,W0=32 n=10,0.5727,0.572664,-0.006 %,≤ 2 % rel.,True
+ma_chen_2008,W0=32 n=20,0.3144,0.314372,-0.009 %,≤ 2 % rel.,True
+ma_chen_2008,W0=32 n=30,0.1786,0.178646,+0.026 %,≤ 2 % rel.,True
+ma_chen_2008,W0=32 n=40,0.1071,0.107205,+0.098 %,≤ 2 % rel.,True
+ma_chen_2008,W0=32 n=50,0.0694,0.069484,+0.120 %,≤ 2 % rel.,True
+ma_chen_2008,W0=128 n=5,0.9394,0.939423,+0.002 %,≤ 2 % rel.,True
+ma_chen_2008,W0=128 n=50,0.4664,0.466396,-0.001 %,≤ 2 % rel.,True
+hvs,"(24,10,400) β=200",0.951,0.95028,-0.0007,|ΔPDR| ≤ 0.002,True
+hvs,"(24,10,400) β=160",0.972,0.97171,-0.0003,|ΔPDR| ≤ 0.002,True
+hvs,"(24,10,400) β=120",0.986,0.98576,-0.0002,|ΔPDR| ≤ 0.002,True
+hvs,"(24,10,400) β=100",0.991,0.99062,-0.0004,|ΔPDR| ≤ 0.002,True
+hvs,"(24,10,200) β=200",0.977,0.97549,-0.0015,|ΔPDR| ≤ 0.002,True
+hvs,"(24,10,200) β=160",0.9865,0.98563,-0.0009,|ΔPDR| ≤ 0.002,True
+hvs,"(24,10,200) β=120",0.9925,0.99258,+0.0001,|ΔPDR| ≤ 0.002,True
+hvs,"(12,2,200) β=200",0.999,0.99855,-0.0005,|ΔPDR| ≤ 0.002,True
+mcr (printed),e 24 β=0.02,0.31,0.3229,+4.16 %,≤ 2 % rel.,False
+mcr (printed),e 24 β=0.1,0.345,0.3307,-4.16 %,≤ 2 % rel.,False
+mcr (printed),e 24 β=0.2,0.418,0.3412,-18.38 %,≤ 2 % rel.,False
+mcr (printed),r 24 β=0.02,0.83,0.8383,+1.01 %,≤ 2 % rel.,True
+mcr (printed),r 24 β=0.1,1.04,0.8815,-15.24 %,≤ 2 % rel.,False
+mcr (printed),r 24 β=0.2,1.44,0.9398,-34.74 %,≤ 2 % rel.,False
+mcr (printed),e 54 β=0.02,0.26,0.2904,+11.69 %,≤ 2 % rel.,False
+mcr (printed),e 54 β=0.1,0.285,0.2961,+3.89 %,≤ 2 % rel.,False
+mcr (printed),e 54 β=0.2,0.32,0.3037,-5.11 %,≤ 2 % rel.,False
+mcr (printed),r 54 β=0.02,0.79,0.8034,+1.70 %,≤ 2 % rel.,True
+mcr (printed),r 54 β=0.1,0.91,0.835,-8.25 %,≤ 2 % rel.,False
+mcr (printed),r 54 β=0.2,1.11,0.877,-20.99 %,≤ 2 % rel.,False
+mcr (per_class),e 24 β=0.02,0.31,0.3271,+5.53 %,≤ 2 % rel.,False
+mcr (per_class),e 24 β=0.1,0.345,0.3573,+3.56 %,≤ 2 % rel.,False
+mcr (per_class),e 24 β=0.2,0.418,0.4145,-0.85 %,≤ 2 % rel.,True
+mcr (per_class),r 24 β=0.02,0.83,0.8619,+3.85 %,≤ 2 % rel.,False
+mcr (per_class),r 24 β=0.1,1.04,1.0294,-1.02 %,≤ 2 % rel.,True
+mcr (per_class),r 24 β=0.2,1.44,1.3479,-6.40 %,≤ 2 % rel.,False
+mcr (per_class),e 54 β=0.02,0.26,0.2938,+13.00 %,≤ 2 % rel.,False
+mcr (per_class),e 54 β=0.1,0.285,0.3165,+11.04 %,≤ 2 % rel.,False
+mcr (per_class),e 54 β=0.2,0.32,0.3559,+11.22 %,≤ 2 % rel.,False
+mcr (per_class),r 54 β=0.02,0.79,0.8223,+4.09 %,≤ 2 % rel.,False
+mcr (per_class),r 54 β=0.1,0.91,0.9481,+4.18 %,≤ 2 % rel.,False
+mcr (per_class),r 54 β=0.2,1.11,1.1674,+5.17 %,≤ 2 % rel.,False
+sep,β=60 λ=10 DR=6 Pt=23,0.1,0.0537,-0.0463,|ΔCBR| ≤ 0.01,False
+sep,β=60 λ=10 DR=18 Pt=23,0.04,0.025,-0.0150,|ΔCBR| ≤ 0.01,False
+sep,β=60 λ=10 DR=27 Pt=23,0.03,0.0211,-0.0089,|ΔCBR| ≤ 0.01,True
+sep,β=120 λ=25 DR=6 Pt=23,0.44,0.2438,-0.1962,|ΔCBR| ≤ 0.01,False
+sep,β=120 λ=25 DR=18 Pt=23,0.21,0.1098,-0.1002,|ΔCBR| ≤ 0.01,False
+sep,β=120 λ=25 DR=27 Pt=23,0.16,0.0904,-0.0696,|ΔCBR| ≤ 0.01,False
+sep,β=60 λ=10 DR=6 Pt=15,0.06,0.0345,-0.0255,|ΔCBR| ≤ 0.01,False
+sep,β=60 λ=10 DR=6 Pt=30,0.15,0.0792,-0.0708,|ΔCBR| ≤ 0.01,False
+sep,β=120 λ=25 DR=6 Pt=15,0.29,0.1576,-0.1324,|ΔCBR| ≤ 0.01,False
+sep,β=120 λ=25 DR=6 Pt=30,0.59,0.3505,-0.2395,|ΔCBR| ≤ 0.01,False
+sep (authors' code),β=60 λ=10 DR=6 Pt=23,0.1,0.1071,+7.12 %,≤ 2 % rel.,False
+sep (authors' code),β=60 λ=10 DR=18 Pt=23,0.04,0.0474,+18.38 %,≤ 2 % rel.,False
+sep (authors' code),β=60 λ=10 DR=27 Pt=23,0.03,0.0372,+23.89 %,≤ 2 % rel.,False
+sep (authors' code),β=120 λ=25 DR=6 Pt=23,0.44,0.4525,+2.84 %,≤ 2 % rel.,False
+sep (authors' code),β=120 λ=25 DR=18 Pt=23,0.21,0.2098,-0.08 %,≤ 2 % rel.,True
+sep (authors' code),β=120 λ=25 DR=27 Pt=23,0.16,0.1637,+2.32 %,≤ 2 % rel.,False
+sep (authors' code),β=60 λ=10 DR=6 Pt=15,0.06,0.0698,+16.33 %,≤ 2 % rel.,False
+sep (authors' code),β=60 λ=10 DR=6 Pt=30,0.15,0.1559,+3.91 %,≤ 2 % rel.,False
+sep (authors' code),β=120 λ=25 DR=6 Pt=15,0.29,0.3066,+5.74 %,≤ 2 % rel.,False
+sep (authors' code),β=120 λ=25 DR=6 Pt=30,0.59,0.6123,+3.78 %,≤ 2 % rel.,False

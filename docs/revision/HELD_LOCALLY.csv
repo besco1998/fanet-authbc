@@ -1,0 +1,10 @@
+# Sources read for work package A (U-CMP, 2026-11-30), held outside the repository and NOT redistributed.
+# The files sit in the session scratchpad and on Mohamed's machine; the hash identifies the copy that was read.
+file,sha256,bytes,document,obtain_from
+hassan_vu_sakurai_2011.pdf,f9cafb4f7d6d9578480f0f450b47f12acdb2dafdd27f1229871f1d9dcb0ec05e,387217,"Hassan, Vu, Sakurai — Performance Analysis of the IEEE 802.11 MAC Protocol for DSRC Safety Applications, IEEE TVT 60(8), 2011",doi:10.1109/TVT.2011.2162755 (uploaded by Mohamed)
+ma_chen_2008.pdf,2711c4fd06b1283b2d83af53f04316b802f636bde4f8ae6abcfea727926d76b1,421936,"Ma, Chen — Performance Analysis of IEEE 802.11 Broadcast Scheme in Ad Hoc Wireless LANs, IEEE TVT 57(6), 2008",doi:10.1109/TVT.2008.918731 (uploaded by Mohamed)
+ma2009_dsrc_safety_broadcast_jwcn.pdf,9fb076d42239dda0e1cfab6867745fc348951ba70b7d6313d37570e66f3a619d,526676,"Ma, Chen, Refai — Performance and Reliability of DSRC Vehicular Safety Communication, EURASIP JWCN 2009",also in docs/literature/HELD_LOCALLY.csv
+sepulcre2022_analytical_80211p_v2v_tvt_arxiv.pdf,8241598bea8f2cee3ab2257726cb96cfa993d765579ae32732885569f6a4407d,1489949,"Sepulcre et al. — Analytical Models of the Performance of IEEE 802.11p V2V Communications, IEEE TVT 71(1), 2022 (arXiv:2104.07923v2)",also in docs/literature/HELD_LOCALLY.csv
+model80211p.m,e64bdfe125e948f79aaf1fcdc4291de4c88856d57e77679f1eb53c263b7d0b32,15349,"Sepulcre et al., the authors' implementation of the models",https://github.com/msepulcre/IEEE802.11p-model (fetched 2026-11-30)
+get_PL_SH.m,c2dab31ebdf716c9ac6d0fa211c884c18a40335d52f8a2c531bed710e2da6f30,2228,"Sepulcre et al., path loss and shadowing used by model80211p.m",same repository
+run_all.m,3476837c2d98e42196551c0036af907a0bc551c35251d9551287011495a7f395,1189,"Sepulcre et al., driver script",same repository

@@ -109,6 +109,11 @@ paper:  ## build the paper -> paper/main.pdf (numbers.tex and its figures are ge
 exp-frames:  ## [E9-E17] the frame-level experiments -> results/raw/{frame_components,e3_codec_loss,design_ladder,exclusion_matrix,freshness_budget,lora_budget,phy_sweep,energy_table,stream_baselines}.csv
 	for e in frame-components e3-codec design-ladder exclusion-matrix freshness-budget lora-budget phy-sweep energy-table stream-baselines; do \
 	  $(BIN)/python -m authbc.bench.experiments --exp $$e || exit 1; done
+ucmp:  ## [U-CMP] comparators: reproduce, predict, and (after prereg-UCMP) score + independent recompute
+	$(BIN)/python analysis/ucmp.py --reproduce
+	$(BIN)/python analysis/ucmp.py --predict
+	@if git rev-parse -q --verify refs/tags/prereg-UCMP >/dev/null; then \
+	  $(BIN)/python analysis/ucmp.py --score && python3 -I analysis/independent/ucmp_recompute.py; fi
 sim-ns3-nmax:  ## [R7] direct N_max search with a bootstrap interval -> results/raw/ns3_nmax_direct.csv
 	$(BIN)/python ns3/run_nmax_direct.py --verify
 	$(BIN)/python ns3/run_nmax_direct.py --plan experiments/nmax-direct/plan.txt
