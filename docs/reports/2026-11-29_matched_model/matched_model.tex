@@ -94,6 +94,10 @@ early countdown, and C2 tells the readings apart by predicted histograms, scored
   as U-FS found against ns-3.
 \end{itemize}
 
+\textbf{U-M1, the registered test on new cells, held at \mmUmHeld{} of \mmUmCells{}} (model over
+simulation \mmUmRange; \cref{sec:next}). It is a test against the simulation of each reading, not
+against the radios: C2 and V1b come next.
+
 \plain{The radios do not wait the way the textbook says: the Pi~4s often send at once, and the
 Pi~3 always waits a little longer. The new model takes each radio's measured waiting habit as an
 input. Every formula comes from a published model, with what we added stated. A simulator written
@@ -640,7 +644,12 @@ the trio at two new loads, four and five Pi~4s, a mixed four (two Pi~4s, two Pi~
 frame, 15, 25 and 40 Pi~4s, and the first test of the type mix $x_c$ (swarms of 15 and 30, a third
 of them Pi~3s); seeds \mmUmSeeds, none of the development check's. A cell holds if the model is
 within $\pm10\,\%$ of the simulation. Both limits are stated in the registration before the run, on
-the cells they cover; the tolerance is not changed for them.
+the cells they cover; the tolerance is not changed for them. \textbf{It held at \mmUmHeld{} of
+\mmUmCells{} cells}, model over simulation \mmUmRange. The \Hall{} many-station cells sit at
+\mmUmAllMany, optimistic and inside the stated limit. The closest call, \mmUmClosest{} at the trio's
+edge cell under \Hpost{} with the early countdown, held by less than the simulated mean's relative
+standard error (\mmUmClosestSe\,\%); fresh seeds give \mmUmClosestFresh. The registered verdict
+stands as scored (\texttt{predictions/UM1.md}).
 
 \textbf{C2 must tell the four readings apart} (Mohamed's amendment (b)). The plan is a draft for
 his approval (\texttt{docs/revision/2026-11-30\_c2\_plan\_draft.md}); nothing of it is registered

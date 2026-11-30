@@ -151,4 +151,108 @@ radios follow any of them is C2's question, and the loss on hardware is V1b's.
 
 ## Outcome
 
-*(appended after the run)*
+*Appended 2026-11-30 after the run; nothing above the line was edited.*
+
+* **The run:** commit `97708268` (tag `prereg-UM1`), seeds 121–180 of 120 s for every cell, under
+  `scripts/capped.sh` (unit `authbc-um1`, 09:34–09:36, exit 0). `results/raw/um1_runs.csv` (3 840
+  runs) and `results/raw/um1_scored.csv`, config hash `e66a13de0df70247`.
+* **Held: 64 of 64.** Model over simulation lies in 0.901–1.086.
+
+| reading | few stations | many stations |
+|---|---|---|
+| H-post | 0.973–1.059 | 1.027–1.086 |
+| H-all | 0.958–1.060 | 0.938–1.003 |
+| H-post early | 0.901–1.037 | 1.014–1.075 |
+| H-all early | 0.958–1.056 | 0.941–1.005 |
+
+* **The stated limits held where they were stated:**
+  * **H-all, many stations:** 0.938–0.969 with the legacy or the early countdown, optimistic as
+    stated and inside the 8 %, including at 40 stations (0.948–0.960), where it had not been
+    measured. In the mixed swarms H-all sits at 0.999–1.005.
+  * **The trio at 78 frames/s (u = 0.436), at the edge of the three-station limit:** 0.901–0.973,
+    on the predicted side. **H-post early held by 0.08 %** (0.9008) against a relative standard
+    error of 1.37 % for the simulated mean: a verdict this close to the line rests on sampling.
+    The same cell on fresh seeds 181–240 gives 0.937 (simulated 0.450 ± 0.008 %;
+    `results/raw/um1_fresh.csv`, `python analysis/um1.py --fresh`). The registered verdict stands
+    as scored.
+* **The type mix, its first test:** the mixed swarms of 15 and 30 (a third of them Pi 3s) held under
+  every reading (all their cells: 0.999–1.086). Under H-post, with either countdown, the model is
+  pessimistic there by 6.4–8.6 %, the largest misses of U-M1; under H-all it is within 0.5 %.
+* **The independent recomputation:** M1F4U35 under H-post by hand (both kernels 1/14, no module
+  code): 0.5684 %, equal to the module's and the registered 0.568 %. The same cell on fresh seeds
+  181–240 (`um1_fresh.csv`): model/sim 1.009, against 1.015 on the registered seeds.
+* **What it shows:** the fixed form reproduces the event simulation of each of the four readings
+  within ±10 % on new cells, two radio types mixed included. It is a check against a simulation of
+  the same readings, not against the radios: which reading the radios follow is C2's question, and
+  their loss V1b's.
+
+<details><summary>Every cell (generated from <code>results/raw/um1_scored.csv</code>)</summary>
+
+| cell | reading | model (%) | simulated (%) ± s.e. | model/sim | held | stated limit |
+|---|---|---|---|---|---|---|
+| M1TRIO61 | H-post | 0.269 | 0.274 ± 0.007 | 0.982 | yes | — |
+| M1TRIO61 | H-all | 0.416 | 0.413 ± 0.008 | 1.007 | yes | — |
+| M1TRIO61 | H-post early | 0.273 | 0.278 ± 0.006 | 0.982 | yes | — |
+| M1TRIO61 | H-all early | 0.416 | 0.413 ± 0.008 | 1.008 | yes | — |
+| M1TRIO78 | H-post | 0.414 | 0.426 ± 0.008 | 0.973 | yes | at the edge of the three-station limit (u >= 0.45) |
+| M1TRIO78 | H-all | 0.662 | 0.692 ± 0.009 | 0.958 | yes | at the edge of the three-station limit (u >= 0.45) |
+| M1TRIO78 | H-post early | 0.421 | 0.468 ± 0.006 | 0.901 | yes | at the edge of the three-station limit (u >= 0.45) |
+| M1TRIO78 | H-all early | 0.662 | 0.692 ± 0.010 | 0.958 | yes | at the edge of the three-station limit (u >= 0.45) |
+| M1F4U35 | H-post | 0.568 | 0.560 ± 0.009 | 1.015 | yes | — |
+| M1F4U35 | H-all | 1.452 | 1.395 ± 0.013 | 1.041 | yes | — |
+| M1F4U35 | H-post early | 0.604 | 0.616 ± 0.009 | 0.981 | yes | — |
+| M1F4U35 | H-all early | 1.469 | 1.418 ± 0.015 | 1.036 | yes | — |
+| M1F4U45 | H-post | 0.944 | 0.946 ± 0.010 | 0.998 | yes | — |
+| M1F4U45 | H-all | 2.412 | 2.315 ± 0.015 | 1.042 | yes | — |
+| M1F4U45 | H-post early | 1.003 | 1.052 ± 0.011 | 0.954 | yes | — |
+| M1F4U45 | H-all early | 2.449 | 2.379 ± 0.017 | 1.029 | yes | — |
+| M1F5U35 | H-post | 0.724 | 0.683 ± 0.011 | 1.059 | yes | — |
+| M1F5U35 | H-all | 1.799 | 1.698 ± 0.014 | 1.060 | yes | — |
+| M1F5U35 | H-post early | 0.768 | 0.748 ± 0.011 | 1.027 | yes | — |
+| M1F5U35 | H-all early | 1.834 | 1.738 ± 0.014 | 1.056 | yes | — |
+| M1F5U45 | H-post | 1.229 | 1.184 ± 0.012 | 1.038 | yes | — |
+| M1F5U45 | H-all | 2.983 | 2.817 ± 0.018 | 1.059 | yes | — |
+| M1F5U45 | H-post early | 1.302 | 1.286 ± 0.013 | 1.013 | yes | — |
+| M1F5U45 | H-all early | 3.061 | 2.900 ± 0.019 | 1.055 | yes | — |
+| M1MIX4U40 | H-post | 0.516 | 0.504 ± 0.010 | 1.025 | yes | — |
+| M1MIX4U40 | H-all | 0.640 | 0.614 ± 0.008 | 1.041 | yes | — |
+| M1MIX4U40 | H-post early | 0.523 | 0.505 ± 0.009 | 1.037 | yes | — |
+| M1MIX4U40 | H-all early | 0.644 | 0.626 ± 0.008 | 1.029 | yes | — |
+| M1F4B300U40 | H-post | 0.656 | 0.642 ± 0.011 | 1.022 | yes | — |
+| M1F4B300U40 | H-all | 1.765 | 1.681 ± 0.016 | 1.050 | yes | — |
+| M1F4B300U40 | H-post early | 0.695 | 0.706 ± 0.014 | 0.985 | yes | — |
+| M1F4B300U40 | H-all early | 1.790 | 1.744 ± 0.018 | 1.026 | yes | — |
+| M1M15U35 | H-post | 1.250 | 1.212 ± 0.011 | 1.031 | yes | — |
+| M1M15U35 | H-all | 2.579 | 2.676 ± 0.018 | 0.964 | yes | H-all many-station: optimistic by up to 8 % |
+| M1M15U35 | H-post early | 1.318 | 1.271 ± 0.013 | 1.037 | yes | — |
+| M1M15U35 | H-all early | 2.718 | 2.803 ± 0.017 | 0.969 | yes | H-all many-station: optimistic by up to 8 % |
+| M1M15U45 | H-post | 2.205 | 2.110 ± 0.015 | 1.045 | yes | — |
+| M1M15U45 | H-all | 4.095 | 4.366 ± 0.021 | 0.938 | yes | H-all many-station: optimistic by up to 8 % |
+| M1M15U45 | H-post early | 2.311 | 2.271 ± 0.018 | 1.017 | yes | — |
+| M1M15U45 | H-all early | 4.401 | 4.676 ± 0.021 | 0.941 | yes | H-all many-station: optimistic by up to 8 % |
+| M1M25U35 | H-post | 1.376 | 1.332 ± 0.013 | 1.033 | yes | — |
+| M1M25U35 | H-all | 2.804 | 2.927 ± 0.020 | 0.958 | yes | H-all many-station: optimistic by up to 8 % |
+| M1M25U35 | H-post early | 1.449 | 1.428 ± 0.014 | 1.015 | yes | — |
+| M1M25U35 | H-all early | 2.960 | 3.067 ± 0.020 | 0.965 | yes | H-all many-station: optimistic by up to 8 % |
+| M1M25U45 | H-post | 2.464 | 2.348 ± 0.017 | 1.049 | yes | — |
+| M1M25U45 | H-all | 4.483 | 4.755 ± 0.019 | 0.943 | yes | H-all many-station: optimistic by up to 8 % |
+| M1M25U45 | H-post early | 2.577 | 2.528 ± 0.016 | 1.019 | yes | — |
+| M1M25U45 | H-all early | 4.831 | 5.083 ± 0.023 | 0.951 | yes | H-all many-station: optimistic by up to 8 % |
+| M1M40U35 | H-post | 1.454 | 1.416 ± 0.014 | 1.027 | yes | — |
+| M1M40U35 | H-all | 2.940 | 3.063 ± 0.024 | 0.960 | yes | H-all many-station: optimistic by up to 8 %, measured at 10-30 stations only |
+| M1M40U35 | H-post early | 1.530 | 1.503 ± 0.015 | 1.018 | yes | — |
+| M1M40U35 | H-all early | 3.107 | 3.265 ± 0.022 | 0.952 | yes | H-all many-station: optimistic by up to 8 %, measured at 10-30 stations only |
+| M1M40U45 | H-post | 2.633 | 2.517 ± 0.019 | 1.046 | yes | — |
+| M1M40U45 | H-all | 4.731 | 4.993 ± 0.022 | 0.948 | yes | H-all many-station: optimistic by up to 8 %, measured at 10-30 stations only |
+| M1M40U45 | H-post early | 2.751 | 2.713 ± 0.016 | 1.014 | yes | — |
+| M1M40U45 | H-all early | 5.107 | 5.376 ± 0.022 | 0.950 | yes | H-all many-station: optimistic by up to 8 %, measured at 10-30 stations only |
+| M1MIX15U40 | H-post | 1.318 | 1.213 ± 0.013 | 1.086 | yes | — |
+| M1MIX15U40 | H-all | 1.972 | 1.974 ± 0.015 | 0.999 | yes | H-all many-station: optimistic by up to 8 % |
+| M1MIX15U40 | H-post early | 1.356 | 1.261 ± 0.011 | 1.075 | yes | — |
+| M1MIX15U40 | H-all early | 2.069 | 2.059 ± 0.014 | 1.005 | yes | H-all many-station: optimistic by up to 8 % |
+| M1MIX30U40 | H-post | 1.495 | 1.402 ± 0.012 | 1.067 | yes | — |
+| M1MIX30U40 | H-all | 2.209 | 2.202 ± 0.016 | 1.003 | yes | H-all many-station: optimistic by up to 8 % |
+| M1MIX30U40 | H-post early | 1.536 | 1.444 ± 0.013 | 1.064 | yes | — |
+| M1MIX30U40 | H-all early | 2.322 | 2.316 ± 0.018 | 1.003 | yes | H-all many-station: optimistic by up to 8 % |
+
+</details>

@@ -95,5 +95,11 @@ mmExcludedRead,10,docs/reports/2026-11-29_matched_model/survey_log.csv
 mmUmCases,16,analysis/um1.py
 mmUmCells,64,analysis/um1.py
 mmUmSeeds,121--180,analysis/um1.py
+mmUmHeld,64,results/raw/um1_scored.csv
+mmUmRange,0.901--1.086,results/raw/um1_scored.csv
+mmUmAllMany,0.938--0.969,results/raw/um1_scored.csv
+mmUmClosest,0.901,results/raw/um1_scored.csv
+mmUmClosestSe,1.4,results/raw/um1_scored.csv
+mmUmClosestFresh,0.937,results/raw/um1_fresh.csv
 mmCtwoLR,100,analysis/c2_predict.py
 mmCtwoLoad,87,analysis/c2_predict.py

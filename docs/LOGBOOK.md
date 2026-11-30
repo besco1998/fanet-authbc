@@ -58,6 +58,10 @@ the fixed form (U-M1, ±10 %); state the countdown assumption and add an early-c
     histogram, slot by slot. A Pi 3 counter preempted during its longer wait keeps its value, so a
     few of its frozen frames are in slot 0 under the legacy countdown too: "a legacy leftover is
     never in slot 0" holds only for a station whose wait had ended.
+* **U-M1** (registered `97708268`, tag `prereg-UM1`, before any run): 64 of 64 held, 0.901–1.086.
+  The closest call, the trio at 78 frames/s under H-post early (0.9008), held by less than the
+  simulated mean's relative standard error (1.4 %); fresh seeds 181–240 give 0.937. Recorded as
+  scored; the predictions/README index also gained UJ, UD2 and V1a, missing since 2026-11-28.
 * **Plan's stop rule met** (early variant beyond 10 % in development: 0.857 at three Pi 4s, H-post
   early, u = 0.5): reported to Mohamed before anything is registered.
 

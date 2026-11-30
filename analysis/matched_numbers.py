@@ -327,6 +327,26 @@ def next_numbers(m: Macros) -> None:
     m.add("mmUmCases", len(um1.CELLS), "analysis/um1.py")
     m.add("mmUmCells", len(um1.CELLS) * len(um1.READINGS), "analysis/um1.py")
     m.add("mmUmSeeds", f"{um1.SEEDS.start}--{um1.SEEDS.stop - 1}", "analysis/um1.py")
+    scored = rows(RAW / "um1_scored.csv")
+    ratios = [float(r["model_over_sim"]) for r in scored]
+    m.add("mmUmHeld", sum(r["held"] == "1" for r in scored), "results/raw/um1_scored.csv")
+    m.add("mmUmRange", rng(ratios, 3), "results/raw/um1_scored.csv")
+    all_many = [
+        float(r["model_over_sim"])
+        for r in scored
+        if r["form"] == "many" and r["reading"].startswith("H-all") and r["pi3"] == "0"
+    ]
+    m.add("mmUmAllMany", rng(all_many, 3), "results/raw/um1_scored.csv")
+    closest = min(scored, key=lambda r: 0.10 - abs(float(r["model_over_sim"]) - 1))
+    m.add("mmUmClosest", f"{float(closest['model_over_sim']):.3f}", "results/raw/um1_scored.csv")
+    m.add(
+        "mmUmClosestSe",
+        f"{100 * float(closest['sim_se']) / float(closest['sim']):.1f}",
+        "results/raw/um1_scored.csv",
+    )
+    fresh = {(r["cell"], r["reading"]): r for r in rows(RAW / "um1_fresh.csv")}
+    again = fresh[(closest["cell"], closest["reading"])]
+    m.add("mmUmClosestFresh", f"{float(again['model_over_sim']):.3f}", "results/raw/um1_fresh.csv")
     m.add("mmCtwoLR", f"{c2.LR_MIN:g}", "analysis/c2_predict.py")
     m.add("mmCtwoLoad", f"{max(c2.LOADS):g}", "analysis/c2_predict.py")
 

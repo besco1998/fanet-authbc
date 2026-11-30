@@ -12,6 +12,7 @@ the countdown (legacy, early). The model is `authbc.models.matched_station`, the
     python analysis/um1.py --markdown   -> the registration's predictions table
     python analysis/um1.py --run        -> results/raw/um1_runs.csv (run it under scripts/capped.sh)
     python analysis/um1.py --score      -> results/raw/um1_scored.csv
+    python analysis/um1.py --fresh      -> results/raw/um1_fresh.csv (two cells, seeds 181–240)
 """
 
 from __future__ import annotations
@@ -242,6 +243,35 @@ def score() -> list[dict[str, object]]:
     return out
 
 
+FRESH = (("M1TRIO78", "H-post early"), ("M1F4U35", "H-post"))  # the closest call; the hand check
+FRESH_SEEDS = range(181, 241)
+
+
+def fresh() -> list[dict[str, object]]:
+    """Two cells again on fresh seeds, after the run: the one that held closest to the line, and
+    the one recomputed by hand. A check of the verdicts' sampling, not a re-score."""
+    jobs = [(n, rd, s) for n, rd in FRESH for s in FRESH_SEEDS]
+    with ProcessPoolExecutor(6) as ex:
+        res = list(ex.map(_sim, jobs, chunksize=4))
+    out: list[dict[str, object]] = []
+    for name, reading in FRESH:
+        mine = [lo / f for n, rd, _s, f, lo in res if n == name and rd == reading]
+        cell = next(c for c in CELLS if c.name == name)
+        sim = st.mean(mine)
+        out.append(
+            {
+                "cell": name,
+                "reading": reading,
+                "seeds": f"{FRESH_SEEDS.start}-{FRESH_SEEDS.stop - 1}",
+                "model": model_loss(cell, reading),
+                "sim": sim,
+                "sim_se": st.stdev(mine) / len(mine) ** 0.5,
+                "model_over_sim": model_loss(cell, reading) / sim,
+            }
+        )
+    return out
+
+
 def main() -> None:
     if "--scan" in sys.argv:
         print(scan_prior() or "no development cell at any U-M1 cell")
@@ -249,6 +279,11 @@ def main() -> None:
         print(markdown())
     elif "--run" in sys.argv:
         run()
+    elif "--fresh" in sys.argv:
+        rows = fresh()
+        _write(RAW / "um1_fresh.csv", rows, "um1_fresh")
+        for r in rows:
+            print(r)
     elif "--score" in sys.argv:
         rows = score()
         _write(RAW / "um1_scored.csv", rows, "um1_scored")
