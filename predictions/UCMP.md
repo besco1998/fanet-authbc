@@ -149,3 +149,34 @@ absolute error and the number within ±5 %. The root of (G5) without (G25) and M
 reported beside them, not scored. No tolerance is set for a "win": the table is the result, and
 what the report may say is what it shows on these 40 cells. The independent recompute is re-run
 on the scored file and must show 0 mismatches.
+
+## Outcome — added 2026-11-30, after scoring; nothing above this line was changed
+
+* **Tag.** `prereg-UCMP` was made on commit `7ef6a02f`, which was pushed to
+  `p14-model-improvements` before `--score` ran. Pushing the tag itself was refused by the cloud
+  session's git proxy (HTTP 403); the tag exists locally and the commit is on the remote.
+* **Scored** (`results/raw/ucmp_scored.csv`; error = 100·(model/ns-3 − 1); negative = conservative):
+
+| model | cells within ±5 % | median abs. error | worst | conservative / optimistic |
+|---|---|---|---|---|
+| root of (G5) with (G25) | **40 / 40** | 1.99 % | −3.45 % | 39 / 1 (+0.31 %) |
+| (G9) | 26 / 40 | 3.10 % | −7.85 % | 38 / 2 |
+| HVS, adapted | 12 / 40 | 7.86 % | −19.04 % | 32 / 8 (up to +8.32 %) |
+| root of (G5), Poisson (reported) | 25 / 40 | 4.34 % | −7.76 % | 40 / 0 |
+| MCR† (reported, not reproduced) | 0 / 40 | 45.0 % | −63.0 % | 40 / 0 |
+| SEP† (reported, not reproduced) | 0 / 40 | 63.4 % | +131.9 % | 0 / 40 |
+
+* **By group** (within ±5 %; range):
+  * 18 stored 802.11a cells: root 18/18 (−2.78…−1.94 %); (G9) 18/18 (−4.42…−0.01 %); HVS 11/18
+    (−12.47…+4.75 %). HVS is nearer to ns-3 than our root on 8 of these 18 (C, D, RA, RC, RD, ST,
+    SG, SE), where the root sits about 2 % low.
+  * 6 window/ε cells: root 6/6; (G9) 6/6; HVS 1/6 (optimistic at W = 32 and at ε = 2 %, up to
+    +8.32 %).
+  * 16 U-G25 cells (8 802.11a, 8 802.11b, small and mid N): root 16/16 (−3.45…+0.31 %); (G9)
+    2/16; HVS 0/16 (−19.04…−11.15 %). Every Poisson-source model is low here, ours included
+    (2/16): this is the periodic-source effect (G25) corrects.
+* **Independent recompute** (`python3 -I analysis/independent/ucmp_recompute.py`, no project
+  imports) on the scored file: 40 cells, 3 models, **0 mismatches**.
+* **What may be said:** on these 40 cells, compared with HVS, the root of (G5) with (G25) is within
+  ±5 % of ns-3 on all 40 and HVS on 12; HVS is the nearer on 8 of the 18 stored 802.11a cells. Not
+  a claim about the literature in general; MCR and SEP were not reproduced and are not compared.
