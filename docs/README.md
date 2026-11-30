@@ -56,6 +56,13 @@ moved to `predictions/`. The last section maps every old path to its new place.*
 | [`revision/RESPONSE_TO_REVIEWERS.md`](revision/RESPONSE_TO_REVIEWERS.md) | The point-by-point reply letter (draft) |
 | `review 27-10-2026/` | The review of 2026-10-27 and its change log. **Not in git** (Mohamed's choice, open item I6) |
 
+### Reports (`reports/`, each built by its own `build.sh`)
+
+| Document | What it holds |
+|---|---|
+| [`reports/2026-11-27_model_report/`](reports/2026-11-27_model_report/) | **The model report**: the closed-form capacity model, its sources and its validation in simulation and on hardware; a supervisor version (`report_supervisor.pdf`) and a full one (`report_full.pdf`) from one source |
+| [`reports/2026-11-29_matched_model/`](reports/2026-11-29_matched_model/) | **The hardware-matched loss model** (`matched_model.pdf`): each radio's measured access rule as input, derived from a logged literature survey (`survey_log.csv`, `survey_notes.md`), with its development check against an event simulation. Derivation accepted by Mohamed on 2026-11-30 with two amendments (`DECISIONS.md`); its 45 cells are development evidence, not validation |
+
 ### Sources, templates and history
 
 | Document | What it holds |

@@ -1,4 +1,4 @@
-<!-- Snapshot, 2026-11-21, of the Claude doc 'Mathematical models for authenticated, batched UAV telemetry', tab 'Unified closed-form model' (rev 19). Place at docs/revision/unified_closed_form_model.md. The Claude doc is the source; replace this file when Mohamed sends a newer export. -->
+<!-- Snapshot of the Claude Doc 'Mathematical models for authenticated, batched UAV telemetry', tab 'Unified closed-form model', rev 21, exported 2026-11-30. Source of truth is the Claude Doc; this file is a read-only copy for the repository. -->
 
 # Unified closed-form model
 
@@ -72,7 +72,7 @@ Access rules assumed (rule set A): a frame that finds the medium idle for DIFS i
 a = \nu\,(T_f-\delta)\Bigl(1-\frac{p}{2}\Bigr), \qquad \gamma = \nu\cdot\mathrm{DIFS}, \qquad \eta = \nu\,\sigma_s\,\frac{W-1}{2}
 ```
 
-a is the probability that a frame arrives to a busy medium (collided frames share a busy period, hence the factor 1 − p/2); γ is the probability that it arrives in a DIFS gap; η is the mean number of frames sent by immediate access while a deferred frame counts down its own backoff.
+a is the probability that a frame arrives to a busy medium (collided frames share a busy period, hence the factor 1 − p/2; this busy-medium share has the form of Hassan, Vu and Sakurai, 2011 \[D8\], Eq. (6), p\_b = (N − 1)λT(1 − p\_dc/2), here with the detection time removed from T); γ is the probability that it arrives in a DIFS gap; η is the mean number of frames sent by immediate access while a deferred frame counts down its own backoff.
 
 ```latex
 \bar K = \frac{a\,(1+\gamma+2\eta)}{1-\gamma-a} \tag{G4}
@@ -91,7 +91,7 @@ p(\nu) = \underbrace{\frac{a\,\bar K}{W+\bar K}}_{\text{same-slot tie}}
 \quad\Longrightarrow\quad \mathbb{E}[M] = \frac{1+\eta-a/2}{1-\gamma-a}
 ```
 
-which gives (G4). K is over-dispersed (geometric rather than Poisson), so the probability of at least one tie is K̄/(W + K̄) rather than 1 − exp(−K̄/W). With γ = η = 0 this is K̄ = a/(1 − a), the M/D/1 value of the first tab, now derived rather than assumed.
+which gives (G4). For k co-waiting frames the probability of at least one tie is exactly 1 − (1 − 1/W)^k (Lemma 1; the per-cycle rule of Tinnirello and Bianchi). K is over-dispersed (geometric rather than Poisson), and averaging that expression over a geometric K of mean K̄ gives K̄/(W + K̄) exactly, rather than 1 − exp(−K̄/W). With γ = η = 0 this is K̄ = a/(1 − a), the M/D/1 value of the first tab, now derived rather than assumed.
 
 **Gap term.** A gap frame starts exactly at the end of the DIFS. It collides with a newly deferred frame that drew counter 0 (a/W) or with another gap frame (γ); the same pairs counted from the deferred frame's side give the factor 2.
 

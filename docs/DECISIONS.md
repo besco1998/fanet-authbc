@@ -357,6 +357,25 @@ day, with his answers to four questions and, later, two more.
 | **The tie probability per count** | **Exact form, 1 − ∏(1 − κ)**, as derived from Tinnirello and Bianchi 2009's per-cycle rule. It equals (G5)'s tie term exactly in the many-station limit (an identity for geometric counts) and FS only to first order | The gap from FS's k/(W + k) is reported at the 12 U-FS cells; FS stays as validated |
 | **Credit for the busy-medium share** | **Corrected in the model report now:** a = ν(T_f − δ)(1 − p/2) has the form of Hassan, Vu and Sakurai 2011, Eq. (6), which predates Sepulcre 2022 | The model document's text is changed only with his approval of the proposed note |
 
+## Decided by Mohamed, 2026-11-30 — the matched model accepted, with two amendments
+
+Prompt: "Derivation accepted, with two amendments", (a) and (b) below, then the limit, the model
+document and three housekeeping items; then his answers to four questions. Plan approved the
+same day.
+
+| decision | chosen | what it costs, or leaves open |
+|---|---|---|
+| **The derivation** (`docs/reports/2026-11-29_matched_model/`) | **Accepted, with two amendments** | — |
+| **(a) What the 45 desk-check cells are** | **Development evidence, not validation:** they were used to find the fix. The first form's 1.29× failure under H-all **stays recorded as failed** (it was a development check, not preregistered, so it is recorded as a failure and no tag is backdated). The fixed form is **registered with its predictions (U-M1) and tested on new cells, before C2 and V1b** | U-M1 runs against the event simulation only; the hardware tests are C2 and V1b |
+| **(b) The countdown assumption** | **Stated:** the fix assumes a frozen counter of 1 cannot send at the end of DIFS. Some implementations count down at the DIFS boundary, which brings back ties with fresh zero draws. **The event simulation gains that early-countdown variant**, and **C2 must tell the readings apart**: for each, the gap histogram after a busy period is predicted without fitting and scored against the sniffer data | The model needs an early-countdown leftover kernel (H6′) |
+| **The early-countdown reading** (his answer) | **A second switch:** draw (uniform = H-post, C1's shape = H-all) × countdown (legacy, or a decrement at the DIFS boundary); four combinations predicted and tested. C2 scores two histograms: fresh frames after a busy period (the draw) and frozen frames at resumption (the countdown) | Four readings, not three; H-all with early countdown, where the fix's assumption bites hardest, is covered |
+| **U-M1's tolerance** (his answer) | **±10 % per cell**, model over simulation, fixed before the run and not widened | The development cells were within 8 % under the matched readings |
+| **The optimistic miss** | **Recorded as a limit, no tolerance change:** up to 8 % optimistic at 10–30 stations under H-all (many-station form). **Any design rule that uses the H-all form there must carry it** | — |
+| **The model document** | **`docs/revision/unified_closed_form_model.md` replaced by his rev 21 export** of the Claude Doc tab, which has the Hassan et al. 2011 credit and the exact per-count tie, 1 − (1 − 1/W)^k (Lemma 1). **`proposed_model_document_note.md` is not applied** (removed) | Rev 21 cites Hassan et al. as [D8], a label defined in the Claude Doc, not in this snapshot |
+| **The two IEEE Xplore papers** not held (10.1109/lcnw.2013.6758508, 10.1109/access.2019.2946989) | **He downloads them himself** | — |
+| **Where survey downloads go** | **`docs/literature/`**, a folder that survives a reboot, never the scratchpad | — |
+| **His uncommitted work** (his answer) | **Committed, all four files:** the Makefile's `figures` line, `docs/README.md`'s two links, and the files they point at, `analysis/figures_hw_simulation.py` and `docs/AIRTIME_CONTENTION_PROOFS.md` (2295115a). Then the index entry for the new report | The script's outputs in `results/presentation/` stay out of git |
+
 > **Open items live in [`OPEN_ITEMS.md`](OPEN_ITEMS.md)** — the single tracked list of
 > everything assumed, deferred, unvalidated or accepted-as-a-limitation. Decisions live here.
 > **What each decision COST is in the trade-off register at the end of this file** (formerly

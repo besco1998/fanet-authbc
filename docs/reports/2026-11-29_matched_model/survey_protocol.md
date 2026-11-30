@@ -123,3 +123,9 @@ is added.
 * **The survey table in the document:** source, date, question, what it gives, the equation
   quoted, and which equation of the matched model uses it.
 * **`docs/literature/README.md` and `HELD_LOCALLY.csv`** updated for every source read.
+
+## Where downloads go (Mohamed, 2026-11-30)
+
+Every full text downloaded for this survey goes straight into `docs/literature/` (or its
+`matched_survey/` folder, git-ignored), never the scratchpad: a reboot on 2026-11-29 wiped the
+scratchpad's copies. Each file gets its row in `HELD_LOCALLY.csv` when it is saved.
