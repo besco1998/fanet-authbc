@@ -1,0 +1,11 @@
+cell,seed,audit_delivered,mixed_off_identical,mixed_equal_classes_identical
+C,1,0.949218,1,1
+C,2,0.95158,1,1
+C,3,0.950773,1,1
+D,1,0.94963,1,1
+D,2,0.951468,1,1
+D,3,0.949379,1,1
+Pb1D,1,0.947601,1,1
+Pb1D,2,0.957955,1,1
+Pb1D,3,0.946616,1,1
+identity
