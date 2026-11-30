@@ -110,10 +110,46 @@ def fig_hall() -> None:
     plt.close(fig)
 
 
+def fig_early() -> None:
+    """The two readings with the early countdown (Mohamed's amendment (b), 2026-11-30)."""
+    chk = rf.rows(RAW / "matched_check.csv")
+    series = (("H-post early", rf.ORANGE, "s"), ("H-all early", rf.AQUA, "^"))
+    fig, axes = plt.subplots(
+        1, 2, figsize=(rf.WIDTH, 2.6), sharey=True, gridspec_kw={"width_ratios": [9, 6]}
+    )
+    for ax, form, title in zip(
+        axes, ("few", "many"), ("(a) few-station form", "(b) many-station form"), strict=True
+    ):
+        cells = [r for r in chk if r["form"] == form and r["hypothesis"] == "standard"]
+        _frame(ax, len(cells))
+        for i, (hyp, colour, marker) in enumerate(series):
+            mine = [r for r in chk if r["form"] == form and r["hypothesis"] == hyp]
+            xs = [k + (i - 0.5) * 0.2 for k in range(len(mine))]
+            ax.plot(
+                xs,
+                [float(r["model_over_sim"]) for r in mine],
+                ls="none",
+                marker=marker,
+                ms=5,
+                color=colour,
+                label=hyp.replace(" early", ", early countdown"),
+                zorder=3,
+            )
+        ax.set_xticks(range(len(cells)), [_label(r) for r in cells])
+        ax.set_title(title, loc="left")
+        ax.set_xlabel("stations / occupancy $u$")
+    axes[0].set_ylabel("model / simulation")
+    axes[0].set_ylim(0.8, 1.3)
+    axes[1].legend(loc="upper right")
+    fig.savefig(FIG / "fig_early.pdf")
+    plt.close(fig)
+
+
 def main() -> None:
     FIG.mkdir(parents=True, exist_ok=True)
     fig_check()
     fig_hall()
+    fig_early()
 
 
 if __name__ == "__main__":

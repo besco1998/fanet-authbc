@@ -6119,3 +6119,53 @@ before the traces were read.
   under-counts its loss.
 * **No corrected term is used.** A hidden-station p_c would need its own registration, on
   configurations not seen here (Mohamed's rule of 2026-11-20).
+
+## F142 — the hardware-matched model's first form failed its development check under H-all: a co-waiter left from an earlier busy period never holds a counter of zero (2026-11-29)
+
+**Found by the development check** of the hardware-matched model
+(`docs/reports/2026-11-29_matched_model/`, `analysis/matched_check.py`), against the event
+simulation `authbc.sim.dcf_matched`, which shares no code with the model.
+* **The first form** gave every co-waiter the fresh-draw kernel. Under the standard rule and H-post
+  it agreed with the simulation; under H-all (C1's shape, 46 % of counters at zero) it predicted
+  **1.18–1.29 times** the simulated loss at 10–30 stations, as recorded on 2026-11-29
+  (`results/raw/matched_check_2026-11-29.csv`, the simulation before the fix of F143). Against the
+  corrected simulation the same model values give 1.18–1.29 again at many stations
+  (`results/raw/matched_check.csv` with `matched_check_unsplit.csv`).
+* **Cause, found before anything was changed:** the simulation, split by where the colliding
+  counters were drawn, lost 4.7 % of frames to ties with counters of the same busy period and 0.5 %
+  to counters carried over (H-all, 30 Pi 4s, u = 0.5), where the standard rule lost about the same to
+  each. A counter carried over a busy period is never zero (a counter at zero sends), so a fresh
+  draw of zero cannot tie with it: κ against a leftover is (1 − q₀)/(W − 1) = 0.041, not Σp² = 0.237.
+  Tinnirello and Bianchi's per-cycle model uses the counter a station carries into the cycle (IEEE/ACM
+  ToN 18(2), 2010, Eq. (2), p. 544; Case 2, p. 545).
+* **The fix** (eqs. H4, H6, H11 of the document) splits co-waiters by kind, with no free parameter;
+  with a uniform draw it changes nothing, so (G5) stays exact.
+* **Status (Mohamed, 2026-11-30):** the failure **stays recorded**. It was a development check, not
+  preregistered, so no tag is backdated. The development cells are evidence for finding the fix,
+  not validation; the fixed form's test on new cells is **U-M1** (`predictions/UM1.md`).
+* **Recorded as a limit, no tolerance change:** with the fix, the many-station form under H-all is
+  still **optimistic by up to 8 %** at 10–30 stations (either countdown). Any design rule that uses
+  the H-all form there carries it.
+
+## F143 — a bug in the matched event simulation hid the finite-station form's optimism at three stations (2026-11-30)
+
+**Found while adding the early-countdown variant** (Mohamed's amendment (b), 2026-11-30): the new
+per-frame slot counts showed frames carried over a busy period starting in slot 0 under the legacy
+countdown, which cannot happen (2.1 % of carried-over frames under H-post, 9.8 % under H-all; three
+Pi 4s, u = 0.5).
+* **Root cause** (a traced run; failure report in the LOGBOOK, 2026-11-30): the freeze step expired
+  a post-backoff counter only after a whole idle slot, so a counter of 0 met by another station's
+  start at the end of DIFS survived as a stale 0; the station's next frame queued behind it instead
+  of drawing a deferral counter. A second path did the same to a frame arriving inside the
+  detection window.
+* **Fix and guard:** a post-backoff counter with no frame expires whenever it would have started
+  before the medium was sensed busy (the sender rule's threshold);
+  `tests/test_dcf_matched.py::test_a_legacy_leftover_never_starts_in_slot_zero` fails on the old code
+  in all four of its cases.
+* **Effect:** many-station cells moved by under 1 standard error; few-station cells by up to 5.4,
+  towards more loss. At **three stations and u ≥ 0.45** the few-station form is now **optimistic by
+  up to 14 % under every reading, the standard rule included** (FS itself): U-FS found the same
+  against ns-3 at N = 3, u = 0.5 (−9.3 %, −11.9 %). The bug had made the simulation agree with FS
+  there: two errors that cancelled.
+* **Recorded as a limit, no tolerance change (Mohamed, 2026-11-30).** The development range over 75
+  cells is 0.857–1.072; the committed 0.92–1.18 over 45 cells was against the faulty simulation.

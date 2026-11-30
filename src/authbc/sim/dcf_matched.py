@@ -13,7 +13,11 @@ The rule, otherwise the standard's for broadcast (no ACK, no retransmission, the
 * A frame that arrives when its station has no counter running and the medium has been idle for
   d_j is sent at once. One that arrives earlier in that wait is sent when it ends (a gap frame).
 * Counters fall by one per whole idle slot after the station's own wait and freeze while the
-  medium is busy; a part slot is lost.
+  medium is busy; a part slot is lost (the legacy countdown). With `early_countdown` a counter is
+  also decremented at the end of the station's wait, the DIFS boundary: a counter c held when the
+  medium turns idle starts at d_j + σ·max(c − 1, 0), so a frozen counter of 1 sends at the end of
+  DIFS (Mohamed's amendment (b), 2026-11-30; DECISIONS). Counters are then *raw*: the observed
+  slot of a fresh one is max(c − 1, 0).
 * Every station whose start falls within the detection window δ of the first start also sends,
   having not heard it. Frames that overlap are lost at every receiver (equal power, no capture).
 
@@ -21,8 +25,11 @@ Sources are periodic: each frame at an instant drawn anew in its period (the des
 
 Each lost frame that held a counter and collided with another counter is also classed by where
 the counters were drawn (the desk check's diagnosis, 2026-11-29): with one drawn in the same busy
-period (`tie_same`), or only with ones drawn in other busy periods (`tie_other`). Counting makes
-no random draw, so the losses do not depend on it.
+period (`tie_same`), or only with ones drawn in other busy periods (`tie_other`). And every sent
+frame that held a counter is counted by its observed slot after the busy period, (start − end −
+d_j)/σ, by kind (C2's histograms): `defer` or `post` by how its counter was drawn, `fresh` if the
+counter was drawn in the busy period that just ended, `frozen` if it was carried over. Counting
+makes no random draw, so the losses do not depend on it.
 """
 
 from __future__ import annotations
@@ -38,6 +45,7 @@ class StationRule:
     d_s: float                            # fixed wait after the medium turns idle
     p_defer: tuple[float, ...]            # counter drawn by a frame that finds the medium busy
     p_post: tuple[float, ...]             # counter drawn after the station's own frame
+    early_countdown: bool = False         # also decremented at the end of the wait (DIFS boundary)
 
 
 @dataclass(frozen=True)
@@ -48,6 +56,7 @@ class Result:
     lost_by_node: tuple[int, ...]
     tie_same: int = 0                     # lost with a counter drawn in the same busy period
     tie_other: int = 0                    # lost only with counters drawn in other busy periods
+    slots: tuple[tuple[int, str, int, int], ...] = ()   # (station, kind, observed slot, frames)
 
     @property
     def loss(self) -> float:
@@ -79,16 +88,22 @@ def run(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *, 
     drawn_in: list[int | None] = [None] * n   # the busy period a counter was drawn in
     busy = 0                              # busy periods so far
     tie_same = tie_other = 0
+    early = [r.early_countdown for r in rules]
+    deferred = [False] * n                # whether the held counter was a deferral draw
+    slot_count: dict[tuple[int, str, int], int] = {}
     idle_since = 0.0                      # when the medium last turned idle
     frames_by = [0] * n
     lost_by = [0] * n
     i = 0
     inf = float("inf")
 
+    def start_of(k: int, c: int) -> float:
+        """When station k's counter c starts, the medium having turned idle at idle_since."""
+        return idle_since + rules[k].d_s + slot_s * (max(c - 1, 0) if early[k] else c)
+
     while i < len(arrivals) or any(queued):
         # the next start by a counter that has a frame behind it
-        starts = [(idle_since + rules[j].d_s + slot_s * c, j)
-                  for j, c in enumerate(counter) if c is not None and queued[j]]
+        starts = [(start_of(j, c), j) for j, c in enumerate(counter) if c is not None and queued[j]]
         t_counter, j_counter = min(starts, default=(inf, -1))
         # post-backoff counters with no frame expire silently when they reach zero
         t_arr = arrivals[i][0] if i < len(arrivals) else inf
@@ -100,14 +115,14 @@ def run(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *, 
             c = counter[j]
             if c is not None:
                 # does the post-backoff run out before this arrival? then it is gone
-                if not queued[j] and idle_since + rules[j].d_s + slot_s * c <= t:
+                if not queued[j] and start_of(j, c) <= t:
                     counter[j] = drawn_in[j] = None
                 else:
                     queued[j] += 1
                     continue
             queued[j] += 1
             if t < idle_since:            # the medium is busy: draw a deferral counter
-                counter[j], drawn_in[j] = draw_defer[j](), busy
+                counter[j], drawn_in[j], deferred[j] = draw_defer[j](), busy, True
                 continue
             if t < idle_since + rules[j].d_s:
                 # inside its wait: it goes when the wait ends, like a counter at zero, so that a
@@ -124,29 +139,45 @@ def run(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *, 
         for k, c in enumerate(counter):
             if k in senders or c is None or not queued[k]:
                 continue
-            s = idle_since + rules[k].d_s + slot_s * c
+            s = start_of(k, c)
             if s < first + delta_s:
                 senders[k] = s
         while i < len(arrivals) and arrivals[i][0] < first + delta_s:
             t, k = arrivals[i]
             i += 1
             queued[k] += 1
-            if k in senders or counter[k] is not None:
+            if k in senders:
                 continue
+            c = counter[k]
+            if c is not None:
+                if queued[k] == 1 and start_of(k, c) <= t:
+                    counter[k] = drawn_in[k] = None   # its post-backoff had run out: no counter
+                else:
+                    continue
             s = max(t, idle_since + rules[k].d_s)
             if s < first + delta_s:
                 senders[k], drawn_in[k] = s, None
             else:                         # it will find the medium busy: a deferral counter
-                counter[k], drawn_in[k] = draw_defer[k](), busy
+                counter[k], drawn_in[k], deferred[k] = draw_defer[k](), busy, True
         # counters of the others: whole idle slots elapsed after each one's own wait
         for k, c in enumerate(counter):
             if k in senders or c is None:
                 continue
+            if not queued[k] and start_of(k, c) < first + delta_s:
+                # a post-backoff that ran out before the medium was sensed busy (the sender rule's
+                # threshold), a counter of 0 at the end of the wait included: no counter is left
+                # for a later frame to wait behind (fixed 2026-11-30, LOGBOOK)
+                counter[k] = drawn_in[k] = None
+                continue
+            if early[k]:
+                # one decrement at the end of the wait, if it was reached, then one per whole slot
+                into = (first - idle_since - rules[k].d_s) / slot_s
+                if into >= -1e-9:
+                    counter[k] = c - 1 - int(into + 1e-9)
+                continue
             elapsed = int((first - idle_since - rules[k].d_s) / slot_s + 1e-9)
             if elapsed > 0:
-                counter[k] = max(0, c - elapsed)
-                if counter[k] == 0 and not queued[k]:
-                    counter[k] = drawn_in[k] = None   # a post-backoff that ran out
+                counter[k] = c - elapsed
         lost = len(senders) > 1
         held = [k for k in senders if drawn_in[k] is not None]
         for k, s in senders.items():
@@ -155,15 +186,21 @@ def run(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *, 
                     tie_same += 1
                 else:
                     tie_other += 1
+        for k in held:
+            if senders[k] >= warmup_s:
+                kind = ("defer" if deferred[k] else "post") + (
+                    "_fresh" if drawn_in[k] == busy - 1 else "_frozen")
+                key = (k, kind, round((senders[k] - idle_since - rules[k].d_s) / slot_s))
+                slot_count[key] = slot_count.get(key, 0) + 1
         for k, s in senders.items():
             queued[k] -= 1
             if s >= warmup_s:
                 frames_by[k] += 1
                 lost_by[k] += lost
-            counter[k], drawn_in[k] = draw_post[k](), busy   # post-transmission backoff
+            counter[k], drawn_in[k], deferred[k] = draw_post[k](), busy, False   # post-backoff
         idle_since = max(senders.values()) + airtime_s
     return Result(sum(frames_by), sum(lost_by), tuple(frames_by), tuple(lost_by), tie_same,
-                  tie_other)
+                  tie_other, tuple(sorted((k, kd, sl, c) for (k, kd, sl), c in slot_count.items())))
 
 
 def mean_loss(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *,

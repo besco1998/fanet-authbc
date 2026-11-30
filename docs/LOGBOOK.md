@@ -12,6 +12,57 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-11-30 — Mohamed's amendments; a bug in the matched event simulation (failure report)
+
+**Asked:** the amendments of 2026-11-30 (DECISIONS): the 45 cells are development evidence; register
+the fixed form (U-M1, ±10 %); state the countdown assumption and add an early-countdown variant.
+
+**Failure report — `authbc.sim.dcf_matched`, a stale post-backoff counter.**
+* **WHAT:** adding the early-countdown variant, the new slot histograms showed *legacy* frames
+  carried over a busy period starting in slot 0: 2.1 % of them under H-post, 9.8 % under H-all
+  (three Pi 4s, u = 0.5, 60 seeds). Under the legacy countdown a carried-over counter is at least 1,
+  so this cannot happen.
+* **CONTEXT:** commit 41718ddb, the simulation of the 2026-11-29 desk check.
+* **REPRO:** a traced copy of the loop, seed 1: station 1 sends, draws a post-backoff counter of 0,
+  has no frame; another station starts exactly at the end of DIFS (slot 0, common under H-all).
+* **ROOT CAUSE:** the freeze step expired a post-backoff counter only when a whole slot had passed
+  (`if elapsed > 0`), so a counter of 0 met at the end of DIFS survived as a stale 0. The station's
+  next frame, arriving during the busy period, queued behind it instead of drawing a deferral
+  counter, and went out in slot 0 of the next idle period. A second path: a frame arriving inside
+  the detection window δ behind a post-backoff that had already run out waited for it, where the
+  simulation's own rule makes a station with no counter send (it cannot sense the start).
+* **FIX:** a post-backoff counter with no frame expires whenever it would have started before the
+  medium was sensed busy (start < first + δ, the sender rule's threshold); a frame arriving in the δ
+  window behind an expired post-backoff is treated as having no counter.
+* **REGRESSION GUARD:** `tests/test_dcf_matched.py::test_a_legacy_leftover_never_starts_in_slot_zero`
+  (two post shapes × two deferral draws); it fails on the old code in all four (13, 71, 6, 7 frames).
+* **EFFECT:** many-station cells move by under 1 SE; few-station cells by 0.6–5.4 SE, more loss. The
+  committed development range 0.92–1.18 (45 cells) becomes 0.857–1.072 (75 cells, five readings).
+  At three stations and u ≈ 0.5 the few-station form is now optimistic by 10–14 % under every
+  reading, the standard rule included (FS itself): U-FS found the same against ns-3 at N = 3,
+  u = 0.5 (−9.3 %, −11.9 %). The bug had hidden it. The first form's recorded 1.18–1.29× stays as
+  measured; against the corrected simulation it is 0.94–1.29×.
+* **A second artefact withdrawn:** at δ = 15 µs the old simulation had every rule over-predicting
+  (up to 27 %), read on 2026-11-29 as a fault of (G5)'s window term. The bug's second path
+  suppressed collisions of frames arriving inside the window, more of them the wider it is; with
+  the corrected simulation every reading is within 0.94–1.07 there.
+* **Two method choices changed on the way, both before any registered run:**
+  * *The early countdown's raw counter.* The plan had "q₀′ at zero, flat above" to keep C1's
+    observed shape; for the Pi 3 that needs q₀′ = (25 q₀ − 1)/24 < 0 (its measured zero share,
+    3.4 %, is below its 4 % per slot). The raw counter is instead C1's shape raised one slot,
+    whose observed shape is C1's exactly, for both radios.
+  * *C2's fit check.* As first written, a histogram that separated no pair of readings beyond the
+    simulation's noise got a threshold of 0 (the Pi 3's), so every observation would have read
+    "none fits"; and total variation over 25 sparse slot bins is mostly sampling noise. The fit
+    check now uses coarse bins and the Pi 4 histograms only; the likelihood still uses every
+    histogram, slot by slot. A Pi 3 counter preempted during its longer wait keeps its value, so a
+    few of its frozen frames are in slot 0 under the legacy countdown too: "a legacy leftover is
+    never in slot 0" holds only for a station whose wait had ended.
+* **Plan's stop rule met** (early variant beyond 10 % in development: 0.857 at three Pi 4s, H-post
+  early, u = 0.5): reported to Mohamed before anything is registered.
+
+---
+
 # 2026-11-29 — the hardware-matched model: the window check, the survey, the derivation, and a desk check whose first form failed
 
 **Asked** (Mohamed): check whether the Pi's window can be set; if it is a blocked road, a separate
@@ -60,7 +111,8 @@ tie per count (Mohamed chose the exact form; at N = 3 the gap is exactly 1/W).
   loss); under H-post and H-all within 8 %. Under H-all the many-station form is optimistic by up to
   8 % at u = 0.5. A mean-only form (geometric draw, Calì 2000) gives 0.54–0.83 under H-all: the
   shape matters. At δ = 15 µs every rule over-predicts, the standard one too: the window term of
-  (G5), not the kernel.
+  (G5), not the kernel. *(Withdrawn 2026-11-30: an artefact of the simulation bug, F143; with the corrected
+  simulation every reading is within 0.94–1.07 at 15 µs.)*
 * An independent recomputation by hand matched the module to 6e-13; fresh seeds 61–120 gave
   1.952 ± 0.013 % against 1.929 ± 0.015 %.
 

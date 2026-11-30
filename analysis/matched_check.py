@@ -8,6 +8,11 @@ inputs are C1's calibration shapes (`results/raw/c1_c1_2026-11-27.csv`).
   the mass at zero applies only after its own frame.
 * **H-all:** it draws from the measured shape, the mass at zero included.
 * **standard:** rule set A, the reference (uniform over 32, DIFS for every radio).
+* **H-post early, H-all early:** the same draws with the early countdown, a counter also
+  decremented at the DIFS boundary (Mohamed's amendment (b), 2026-11-30).
+
+**Development evidence, not validation** (Mohamed, 2026-11-30): these cells were used to find the
+fix. The fixed form's registered test on new cells is U-M1 (`analysis/um1.py`).
 
 Writes, all with one config hash:
 * `matched_check.csv`: every cell, model against simulation, with the mean-only form and the
@@ -46,7 +51,7 @@ TF = uc.airtime_s(phy.DSSS_1M, 173)  # the 145 B UDP frame, as in V1a and W1r
 SEEDS = range(1, 61)  # 30 left the low-loss cells ±15 % (0.140 vs 0.171 % by seed half)
 FRESH_SEEDS = range(61, 121)
 SIM_S = 120.0
-HYPS = ("standard", "H-post", "H-all")
+HYPS = ("standard", "H-post", "H-all", "H-post early", "H-all early")
 
 
 @functools.cache
@@ -71,18 +76,39 @@ def c1_shapes() -> dict[str, tuple[float, int, float]]:
     return out
 
 
+def observed(raw: tuple[float, ...], early: bool) -> tuple[float, ...]:
+    """The slot a raw counter starts in: itself (legacy), or max(c − 1, 0) under the early
+    countdown, which merges raw 0 and 1 into slot 0."""
+    return (raw[0] + raw[1], *raw[2:]) if early and len(raw) > 1 else raw
+
+
+def raised(shape: tuple[float, ...]) -> tuple[float, ...]:
+    """Under the early countdown, the raw counter whose observed slots are `shape`: shifted up by
+    one (C1's shapes are observed slots after the radio's own frame)."""
+    return (0.0, *shape)
+
+
 def radios(hyp: str) -> dict[str, tuple[ms.Radio, dm.StationRule]]:
-    """The closed form's radio and the simulation's rule, per type, under a hypothesis."""
+    """The closed form's radio and the simulation's rule, per type, under a reading: the draw
+    (H-post: uniform over the measured window; H-all: C1's shape) and the countdown ("early":
+    decremented at the DIFS boundary, Mohamed's amendment (b), 2026-11-30). The window keeps C1's
+    observed range: uniform over 0 … W − 1 (legacy) or 0 … W (early). The simulation draws raw
+    counters; the model takes the observed slots."""
     out = {}
+    early = hyp.endswith("early")
     for name, (q0, w1, d) in c1_shapes().items():
-        post = ms.zero_mass(q0, w1)
+        shape = ms.zero_mass(q0, w1)
         if hyp == "standard":
             defer, post, d = ms.uniform(32), ms.uniform(32), 50e-6
-        elif hyp == "H-post":
-            defer = ms.uniform(w1 + 1)
+        elif hyp.startswith("H-post"):
+            defer = ms.uniform(w1 + 2) if early else ms.uniform(w1 + 1)
+            post = raised(shape) if early else shape
         else:
-            defer = post
-        out[name] = (ms.Radio(name, d, defer), dm.StationRule(d, defer, post))
+            defer = post = raised(shape) if early else shape
+        out[name] = (
+            ms.Radio(name, d, observed(defer, early), early_countdown=early),
+            dm.StationRule(d, defer, post, early_countdown=early),
+        )
     return out
 
 
@@ -110,7 +136,7 @@ def mean_only_radio(r: ms.Radio, k_max: int = 600) -> ms.Radio:
     ratio = r.mean_slots / (1 + r.mean_slots)
     raw = [(1 - ratio) * ratio**k for k in range(k_max)]
     tot = sum(raw)
-    return ms.Radio(r.name, r.d_s, tuple(q / tot for q in raw))
+    return ms.Radio(r.name, r.d_s, tuple(q / tot for q in raw), early_countdown=r.early_countdown)
 
 
 def _model(kind: str, stations: list[ms.Radio], f: float, delta: float) -> float:

@@ -22,6 +22,12 @@ it until Mohamed accepts the derivation.**
   p. 545). The same-period share is a/K from (G4)'s own count K = a(2E[M] − 1). For a draw flat
   over 1 … W − 1 (uniform, or C1's shapes) κ_L is exact on average whatever the residual's shape;
   for a uniform draw κ_L = κ = 1/W, so (G5) stays the exact special case.
+* **The countdown assumption** (Mohamed's amendment (b), 2026-11-30): H6 assumes a frozen counter
+  of 1 cannot send at the end of DIFS (the legacy countdown). With `early_countdown`, a counter is
+  also decremented at the DIFS boundary and a leftover starts one slot earlier (the document's
+  H7), which brings back ties between leftovers and fresh zero draws. A uniform draw still gives
+  κ_L = 1/W. Not modelled: leftovers that start at the end of DIFS also meet gap frames
+  (second order in the gap term; the event simulation includes it).
 * **The busy share** a = ν(T_f − δ)(1 − p/2): Hassan, Vu and Sakurai (IEEE TVT 60(8), 2011,
   Eq. 6), as in (G5).
 * **Immediate access** of a frame that finds the medium idle, and a backoff for one that finds it
@@ -45,12 +51,14 @@ from authbc.models import unified_capacity as uc
 
 @dataclass(frozen=True)
 class Radio:
-    """One radio type: its fixed wait after the medium turns idle, and the distribution of the
-    backoff counter (in slots) that a frame finding the medium busy draws."""
+    """One radio type: its fixed wait after the medium turns idle, the distribution of the slot a
+    frame that finds the medium busy starts in after that wait (observed slots: under the early
+    countdown, a raw counter c starts in slot max(c − 1, 0)), and its countdown rule."""
 
     name: str
     d_s: float
     p_defer: tuple[float, ...]
+    early_countdown: bool = False         # decremented at the end of the wait (DIFS boundary)
 
     def __post_init__(self) -> None:
         if self.d_s <= 0 or not self.p_defer or min(self.p_defer) < 0:
@@ -93,12 +101,16 @@ def kappa(ri: Radio, k: int, rj: Radio, slot_s: float, delta_s: float) -> float:
 
 
 def _leftover(r: Radio) -> Radio | None:
-    """The counter a co-waiter left from an earlier busy period holds: its draw conditioned on
-    being nonzero. None if the draw is always zero (such a radio never leaves a counter)."""
+    """The slot a co-waiter left from an earlier busy period starts in: its draw conditioned on
+    being nonzero (H6), since a counter at zero sends. Under the early countdown it is decremented
+    once more at the end of the wait, so it starts one slot earlier (the document's H7): a
+    leftover of 1 starts at the end of DIFS. None if the draw is always zero (such a radio never
+    leaves a counter)."""
     rest = 1 - r.p_defer[0]
     if rest <= 1e-12:
         return None
-    return Radio(r.name, r.d_s, (0.0, *[q / rest for q in r.p_defer[1:]]))
+    left = [q / rest for q in r.p_defer[1:]]
+    return Radio(r.name, r.d_s, tuple(left) if r.early_countdown else (0.0, *left))
 
 
 def kappa_left(ri: Radio, rj: Radio, slot_s: float, delta_s: float) -> float:

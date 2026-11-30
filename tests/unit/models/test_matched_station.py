@@ -160,6 +160,36 @@ class TestTwoKindsOfCoWaiter:
         assert left < t["tie"] < fresh
 
 
+class TestTheEarlyCountdown:
+    """Mohamed's amendment (b), 2026-11-30: a counter also decremented at the DIFS boundary starts
+    one slot earlier when it is a leftover (the document's H7), so a leftover of 1 ties with fresh
+    zero draws."""
+
+    def test_a_uniform_window_still_gives_one_over_w(self) -> None:
+        r = ms.Radio("u", B.difs_s, ms.uniform(B.w), early_countdown=True)
+        assert ms.kappa_left(r, r, B.slot_s, B.delta_s) == pytest.approx(1 / B.w, rel=1e-12)
+
+    def test_the_standard_rule_with_it_is_still_g5(self) -> None:
+        r = ms.Radio("u", B.difs_s, ms.uniform(B.w), early_countdown=True)
+        mine = ms.terms_many(250.0, TF_B, {r: 1.0}, r, B.slot_s, B.delta_s, p=0.03)
+        g5 = uc._terms(250.0, TF_B, B, 0.03)
+        assert mine is not None and g5 is not None
+        assert mine["tie"] == pytest.approx(g5["tie"], rel=1e-12)
+
+    def test_the_zero_mass_leftover_kernel_is_its_shifted_sum(self) -> None:
+        q0, w1 = 0.47, 13
+        r = ms.Radio("pi4", 50e-6, ms.zero_mass(q0, w1), early_countdown=True)
+        expected = q0 / w1 + (w1 - 1) * (1 - q0) / w1**2   # Σ o(k) o(k + 1)/(1 − o(0))
+        assert ms.kappa_left(r, r, 20e-6, 4e-6) == pytest.approx(expected, rel=1e-12)
+
+    def test_it_brings_back_ties_for_a_zero_mass_draw(self) -> None:
+        legacy = ms.Radio("pi4", 50e-6, ms.zero_mass(0.47, 13))
+        early = ms.Radio("pi4", 50e-6, ms.zero_mass(0.47, 13), early_countdown=True)
+        t0 = ms.terms_many(250.0, TF_B, {legacy: 1.0}, legacy, 20e-6, 4e-6, p=0.05)
+        t1 = ms.terms_many(250.0, TF_B, {early: 1.0}, early, 20e-6, 4e-6, p=0.05)
+        assert t0 is not None and t1 is not None and t1["tie"] > t0["tie"]
+
+
 class TestTheInputs:
     def test_distributions_sum_to_one(self) -> None:
         assert sum(ms.zero_mass(0.47, 13)) == pytest.approx(1.0)

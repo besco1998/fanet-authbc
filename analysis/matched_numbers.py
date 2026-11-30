@@ -25,7 +25,13 @@ from authbc.models import matched_station as ms  # noqa: E402
 
 RAW = REPO / "results" / "raw"
 DOC = REPO / "docs" / "reports" / "2026-11-29_matched_model"
-RULE_NAME = {"standard": "standard", "H-post": "H-post", "H-all": "H-all"}
+RULE_NAME = {
+    "standard": "standard",
+    "H-post": "H-post",
+    "H-all": "H-all",
+    "H-post early": "H-post, early",
+    "H-all early": "H-all, early",
+}
 
 
 def rows(path: Path) -> list[dict[str, str]]:
@@ -74,15 +80,32 @@ class Macros:
         self.items.append((name, str(value), source))
 
 
+READINGS = (
+    ("standard", "Std"),
+    ("H-post", "Post"),
+    ("H-all", "All"),
+    ("H-post early", "PostE"),
+    ("H-all early", "AllE"),
+)
+
+
+def _key(r: dict[str, str]) -> tuple[str, str, str, str]:
+    return (r["form"], r["case"], r["hypothesis"], r["fps"])
+
+
+def _three_near_half(r: dict[str, str]) -> bool:
+    """The region of the three-station limit (Mohamed, 2026-11-30): N = 3, u ≥ 0.45."""
+    return r["n"] == "3" and float(r["occupancy"]) >= 0.45
+
+
 def check_numbers(m: Macros) -> None:
     src = "results/raw/matched_check.csv"
     chk = rows(RAW / "matched_check.csv")
-    old = {
-        (r["form"], r["case"], r["hypothesis"], r["fps"]): float(r["model"])
-        for r in rows(RAW / "matched_check_unsplit.csv")
-    }
+    first_model = {_key(r): float(r["model"]) for r in rows(RAW / "matched_check_unsplit.csv")}
+    recorded = rows(RAW / "matched_check_2026-11-29.csv")  # before the simulation fix
     m.add("mmCells", len(chk), src)
-    m.add("mmCases", len(chk) // 3, src)
+    m.add("mmCases", len(chk) // len(READINGS), src)
+    m.add("mmReadings", len(READINGS) - 1, src)
     m.add("mmSeeds", len(mc.SEEDS), "analysis/matched_check.py")
     m.add("mmSimS", f"{mc.SIM_S:g}", "analysis/matched_check.py")
     m.add("mmDelta", f"{mc.DELTA * 1e6:g}", "analysis/matched_check.py")
@@ -93,31 +116,71 @@ def check_numbers(m: Macros) -> None:
     def sel(form: str, hyp: str, col: str = "model_over_sim") -> list[float]:
         return [float(r[col]) for r in chk if r["form"] == form and r["hypothesis"] == hyp]
 
-    for hyp, tag in (("standard", "Std"), ("H-post", "Post"), ("H-all", "All")):
+    for hyp, tag in READINGS:
         for form, ftag in (("few", "Few"), ("many", "Many")):
             m.add(f"mmRng{tag}{ftag}", rng(sel(form, hyp)), src)
-        m.add(
-            f"mmRngMean{tag}",
-            rng(sel("few", hyp, "mean_only_over_sim") + sel("many", hyp, "mean_only_over_sim")),
-            src,
-        )
-    every = [float(r["model_over_sim"]) for r in chk]
-    m.add("mmRngEvery", rng(every), src)
-    worst = max(chk, key=lambda r: abs(float(r["model_over_sim"]) - 1))
-    m.add("mmWorstRatio", f"{float(worst['model_over_sim']):.2f}", src)
-    m.add("mmWorstRule", worst["hypothesis"], src)
-    m.add("mmWorstN", worst["n"], src)
-    m.add("mmWorstU", f"{float(worst['occupancy']):.1f}", src)
-    m.add("mmWorstLoss", pct(float(worst["sim"]), 2), src)
-    matched = [float(r["model_over_sim"]) for r in chk if r["hypothesis"] != "standard"]
-    m.add("mmMaxDevMatched", f"{100 * max(abs(x - 1) for x in matched):.0f}", src)
+        both = sel("few", hyp, "mean_only_over_sim") + sel("many", hyp, "mean_only_over_sim")
+        m.add(f"mmRngMean{tag}", rng(both), src)
+    m.add("mmRngEvery", rng([float(r["model_over_sim"]) for r in chk]), src)
+    outside = [
+        float(r["model_over_sim"])
+        for r in chk
+        if r["hypothesis"] != "standard"
+        and not _three_near_half(r)
+        and not (r["form"] == "many" and r["hypothesis"].startswith("H-all"))
+    ]
+    m.add("mmMaxDevOutside", f"{100 * max(abs(x - 1) for x in outside):.0f}", src)
+    three = [float(r["model_over_sim"]) for r in chk if _three_near_half(r)]
+    m.add("mmRngThree", rng(three), src)
+    m.add("mmThreeShort", f"{100 * (1 - min(three)):.0f}", src)
+    m.add(
+        "mmRngThreeStd",
+        rng(
+            [
+                float(r["model_over_sim"])
+                for r in chk
+                if _three_near_half(r) and r["hypothesis"] == "standard"
+            ]
+        ),
+        src,
+    )
+
     for form, ftag in (("few", "Few"), ("many", "Many")):
-        first = [
-            old[(r["form"], r["case"], r["hypothesis"], r["fps"])] / float(r["sim"])
+        now = [
+            first_model[_key(r)] / float(r["sim"])
             for r in chk
             if r["form"] == form and r["hypothesis"] == "H-all"
         ]
-        m.add(f"mmRngOldAll{ftag}", rng(first), src + "; results/raw/matched_check_unsplit.csv")
+        m.add(f"mmRngOldAll{ftag}", rng(now), src + "; results/raw/matched_check_unsplit.csv")
+        then = [
+            first_model[_key(r)] / float(r["sim"])
+            for r in recorded
+            if r["form"] == form and r["hypothesis"] == "H-all"
+        ]
+        m.add(
+            f"mmRngOldRec{ftag}",
+            rng(then),
+            "results/raw/matched_check_2026-11-29.csv; results/raw/matched_check_unsplit.csv",
+        )
+    m.add(
+        "mmRngRecEvery",
+        rng([float(r["model_over_sim"]) for r in recorded]),
+        "results/raw/matched_check_2026-11-29.csv",
+    )
+    m.add("mmRecCells", len(recorded), "results/raw/matched_check_2026-11-29.csv")
+    moved = {_key(r): r for r in chk}
+    shifts = [
+        (float(moved[_key(r)]["sim"]) - float(r["sim"])) / float(moved[_key(r)]["sim_se"])
+        for r in recorded
+    ]
+    for form, ftag in (("few", "Few"), ("many", "Many")):
+        mine = [x for x, r in zip(shifts, recorded, strict=True) if r["form"] == form]
+        m.add(
+            f"mmShift{ftag}",
+            f"${min(mine):+.1f}$ to ${max(mine):+.1f}$",
+            "results/raw/matched_check_2026-11-29.csv; results/raw/matched_check.csv",
+        )
+
     many_all_half = [
         float(r["model_over_sim"])
         for r in chk
@@ -168,8 +231,14 @@ def check_numbers(m: Macros) -> None:
         "mmTrioOcc", rng([float(r["occupancy"]) for r in trio if r["hypothesis"] == "H-all"]), src
     )
 
+    wide_rec = rows(RAW / "matched_delta15_2026-11-29.csv")  # before the simulation fix
+    m.add(
+        "mmWideRecMax",
+        f"{100 * (max(float(r['model_over_sim']) for r in wide_rec) - 1):.0f}",
+        "results/raw/matched_delta15_2026-11-29.csv",
+    )
     wide = rows(RAW / "matched_delta15.csv")
-    for hyp, tag in (("standard", "Std"), ("H-post", "Post"), ("H-all", "All")):
+    for hyp, tag in READINGS:
         m.add(
             f"mmWide{tag}",
             rng([float(r["model_over_sim"]) for r in wide if r["hypothesis"] == hyp]),
@@ -200,6 +269,11 @@ def input_numbers(m: Macros) -> None:
     m.add("mmKapSame", f"{same:.3f}", src)
     m.add("mmKapLeft", f"{left:.4f}", src)
     m.add("mmKapRatio", f"{same / left:.1f}", src)
+    early = mc.radios("H-all early")["pi4"][0]
+    m.add("mmKapLeftEarly", f"{ms.kappa_left(early, early, mc.SLOT, mc.DELTA):.4f}", src)
+    post_e = mc.radios("H-post early")["pi4"][0]
+    m.add("mmZeroPostEarly", pct(post_e.p_defer[0]), src)
+    m.add("mmZeroPost", pct(post.p_defer[0]), src)
 
 
 def gap_numbers(m: Macros) -> None:
@@ -243,6 +317,59 @@ def cross_numbers(m: Macros) -> None:
     m.add("mmCrossFreshSe", pct(float(c["fresh_sim_se"]), 3), src)
     m.add("mmCrossFreshSeeds", c["fresh_seeds"].replace("-", "--"), src)
     m.add("mmCrossFps", f"{float(c['fps']):g}", src)
+
+
+def next_numbers(m: Macros) -> None:
+    """U-M1's design and C2's scoring constants, from their code."""
+    import c2_predict as c2
+    import um1
+
+    m.add("mmUmCases", len(um1.CELLS), "analysis/um1.py")
+    m.add("mmUmCells", len(um1.CELLS) * len(um1.READINGS), "analysis/um1.py")
+    m.add("mmUmSeeds", f"{um1.SEEDS.start}--{um1.SEEDS.stop - 1}", "analysis/um1.py")
+    m.add("mmCtwoLR", f"{c2.LR_MIN:g}", "analysis/c2_predict.py")
+    m.add("mmCtwoLoad", f"{max(c2.LOADS):g}", "analysis/c2_predict.py")
+
+
+def c2_table(tab: Path) -> None:
+    """C2's predicted slot-0 shares at the higher load, from results/raw/c2_predicted.csv."""
+    import c2_predict as c2
+
+    rows_ = rows(RAW / "c2_predicted.csv")
+    load = max(c2.LOADS)
+    mine = [r for r in rows_ if float(r["fps"]) == load]
+    cols = [
+        ("pi4", "defer_fresh"),
+        ("pi4", "defer_frozen"),
+        ("pi3", "defer_fresh"),
+        ("pi3", "defer_frozen"),
+    ]
+    body = []
+    for rd in c2.READINGS:
+        cells = []
+        for typ, kind in cols:
+            zero = [
+                float(r["prob"])
+                for r in mine
+                if r["reading"] == rd
+                and r["type"] == typ
+                and r["kind"] == kind
+                and r["slot"] == "0"
+            ]
+            cells.append(f"{100 * zero[0]:.1f}" if zero else "0.0")
+        body.append(f"{rd} & " + " & ".join(cells) + " \\\\")
+    thr = []
+    for typ, kind in cols:
+        t = {r["threshold"] for r in mine if r["type"] == typ and r["kind"] == kind}
+        thr.append(f"{float(t.pop()):.3f}" if t and typ in c2.FIT_TYPES else "--")
+    body.append("\\midrule\nthreshold & " + " & ".join(thr) + " \\\\")
+    write_table(
+        tab.parent,
+        "c2",
+        "reading & Pi 4 fresh & Pi 4 frozen & Pi 3 fresh & Pi 3 frozen",
+        body,
+        "lrrrr",
+    )
 
 
 def survey_numbers(m: Macros) -> None:
@@ -292,8 +419,11 @@ def tables(out: Path) -> None:
         if last is not None and key != last:
             body.append("\\addlinespace[2pt]")
         last = key
-        first = old[(r["form"], r["case"], r["hypothesis"], r["fps"])] / float(r["sim"])
-        first_s = f"{first:.2f}" if r["hypothesis"] == "H-all" else "="
+        hyp = r["hypothesis"]
+        if hyp == "H-all":
+            first_s = f"{old[_key(r)] / float(r['sim']):.2f}"
+        else:
+            first_s = "--" if hyp.endswith("early") else "="
         sim = f"{pct(float(r['sim']), 3)}\\,$\\pm$\\,{pct(float(r['sim_se']), 3)}"
         body.append(
             f"{r['form']} & {case_name(r)} & {float(r['occupancy']):.2f} & "
@@ -379,6 +509,7 @@ def collect() -> list[tuple[str, str, str]]:
     gap_numbers(m)
     cross_numbers(m)
     survey_numbers(m)
+    next_numbers(m)
     names = [n for n, _v, _s in m.items]
     if len(names) != len(set(names)):
         raise AssertionError("a macro is defined twice")
@@ -397,6 +528,7 @@ def write(out: Path) -> list[tuple[str, str, str]]:
         w.writerow(["macro", "value", "source"])
         w.writerows(items)
     tables(out)
+    c2_table(out / "tables")
     return items
 
 

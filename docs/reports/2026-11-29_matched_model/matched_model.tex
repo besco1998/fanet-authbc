@@ -30,9 +30,9 @@
 
 \title{\textbf{A Hardware-Matched Loss Model for Broadcast DCF}\\[0.4em]
 \large Derived from the literature and checked against an event simulation\\[0.2em]
-\normalsize A proposal: nothing is registered against it until it is accepted}
+\normalsize Accepted on 30 November 2026, with two amendments; its registered test is U-M1}
 \author{Mohamed A. Farouk}
-\date{29 November 2026}
+\date{29 November 2026; revised 30 November 2026}
 
 \begin{document}
 \maketitle
@@ -60,29 +60,45 @@ draws over about \mmWmOneThree{} slots. The window cannot be set on these radios
 \item A loss model in two forms, few-station and many-station, whose inputs are each radio's fixed
   wait $\dJ$ and counter distribution $\pj(k)$. Every equation is followed by its source
   (\cref{sec:model}).
-\item Two readings of the one rule C1 could not see, \Hpost{} and \Hall{}, carried side by side
-  until test C2 decides between them.
-\item A desk check against an event simulation that shares no code with the model
-  (\cref{sec:check}). It is not a validation: no hardware loss enters it.
+\item Two things C1 could not see, carried as \mmReadings{} readings until test C2 decides: the
+  draw of a frame that finds the medium busy (\Hpost{} or \Hall) and the countdown (legacy, or
+  early: decremented at the DIFS boundary).
+\item A development check against an event simulation that shares no code with the model
+  (\cref{sec:check}). It is development evidence, not validation: its cells were used to find the
+  model's correction, and no hardware loss enters it.
+\item What comes next (\cref{sec:next}): U-M1, the registered test of the fixed form on new cells;
+  C2's predicted histograms and scoring rule, a draft for approval; V1b.
 \end{itemize}
 
-\textbf{What the desk check found.} Over \mmCells{} cells, model over simulation lies in
-\mmRngEvery. The first form of the model did not: under \Hall{} it over-predicted by up to
-\mmRngOldAllMany{} (many-station form). The cause is physical. A co-waiter left from an earlier
-busy period holds a counted-down counter that is never zero, so a fresh draw of zero cannot tie
-with it. Tinnirello and Bianchi's per-cycle model makes the same distinction
-\cite{tinnirello2010edca}. With it, \Hall{} comes to \mmRngAllFew{} (few-station) and
-\mmRngAllMany{} (many-station).
+\textbf{Decided on 30 November 2026.} The derivation is accepted, with two amendments:
+(a) the development cells are not validation, the first form's failure stays recorded, and the
+fixed form is registered (U-M1, $\pm10\,\%$ per cell) and tested on new cells before C2 and V1b;
+(b) the fix's countdown assumption is stated (\cref{sec:countdown}), the simulation gains the
+early countdown, and C2 tells the readings apart by predicted histograms, scored without fitting.
 
-\textbf{What is asked.} Whether to accept the derivation. If it is accepted, C2 measures the
-busy-medium rule and the detection window, and V1b tests the few-station form at new loads
-(\cref{sec:next}).
+\textbf{What the development check found.}
+\begin{itemize}
+\item \textbf{The first form failed under \Hall:} up to \mmRngOldRecMany{} at many stations as
+  recorded (\mmRngOldAllMany{} against the corrected simulation). The cause is physical: a co-waiter
+  left from an earlier busy period holds a counted-down counter that is never zero, so a fresh draw
+  of zero cannot tie with it. Tinnirello and Bianchi's per-cycle model makes the same distinction
+  \cite{tinnirello2010edca}.
+\item \textbf{The simulation had a bug,} found while adding the early countdown: a post-backoff
+  counter of 0 survived as a stale 0 when another station started at the end of DIFS
+  (\cref{sec:bug}). It is fixed, with a regression test, and every development cell was rerun.
+\item \textbf{With the corrected simulation,} model over simulation lies in \mmRngEvery{} over
+  \mmCells{} cells. Under the matched readings it is within \mmMaxDevOutside\,\% outside two limits,
+  both recorded, with no tolerance change: the many-station form under \Hall{} is optimistic by up
+  to \mmManyAllShort\,\% (10--30 stations), and the few-station form is optimistic by up to
+  \mmThreeShort\,\% at three stations near $u=0.5$ under every reading, the standard rule included,
+  as U-FS found against ns-3.
+\end{itemize}
 
 \plain{The radios do not wait the way the textbook says: the Pi~4s often send at once, and the
 Pi~3 always waits a little longer. The new model takes each radio's measured waiting habit as an
 input. Every formula comes from a published model, with what we added stated. A simulator written
-separately agrees with it within \mmMaxDevMatched{} per cent under both readings of the radios'
-rule, in every case tried.}
+separately agrees with it within \mmMaxDevOutside{} per cent wherever it was tried, except in two
+places that are now written down as limits.}
 
 % ==================================================================================================
 \section{The problem}
@@ -117,14 +133,26 @@ the radio's own frame. Bianchi et al.\ measured six chipsets under both conditio
 shapes differ for most of them, Broadcom's included \cite{bianchi2007cards} (Fig.~3, p.~5). They
 also give a mechanism for frames sent at DIFS with no backoff: ``whenever the forwarding delay is
 higher than the time required for expiring the post-backoff counter, the new frame finds the MAC
-idle and is transmitted after a further DIFS time'' (p.~6). Two readings follow:
+idle and is transmitted after a further DIFS time'' (p.~6). Two readings of the draw follow:
 \begin{itemize}
 \item \textbf{\Hpost:} the mass at zero belongs to the post-transmission counter only. A frame that
   finds the medium busy draws uniformly over $0\ldots\Wnd_j-1$.
 \item \textbf{\Hall:} a frame that finds the medium busy draws from the measured shape, the mass at
   zero included.
 \end{itemize}
-Both are carried through every equation; test C2 is to decide (\cref{sec:next}).
+Nor could C1 see \emph{when} a counter is decremented. Under DCF's rule a frozen counter resumes
+counting after the fixed wait; under EDCA's, ``the backoff counter is resumed one slot-time
+before the station's AIFS expiration. This means that at the end of the AIFS, the backoff counter is
+resumed to the frozen value decremented by unity'' (Tinnirello and Bianchi
+\cite{tinnirello2010edca}, Fig.~2, p.~543). So two readings of the countdown follow (Mohamed's
+amendment (b), 2026-11-30):
+\begin{itemize}
+\item \textbf{legacy:} a counter $c$ held when the medium turns idle starts after $c$ idle slots;
+\item \textbf{early:} it is also decremented at the end of the wait, so it starts after
+  $\max(c-1,0)$; a counter of 1 frozen by a busy period then sends at the end of DIFS.
+\end{itemize}
+The four combinations are carried through every equation; test C2 is to decide
+(\cref{sec:next}).
 
 \subsection{Why the window cannot be set}\label{sec:window}
 
@@ -218,7 +246,11 @@ For a frame that finds the medium busy, $\pj$ is uniform under \Hpost{} and C1's
 \end{equation}
 \src{C1 (\cref{tab:inputs}); the two readings from Bianchi et al.\ \cite{bianchi2007cards}, Fig.~3
 and p.~6. The standard rule is $\pj=1/\Wnd$ with $\Wnd=32$ and $\dJ=\Difs$
-\cite{ieee80211std2020}.}
+\cite{ieee80211std2020}.} Here $\pj$ is the slot a counter \emph{starts in}. Under the early
+countdown a raw counter $c$ starts in slot $\max(c-1,0)$, so the window keeps C1's observed range
+when the raw draw spans one slot more: \Hpost{} early puts \mmZeroPostEarly\,\% of fresh counters in
+slot 0 (raw 0 and 1 together) where \Hpost{} puts \mmZeroPost\,\%; under \Hall{} the observed shape is
+C1's in both countdowns.
 
 \subsection{Loads and the co-waiting count}
 
@@ -276,9 +308,23 @@ conditioning is the approximation added here; it is exact on average whenever $p
 $1\ldots\Wnd-1$, which holds for the standard draw and for C1's shapes, whatever the leftover's
 true shape.}
 
-For a uniform window and equal waits both kernels are $1/\Wnd$. For the Pi~4s under \Hall{} they
-are far apart: $\kap(0)=\mmKapZero$ and the pair average $\sum_k p(k)\kap(k)=\mmKapSame$, against
-$\kapL=\mmKapLeft$, a ratio of \mmKapRatio.
+\textbf{The countdown assumption}\label{sec:countdown} (Mohamed's amendment (b), 2026-11-30).
+\eqref{eq:H6} assumes the legacy countdown: a frozen counter of 1 cannot send at the end of DIFS.
+Under the early countdown it can, which brings back ties between leftovers and fresh zero draws: a
+leftover starts one slot earlier,
+\begin{equation}
+\ptil^{\,\mathrm{E}}_j(l)=\frac{\pj(l+1)}{1-\pj(0)},\quad l\ge0, \tag{H7}\label{eq:H6E}
+\end{equation}
+in place of $\ptil_j$ in \eqref{eq:H6}.
+\src{Tinnirello and Bianchi \cite{tinnirello2010edca}, Fig.~2, p.~543: under EDCA ``at the end of
+the AIFS, the backoff counter is resumed to the frozen value decremented by unity''. Applied here to
+the leftover of \eqref{eq:H6}. Not modelled: a leftover that starts at the end of DIFS also meets
+gap frames (second order in the gap term; the simulation includes it).}
+
+For a uniform window and equal waits both kernels are $1/\Wnd$, under either countdown. For the
+Pi~4s under \Hall{} they are far apart: $\kap(0)=\mmKapZero$ and the pair average
+$\sum_k p(k)\kap(k)=\mmKapSame$, against $\kapL=\mmKapLeft$ (legacy), a ratio of \mmKapRatio; under
+the early countdown $\kapL=\mmKapLeftEarly$.
 
 \plain{Two frames that both found the channel busy collide if their countdowns end together. A
 frame that just drew its countdown can end at zero; one that has been waiting through several
@@ -291,7 +337,7 @@ With radio types $c$ in shares $x_c$, the loss of a frame of type $i$ is the sum
 \emph{tie}:
 \begin{equation}
 \mathrm{tie}_i=a\sum_k p_i(k)\,\frac{\Kbar\,\bar\kap_i(k)}{1+\Kbar\,\bar\kap_i(k)},\qquad
-\bar\kap_i(k)=\sum_c x_c\bigl[\wsame\,\kap_{ic}(k)+(1-\wsame)\,\kapL_{ic}\bigr]. \tag{H7}\label{eq:H7}
+\bar\kap_i(k)=\sum_c x_c\bigl[\wsame\,\kap_{ic}(k)+(1-\wsame)\,\kapL_{ic}\bigr]. \tag{H8}\label{eq:H7}
 \end{equation}
 \src{the same-slot tie of stations that found the medium busy is counted in broadcast by
 \cite{machen2008,ma2009dsrc,cao2021dsrc}; for a geometric co-waiting count $M$ of mean $\Kbar$,
@@ -303,7 +349,7 @@ The \emph{gap} term: a frame that arrives while the medium has been idle for les
 goes out when the wait ends, at once; with $q_c(t)=\sum_l p_c(l)\,\one{|d_c+\slot l-t|<\delta}$,
 \begin{equation}
 \mathrm{gap}_i=\gamma_i\Bigl[a\sum_c x_c\,q_c(d_i)+\nu\sum_c x_c\,d_c\one{|d_c-d_i|<\delta}\Bigr]
-+a\sum_k p_i(k)\,\nu\sum_c x_c\,d_c\one{|d_c-d_i-\slot k|<\delta}. \tag{H8}\label{eq:H8}
++a\sum_k p_i(k)\,\nu\sum_c x_c\,d_c\one{|d_c-d_i-\slot k|<\delta}. \tag{H9}\label{eq:H8}
 \end{equation}
 \src{(G5)'s DIFS-gap term $\gamma(2a/\Wnd+\gamma)$, with every start placed at its radio's own
 time; immediate access is Hassan et al.\ \cite{hassan2011dsrc}, \S III-B, case~1. The Pi~3's
@@ -312,7 +358,7 @@ immediate frames start \mmOffset\us{} after the Pi~4s' and so never meet them.}
 The \emph{detection window} and the loss:
 \begin{equation}
 \mathrm{win}=2\delta\nu(1+a),\qquad
-p_i=\mathrm{tie}_i+\mathrm{gap}_i+\mathrm{win}, \tag{H9}\label{eq:H9}
+p_i=\mathrm{tie}_i+\mathrm{gap}_i+\mathrm{win}, \tag{H10}\label{eq:H9}
 \end{equation}
 \src{(G5), unchanged: the term does not depend on the counter's distribution. $p_i$ enters $a$, and
 the loss is taken at the damped fixed point, as for (G5).}
@@ -328,7 +374,7 @@ probability $\pi=K_N/m$:
 \begin{equation}
 a_1=\tfrac mn a,\quad K_N=\frac{a_1(1+\tfrac mn\gamma_i+2\tfrac mn\eta_i)}{1-\tfrac mn\gamma_i-a_1},\quad
 \pi=\frac{K_N}{m},\quad
-\wsame_N=1-\Bigl(1-\frac{a_1}{K_N}\Bigr)\frac{m-1}{m}. \tag{H10}\label{eq:H10}
+\wsame_N=1-\Bigl(1-\frac{a_1}{K_N}\Bigr)\frac{m-1}{m}. \tag{H11}\label{eq:H10}
 \end{equation}
 \src{the finite-station form (FS) of the model report, for $K_N$ and $\pi$. The share $\wsame_N$ is
 added here: with periodic sources, the station that made the tagged frame's busy period has just
@@ -339,7 +385,7 @@ different-period share is open, and none at $N=3$.}
 The tie is a Poisson-binomial over the bystanders $B_T$ (all but $i$ and the transmitter $T$),
 averaged over which station transmits:
 \begin{equation}
-\mathrm{tie}_i=\frac an\sum_{T\ne i}\Bigl[1-\sum_k p_i(k)\prod_{j\in B_T}\Bigl(1-\pi\bigl[\wsame_N\kap_{ij}(k)+(1-\wsame_N)\kapL_{ij}\bigr]\Bigr)\Bigr], \tag{H11}\label{eq:H11}
+\mathrm{tie}_i=\frac an\sum_{T\ne i}\Bigl[1-\sum_k p_i(k)\prod_{j\in B_T}\Bigl(1-\pi\bigl[\wsame_N\kap_{ij}(k)+(1-\wsame_N)\kapL_{ij}\bigr]\Bigr)\Bigr], \tag{H12}\label{eq:H11}
 \end{equation}
 \src{FS, with each bystander's own kernel; the product is exact for independent bystanders (the
 decoupling approximation, Tinnirello and Bianchi's first \cite{tinnirello2010edca}).}
@@ -347,7 +393,7 @@ decoupling approximation, Tinnirello and Bianchi's first \cite{tinnirello2010edc
 The gap term counts each bystander once:
 \begin{equation}
 \mathrm{gap}_i=\frac1n\sum_{T\ne i}\sum_{j\in B_T}\Bigl\{\gamma_i\Bigl[\frac an\,q_j(d_i)+f\dJ\one{|\dJ-d_i|<\delta}\Bigr]
-+a\sum_k p_i(k)\,f\dJ\one{|\dJ-d_i-\slot k|<\delta}\Bigr\}, \tag{H12}\label{eq:H12}
++a\sum_k p_i(k)\,f\dJ\one{|\dJ-d_i-\slot k|<\delta}\Bigr\}, \tag{H13}\label{eq:H12}
 \end{equation}
 \src{FS's gap term with every start at its radio's own time, as \eqref{eq:H8}.} The window term
 is \eqref{eq:H9}, and a trio's measured loss is compared with the mean of $p_i$ over its stations.
@@ -369,12 +415,16 @@ is \eqref{eq:H9}, and a trio's measured loss is compared with the mean of $p_i$ 
   $\mathrm{tie}=a\cdot a\Rper/(1+a\Rper)$.
 \item\label{prop:three} \textbf{Three identical stations} have only same-period co-waiters
   ($\wsame_N=1$), and the tie is $a\pi\sum_k p(k)^2$; checked by hand in \cref{sec:cross}.
+\item\label{prop:early} \textbf{The early countdown leaves the standard rule unchanged.} With a
+  uniform draw, $\ptil^{\,\mathrm{E}}$ is uniform over $0\ldots\Wnd-2$ and $\kapL=1/\Wnd$ again, so
+  (G5) stays the exact special case (unit test). For C1's shape it gives
+  $\kapL=q_0/(\Wnd-1)+(\Wnd-2)(1-q_0)/(\Wnd-1)^2$, checked to $10^{-12}$.
 \end{enumerate}
 
 \subsection{Assumptions}
 
 \Cref{tab:assume} lists what each part of the model assumes; \cref{sec:limits} says which of
-them the desk check could not test.
+them the development check could not test.
 
 \begin{table}[ht]
 \centering\small
@@ -387,13 +437,13 @@ all & one collision domain; equal power, no capture; broadcast, no retransmissio
 \eqref{eq:H3}--\eqref{eq:H4} & (G4)'s busy-period count and (G25)'s periodic ratio; loss below about 15\,\% (the gap and window terms are first order) \\
 \eqref{eq:H5}--\eqref{eq:H6} & counters freeze per whole idle slot; one $\delta$ for every radio (\mmDelta\us, ns-3's; the radios' is unknown); a leftover counter is the draw conditioned on nonzero \\
 \eqref{eq:H7}, \eqref{eq:H11} & co-waiters independent (decoupling); the same-period share from (G4)'s count, and from the third-bystander argument at few stations \\
-\eqref{eq:H2} & C1's shapes hold at the loads used; the busy-medium rule is one of \Hpost{} and \Hall{} \\
+\eqref{eq:H2}, \eqref{eq:H6E} & C1's shapes hold at the loads used; the rule is one of the four readings: \Hpost{} or \Hall, with the legacy or the early countdown. \eqref{eq:H6} assumes the legacy countdown (a frozen counter of 1 cannot send at the end of DIFS); \eqref{eq:H6E} is the early one \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 % ==================================================================================================
-\section{The desk check}\label{sec:check}
+\section{The development check}\label{sec:check}
 % ==================================================================================================
 
 \subsection{The event simulation}
@@ -405,9 +455,16 @@ queue). Counters fall per whole idle slot and freeze while the medium is busy; e
 start falls within $\delta$ of the first start also sends; overlapping frames are lost. It shares
 no code with the model. With the standard rule it agrees with the project's other event
 simulation, \texttt{dcf\_own\_queue} (W1c's), within three standard errors (unit test), and it is
-deterministic per seed.
+deterministic per seed. With \texttt{early\_countdown} a station's counter is also decremented at
+the end of its wait. It counts every sent frame that held a counter by the slot it starts in after
+the busy period before it, and by whether its counter was drawn in that busy period (fresh) or
+carried over (frozen): C2's histograms (\cref{sec:next}).
 
-The check runs \mmCases{} cases, each under the three rules, so \mmCells{} cells: the trio
+\textbf{Development evidence, not validation} (Mohamed, 2026-11-30): these cells were used to find
+the model's correction. The fixed form's test on new cells is U-M1 (\cref{sec:next}).
+
+The check runs \mmCases{} cases, each under the standard rule and the \mmReadings{} readings, so
+\mmCells{} cells: the trio
 (two Pi~4s and the Pi~3) at \mmTrioLoads{} frames/s, three to five Pi~4s at occupancy $u=0.3$ and
 $0.5$ (few-station form), and 10, 20 and 30 Pi~4s at the same occupancies (many-station form).
 Frames are 145\,B of UDP payload, $\Tf=\mmTf\us$ at 1\,Mb/s; $\slot=\mmSlot\us$,
@@ -415,12 +472,33 @@ $\delta=\mmDelta\us$; \mmSeeds{} seeds of \mmSimS\,s per cell. A first run with 
 60\,s was too noisy at the lowest losses (the LOGBOOK, 2026-11-29), so the seeds were doubled
 and the runs lengthened before any result was read off.
 
+\subsection{A bug in the simulation, found and fixed}\label{sec:bug}
+
+Adding the early countdown, the new slot counts showed frames carried over a busy period starting
+in slot 0 under the \emph{legacy} countdown, where a carried-over counter is at least 1. A traced
+run found the cause: the freeze step expired a post-backoff counter only after a whole idle slot,
+so a counter of 0 met by another station's start at the end of DIFS survived as a stale 0. The
+station's next frame, arriving during the busy period, queued behind it instead of drawing a
+deferral counter, and went out in slot 0 of the next idle period. A second path did the same to a
+frame arriving inside the detection window. The fix expires a post-backoff counter with no frame
+whenever it would have started before the medium was sensed busy, the threshold the simulation
+already uses for senders; a regression test holds the invariant and fails on the old code in all
+four of its cases (the LOGBOOK, 2026-11-30, has the failure report).
+
+Every development cell was rerun. Against the run recorded before the fix (\mmRecCells{} cells,
+model over simulation \mmRngRecEvery), the simulated loss moved by \mmShiftMany{} standard errors
+at many stations and by \mmShiftFew{} at few, mostly upwards. The bug had hidden a known miss: at three
+stations near $u=0.5$ the few-station form is optimistic under every reading, the standard rule
+included (\cref{sec:results}).
+
 \subsection{The first form failed under \Hall}
 
 The first form used the fresh-draw kernel \eqref{eq:H5} for every co-waiter. Under the standard
 rule and \Hpost{} it agreed with the simulation; under \Hall{} it over-predicted, by
-\mmRngOldAllFew{} at few stations and \mmRngOldAllMany{} at many (\cref{fig:hall}, orange). That
-is beyond what the approximations explain, so the cause was looked for before going on.
+\mmRngOldRecFew{} at few stations and \mmRngOldRecMany{} at many, as recorded on 2026-11-29. That
+failure stays recorded. Against the corrected simulation the same model values give
+\mmRngOldAllFew{} and \mmRngOldAllMany{} (\cref{fig:hall}, orange). It was beyond what the
+approximations explain, so the cause was looked for before going on.
 
 \begin{figure}[ht]
 \centering
@@ -453,18 +531,25 @@ all frames).}\label{tab:split}
 \input{tables/split}
 \end{table}
 
-\subsection{Results}
+\subsection{Results}\label{sec:results}
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\linewidth]{fig_check}
-\caption{Model over simulation for every cell, the final form. The band is $\pm10\,\%$; all values
-are in \cref{app:check}.}\label{fig:check}
+\caption{Model over simulation, the final form, the standard rule and the legacy countdown. The
+band is $\pm10\,\%$; all values are in \cref{app:check}.}\label{fig:check}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{fig_early}
+\caption{The same with the early countdown, which the model meets through \eqref{eq:H6E}.}\label{fig:early}
 \end{figure}
 
 \begin{table}[ht]
 \centering\small
-\caption{Model over simulation, range over the cells of each form and rule.}\label{tab:ranges}
+\caption{Model over simulation, range over the cells of each form and reading (development
+evidence).}\label{tab:ranges}
 \begin{tabular}{lll}
 \toprule
 rule & few-station form & many-station form \\
@@ -472,20 +557,25 @@ rule & few-station form & many-station form \\
 standard (FS and (G5) as stated) & \mmRngStdFew & \mmRngStdMany \\
 \Hpost & \mmRngPostFew & \mmRngPostMany \\
 \Hall & \mmRngAllFew & \mmRngAllMany \\
+\Hpost, early countdown & \mmRngPostEFew & \mmRngPostEMany \\
+\Hall, early countdown & \mmRngAllEFew & \mmRngAllEMany \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{itemize}
-\item Under each reading the matched model is as close to the simulation as (G5) and FS are with
-  the standard rule (\cref{tab:ranges}, \cref{fig:check}).
-\item \textbf{One miss is on the optimistic side.} Under \Hall{} the many-station form predicts
-  less loss than simulated, by up to \mmManyAllShort\,\% at $u=0.5$. The model report's ``misses
-  are on the safe side'' does not carry over to it.
-\item The largest relative miss, \mmWorstRatio{} at \mmWorstN{} Pi~4s and $u=\mmWorstU$, is
-  the \mmWorstRule{} rule's (FS as stated), at a simulated loss of \mmWorstLoss\,\%.
+\item \textbf{Outside two limits,} the matched readings are within \mmMaxDevOutside\,\% of the
+  simulation (\cref{tab:ranges}, \cref{fig:check,fig:early}).
+\item \textbf{The \Hall{} limit} (recorded 2026-11-30, no tolerance change): the many-station form
+  predicts less loss than simulated, by up to \mmManyAllShort\,\% at 10--30 stations, under either
+  countdown. The model report's ``misses are on the safe side'' does not carry over to it. Any
+  design rule that uses the \Hall{} form there carries this limit.
+\item \textbf{The three-station limit} (recorded 2026-11-30, no tolerance change): at three
+  stations and $u\ge0.45$ the few-station form is optimistic by up to \mmThreeShort\,\%
+  (\mmRngThree) under every reading, the standard rule included (\mmRngThreeStd), so it belongs to
+  the finite-station form itself, not to the matched kernels. U-FS found the same against ns-3, a
+  separately built simulator: $-9.3$ and $-11.9\,\%$ at $N=3$, $u=0.5$.
 \end{itemize}
-
 \subsection{Does the shape matter, or only its mean?}\label{sec:meanonly}
 
 Kumar et al.\ show that in the saturated fixed point only the mean backoff matters
@@ -500,12 +590,14 @@ radios the shape matters, and the per-count kernel is needed.
 \subsection{A wider detection window}
 
 The radios' $\delta$ is not known. With $\delta=\mmDeltaWide\us$ instead of \mmDelta\us, in model
-and simulation alike, the few-station form over-predicts under every rule: standard \mmWideStd,
-\Hpost{} \mmWidePost, \Hall{} \mmWideAll{} (\texttt{matched\_delta15.csv}). The kernels do not
-change (on a \mmSlot\us{} lattice, a window of 4 or \mmDeltaWide\us{} catches the same counters);
-the excess comes from the window term $2\delta\nu(1+a)$, taken unchanged from (G5), and the
-standard rule shows it as much as the matched ones. If C2 finds a $\delta$ well above 4\us, that
-term must be revisited before V1b.
+and simulation alike, the few-station form gives: standard \mmWideStd, \Hpost{} \mmWidePost,
+\Hall{} \mmWideAll, and with the early countdown \mmWidePostE{} and \mmWideAllE{}
+(\texttt{matched\_delta15.csv}). The kernels do not change (on a \mmSlot\us{} lattice, a window of
+4 or \mmDeltaWide\us{} catches the same counters); the window term $2\delta\nu(1+a)$, taken
+unchanged from (G5), grows with $\delta$, and the simulation grows with it. Against the
+simulation before its fix, every rule had over-predicted here, by up to \mmWideRecMax\,\%: the bug's second
+path suppressed the collisions of frames arriving inside the window, more of them the wider it
+is. That conclusion was an artefact and is withdrawn (the LOGBOOK, 2026-11-30).
 
 \subsection{An independent recomputation}\label{sec:cross}
 
@@ -532,53 +624,91 @@ losses, and both against ns-3.}\label{tab:fsgap}
 \input{tables/fsgap}
 \end{table}
 
-\plain{A separately written simulator agrees with the new model within \mmMaxDevMatched{} per
-cent in every case tried, under both readings of the radios' rule. Getting there needed one correction, found
-by the check itself and explained by how countdowns work, not tuned to the simulator.}
+\plain{A separately written simulator agrees with the new model within \mmMaxDevOutside{} per
+cent in every case tried, under all four readings of the radios' rule, except in two places now
+written down as limits. Getting there needed one correction to the model, found by the check itself
+and explained by how countdowns work, and one to the simulator, found by a new count that showed
+something impossible. Neither was tuned to the other.}
 
 % ==================================================================================================
-\section{What C2 must decide, and how V1b would test it}\label{sec:next}
+\section{What comes next: U-M1, C2 and V1b}\label{sec:next}
 % ==================================================================================================
 
-\textbf{C2 must measure three things:}
+\textbf{U-M1, registered before any of its runs} (\texttt{predictions/UM1.md}). The fixed form
+against the event simulation on \mmUmCases{} new cases under the four readings, \mmUmCells{} cells:
+the trio at two new loads, four and five Pi~4s, a mixed four (two Pi~4s, two Pi~3s), a 300\,B
+frame, 15, 25 and 40 Pi~4s, and the first test of the type mix $x_c$ (swarms of 15 and 30, a third
+of them Pi~3s); seeds \mmUmSeeds, none of the development check's. A cell holds if the model is
+within $\pm10\,\%$ of the simulation. Both limits are stated in the registration before the run, on
+the cells they cover; the tolerance is not changed for them.
+
+\textbf{C2 must tell the four readings apart} (Mohamed's amendment (b)). The plan is a draft for
+his approval (\texttt{docs/revision/2026-11-30\_c2\_plan\_draft.md}); nothing of it is registered
+yet.
 \begin{enumerate}
-\item \textbf{The busy-medium rule.} Each sender logs the enqueue time and sequence number of
-  every frame; the sniffer gives each frame's start. Frames enqueued while another radio was
-  transmitting found the medium busy: the distribution of their delay after that busy period ends
-  is \Hpost{}'s uniform or \Hall{}'s mass at zero. The signal strength of every sender is logged,
-  as for every hardware session.
-\item \textbf{The detection window $\delta$} of the radios, or a bound on it, since a $\delta$
-  well above 4\us{} changes the window term.
-\item \textbf{C1's shapes again} on the session's own day, since the inputs must be the radios'
-  as used.
+\item \textbf{Two histograms per sender type,} predicted for each reading by the simulation from
+  C1's shapes alone, with no fitting (\texttt{analysis/c2\_predict.py}): the slot a frame that found
+  the medium busy starts in after that busy period, for \emph{fresh} frames (sent in the first idle
+  period after it; this tells the draw) and \emph{frozen} ones (another start came first; this tells
+  the countdown: under the legacy countdown a counter that had been counting is never in slot 0,
+  under the early one a leftover of 1 starts there). A Pi~3 counter preempted during its longer
+  wait has not counted and keeps its value, so a few of its frozen frames are in slot 0 under
+  either countdown. \Cref{tab:c2} gives the slot-0 shares.
+\item \textbf{Classified on the hardware} from each sender's enqueue times and sequence numbers and
+  the sniffer's starts: a frame enqueued while another radio was transmitting, with the sender's
+  own post-backoff over, found the medium busy; it is frozen if another start came between that
+  busy period's end and its own start. The signal strength of every sender is logged.
+\item \textbf{Scored by a rule fixed now:} the reading with the highest multinomial log-likelihood
+  over all the histograms is chosen if it beats the next by a likelihood ratio of at least
+  \mmCtwoLR{} and each Pi~4 histogram lies within its threshold of the prediction, in
+  total-variation distance over coarse bins (half the smallest such distance between two readings
+  it separates beyond the simulation's own noise). Otherwise the outcome is ``undecided'' or
+  ``none fits'', reported as such. The Pi~3's histograms enter the likelihood only: its longer wait
+  blurs them. Unit tests recover each reading from counts drawn from it.
+\item \textbf{The detection window $\delta$,} or a bound on it: it enters the window term, and the
+  development check covered only \mmDelta{} and \mmDeltaWide\us.
+\item \textbf{C1's shapes again} on the session's own day.
 \end{enumerate}
 
-\textbf{How V1b would test the few-station form.} V1b would be registered only after C2 and after
-the derivation is accepted, with the predictions of the reading C2 selects written before the run.
-Its points must be new: V1a's loads (\mmTrioLoads{} frames/s) have been seen, so V1b uses other
-loads or another station count. At the trio the two readings differ by a factor of \mmTrioSep{}
-in predicted loss, so the choice C2 makes is not a fine one.
+\begin{table}[ht]
+\centering\small
+\caption{C2's predicted share of frames in slot 0, per reading, sender type and kind, at
+\mmCtwoLoad{} frames/s per board (trio). Threshold: the largest total-variation distance, over
+coarse bins, at which an observed Pi~4 histogram still fits (``--'': not fit-checked).}\label{tab:c2}
+\input{tables/c2}
+\end{table}
+
+\textbf{How V1b would test the few-station form.} V1b is registered only after C2, with the
+predictions of the reading C2 selects written before the run. Its points must be new: V1a's loads
+(\mmTrioLoads{} frames/s) have been seen. At the trio, \Hpost{} and \Hall{} differ by a factor of
+\mmTrioSep{} in predicted loss, so the choice C2 makes is not a fine one.
 
 \textbf{What this document does not do.} It does not use V1a's measured loss, and it does not
-choose between \Hpost{} and \Hall{}.
+choose a reading.
 
 % ==================================================================================================
 \section{Limits}\label{sec:limits}
 % ==================================================================================================
 \begin{itemize}
-\item The desk check is against a simulation built on the same reading of the rules; it shows the
-  algebra is right for those rules, not that the radios follow them.
-\item The leftover counter's shape is approximated in \eqref{eq:H6}, exactly on average only for draws
-  flat over $1\ldots\Wnd-1$.
-\item The same-period share comes from (G4)'s count. At 10--30 stations the many-station form
-  under \Hall{} is optimistic by up to \mmManyAllShort\,\%; the share is the likeliest place for the
-  error.
-\item The window term is (G5)'s and is pessimistic at $\delta=\mmDeltaWide\us$.
-\item The many-station form takes a mix of radio types ($x_c$), but the desk check ran it on Pi~4
-  swarms only; the mix is checked only at few stations, through the trio.
+\item \textbf{The \Hall{} limit:} at 10--30 stations the many-station form under \Hall{} is
+  optimistic by up to \mmManyAllShort\,\%, under either countdown. Recorded with no tolerance
+  change; a design rule that uses the \Hall{} form there carries it. The same-period share from
+  (G4)'s count is the likeliest place for the error.
+\item \textbf{The three-station limit:} at three stations and $u\ge0.45$ the few-station form is
+  optimistic by up to \mmThreeShort\,\% under every reading, the standard rule included. Recorded
+  with no tolerance change.
+\item The development check is against a simulation built on the same readings of the rules; it
+  shows the algebra is right for those rules, not that the radios follow them. Its cells were used
+  to find the correction, so they are development evidence; U-M1 is the test.
+\item The leftover counter's shape is approximated in \eqref{eq:H6}, exactly on average only for
+  draws flat over $1\ldots\Wnd-1$; under the early countdown its meetings with gap frames are not
+  modelled (see \eqref{eq:H6E}).
+\item The window term is (G5)'s; the development check covered $\delta$ of \mmDelta{} and
+  \mmDeltaWide\us{} only.
+\item The many-station form takes a mix of radio types ($x_c$); the development check ran it on
+  Pi~4 swarms only, and U-M1 is its first test.
 \item The model carries no post-transmission counter; the simulation does. Under \Hpost{} the two
-  draws differ, and the agreement there (\mmRngPostFew, \mmRngPostMany) bounds its effect at
-  these loads, not at others.
+  draws differ, and the agreement there bounds its effect at these loads, not at others.
 \item One collision domain, no capture, no hidden stations, static radios.
 \end{itemize}
 
@@ -587,11 +717,12 @@ choose between \Hpost{} and \Hall{}.
 
 \appendix
 % ==================================================================================================
-\section{Every cell of the desk check}\label{app:check}
+\section{Every cell of the development check}\label{app:check}
 % ==================================================================================================
-{\small ``ratio'' is model over simulation; ``first form'' is the first form's ratio, which
-differs from the final one only under \Hall{} (``='' elsewhere); ``mean-only'' is the ratio with a
-geometric draw of the same mean. Simulated values are means over \mmSeeds{} seeds $\pm$ one
+{\small ``ratio'' is model over simulation, against the corrected simulation; ``first form'' is
+the first form's ratio, which differs from the final one only under \Hall{} (``='' where it does
+not; ``--'' for the early countdown, which the first form did not have); ``mean-only'' is the ratio
+with a geometric draw of the same mean. Simulated values are means over \mmSeeds{} seeds $\pm$ one
 standard error. Source: \texttt{results/raw/matched\_check.csv}.}
 \renewcommand{\longcap}{Model against simulation, every cell.}
 {\scriptsize\setlength{\tabcolsep}{3.5pt}\input{tables/check}}

@@ -63,3 +63,46 @@ def test_a_zero_mass_draw_ties_mostly_with_counters_of_its_own_busy_period() -> 
     assert r.tie_same + r.tie_other <= r.lost and s.tie_same + s.tie_other <= s.lost
     assert r.tie_same > 5 * r.tie_other
     assert 0.5 < s.tie_same / s.tie_other < 2
+
+
+def _slots(r: dm.Result, kind: str) -> dict[int, int]:
+    out: dict[int, int] = {}
+    for _k, kd, slot, count in r.slots:
+        if kd == kind:
+            out[slot] = out.get(slot, 0) + count
+    return out
+
+
+def test_the_early_countdown_starts_a_raw_one_at_the_end_of_difs() -> None:
+    one = (0.0, 1.0)                      # every counter drawn is 1
+    kw = {"slot_s": 20e-6, "delta_s": 4e-6, "seed": 4, "sim_time_s": 30.0}
+    legacy = dm.run([dm.StationRule(50e-6, one, one)] * 4, 60.0, TF, **kw)
+    early = dm.run([dm.StationRule(50e-6, one, one, early_countdown=True)] * 4, 60.0, TF, **kw)
+    assert set(_slots(legacy, "defer_fresh")) == {1}
+    assert set(_slots(early, "defer_fresh")) == {0}
+
+
+def test_only_the_early_countdown_starts_a_frozen_counter_at_the_end_of_difs() -> None:
+    w = tuple([1 / 14] * 14)
+    kw = {"slot_s": 20e-6, "delta_s": 4e-6, "seed": 6, "sim_time_s": 60.0}
+    legacy = dm.run([dm.StationRule(50e-6, w, w)] * 20, 13.4, TF, **kw)
+    early = dm.run([dm.StationRule(50e-6, w, w, early_countdown=True)] * 20, 13.4, TF, **kw)
+    frozen_legacy, frozen_early = _slots(legacy, "defer_frozen"), _slots(early, "defer_frozen")
+    assert sum(frozen_legacy.values()) > 50 and frozen_legacy.get(0, 0) == 0
+    assert frozen_early.get(0, 0) > 0
+
+
+@pytest.mark.parametrize("post_zero", [0.47, 0.035])
+def test_a_legacy_leftover_never_starts_in_slot_zero(post_zero: float) -> None:
+    # a counter carried over a busy period is at least 1 under the legacy countdown. Before the fix
+    # of 2026-11-30, a post-backoff counter of 0 met by another start at the end of DIFS survived as
+    # a stale 0, and the station's next frame went out behind it in slot 0 of the next idle period
+    shape = (post_zero, *[(1 - post_zero) / 13] * 13)
+    w = tuple([1 / 14] * 14)
+    for defer in (w, shape):
+        r = dm.run([dm.StationRule(50e-6, defer, shape)] * 3, 89.4, TF, slot_s=20e-6,
+                   delta_s=4e-6, seed=1, sim_time_s=60)
+        frozen = {k: v for k, v in _slots(r, "post_frozen").items()}
+        frozen_d = _slots(r, "defer_frozen")
+        assert sum(frozen.values()) + sum(frozen_d.values()) > 0
+        assert frozen.get(0, 0) == 0 and frozen_d.get(0, 0) == 0

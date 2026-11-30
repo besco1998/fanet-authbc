@@ -565,7 +565,9 @@ NOT_YET_IN_THE_THESIS: frozenset[str] = frozenset(
      # Mohamed's decisions of 2026-11-23: the last board session, then the frame-level campaign
      "prereg-W1s", "prereg-S0", "prereg-P1", "prereg-C1", "prereg-S0b",
      # Mohamed's decisions of 2026-11-28: fixing the model report's three open issues
-     "prereg-UJ", "prereg-UD2", "prereg-V1a"})
+     "prereg-UJ", "prereg-UD2", "prereg-V1a",
+     # Mohamed's decisions of 2026-11-30: the matched model's fixed form, on new cells
+     "prereg-UM1"})
 
 
 class TestTheRegistrationsOfAppendixB:
