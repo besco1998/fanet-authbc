@@ -31,6 +31,7 @@ moved to `predictions/`. The last section maps every old path to its new place.*
 | [`00_PROJECT_CHARTER.md`](00_PROJECT_CHARTER.md) | Scope, research questions, contributions, non-goals, as chartered on 2026-07-03, with dated restatements |
 | [`01_SYSTEM_MODEL_ARCHITECTURE.md`](01_SYSTEM_MODEL_ARCHITECTURE.md) | System model, traffic, security model, the wire formats and the **notation table** (single source of truth for symbols) |
 | [`02_MATHEMATICAL_FOUNDATIONS.md`](02_MATHEMATICAL_FOUNDATIONS.md) | Theorems T1–T7 (T7 withdrawn), T3′ and T6′, the channel, contention and energy models |
+| [`AIRTIME_CONTENTION_PROOFS.md`](AIRTIME_CONTENTION_PROOFS.md) | Detailed step-by-step derivations of the 802.11 airtime, Bianchi unicast, Ma–Chen broadcast, and channel-utilisation equations, with assumptions and sources |
 | [`04_EVALUATION_PLAN.md`](04_EVALUATION_PLAN.md) | The July experiment plan, E1–E8, and the statistical rules |
 | [`05_REPRODUCTION_GUIDE.md`](05_REPRODUCTION_GUIDE.md) | How to set up and run everything, and what every source file does |
 | [`06_AGENT_KNOWLEDGE_BASE.md`](06_AGENT_KNOWLEDGE_BASE.md) | Tooling facts: WSL, ns-3, crypto libraries, timing method, the failure-report format |
@@ -88,6 +89,7 @@ moved to `predictions/`. The last section maps every old path to its new place.*
 | a symbol's meaning or default | `01` §2 notation table |
 | why H_f is 44 B | `01` §2a (measured, with the sensitivity) |
 | a theorem statement | `02`, T1–T7, T3′, T6′ (**T7 is withdrawn**; **T6 and T2a are applied analysis, not novel** — F16, A6; **T3′ and T6′ are the 2026-10 corrections**) |
+| detailed airtime or contention derivation | [`AIRTIME_CONTENTION_PROOFS.md`](AIRTIME_CONTENTION_PROOFS.md) |
 | the operating point and its cost | `02` §7a, and the trade-off register in `DECISIONS.md`, §1 |
 | why a number changed | `audits/model_provenance.md` (findings) or `DECISIONS.md` (choices) |
 | whether something is still open | `OPEN_ITEMS.md` — nowhere else |

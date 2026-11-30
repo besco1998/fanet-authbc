@@ -159,7 +159,7 @@ thesis:  ## build thesis/main.pdf  (see thesis/STATUS.md — this is a DRAFT ske
 	@echo "built thesis/main.pdf (DRAFT)"
 	@echo "DRAFT: $$(grep -ho '\\needswork{' thesis/*.tex | wc -l) places only the candidate can complete; read thesis/STATUS.md before showing this to anyone"
 
-figures:  ## regenerate ALL figures from frozen results/raw -> results/figures/
+figures:  ## regenerate figures from frozen results/raw and presentation datasets
 	$(BIN)/python analysis/figures_e123.py
 	$(BIN)/python analysis/figures_e4.py
 	$(BIN)/python analysis/figures_e5.py
@@ -168,3 +168,4 @@ figures:  ## regenerate ALL figures from frozen results/raw -> results/figures/
 	$(BIN)/python analysis/figures_nmax.py
 	$(BIN)/python analysis/figures_frames.py
 	$(BIN)/python analysis/figures_revision.py
+	$(BIN)/python analysis/figures_hw_simulation.py
