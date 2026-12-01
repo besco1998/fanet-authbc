@@ -294,8 +294,8 @@ about 1.6, while the choice between the two slot/DIFS families moves it by under
 ## Failures and open points, as found
 
 1. **C:** the elasticities of (G9) fail the 1 % test against the root (above). Not a code error;
-   decision for Mohamed: quote (G9)'s closed form with the root's numbers beside it, or quote the
-   root's finite differences.
+   **Mohamed decided 2026-12-01: quote (G9)'s closed-form elasticities, with the root's finite
+   differences beside them** (as in the table above). The 1 % test stays recorded as failed.
 2. **A:** HVS is nearer than our root on 8 stored 802.11a cells; stated in the table.
 3. **Tags** `prereg-UCMP`, `prereg-UMIX` could not be pushed from the cloud session (HTTP 403 from
    its proxy); the commits are on the remote.
@@ -308,10 +308,11 @@ about 1.6, while the choice between the two slot/DIFS families moves it by under
   held. C: elasticities and bands computed; the 1 % test against the root failed as explained.
   Every scored number has an independent recompute (`analysis/independent/ucmp_recompute.py`,
   `umix_recompute.py`; `make ucmp`, `make umix`).
-* **Waiting on Mohamed.** (1) C's wording: (G9)'s closed-form elasticities with the root's finite
-  differences beside them (recommended), or the root's only. (2) Push the tags `prereg-UCMP` and
+* **Decided.** C's wording (Mohamed, 2026-12-01): (G9)'s closed-form elasticities with the
+  root's finite differences beside them.
+* **Waiting on Mohamed.** (1) Push the tags `prereg-UCMP` and
   `prereg-UMIX` from his machine (`git push origin prereg-UCMP prereg-UMIX`); the cloud proxy
-  refused them. (3) Whether and where to bring A–C into the thesis (U8 chapter) and paper:
+  refused them. (2) Whether and where to bring A–C into the thesis (U8 chapter) and paper:
   proposals in `docs/revision/proposed_model_document_changes.md`; nothing in `paper/` or
   `thesis/` was edited.
 * **Do not.** Quote HVS's comparison beyond "on these cells, compared with HVS"; quote MCR or SEP

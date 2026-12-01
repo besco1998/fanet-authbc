@@ -384,6 +384,12 @@ same day.
 > quoting any number: this is an optimization problem, so a reported configuration without its
 > alternatives is a selection, not an optimization.
 
+## Decided by Mohamed, 2026-12-01 — the model improvements' sensitivity wording
+
+| decision | chosen | what it costs, or leaves open |
+|---|---|---|
+| **Which elasticities to quote** (work package C, `docs/revision/2026-11-30_model_improvements.md`) | **(G9)'s closed-form elasticities, with the root of (G5)+(G25)'s finite differences beside them** | The brief's 1 % agreement test against the root stays recorded as failed (64 of 70 values differ by > 1 % relative, at most 0.077 absolute): (G9) is the tangent at ρ*, and (G25) adds a dependence on N. A reader sees both numbers |
+
 ## Decision → downstream frozen artifacts (blast-radius map)
 Use this whenever a decision changes, to know exactly what to re-run + re-freeze + re-validate.
 - **BLS size** → `e4_crossover.csv`, `e4_bytes.csv`, `framesizes.csv`, E5 (`g_a` dict). *(F1: E4 was the missed one.)*
