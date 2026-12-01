@@ -109,6 +109,11 @@ paper:  ## build the paper -> paper/main.pdf (numbers.tex and its figures are ge
 exp-frames:  ## [E9-E17] the frame-level experiments -> results/raw/{frame_components,e3_codec_loss,design_ladder,exclusion_matrix,freshness_budget,lora_budget,phy_sweep,energy_table,stream_baselines}.csv
 	for e in frame-components e3-codec design-ladder exclusion-matrix freshness-budget lora-budget phy-sweep energy-table stream-baselines; do \
 	  $(BIN)/python -m authbc.bench.experiments --exp $$e || exit 1; done
+umix:  ## [U-MIX] mixed swarm: predict, and (after the ns-3 runs) score + independent recompute
+	$(BIN)/python analysis/umix.py --predict
+	@if ls results/raw/umix_mixah25e2.csv >/dev/null 2>&1; then \
+	  $(BIN)/python analysis/umix.py --score && python3 -I analysis/independent/umix_recompute.py; fi
+
 ucmp:  ## [U-CMP] comparators: reproduce, predict, and (after prereg-UCMP) score + independent recompute
 	$(BIN)/python analysis/ucmp.py --reproduce
 	$(BIN)/python analysis/ucmp.py --predict

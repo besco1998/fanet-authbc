@@ -15,8 +15,10 @@ the remote before their scored runs.
   7.86 %, worst −19.04 %, optimistic on 8). HVS is nearer to ns-3 than our root on 8 of the 18
   stored 802.11a cells. MCR and SEP were not reproduced (SEP not even by its authors' code) and are
   not compared (Mohamed, 2026-11-30).
-* **B, mixed swarm.** Derived (§B); scenario built and gated (9/9 identical); registered; the
-  ns-3 runs are under way. Result: §B, filled in when the runs end.
+* **B, mixed swarm (8 cells, 30 seeds).** The mixed root of (G5)+(G25) is within ±5 % of ns-3 on
+  **8 of 8** cells (U-MIX-1 held): −1.2 … −3.2 % at 802.11a (conservative), +0.6 … +1.7 % at
+  802.11b (optimistic). ns-3 confirms that the light station binds (8 of 8). The generalised (G9)
+  holds at 802.11a only (10.7–16.3 % low at 802.11b).
 * **C, error bars.** The elasticities of (G9) are exact (finite differences agree to 10⁻⁶, sympy
   to 5 decimals). ⚠️ **They do not meet the brief's 1 % test against the root of (G5) with (G25):** 64 of 70
   checked values differ by more than 1 % relative (at most 0.077 absolute). (G9) is the tangent of
@@ -185,9 +187,33 @@ the light one, the output file equals the audit twin's, 9 of 9 cell-seeds each.
 | MIXBH75E2 | 80211b | 0.75 | 0.02 | 1648 / 1864 | **8.94** | 7.44 | 8.26 | 0.0195 / 0.0260 |
 | MIXBH75E5 | 80211b | 0.75 | 0.05 | 1648 / 1864 | **11.94** | 10.00 | 10.83 | 0.0489 / 0.0634 |
 
-### Result
+### Result (`results/raw/umix_scored.csv`; independent recompute 64/64)
 
-*(filled in when the runs end: `results/raw/umix_scored.csv`)*
+**U-MIX-1 held on 8 of 8 cells.** Error = root / ns-3 − 1; ns-3's crossing with its 95 % bootstrap
+interval.
+
+| cell | ns-3 crossing [95 %] | root (G5)+(G25) | error | (G9) mixed | Poisson root |
+|---|---|---|---|---|---|
+| MIXAH25E2 | 47.80 [47.38, 48.35] | 47.23 | **−1.18 %** | +0.39 % | −2.29 % |
+| MIXAH25E5 | 76.27 [76.01, 76.48] | 74.40 | **−2.44 %** | −2.97 % | −3.77 % |
+| MIXAH75E2 | 27.41 [27.16, 27.66] | 26.54 | **−3.18 %** | −2.84 % | −4.59 % |
+| MIXAH75E5 | 43.01 [42.76, 43.14] | 41.86 | **−2.66 %** | −4.16 % | −4.38 % |
+| MIXBH25E2 | 14.88 [14.64, 15.18] | 15.13 | **+1.67 %** | −10.65 % | −4.87 % |
+| MIXBH25E5 | 20.10 [19.96, 20.21] | 20.31 | **+1.06 %** | −11.22 % | −6.83 % |
+| MIXBH75E2 | 8.89 [8.78, 9.02] | 8.94 | **+0.60 %** | −16.27 % | −7.11 % |
+| MIXBH75E5 | 11.75 [11.71, 11.80] | 11.94 | **+1.58 %** | −14.90 % | −7.82 % |
+
+* The root is **conservative at 802.11a** (−1.2 … −3.2 %) and **optimistic at 802.11b**
+  (+0.6 … +1.7 %), as the development run against the event simulator showed before registering.
+  The optimistic side at 802.11b sits at 9–20 stations, near (G25)'s stated limit.
+* **Reported, not scored.** The generalised (G9) is within 5 % at 802.11a (4 of 4) and 10.7–16.3 %
+  low at 802.11b (0 of 4): the tangent is poor where the crossings are small, as for one class. The
+  Poisson root is 2.3–7.8 % low everywhere (5 of 8 within 5 %).
+* **Which class loses more.** ns-3 agrees with the model: at the node count nearest the root the
+  light stations lose more in **8 of 8** cells (802.11a: heavy 1.9–4.8 %, light 2.0–5.0 %;
+  802.11b: heavy 1.8–5.4 %, light 2.3–6.5 %). Per class, the model is within 0.0042 of ns-3's
+  loss in every cell (it takes h·N as real, ns-3 a rounded heavy count).
+* Cost: 8 × (35 pilot + 210) = 1 960 ns-3 runs.
 
 ## C. Error bars from the inputs
 
@@ -277,4 +303,18 @@ about 1.6, while the choice between the two slot/DIFS families moves it by under
 
 ## §Handoff
 
-*(completed at the end of the work package B runs)*
+* **State.** All three work packages done on `p14-model-improvements`. A: `prereg-UCMP` scored
+  (root 40/40, (G9) 26/40, HVS 12/40; MCR, SEP not reproduced). B: `prereg-UMIX` scored, 8/8
+  held. C: elasticities and bands computed; the 1 % test against the root failed as explained.
+  Every scored number has an independent recompute (`analysis/independent/ucmp_recompute.py`,
+  `umix_recompute.py`; `make ucmp`, `make umix`).
+* **Waiting on Mohamed.** (1) C's wording: (G9)'s closed-form elasticities with the root's finite
+  differences beside them (recommended), or the root's only. (2) Push the tags `prereg-UCMP` and
+  `prereg-UMIX` from his machine (`git push origin prereg-UCMP prereg-UMIX`); the cloud proxy
+  refused them. (3) Whether and where to bring A–C into the thesis (U8 chapter) and paper:
+  proposals in `docs/revision/proposed_model_document_changes.md`; nothing in `paper/` or
+  `thesis/` was edited.
+* **Do not.** Quote HVS's comparison beyond "on these cells, compared with HVS"; quote MCR or SEP
+  numbers as scores; quote (G9) at 802.11b mixed cells as validated.
+* **Rebuild.** The mixed scenario `ns3/authbc-links-mixed.cc` must be copied into
+  `ns3/ns-3.48/scratch/` and built in a fresh container; `ns3/verify_mixed_twin.py` gates it.

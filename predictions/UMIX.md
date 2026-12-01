@@ -70,3 +70,12 @@ stations). Nothing was changed after seeing this.
   (G9) and of the Poisson root; which class loses more (the model: the light class).
 * No tolerance is changed after a run. A failure is reported as registered.
 * Seeds 1–30; 20 s per run; nothing in the frozen scenario or its results is touched.
+
+## Outcome (2026-12-01; written after the runs, the registration above unchanged)
+
+**U-MIX-1 held on 8 of 8 cells** (`results/raw/umix_scored.csv`; independent recompute
+`analysis/independent/umix_recompute.py`, 64/64). Root − ns-3: MIXAH25E2 −1.18 %, MIXAH25E5
+−2.44 %, MIXAH75E2 −3.18 %, MIXAH75E5 −2.66 %, MIXBH25E2 +1.67 %, MIXBH25E5 +1.06 %, MIXBH75E2
++0.60 %, MIXBH75E5 +1.58 %. Conservative at 802.11a, optimistic at 802.11b, as the development
+evidence showed. Reported: (G9) mixed −10.7 … −16.3 % at 802.11b, within 5 % at 802.11a; Poisson
+root −2.3 … −7.8 %; the light class loses more in ns-3 in 8 of 8 cells, as the model says.
