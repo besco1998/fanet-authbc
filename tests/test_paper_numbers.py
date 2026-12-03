@@ -204,7 +204,7 @@ class TestWhatTheReviewAskedForIsInTheText:
         assert "Among the 64\\,B schemes" in scheme
 
     def test_the_exclusion_states_its_four_scope_conditions(self) -> None:
-        low = _section("Low-rate links: where no batch helps")
+        low = _section("Where the Frame Does Not Fit: LoRaWAN")
         assert all(f"({roman})" in low for roman in ("i", "ii", "iii", "iv"))
         assert "255" in low                       # the LoRa PHY itself is not excluded
 
@@ -276,7 +276,7 @@ class TestWhatTheReviewAskedForIsInTheText:
 
     def test_the_twelve_data_rates_are_named_by_modulation(self) -> None:
         """The review asked for a note on DR7, which is FSK and not LoRa."""
-        low = _section("Low-rate links: where no batch helps")
+        low = _section("Where the Frame Does Not Fit: LoRaWAN")
         assert "seven LoRa (DR0--DR6), one FSK (DR7) and four LR-FHSS (DR8--DR11)" in low
         kind = {r["dr"]: r["modulation"].strip('"').split()[0]
                 for r in gen.rows(gen.RAW / "exclusion_matrix.csv")}
@@ -288,7 +288,7 @@ class TestWhatTheReviewAskedForIsInTheText:
     def test_the_lora_capacity_names_the_configuration_that_was_simulated(self) -> None:
         """The paragraph gave the 242 B frame's rate and the 222 B simulation's total, the same
         kind of mismatch the review listed under inconsistencies."""
-        low = _section("Low-rate links: where no batch helps")
+        low = _section("Where the Frame Does Not Fit: LoRaWAN")
         carry = low[_ci_index(low, "What the feasible rates carry"):]
         for macro in ("\\loraSimBytes", "\\loraSimRecs", "\\loraSimRate", "222"):
             assert macro in carry, macro

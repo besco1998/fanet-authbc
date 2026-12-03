@@ -2185,6 +2185,76 @@ def links_table() -> dict[str, str]:
     return out
 
 
+# ------------------------------------------- the closed-form model (simplified paper, 2026-12-03)
+def unified_model() -> dict[str, str]:
+    """The model of Section 6: the root of (G5) with the regular-sender correction (G25).
+
+    Scored against stored ns-3 crossings and HVS in `prereg-UCMP` (ucmp_scored.csv) and against a
+    mixed swarm in `prereg-UMIX` (umix_scored.csv); docs/revision/2026-11-30_model_improvements.md.
+    """
+    cmp = rows(RAW / "ucmp_scored.csv")
+    mix = rows(RAW / "umix_scored.csv")
+    ours = [float(r["ours_root_g25_err_pct"]) for r in cmp]
+    hvs = [float(r["hvs_err_pct"]) for r in cmp]
+    law = [float(r["ours_g9_err_pct"]) for r in cmp]
+    pois = [float(r["ours_root_poisson_err_pct"]) for r in cmp]
+    stored = [r for r in cmp if r["group"] == "stored18"]
+    ug25 = [r for r in cmp if r["group"] == "ug25"]
+    mixed = [float(r["root_err_pct"]) for r in mix]
+    if any(abs(e) > 5 for e in ours) or any(r["held"] != "1" for r in mix):
+        raise ValueError("the text says every scored cell is within 5 %; the artifacts disagree")
+    high = rows(RAW / "ug25h_scored.csv")
+    base, design = one(cmp, cell="C"), one(cmp, cell="D")
+    ratio = float(base["ours_root_g25"]), float(design["ours_root_g25"])
+    nearer = sum(abs(float(r["hvs_err_pct"])) < abs(float(r["ours_root_g25_err_pct"]))
+                 for r in stored)
+    return {
+        "umCells": str(len(cmp)), "umMixCells": str(len(mix)),
+        "umScenarios": str(len(cmp) + len(mix)),
+        "umErrLo": signed(min(ours)), "umErrHi": signed(max(ours)),
+        "umMeanAbs": f(st.mean(abs(e) for e in ours), 1),
+        "umStoredCells": str(len(stored)),
+        "umUgCells": str(len(ug25)),
+        "umNewCells": str(len(ug25) + len(mix)),
+        "umKnownCells": str(len(cmp) - len(ug25)),
+        "umHvsHeld": str(sum(abs(e) <= 5 for e in hvs)),
+        "umHvsMedian": f(st.median(abs(e) for e in hvs), 1),
+        "umHvsWorst": signed(min(hvs, key=lambda e: -abs(e))),
+        "umHvsNearer": str(nearer),
+        "umLawHeld": str(sum(abs(e) <= 5 for e in law)),
+        "umPoisLo": signed(min(pois)), "umPoisHi": signed(max(pois)),
+        "umMixLo": signed(min(mixed)), "umMixHi": signed(max(mixed)),
+        "umModelBase": f(ratio[0], 1), "umModelDesign": f(ratio[1], 1),
+        "umModelRatio": f(ratio[1] / ratio[0], 2),
+        "umModelRelBase": f(float(one(cmp, cell="RC")["ours_root_g25"]), 1),
+        "umModelRelDesign": f(float(one(cmp, cell="RD")["ours_root_g25"]), 1),
+        "umModelRelRatio": f(float(one(cmp, cell="RD")["ours_root_g25"])
+                             / float(one(cmp, cell="RC")["ours_root_g25"]), 2),
+        "umOptimistic": str(sum(e > 0 for e in ours)),
+        # The correction's stated limit (prereg-UG25H): past this occupancy, without capture.
+        "umHighOcc": f(min(float(r["occupancy_at_ns3"]) for r in high), 2),
+        "umHighLo": signed(min(float(r["g25_err_pct"]) for r in high)),
+        "umHighHi": signed(max(float(r["g25_err_pct"]) for r in high)),
+        "umBaseErr": signed(float(base["ours_root_g25_err_pct"])),
+        "umDesignErr": signed(float(design["ours_root_g25_err_pct"])),
+    } | _model_table(cmp)
+
+
+def _model_table(cmp: list[dict[str, str]]) -> dict[str, str]:
+    """Table 6: the model and HVS against ns-3, by group of cells."""
+    out: dict[str, str] = {}
+    for group, word in (("stored18", "Stored"), ("window_eps", "Win"), ("ug25", "Reg")):
+        g = [r for r in cmp if r["group"] == group]
+        ours = [float(r["ours_root_g25_err_pct"]) for r in g]
+        hvs = [float(r["hvs_err_pct"]) for r in g]
+        out |= {f"umT{word}N": str(len(g)),
+                f"umT{word}Held": str(sum(abs(e) <= 5 for e in ours)),
+                f"umT{word}Lo": signed(min(ours)), f"umT{word}Hi": signed(max(ours)),
+                f"umT{word}HvsHeld": str(sum(abs(e) <= 5 for e in hvs)),
+                f"umT{word}HvsLo": signed(min(hvs)), f"umT{word}HvsHi": signed(max(hvs))}
+    return out
+
+
 SECTIONS = (frames, ladder, loss, stream, freshness, phy, energy, timings, flight_logs,
             validation, four_radios, on_air, exclusion, low_rate, source_study, capacity_rule,
             capacity_model, sitl,
@@ -2192,7 +2262,7 @@ SECTIONS = (frames, ladder, loss, stream, freshness, phy, energy, timings, fligh
             spread_swarm, design_map, loss_trace, adaptive, replay_window, flooding, compiled,
             compiled_energy, airframes, stream_deadline, phy_simulated, post_quantum,
             ledger_audit, other_links, intervals, receiver_costs, airframe_table, phy_table,
-            links_table, margin_rule, capacity_with_margin)
+            links_table, margin_rule, capacity_with_margin, unified_model)
 
 
 def macros() -> dict[str, str]:

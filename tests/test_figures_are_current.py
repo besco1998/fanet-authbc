@@ -61,7 +61,9 @@ def test_the_paper_cites_its_data_figures():
     and the figure went with it; the thesis keeps it, labelled as the approximation it is.)
     """
     cited = _figures_cited_by_the_paper()
-    for required in ("fig_t6_exclusion.png", "fig_nmax_direct.png", "fig_bytes_vs_batch.png"):
+    # 2026-12-03 (simplified paper): the capacity search is drawn with the model over it,
+    # fig_s6_model_vs_ns3.png, from the same runs; fig_nmax_direct.png stays for the thesis.
+    for required in ("fig_t6_exclusion.png", "fig_s6_model_vs_ns3.png", "fig_bytes_vs_batch.png"):
         assert required in cited, f"{required} is generated but no longer cited by the paper"
 
 
