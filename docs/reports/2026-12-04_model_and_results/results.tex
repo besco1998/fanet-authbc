@@ -1,0 +1,492 @@
+\documentclass[11pt,a4paper]{article}
+% Results: the capacity model against ns-3, the hardware and published models.
+% Written 2026-12-04. Every number is taken from a scored artifact in results/raw/ or a
+% registration outcome in predictions/; the source of each table is named in its caption.
+% Every reference is in refs.bib (copied verbatim from the repository's bibliographies).
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx,multirow}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,capitalise]{cleveref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlist{itemsep=0.15em,topsep=0.3em}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\graphicspath{{figs/}}
+\newcommand{\us}{\,\ensuremath{\mu}s}
+\newcommand{\Nmax}{N_{\max}}
+\newcommand{\pending}{\textcolor{gray}{\emph{pending}}}
+
+\title{\textbf{Authenticated UAV Telemetry on a Shared Broadcast Channel}\\[0.3em]
+\large Results: Model, Simulation, Hardware and Published Models Compared}
+\author{Mohamed A. Farouk}
+\date{4 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Signing one frame of four telemetry records instead of every record cuts the bytes per
+record from 145.8\,B to 43.3\,B (70.3\,\%) and lets about 3.5 times as many drones share one
+simulated IEEE~802.11a channel at 5\,\% frame loss (35 to 124 nodes). A closed-form capacity
+model with no fitted constant predicts this. On 40 single-design ns-3 scenarios it lies within
+5\,\% of the simulated capacity on all 40 (between $-3.4$ and $+0.3\,\%$), and on 8 more in which
+both designs share the channel it lies within 5\,\% on all 8. A published model of broadcast below
+saturation~\cite{hassan2011dsrc} does so on 12 of the same 40. On four 802.11b radios three
+sessions measured the capacity ratio at 3.27, 3.28 and 3.30, against 3.30 predicted. One
+hardware test failed: three radios lost 1.74--1.84 times the loss the model predicts with the
+standard's access rule, because the radios do not follow it. Two hardware tests of a model matched
+to the radios' measured rule are pending.
+\end{abstract}
+
+\tableofcontents
+
+% ==================================================================================================
+\section{How the comparisons were made}\label{sec:how}
+% ==================================================================================================
+
+\paragraph{The four sources of a number.}
+\begin{itemize}
+\item \textbf{Model:} the closed-form capacity model of the companion document (its Eqs.~(13),
+(16) and (17)): the loss of a broadcast frame through three mechanisms, corrected for periodic
+senders, and its root at the loss target. Nothing in it is fitted.
+\item \textbf{Simulation:} ns-3.48~\cite{nsnam}, one collision domain, equal received power,
+broadcast frames, each node sending once per period at a time redrawn every period; 30 seeds per
+point. The \emph{capacity} $\Nmax$ is the number of nodes at which mean delivery crosses
+$1-\varepsilon$, interpolated, with a bootstrap 95\,\% interval.
+\item \textbf{Hardware:} Raspberry~Pi radios at IEEE~802.11b, 1\,Mb/s, in ad hoc mode
+(\cref{sec:hw}).
+\item \textbf{Published models:} the models of
+\cref{sec:lit}, implemented from their papers and checked against their own published figures
+before use.
+\end{itemize}
+
+\paragraph{Error.} The error of a model is
+\begin{equation}
+e = \frac{\Nmax^{\mathrm{model}}}{\Nmax^{\mathrm{ns\text{-}3}}} - 1 .
+\end{equation}
+A negative error means the model predicts fewer nodes than the simulation: it is
+\emph{conservative}, the safe side for a designer. A model \emph{holds} on a scenario if
+$|e| \le 5\,\%$.
+
+\paragraph{Registration.} Where a comparison says \emph{registered}, the predicted values and the
+tolerance were committed to the repository before the simulation or the hardware session ran, and
+the result was scored against them unchanged. A miss is reported as a miss.
+
+\paragraph{The two designs.} \emph{Per-record signing}: one record, one Ed25519 signature, one
+146\,B frame, 50 frames/s per node. \emph{AUTHBC}: four records, one signature and one chain link,
+one 173\,B frame, 12.5 frames/s per node. Both at 50 records/s and a 100\,ms deadline, with a loss
+target $\varepsilon = 0.05$.
+
+% ==================================================================================================
+\section{The headline: bytes and capacity}\label{sec:headline}
+% ==================================================================================================
+
+\Cref{tab:headline} gives the two designs side by side in every source.
+
+\begin{table}[H]
+\centering\small
+\caption{Per-record signing against AUTHBC. ns-3: 30 seeds, 95\,\% bootstrap intervals.
+Sources: \texttt{design\_ladder.csv}, \texttt{ucmp\_scored.csv}, \texttt{w1b.csv},
+\texttt{predictions/W1j.md}, \texttt{W1k.md}, \texttt{W1n.md}.}
+\label{tab:headline}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+ & \textbf{Per-record signing} & \textbf{AUTHBC} & \textbf{Ratio} \\
+\midrule
+Bytes per record (emitted frames) & 145.8 & 43.3 & $-70.3\,\%$ \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{802.11a, 6\,Mb/s: capacity (nodes)}} \\
+ns-3 & 35.3 [35.1, 35.4] & 124.5 [124.0, 125.0] & 3.53 \\
+Model & 34.3 ($-2.6\,\%$) & 121.4 ($-2.5\,\%$) & 3.54 \\
+HVS model~\cite{hassan2011dsrc} & 34.6 ($-1.8\,\%$) & 122.6 ($-1.5\,\%$) & 3.54 \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{802.11b, 1\,Mb/s: capacity (nodes)}} \\
+ns-3 & 9.72 & 31.05 & 3.19 \\
+Model$^{a}$ & 9.89 ($+1.7\,\%$) & 30.84 ($-0.7\,\%$) & 3.12 \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{802.11b, four radios standing in for $N$ nodes$^{b}$}} \\
+Registered prediction & 8.93 & 29.50 & 3.30 \\
+Hardware, session 1 & 9.29 & 30.5 & 3.28 \\
+Hardware, session 2 & 9.37 & 30.7 & 3.27 \\
+Hardware, session 3 & 9.43 & 31.1 & 3.30 \\
+\bottomrule
+\multicolumn{4}{@{}p{0.86\textwidth}@{}}{\footnotesize $^{a}$ Computed for this document; the
+802.11b crossings of these two frames were not among the model's registered tests.}\\
+\multicolumn{4}{@{}p{0.86\textwidth}@{}}{\footnotesize $^{b}$ Each board sends the load of $N/4$
+nodes; the prediction is an event simulation of the standard's access rule for four such boards
+(\cref{sec:hwratio}).}
+\end{tabular}
+\end{table}
+
+\paragraph{What the table shows.}
+\begin{enumerate}
+\item \textbf{The ratio is the robust quantity.} The model, the simulation and the hardware give
+3.1 to 3.5 for the ratio at both PHYs, and on the radios it lies within 1\,\% of its prediction
+in all three sessions.
+\item \textbf{The model errs on the safe side at 802.11a.} Both capacities lie 2.5\,\% below
+ns-3, so their ratio is almost exact.
+\item \textbf{Most of the gain comes from sending fewer frames.} Sharing a frame among four
+records, each still signed, already gives 76 nodes (2.2 times); sharing the signature as well adds
+a factor of 1.6. Each frame pays a preamble, a DIFS and a backoff whatever its length: about
+173\us{} at 802.11a, 47\,\% of what a one-record frame costs the channel. The sharing step is the
+principle of 802.11n frame aggregation~\cite{skordoulis2008aggregation}, which 802.11n does not
+apply to broadcast.
+\end{enumerate}
+
+% ==================================================================================================
+\section{The model against simulation}\label{sec:sim}
+% ==================================================================================================
+
+\subsection{Forty single-design scenarios}\label{sec:forty}
+
+The model was scored on 40 ns-3 scenarios in three groups (\cref{tab:forty}): the 18 frame
+designs of this work at 802.11a; the same designs with the contention window doubled or the loss
+target changed to 2 or 10\,\%; and 16 scenarios \emph{registered before they were simulated}, at
+802.11a and 802.11b, with frames of 120--900\,B, 15--30 frames/s per node, and loss targets of 2
+and 5\,\%. \Cref{fig:pdr} shows four of the registered scenarios as delivery against the number of
+nodes.
+
+\begin{table}[H]
+\centering\small
+\caption{Capacity models against ns-3 on 40 scenarios: scenarios within $\pm5\,\%$, and the range of
+the error. Source: \texttt{results/raw/ucmp\_scored.csv} (registration U-CMP).}
+\label{tab:forty}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r rr rr@{}}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{This model}} & \multicolumn{2}{c}{\textbf{HVS}~\cite{hassan2011dsrc}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+\textbf{Scenarios} & $n$ & $\le5\,\%$ & error & $\le5\,\%$ & error \\
+\midrule
+This work's designs, 802.11a & 18 & 18 & $-2.8$ to $-1.9\,\%$ & 11 & $-12.5$ to $+4.8\,\%$ \\
+Window $W=32$; targets 2, 10\,\% & 6 & 6 & $-2.9$ to $-1.4\,\%$ & 1 & $-5.8$ to $+8.3\,\%$ \\
+Registered, 802.11a and b & 16 & 16 & $-3.4$ to $+0.3\,\%$ & 0 & $-19.0$ to $-11.1\,\%$ \\
+\midrule
+All & 40 & \textbf{40} & median $|e|$ 2.0\,\% & 12 & median $|e|$ 7.9\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig1_pdr_vs_nodes_comparison}
+\caption{Delivered fraction of frames against the number of nodes for four registered scenarios.
+Lines: this model with periodic senders, the same model with Poisson senders, and the HVS
+model~\cite{hassan2011dsrc}. Markers: ns-3, mean of 30 seeds with 95\,\% interval. Dotted lines:
+the targets 0.98 and 0.95.}
+\label{fig:pdr}
+\end{figure}
+
+\paragraph{Findings.}
+\begin{itemize}
+\item \textbf{The model holds on all 40 scenarios}, with a median absolute error of 2.0\,\% and a
+worst case of $-3.45\,\%$. It is conservative on 39 of 40.
+\item \textbf{The periodic correction is needed.} Without it (Poisson senders) the root holds on 25
+of 40, between $-7.8$ and $-1.9\,\%$, always low. At 802.11b, an earlier registered test of the
+Poisson form failed for this reason: it lay 4.97--6.34\,\% below ns-3 at 15--37 stations. The
+correction was derived after that failure and then tested on the 16 new scenarios, where it held
+on all 16.
+\item \textbf{The explicit law} (the tangent of the model, its Appendix A) holds on 26 of 40; it
+is within 5\,\% on all 24 scenarios of the first two groups but only 2 of the 16 registered ones,
+where frames are long and few stations share the channel.
+\end{itemize}
+
+\subsection{A swarm of both designs}\label{sec:mixed}
+
+A swarm in transition mixes nodes that sign every record with AUTHBC nodes. Eight scenarios were
+registered before they were simulated: 25\,\% and 75\,\% per-record signers, 802.11a and 802.11b,
+loss targets of 2\,\% and 5\,\%. The model held on all eight (\cref{tab:mixed},
+\cref{fig:mixed}).
+
+\begin{table}[H]
+\centering\small
+\caption{Mixed swarms: capacity in nodes. Source: \texttt{results/raw/umix\_scored.csv}
+(registration U-MIX); an independent recomputation agreed on 64 of 64 values.}
+\label{tab:mixed}
+\begin{tabular}{@{}l l r r r r@{}}
+\toprule
+\textbf{PHY} & \textbf{Per-record share} & \textbf{Target} & \textbf{ns-3 [95\,\%]} & \textbf{Model} & \textbf{Error} \\
+\midrule
+802.11a & 25\,\% & 2\,\% & 47.80 [47.38, 48.35] & 47.23 & $-1.18\,\%$ \\
+ & 25\,\% & 5\,\% & 76.27 [76.01, 76.48] & 74.40 & $-2.44\,\%$ \\
+ & 75\,\% & 2\,\% & 27.41 [27.16, 27.66] & 26.54 & $-3.18\,\%$ \\
+ & 75\,\% & 5\,\% & 43.01 [42.76, 43.14] & 41.86 & $-2.66\,\%$ \\
+802.11b & 25\,\% & 2\,\% & 14.88 [14.64, 15.18] & 15.13 & $+1.67\,\%$ \\
+ & 25\,\% & 5\,\% & 20.10 [19.96, 20.21] & 20.31 & $+1.06\,\%$ \\
+ & 75\,\% & 2\,\% & 8.89 [8.78, 9.02] & 8.94 & $+0.60\,\%$ \\
+ & 75\,\% & 5\,\% & 11.75 [11.71, 11.80] & 11.94 & $+1.58\,\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig2_mixed_swarm_pdr}
+\caption{Total delivered fraction against the number of nodes in a mixed swarm of per-record
+signers (146\,B frames at 50 frames/s) and AUTHBC nodes (173\,B at 12.5 frames/s). Lines: the
+model. Markers: ns-3, 30 seeds, 95\,\% interval.}
+\label{fig:mixed}
+\end{figure}
+
+The model is conservative at 802.11a ($-3.2$ to $-1.2\,\%$) and slightly optimistic at 802.11b
+($+0.6$ to $+1.7\,\%$), where the swarms are small (9--20 nodes), near the lower limit of the
+periodic correction. The model predicts which class loses more, and ns-3 agrees in all 8
+scenarios: AUTHBC nodes, whose own load is smaller, see more of the others' load and lose more of
+their frames, so they set the capacity of the swarm.
+
+\subsection{Batching, key records, fragments and capture}\label{sec:more}
+
+\Cref{tab:more} collects the other registered tests of the model in simulation.
+
+\begin{table}[H]
+\centering\small
+\caption{Further tests of the model in ns-3. Sources: the outcomes in \texttt{predictions/}
+(U-C2, U-C3, U-C4, U-C4S, UF2) and \texttt{results/raw/spread\_capacity.csv}.}
+\label{tab:more}
+\begin{tabularx}{\textwidth}{@{}p{4.2cm} p{3.8cm} L@{}}
+\toprule
+\textbf{Test} & \textbf{Setting} & \textbf{Result} \\
+\midrule
+Large batches & 802.11a, $b = 16, 32, 64$ & ns-3: 366.7, 547.2, 717.3 nodes; model $-2.84$, $-3.37$, $-2.87\,\%$; held 6/6 (with the explicit law) \\
+Gain of batching & to $b = 64$ (11a), 32 (11b) & within 0.9\,\% and 1.9\,\% of ns-3's gain; it bends away from $b$ as the model's $\Gamma(b)$ says \\
+Key record every $r$ frames & 802.11a, $r = 2, 4$ & model $-2.73$, $-1.71\,\%$; held 4/4 \\
+One unit over $n$ frames, spaced & $n = 2, 3$ & model $-2.79$, $-2.81\,\%$; held 2/2 \\
+One unit over $n$ frames, back to back & $n = 2, 3$ & model $+35$, $+62\,\%$: \textbf{failed}, unsafe side (\cref{sec:limits}) \\
+Capture (Appendix B of the model) & 8 new scenarios, occupancy $\le 0.78$ & $-0.86$ to $-0.12\,\%$; held 8/8 \\
+Nodes spread out, with capture & 15\,m and 100\,m discs & capacity 12--13\,\% above equal power; ratio unchanged at 3.5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==================================================================================================
+\section{The model against published models}\label{sec:lit}
+% ==================================================================================================
+
+Each published model was first implemented from its paper and checked against a figure or table
+of that paper. Only a model that reproduced its own published result was scored
+(\cref{tab:lit}).
+
+\begin{table}[H]
+\centering\small
+\caption{Published models: reproduction first, then comparison. Sources:
+\texttt{results/raw/ucmp\_reproduction.csv}, \texttt{ucmp\_scored.csv}.}
+\label{tab:lit}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm} p{3.4cm} p{3.0cm} L@{}}
+\toprule
+\textbf{Model} & \textbf{Regime} & \textbf{Reproduced its own result} & \textbf{Against ns-3 and this model} \\
+\midrule
+Hassan, Vu, Sakurai 2011 (HVS)~\cite{hassan2011dsrc} & broadcast below saturation, Poisson arrivals & Fig.~5: 8/8 points within 0.002 & 12/40 scenarios within 5\,\% (this model 40/40); median error 7.9\,\%, worst $-19.0\,\%$; nearer than this model on 8 of 18 802.11a scenarios \\
+Ma and Chen 2008~\cite{machen2008} & saturated broadcast & Table IV: 8/8 to four decimals & saturated goodput within $\pm0.51\,\%$ of ns-3 ($N = 5$--50); no frame-rate input, so no capacity \\
+Ma, Chen, Refai 2009~\cite{ma2009dsrc} & broadcast below saturation & Fig.~4: 2/12 delays & not reproduced; not compared \\
+Sepulcre et al.\ 2022~\cite{sepulcre2022analytical} & 802.11p, channel busy ratio & Tables IV--V: 1/10; 2/10 with the authors' code & not reproduced; not compared \\
+Malone, Duffy, Leith 2007~\cite{malone2007nonsat} & few non-saturated stations & --- & adapted to broadcast at $N = 2$: 0.49--2.96 times ns-3's loss at 802.11b; rejected \\
+Bianchi 2000~\cite{bianchi2000} & saturated unicast & --- & ns-3 within $-0.40$ to $+1.29\,\%$; a check of the simulator, not of this model \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Reading the comparison.}
+\begin{itemize}
+\item \textbf{HVS is the closest published model.} It is as accurate as this model on short,
+frequent frames at 802.11a (the designs of this work), and it gives almost the same capacity
+ratio (\cref{tab:headline}). It misses on long frames and at 802.11b, always low, because it
+assumes Poisson arrivals: the Poisson form of this model misses in the same direction
+(\cref{fig:pdr}). The claim is limited to these 40 scenarios.
+\item \textbf{Ma and Chen} model saturated stations. They validate the simulator's broadcast
+access, but a telemetry station is not saturated, so their model has no input for the frame rate
+and cannot give a capacity.
+\item \textbf{Two models were not reproduced} from their papers. Their numbers are therefore not
+used to judge this model.
+\item \textbf{The question of the highest rate at a loss target} was posed for vehicle beacons by
+Bazzi et al.~\cite{bazzi2016beaconing}, who solved it numerically; the tie mechanism among
+periodic beacons is also in~\cite{ma2009dsrc,cao2021dsrc}. The model adds the detection-window
+term, the correction for periodic senders, and the comparison with registered simulations.
+\end{itemize}
+
+\paragraph{Low-rate links.} On LoRaWAN the payload limits of the EU863-870 data
+rates~\cite{lora_rp002} decide first: eight of twelve rates cannot carry one signed, chained,
+self-verifying frame at all, five of them because a 64\,B signature alone does not fit. Where a
+frame fits, ns-3 gives a capacity of three nodes (95\,\% interval [2, 3]) and the model of
+Haxhibeqiri et al.~\cite{haxhibeqiri2017lora} gives four at the same operating point.
+
+% ==================================================================================================
+\section{The model against hardware}\label{sec:hw}
+% ==================================================================================================
+
+\subsection{Setup}
+Three Raspberry~Pi radios (two Pi~4, one Pi~3) and a USB Wi-Fi adapter fixed at 1\,Mb/s, all at
+IEEE~802.11b, 2.4\,GHz, in one ad hoc cell. Each session's predictions and validity conditions were
+registered before it ran; a session that failed a validity condition was void and is not scored.
+
+\subsection{The capacity ratio}\label{sec:hwratio}
+Four radios cannot hold 30 nodes, so each board sends the offered load of $N/4$ nodes of one
+design, a method used by Kumar et al.\ for 802.11p~\cite{kumar2019hidden}. The crossing of 95\,\%
+delivery is then read from the measured curve. The registered prediction is an event simulation
+of the standard's access rule for four such boards. The model of the companion document describes
+$N$ real stations; for those, ns-3 gives 9.72 and 31.05 nodes (\cref{tab:headline}).
+
+Three valid sessions, the third two days after the first two with the boards set out again,
+gave ratios of \textbf{3.28, 3.27 and 3.30 against 3.30 predicted} (registered band 2.97--3.63).
+Every measured crossing lies 3--6\,\% above the prediction, because the radios capture the
+stronger of two colliding frames (\cref{sec:hwdiff}); capture raises both capacities alike and
+leaves the ratio within 1\,\%. One further session failed its balance condition and is not scored.
+
+\subsection{Contention on two, three and four radios}
+\begin{itemize}
+\item \textbf{Two radios, saturated:} 12.4\,\% of frames lost on air; the standard's rule gives
+11.8\,\% (registered, held within 6\,\%).
+\item \textbf{Three radios:} 11 of 12 registered contention points within their bands.
+\item \textbf{Four radios:} 3 of 3 within their bands.
+\end{itemize}
+
+\subsection{The loss test on three radios}\label{sec:v1a}
+For three stations the model's few-station form applies (its Appendix C). It was scored
+\emph{as stated}, with the standard's window $W = 32$ and nothing measured on the radios, at
+occupancies 0.3, 0.4 and 0.5. \textbf{It failed at all three points, on the optimistic side}
+(\cref{tab:v1a}, \cref{fig:v1a}).
+
+\begin{table}[H]
+\centering\small
+\caption{Loss of three radios (\%), 802.11b, 1\,Mb/s, five windows per point. Registered tolerance
+$\pm15\,\%$. Source: \texttt{predictions/V1a.md}, \texttt{results/raw/v1a\_v1a\_2026-11-28.csv}.}
+\label{tab:v1a}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}r r r r r r r@{}}
+\toprule
+ & & \textbf{Model,} & & & \multicolumn{2}{c}{\textbf{Reported, not scored}} \\
+\cmidrule(l){6-7}
+\textbf{Frames/s} & \textbf{Measured [95\,\%]} & \textbf{few-station} & \textbf{Error} &
+\textbf{ns-3} & \textbf{Poisson} & \textbf{Periodic} \\
+\midrule
+52 & 0.294 [0.198, 0.391] & 0.169 & $-42.7\,\%$ & 0.188 & 0.263 & 0.216 \\
+70 & 0.501 [0.378, 0.625] & 0.273 & $-45.5\,\%$ & 0.306 & 0.468 & 0.366 \\
+87 & 0.697 [0.597, 0.798] & 0.397 & $-43.0\,\%$ & 0.452 & 0.743 & 0.552 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{fig4_hardware_loss_v1a}
+\caption{Frame loss against frame rate per node, three radios, 802.11b at 1\,Mb/s. Lines: the
+model's forms with the standard's backoff ($W = 32$). Squares: ns-3 with the same rule, 30 seeds.
+Circles: measured, five windows per point, 95\,\% interval.}
+\label{fig:v1a}
+\end{figure}
+
+\paragraph{Why it failed.} The radios lose 1.74--1.84 times the model's prediction, but also
+1.52--1.64 times what ns-3 and an independent event simulation predict with the same standard
+rule. The rule, not the model's approximation of it, is what misses. A frame sniffer then measured
+the radios' timing: the two Pi~4 send 45--49\,\% of their frames at DIFS with no backoff (the
+standard's rule would send about 3\,\%), and the Pi~3 waits a fixed 43\us{} longer than DIFS.
+Commercial cards are known to depart from the standard's
+backoff~\cite{bianchi2007cards}. The Poisson form passing near the measurements is not evidence
+for it: it was not the registered form, and two departures act in opposite directions.
+
+\subsection{The hardware-matched model}
+A variant of the model takes each radio's measured waiting rule as input (the model's
+Appendix D). Four readings of that rule remain open. Registered against an event simulation of the
+same four readings on 64 new scenarios, it held on \textbf{64 of 64} within $\pm10\,\%$ (model over
+simulation 0.90--1.09). This shows that the closed form reproduces the readings; it does not yet
+show that the radios follow any of them.
+
+\begin{itemize}
+\item \textbf{C2} (which reading the radios follow, from the sniffer's timestamps): ran on
+4 December 2026; \pending.
+\item \textbf{V1b} (the matched model's loss against the radios, at new loads): registered after
+C2 is scored; \pending.
+\end{itemize}
+
+\subsection{Where the radios depart from the model}\label{sec:hwdiff}
+\begin{itemize}
+\item \textbf{Capture.} At a measured signal difference of only 1.5\,dB the Pi~3 kept the stronger
+frame in 93.7\,\% of collisions; ns-3's rule keeps none below 4\,dB. This is why every measured
+capacity lies above the prediction.
+\item \textbf{The contention window} cannot be set or read on these radios, and it moves the
+predicted capacity most (\cref{fig:window}). Over the range the radios could have, $W = 4$--18, the
+capacity of AUTHBC's frame moves by a factor of about 1.6; the choice between the two plausible
+slot and DIFS timings moves it by under 2\,\%. The ratio moves far less: with windows of a half and
+a quarter of the standard's, it stays at 3.52 and 3.48 against 3.53 in ns-3.
+\item \textbf{Loss on air.} Sent through three walls, 1000\,B frames were lost 2.02 times as often
+as one-record frames (95\,\% lower bound 1.91), against 5.04 by a bit-error model. AUTHBC's frame,
+longer than a one-record frame, was lost 1.24 times as often (95\,\% interval 1.06--1.45) against
+1.14 modelled; a lost frame took only its own records.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{fig3_capacity_vs_window}
+\caption{Predicted capacity of AUTHBC's frame against the contention window, 802.11b at 1\,Mb/s,
+$\varepsilon = 0.05$, for the two slot and DIFS timings consistent with the radios. Shaded: the
+window range the hardware left open. Triangle: the standard's window.}
+\label{fig:window}
+\end{figure}
+
+% ==================================================================================================
+\section{Summary}\label{sec:summary}
+% ==================================================================================================
+
+\begin{table}[H]
+\centering\small
+\caption{Every comparison in one table.}
+\label{tab:summary}
+\begin{tabularx}{\textwidth}{@{}p{4.6cm} p{2.6cm} L@{}}
+\toprule
+\textbf{Comparison} & \textbf{Outcome} & \textbf{Note} \\
+\midrule
+Model vs ns-3, 40 scenarios & 40/40 within 5\,\% & $-3.4$ to $+0.3\,\%$; conservative on 39 \\
+Model vs ns-3, mixed swarms & 8/8 & registered; $-3.2$ to $+1.7\,\%$ \\
+Model vs ns-3, batching, key records, spaced fragments, capture & all held & registered \\
+Model vs ns-3, back-to-back fragments & failed & $+35$, $+62\,\%$; outside the model \\
+HVS vs ns-3, same 40 scenarios & 12/40 & close at 802.11a short frames; low elsewhere \\
+Ma and Chen vs ns-3, saturated & $\pm0.51\,\%$ & simulator check; no capacity \\
+MCR, Sepulcre et al. & not reproduced & not compared \\
+Capacity ratio on 4 radios & 3.27--3.30 vs 3.30 & three valid sessions \\
+Absolute crossings on 4 radios & $+3$ to $+6\,\%$ & capture on the radios \\
+Few-station loss on 3 radios, standard rule & \textbf{failed} & radios lose 1.74--1.84$\times$; their rule differs \\
+Hardware-matched model vs its simulation & 64/64 & within $\pm10\,\%$ \\
+C2, V1b on the radios & \pending & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{What the evidence supports.} On a contended broadcast channel the frame, not the
+authenticator, is the cost that binds. Signing one frame of four records lets about 3.2--3.5 times
+as many drones share the channel, depending on the PHY, and a closed-form model with no fitted
+constant predicts the capacity within 5\,\% of ns-3 wherever its assumptions hold, and the ratio
+within 1\,\% on real radios.
+
+\paragraph{What it does not support.}
+\begin{itemize}
+\item Absolute capacities on real radios. Their access rule and capture differ from the
+standard's; the matched model is the route, and its hardware tests are pending.
+\item Hidden stations and multi-hop swarms: not modelled, not tested.
+\item Two stations: no closed form held.
+\item A claim against published models in general: the comparison with HVS is on these 40
+scenarios only.
+\end{itemize}
+
+\section{Limitations}\label{sec:limits}
+\begin{itemize}
+\item One collision domain, static nodes, equal received power in the main simulations.
+\item The periodic correction holds for 8 or more other stations and up to an occupancy of about
+0.78; at 0.82--0.87 it is optimistic by $+1.2$ to $+2.4\,\%$.
+\item Fragments of one signed unit sent back to back are lost far more than the model predicts;
+the design never splits a unit, and fragments must be paced over the period.
+\item Hardware: 802.11b at 1\,Mb/s, four boards, one room; the ratio was measured with boards
+standing in for many nodes.
+\end{itemize}
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+\end{document}
