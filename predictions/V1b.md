@@ -113,3 +113,43 @@ Nothing is fitted to the loads below.
   V1a's measured 0.00294 / 0.00501 / 0.00697. With δ = 15 µs it gives 0.00523 / 0.00822 / 0.01160,
   so δ stays at 4 µs as C2 registered. Nothing was tuned on V1a: the calibration uses C2 only.
 * None of V1b's or HS1's windows has been run.
+
+## Outcome — added 2026-12-04, after the session; nothing above this line was changed
+
+* **The session:** `results/hw/channel24/v1b_2026-12-04` (commit `9e0a1d48`), run remotely from
+  Mohamed's PC. Preflight **GO** on the first run (2 020.6 / 2 067.4 / 2 345.3 µs). The plan's sha256
+  `33f49815c5e2…` was deployed unchanged on all three nodes; 88 of 88 windows ran; every power read
+  back 15 dBm; frame burst 0; throttling 0; no transmit drop. The sniffer dropped 0 packets. Rate
+  checks 2 019.7–2 367.7 µs, background b 0.091 %, each board's control loss ≤ 0.18 %. **Valid.**
+* **Scored** (`python analysis/v1b.py --score …`, `results/raw/v1b_v1b_2026-12-04.csv`):
+
+| point | measured loss (95 % interval) | simulation | error | held |
+|---|---|---|---|---|
+| V1b 44/s | 0.00238 (0.00193–0.00283) | 0.00206 | −13.3 % | **yes** |
+| V1b 62/s | 0.00437 (0.00349–0.00526) | 0.00382 | −12.6 % | **yes** |
+| V1b 78/s | 0.00602 (0.00491–0.00713) | 0.00614 | +2.0 % | **yes** |
+| P6 | 0.00725 | 0.00779 | +7.4 % | yes |
+| P7 | 0.01092 | 0.01139 | +4.3 % | yes |
+| P8 | 0.01414 | 0.01549 | +9.5 % | yes |
+| P9 | 0.01732 (0.01497–0.01968) | 0.02102 | +21.4 % | **no** |
+| P10 | 0.02732 | 0.03037 | +11.1 % | yes |
+| P11 | 0.04970 | 0.05600 | +12.7 % | yes |
+| P12, P13 | 0/4 usable windows each (senders short of their rate) | | | not scored |
+| A22 | 0.00589 (0.00510–0.00668) | 0.00820 | +39.2 % | **no** |
+| A25 | 0.00918 (0.00761–0.01076) | 0.01130 | +23.1 % | **no** |
+| A28 | 0.01328 | 0.01441 | +8.5 % | yes |
+| A31 | 0.01562 (0.01088–0.02035) | 0.01845 | +18.1 % | **no** |
+| A34 | 0.02147 | 0.02444 | +13.8 % | yes |
+| A37 | 0.03161 | 0.03498 | +10.7 % | yes |
+| A40 | 0.05881 | 0.06541 | +11.2 % | yes |
+
+* **V1b held at all three points.** The first test of a hardware-calibrated model of these radios on
+  loads it was not calibrated on: −13.3, −12.6 and +2.0 %.
+* **HS1 held at 9 of 13 scored points; it failed at P9, A22, A25 and A31.** Every one of the 13
+  errors is positive: **the simulation loses more than the hardware at every sweep point** (+4 … +39 %).
+* **My expectations:** V1b held, right. HS1: I expected misses at the top loads (P11, A37, A40), on
+  the side where the hardware loses less. The side was right, but the places were wrong: the top
+  loads held, and the misses came at A22–A31 and P9.
+* **Read from the measured curve (not scored):** loss reaches 5 % between P10 and P11 (at about
+  N = 11.0) and between A37 and A40 (about N = 39.0). The simulation's crossings are 10.8 and 38.5.
+  **This is a three-radio curve; it is not the four-radio diamonds and not N real stations.**
