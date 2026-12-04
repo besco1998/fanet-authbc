@@ -1,5 +1,5 @@
 # run=citation_check
-# checked=2026-11-08
+# checked=2026-12-04
 # bib=paper/refs.bib
 key,kind,identifier,registry,authors_bib,authors_registry,authors_match,title_match,year_bib,years_registry,year_match,status,fingerprint
 bianchi2000,doi,10.1109/49.840210,crossref,bianchi,G. Bianchi,1,1.00,2000,2000,1,ok,c1cc699a34bca9c9
@@ -87,3 +87,4 @@ hesterberg2015bootstrap,doi,10.1080/00031305.2015.1089789,crossref,hesterberg,Ti
 huang2021fmac,doi,10.1109/JIOT.2020.3007071,crossref,huang; liu; zhou; yu; wang; shen,Xinquan Huang; Aijun Liu; Haibo Zhou; Kai Yu; Wei Wang; Xuemin Shen,1,0.93,2021,2021,1,ok,6a44a66da366b394
 yang2025gmg,arxiv,2503.16834,arxiv,yang; zhao; wang; dong; ju,Shaoshi Yang; Wei Zhao; Chu-Meng Wang; Wen-Yu Dong; Xiaojie Ju,1,1.00,2025,2025,1,ok,5a63b78ac2e1a519
 tamarin,document,"software: tamarin-prover 1.12.0 binary release, run for the proofs in formal/ (2026-10-20)",,basin; cremers; dreier; meier; sasse; schmidt,,,,2026,,,document,8322e3509fcfc5fd
+hassan2011dsrc,doi,10.1109/TVT.2011.2162755,crossref,hassan; vu; sakurai,Md. Imrul Hassan; Hai L. Vu; Taka Sakurai,1,1.00,2011,2011,1,ok,ba7be6d5745e66b8
