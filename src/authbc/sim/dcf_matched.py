@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import bisect
 import random
+from collections import deque
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -72,8 +73,13 @@ def _sampler(dist: Sequence[float], rng: random.Random):  # noqa: ANN202 - a sma
 
 
 def run(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *, slot_s: float,
-        delta_s: float, sim_time_s: float = 20.0, seed: int = 1, warmup_s: float = 1.0) -> Result:
-    """One run of len(rules) stations, each sending frames_per_s frames of airtime_s."""
+        delta_s: float, sim_time_s: float = 20.0, seed: int = 1, warmup_s: float = 1.0,
+        trace: list[tuple[int, float, float, bool]] | None = None) -> Result:
+    """One run of len(rules) stations, each sending frames_per_s frames of airtime_s.
+
+    With `trace`, every frame sent after the warm-up is appended to it as (station, arrival, start,
+    lost): the record a sniffer and the senders' logs give, for testing C2's classifier
+    (`analysis/c2_frames.py`) against this simulation's own labels. Tracing makes no random draw."""
     n = len(rules)
     if n < 1 or frames_per_s <= 0 or airtime_s <= 0 or slot_s <= 0 or delta_s < 0:
         raise ValueError("bad arguments")
@@ -84,6 +90,7 @@ def run(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *, 
     arrivals = sorted((k * period + rng.random() * period, j)
                       for j in range(n) for k in range(int(sim_time_s / period)))
     queued = [0] * n
+    pending: list[deque[float]] = [deque() for _ in range(n)]   # arrival times, traced only
     counter: list[int | None] = [None] * n
     drawn_in: list[int | None] = [None] * n   # the busy period a counter was drawn in
     busy = 0                              # busy periods so far
@@ -119,8 +126,12 @@ def run(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *, 
                     counter[j] = drawn_in[j] = None
                 else:
                     queued[j] += 1
+                    if trace is not None:
+                        pending[j].append(t)
                     continue
             queued[j] += 1
+            if trace is not None:
+                pending[j].append(t)
             if t < idle_since:            # the medium is busy: draw a deferral counter
                 counter[j], drawn_in[j], deferred[j] = draw_defer[j](), busy, True
                 continue
@@ -146,6 +157,8 @@ def run(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *, 
             t, k = arrivals[i]
             i += 1
             queued[k] += 1
+            if trace is not None:
+                pending[k].append(t)
             if k in senders:
                 continue
             c = counter[k]
@@ -194,6 +207,10 @@ def run(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *, 
                 slot_count[key] = slot_count.get(key, 0) + 1
         for k, s in senders.items():
             queued[k] -= 1
+            if trace is not None:
+                arrived = pending[k].popleft()
+                if s >= warmup_s:
+                    trace.append((k, arrived, s, lost))
             if s >= warmup_s:
                 frames_by[k] += 1
                 lost_by[k] += lost
