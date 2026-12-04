@@ -1,0 +1,143 @@
+Running timer as unit: authbc-revert.timer
+Will run service as unit: authbc-revert.service
+Running timer as unit: authbc-reboot.timer
+Will run service as unit: authbc-reboot.service
+[2026-12-04T11:26:54+02:00] deadmen armed: revert 4500 s, reboot 4800 s | node=1 nodes=1,2,3 freq=2462 windows=41 plan=plan_c2.txt sha=be6f87005bf4
+[2026-12-04T11:26:54+02:00] env: kernel 6.12.109+rpt-rpi-v8 | brcmfmac  | firmware brcmf_c_preinit_dcmds: Firmware: BCM4345/6 wl0: Aug 29 2023 01:47:08 version 7.45.265 (28bca26 CY) FWID 01-b677b91b
+[2026-12-04T11:26:54+02:00] governor: ondemand -> performance; throttled 0x0
+[2026-12-04T11:27:11+02:00] type:  	type IBSS 	channel 11 (2462 MHz), width: 20 MHz, center1: 2462 MHz 
+[2026-12-04T11:27:13+02:00] peer 10.0.0.2 reachable, mac e4:5f:01:67:5f:43
+[2026-12-04T11:27:15+02:00] peer 10.0.0.3 reachable, mac b8:27:eb:7f:96:4b
+[2026-12-04T11:27:15+02:00] frameburst before the windows: 0 (asked: 0)
+[2026-12-04T11:27:15+02:00] txpower asked 1500:  txpower 15.00 dBm
+{"sent": 11059, "achieved_fps": 501.1, "late": 9793}
+{"received_unique": 0, "senders": 0, "duplicates": 0}
+[2026-12-04T11:30:04+02:00] window 00_R1_600fps done (senders 1, 25 s)
+{"received_unique": 10870, "senders": 1, "duplicates": 0}
+[2026-12-04T11:30:34+02:00] window 01_R2_600fps done (senders 2, 25 s)
+{"received_unique": 9529, "senders": 1, "duplicates": 0}
+[2026-12-04T11:31:04+02:00] window 02_R3_600fps done (senders 3, 25 s)
+{"sent": 6084, "achieved_fps": 52.0, "late": 0}
+{"received_unique": 12121, "senders": 2, "duplicates": 0}
+[2026-12-04T11:33:09+02:00] window 03_ABC_52fps done (senders 1,2,3, 120 s)
+{"sent": 10179, "achieved_fps": 87.0, "late": 0}
+{"received_unique": 20204, "senders": 2, "duplicates": 0}
+[2026-12-04T11:35:14+02:00] window 04_ABC_87fps done (senders 1,2,3, 120 s)
+{"sent": 10179, "achieved_fps": 87.0, "late": 0}
+{"received_unique": 20198, "senders": 2, "duplicates": 0}
+[2026-12-04T11:37:18+02:00] window 05_ABC_87fps done (senders 1,2,3, 120 s)
+{"sent": 6084, "achieved_fps": 52.0, "late": 0}
+{"received_unique": 12119, "senders": 2, "duplicates": 0}
+[2026-12-04T11:39:24+02:00] window 06_ABC_52fps done (senders 1,2,3, 120 s)
+{"sent": 6084, "achieved_fps": 52.0, "late": 0}
+{"received_unique": 12122, "senders": 2, "duplicates": 0}
+[2026-12-04T11:41:28+02:00] window 07_ABC_52fps done (senders 1,2,3, 120 s)
+{"sent": 10179, "achieved_fps": 87.0, "late": 0}
+{"received_unique": 20171, "senders": 2, "duplicates": 0}
+[2026-12-04T11:43:34+02:00] window 08_ABC_87fps done (senders 1,2,3, 120 s)
+{"sent": 1100, "achieved_fps": 50.0, "late": 0}
+{"received_unique": 0, "senders": 0, "duplicates": 0}
+[2026-12-04T11:44:03+02:00] window 09_B1_50fps done (senders 1, 25 s)
+{"sent": 10179, "achieved_fps": 87.0, "late": 0}
+{"received_unique": 20189, "senders": 2, "duplicates": 0}
+[2026-12-04T11:46:09+02:00] window 10_ABC_87fps done (senders 1,2,3, 120 s)
+{"sent": 6084, "achieved_fps": 52.0, "late": 0}
+{"received_unique": 12113, "senders": 2, "duplicates": 0}
+[2026-12-04T11:48:13+02:00] window 11_ABC_52fps done (senders 1,2,3, 120 s)
+{"sent": 6084, "achieved_fps": 52.0, "late": 0}
+{"received_unique": 12118, "senders": 2, "duplicates": 0}
+[2026-12-04T11:50:19+02:00] window 12_ABC_52fps done (senders 1,2,3, 120 s)
+{"sent": 10179, "achieved_fps": 87.0, "late": 0}
+{"received_unique": 20202, "senders": 2, "duplicates": 0}
+[2026-12-04T11:52:23+02:00] window 13_ABC_87fps done (senders 1,2,3, 120 s)
+{"sent": 10179, "achieved_fps": 87.0, "late": 0}
+{"received_unique": 20183, "senders": 2, "duplicates": 0}
+[2026-12-04T11:54:29+02:00] window 14_ABC_87fps done (senders 1,2,3, 120 s)
+{"sent": 6084, "achieved_fps": 52.0, "late": 0}
+{"received_unique": 12117, "senders": 2, "duplicates": 0}
+[2026-12-04T11:56:33+02:00] window 15_ABC_52fps done (senders 1,2,3, 120 s)
+{"received_unique": 1099, "senders": 1, "duplicates": 0}
+[2026-12-04T11:57:05+02:00] window 16_B2_50fps done (senders 2, 25 s)
+{"sent": 6084, "achieved_fps": 52.0, "late": 0}
+{"received_unique": 12107, "senders": 2, "duplicates": 0}
+[2026-12-04T11:59:08+02:00] window 17_ABC_52fps done (senders 1,2,3, 120 s)
+{"sent": 10179, "achieved_fps": 87.0, "late": 0}
+{"received_unique": 20163, "senders": 2, "duplicates": 0}
+[2026-12-04T12:01:14+02:00] window 18_ABC_87fps done (senders 1,2,3, 120 s)
+{"sent": 10179, "achieved_fps": 87.0, "late": 0}
+{"received_unique": 20201, "senders": 2, "duplicates": 0}
+[2026-12-04T12:03:18+02:00] window 19_ABC_87fps done (senders 1,2,3, 120 s)
+{"sent": 6084, "achieved_fps": 52.0, "late": 0}
+{"received_unique": 12116, "senders": 2, "duplicates": 0}
+[2026-12-04T12:05:25+02:00] window 20_ABC_52fps done (senders 1,2,3, 120 s)
+{"sent": 6084, "achieved_fps": 52.0, "late": 0}
+{"received_unique": 12112, "senders": 2, "duplicates": 0}
+[2026-12-04T12:07:28+02:00] window 21_ABC_52fps done (senders 1,2,3, 120 s)
+{"sent": 10179, "achieved_fps": 87.0, "late": 0}
+{"received_unique": 20175, "senders": 2, "duplicates": 0}
+[2026-12-04T12:09:34+02:00] window 22_ABC_87fps done (senders 1,2,3, 120 s)
+{"received_unique": 1098, "senders": 1, "duplicates": 0}
+[2026-12-04T12:10:03+02:00] window 23_B3_50fps done (senders 3, 25 s)
+{"sent": 10179, "achieved_fps": 87.0, "late": 0}
+{"received_unique": 20174, "senders": 2, "duplicates": 0}
+[2026-12-04T12:12:09+02:00] window 24_ABC_87fps done (senders 1,2,3, 120 s)
+{"sent": 6084, "achieved_fps": 52.0, "late": 0}
+{"received_unique": 12115, "senders": 2, "duplicates": 0}
+[2026-12-04T12:14:13+02:00] window 25_ABC_52fps done (senders 1,2,3, 120 s)
+{"sent": 6084, "achieved_fps": 52.0, "late": 0}
+{"received_unique": 12110, "senders": 2, "duplicates": 0}
+[2026-12-04T12:16:19+02:00] window 26_ABC_52fps done (senders 1,2,3, 120 s)
+{"sent": 10179, "achieved_fps": 87.0, "late": 0}
+{"received_unique": 20188, "senders": 2, "duplicates": 0}
+[2026-12-04T12:18:23+02:00] window 27_ABC_87fps done (senders 1,2,3, 120 s)
+{"sent": 10179, "achieved_fps": 87.0, "late": 0}
+{"received_unique": 20164, "senders": 2, "duplicates": 0}
+[2026-12-04T12:20:29+02:00] window 28_ABC_87fps done (senders 1,2,3, 120 s)
+{"sent": 6084, "achieved_fps": 52.0, "late": 0}
+{"received_unique": 12103, "senders": 2, "duplicates": 0}
+[2026-12-04T12:22:33+02:00] window 29_ABC_52fps done (senders 1,2,3, 120 s)
+{"sent": 1100, "achieved_fps": 50.0, "late": 0}
+{"received_unique": 0, "senders": 0, "duplicates": 0}
+[2026-12-04T12:23:05+02:00] window 30_B1_50fps done (senders 1, 25 s)
+{"sent": 6084, "achieved_fps": 52.0, "late": 0}
+{"received_unique": 12108, "senders": 2, "duplicates": 0}
+[2026-12-04T12:25:08+02:00] window 31_ABC_52fps done (senders 1,2,3, 120 s)
+{"sent": 10179, "achieved_fps": 87.0, "late": 0}
+{"received_unique": 20168, "senders": 2, "duplicates": 0}
+[2026-12-04T12:27:14+02:00] window 32_ABC_87fps done (senders 1,2,3, 120 s)
+{"sent": 10179, "achieved_fps": 87.0, "late": 0}
+{"received_unique": 20169, "senders": 2, "duplicates": 0}
+[2026-12-04T12:29:18+02:00] window 33_ABC_87fps done (senders 1,2,3, 120 s)
+{"sent": 6084, "achieved_fps": 52.0, "late": 0}
+{"received_unique": 12112, "senders": 2, "duplicates": 0}
+[2026-12-04T12:31:24+02:00] window 34_ABC_52fps done (senders 1,2,3, 120 s)
+{"sent": 6084, "achieved_fps": 52.0, "late": 0}
+{"received_unique": 12111, "senders": 2, "duplicates": 0}
+[2026-12-04T12:33:28+02:00] window 35_ABC_52fps done (senders 1,2,3, 120 s)
+{"sent": 10179, "achieved_fps": 87.0, "late": 0}
+{"received_unique": 20185, "senders": 2, "duplicates": 0}
+[2026-12-04T12:35:34+02:00] window 36_ABC_87fps done (senders 1,2,3, 120 s)
+{"received_unique": 1098, "senders": 1, "duplicates": 0}
+[2026-12-04T12:36:04+02:00] window 37_B2_50fps done (senders 2, 25 s)
+{"sent": 11133, "achieved_fps": 501.5, "late": 9844}
+{"received_unique": 0, "senders": 0, "duplicates": 0}
+[2026-12-04T12:36:33+02:00] window 38_R1_600fps done (senders 1, 25 s)
+{"received_unique": 10823, "senders": 1, "duplicates": 0}
+[2026-12-04T12:37:04+02:00] window 39_R2_600fps done (senders 2, 25 s)
+{"received_unique": 8962, "senders": 1, "duplicates": 0}
+[2026-12-04T12:37:34+02:00] window 40_R3_600fps done (senders 3, 25 s)
+[2026-12-04T12:37:34+02:00] frameburst after the windows: 0
+[2026-12-04T12:37:34+02:00] revert: starting
+1
+[2026-12-04T12:37:34+02:00] revert: step frameburst_on rc=0 27 ms
+[2026-12-04T12:37:34+02:00] revert: step ibss_leave rc=0 7 ms
+[2026-12-04T12:37:34+02:00] revert: step addr_flush rc=0 9 ms
+[2026-12-04T12:37:35+02:00] revert: step link_down rc=0 514 ms
+[2026-12-04T12:37:35+02:00] revert: step type_managed rc=0 9 ms
+[2026-12-04T12:37:35+02:00] revert: step link_up rc=0 9 ms
+[2026-12-04T12:37:35+02:00] revert: step wpa_start rc=0 67 ms
+[2026-12-04T12:37:35+02:00] revert: step nm_managed rc=0 47 ms
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/8)
+[2026-12-04T12:37:38+02:00] revert: step con_up rc=0 317 ms
+[2026-12-04T12:37:43+02:00] revert: finished, wlan0 = inet 192.168.1.25
+[2026-12-04T12:37:48+02:00] reverted OK, both deadmen disarmed

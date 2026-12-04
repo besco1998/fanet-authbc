@@ -569,7 +569,9 @@ NOT_YET_IN_THE_THESIS: frozenset[str] = frozenset(
      # Mohamed's decisions of 2026-11-30: the matched model's fixed form, on new cells
      "prereg-UM1",
      # the model improvements brief (2026-11-30): comparators and the mixed swarm
-     "prereg-UCMP", "prereg-UMIX"})
+     "prereg-UCMP", "prereg-UMIX",
+     # Mohamed's approval of 2026-12-04: the C2 hardware session
+     "prereg-C2"})
 
 
 class TestTheRegistrationsOfAppendixB:

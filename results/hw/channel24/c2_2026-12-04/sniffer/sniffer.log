@@ -1,0 +1,81 @@
+Running timer as unit: authbc-sniff2-revert.timer
+Will run service as unit: authbc-sniff2-revert.service
+[2026-12-04T11:26:48+02:00] deadman armed | iface=tplink0 channel=11 begin=1796376518 span_s=4200 boot 7819929d-2d5a-48ca-9566-a68de49c1253
+[2026-12-04T11:26:48+02:00] env: kernel 5.10.168-ti-r84 | module 8188eu 491D54E918431E9A9FE8B7F | ko sha256 6bcd2b32b78be456
+[2026-12-04T11:26:48+02:00] monitor:  type monitor 
+tcpdump: listening on tplink0, link-type IEEE802_11_RADIO (802.11 plus radiotap header), snapshot length 256 bytes
+[2026-12-04T11:29:38+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 470363 B
+[2026-12-04T11:30:38+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 6012743 B
+[2026-12-04T11:31:38+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 9872246 B
+[2026-12-04T11:32:38+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 12489577 B
+[2026-12-04T11:33:38+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 15406285 B
+[2026-12-04T11:34:38+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 19498557 B
+[2026-12-04T11:35:38+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 23090480 B
+[2026-12-04T11:36:38+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 27163553 B
+[2026-12-04T11:37:39+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 30435907 B
+[2026-12-04T11:38:39+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 33029374 B
+[2026-12-04T11:39:39+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 35409459 B
+[2026-12-04T11:40:39+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 38067219 B
+[2026-12-04T11:41:39+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 40519851 B
+[2026-12-04T11:42:39+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 44438337 B
+[2026-12-04T11:43:39+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 47966518 B
+[2026-12-04T11:44:39+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 50351402 B
+[2026-12-04T11:45:40+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 54271955 B
+[2026-12-04T11:46:40+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 57127070 B
+[2026-12-04T11:47:40+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 59578223 B
+[2026-12-04T11:48:40+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 61877971 B
+[2026-12-04T11:49:40+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 64504362 B
+[2026-12-04T11:50:40+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 67254659 B
+[2026-12-04T11:51:40+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 71360217 B
+[2026-12-04T11:52:40+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 74903319 B
+[2026-12-04T11:53:40+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 78995046 B
+[2026-12-04T11:54:41+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 82484780 B
+[2026-12-04T11:55:41+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 85129882 B
+[2026-12-04T11:56:41+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 87465626 B
+[2026-12-04T11:57:41+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 89310158 B
+[2026-12-04T11:58:41+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 91975136 B
+[2026-12-04T11:59:41+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 94939087 B
+[2026-12-04T12:00:41+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 98902887 B
+[2026-12-04T12:01:42+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 102379843 B
+[2026-12-04T12:02:42+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 106398626 B
+[2026-12-04T12:03:42+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 109399821 B
+[2026-12-04T12:04:42+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 111972707 B
+[2026-12-04T12:05:42+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 114254407 B
+[2026-12-04T12:06:42+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 116818218 B
+[2026-12-04T12:07:42+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 119223392 B
+[2026-12-04T12:08:43+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 123308255 B
+[2026-12-04T12:09:43+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 126804764 B
+[2026-12-04T12:10:43+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 129447341 B
+[2026-12-04T12:11:43+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 133545836 B
+[2026-12-04T12:12:43+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 136464880 B
+[2026-12-04T12:13:43+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 139086193 B
+[2026-12-04T12:14:43+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 141369320 B
+[2026-12-04T12:15:43+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 143980047 B
+[2026-12-04T12:16:43+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 146796523 B
+[2026-12-04T12:17:44+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 150803955 B
+[2026-12-04T12:18:44+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 154352006 B
+[2026-12-04T12:19:44+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 158442392 B
+[2026-12-04T12:20:44+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 161804064 B
+[2026-12-04T12:21:44+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 164392292 B
+[2026-12-04T12:22:44+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 166587324 B
+[2026-12-04T12:23:44+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 168480572 B
+[2026-12-04T12:24:45+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 171085008 B
+[2026-12-04T12:25:45+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 174120157 B
+[2026-12-04T12:26:45+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 178197283 B
+[2026-12-04T12:27:45+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 181825482 B
+[2026-12-04T12:28:45+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 185825226 B
+[2026-12-04T12:29:45+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 188914771 B
+[2026-12-04T12:30:45+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 191524628 B
+[2026-12-04T12:31:45+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 193879702 B
+[2026-12-04T12:32:46+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 196449312 B
+[2026-12-04T12:33:46+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 199068511 B
+[2026-12-04T12:34:46+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 203188480 B
+[2026-12-04T12:35:46+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 206490250 B
+[2026-12-04T12:36:46+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 210413378 B
+[2026-12-04T12:37:46+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 214847343 B
+868662 packets captured
+868682 packets received by filter
+0 packets dropped by kernel
+[2026-12-04T12:38:46+02:00] heartbeat: boot 7819929d-2d5a-48ca-9566-a68de49c1253 |  type monitor | pcap 215097281 B
+[2026-12-04T12:38:46+02:00] capture done: 215097281 bytes; boot 7819929d-2d5a-48ca-9566-a68de49c1253
+[2026-12-04T12:38:47+02:00] reverted: tplink0 down and managed ( type managed ); boot 7819929d-2d5a-48ca-9566-a68de49c1253; deadman disarmed
