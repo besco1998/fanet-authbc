@@ -120,3 +120,11 @@ docs/literature/sakurai2007.pdf
 docs/literature/konorski2006.pdf
 # open copies of the matched-model survey's works (2026-11-29), named by OpenAlex ID; held, never redistributed
 docs/literature/matched_survey/
+# LaTeX by-products of building docs/MATHEMATICAL_MODEL.tex from the repository root
+/MATHEMATICAL_MODEL.aux
+/MATHEMATICAL_MODEL.log
+/MATHEMATICAL_MODEL.out
+/MATHEMATICAL_MODEL.toc
+# rendered presentation figures (make figures, analysis/plot_ns3_presentation.py); their input CSVs are tracked
+results/presentation/**/*.png
+results/presentation/**/*.pdf

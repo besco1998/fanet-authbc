@@ -1,0 +1,33 @@
+{'fps': 52.0, 'type': 'pi3', 'kind': 'defer_fresh', 'frames': 15067, 'reading': 'H-post', 'tv': 0.8657, 'threshold': 0.0203, 'fit_checked': False}
+{'fps': 52.0, 'type': 'pi3', 'kind': 'defer_fresh', 'frames': 15067, 'reading': 'H-all', 'tv': 0.8752, 'threshold': 0.0203, 'fit_checked': False}
+{'fps': 52.0, 'type': 'pi3', 'kind': 'defer_fresh', 'frames': 15067, 'reading': 'H-post early', 'tv': 0.8252, 'threshold': 0.0203, 'fit_checked': False}
+{'fps': 52.0, 'type': 'pi3', 'kind': 'defer_fresh', 'frames': 15067, 'reading': 'H-all early', 'tv': 0.8751, 'threshold': 0.0203, 'fit_checked': False}
+{'fps': 52.0, 'type': 'pi3', 'kind': 'defer_frozen', 'frames': 210, 'reading': 'H-post', 'tv': 0.7091, 'threshold': 0.0, 'fit_checked': False}
+{'fps': 52.0, 'type': 'pi3', 'kind': 'defer_frozen', 'frames': 210, 'reading': 'H-all', 'tv': 0.6943, 'threshold': 0.0, 'fit_checked': False}
+{'fps': 52.0, 'type': 'pi3', 'kind': 'defer_frozen', 'frames': 210, 'reading': 'H-post early', 'tv': 0.6884, 'threshold': 0.0, 'fit_checked': False}
+{'fps': 52.0, 'type': 'pi3', 'kind': 'defer_frozen', 'frames': 210, 'reading': 'H-all early', 'tv': 0.685, 'threshold': 0.0, 'fit_checked': False}
+{'fps': 52.0, 'type': 'pi4', 'kind': 'defer_fresh', 'frames': 26570, 'reading': 'H-post', 'tv': 0.2266, 'threshold': 0.0324, 'fit_checked': True}
+{'fps': 52.0, 'type': 'pi4', 'kind': 'defer_fresh', 'frames': 26570, 'reading': 'H-all', 'tv': 0.5207, 'threshold': 0.0324, 'fit_checked': True}
+{'fps': 52.0, 'type': 'pi4', 'kind': 'defer_fresh', 'frames': 26570, 'reading': 'H-post early', 'tv': 0.2455, 'threshold': 0.0324, 'fit_checked': True}
+{'fps': 52.0, 'type': 'pi4', 'kind': 'defer_fresh', 'frames': 26570, 'reading': 'H-all early', 'tv': 0.5208, 'threshold': 0.0324, 'fit_checked': True}
+{'fps': 52.0, 'type': 'pi4', 'kind': 'defer_frozen', 'frames': 2412, 'reading': 'H-post', 'tv': 0.3353, 'threshold': 0.0574, 'fit_checked': True}
+{'fps': 52.0, 'type': 'pi4', 'kind': 'defer_frozen', 'frames': 2412, 'reading': 'H-all', 'tv': 0.2685, 'threshold': 0.0574, 'fit_checked': True}
+{'fps': 52.0, 'type': 'pi4', 'kind': 'defer_frozen', 'frames': 2412, 'reading': 'H-post early', 'tv': 0.4079, 'threshold': 0.0574, 'fit_checked': True}
+{'fps': 52.0, 'type': 'pi4', 'kind': 'defer_frozen', 'frames': 2412, 'reading': 'H-all early', 'tv': 0.3409, 'threshold': 0.0574, 'fit_checked': True}
+{'fps': 87.0, 'type': 'pi3', 'kind': 'defer_fresh', 'frames': 38946, 'reading': 'H-post', 'tv': 0.8487, 'threshold': 0.0209, 'fit_checked': False}
+{'fps': 87.0, 'type': 'pi3', 'kind': 'defer_fresh', 'frames': 38946, 'reading': 'H-all', 'tv': 0.857, 'threshold': 0.0209, 'fit_checked': False}
+{'fps': 87.0, 'type': 'pi3', 'kind': 'defer_fresh', 'frames': 38946, 'reading': 'H-post early', 'tv': 0.807, 'threshold': 0.0209, 'fit_checked': False}
+{'fps': 87.0, 'type': 'pi3', 'kind': 'defer_fresh', 'frames': 38946, 'reading': 'H-all early', 'tv': 0.8573, 'threshold': 0.0209, 'fit_checked': False}
+{'fps': 87.0, 'type': 'pi3', 'kind': 'defer_frozen', 'frames': 1364, 'reading': 'H-post', 'tv': 0.7725, 'threshold': 0.0338, 'fit_checked': False}
+{'fps': 87.0, 'type': 'pi3', 'kind': 'defer_frozen', 'frames': 1364, 'reading': 'H-all', 'tv': 0.7654, 'threshold': 0.0338, 'fit_checked': False}
+{'fps': 87.0, 'type': 'pi3', 'kind': 'defer_frozen', 'frames': 1364, 'reading': 'H-post early', 'tv': 0.753, 'threshold': 0.0338, 'fit_checked': False}
+{'fps': 87.0, 'type': 'pi3', 'kind': 'defer_frozen', 'frames': 1364, 'reading': 'H-all early', 'tv': 0.7577, 'threshold': 0.0338, 'fit_checked': False}
+{'fps': 87.0, 'type': 'pi4', 'kind': 'defer_fresh', 'frames': 67041, 'reading': 'H-post', 'tv': 0.228, 'threshold': 0.0334, 'fit_checked': True}
+{'fps': 87.0, 'type': 'pi4', 'kind': 'defer_fresh', 'frames': 67041, 'reading': 'H-all', 'tv': 0.5325, 'threshold': 0.0334, 'fit_checked': True}
+{'fps': 87.0, 'type': 'pi4', 'kind': 'defer_fresh', 'frames': 67041, 'reading': 'H-post early', 'tv': 0.2463, 'threshold': 0.0334, 'fit_checked': True}
+{'fps': 87.0, 'type': 'pi4', 'kind': 'defer_fresh', 'frames': 67041, 'reading': 'H-all early', 'tv': 0.5325, 'threshold': 0.0334, 'fit_checked': True}
+{'fps': 87.0, 'type': 'pi4', 'kind': 'defer_frozen', 'frames': 11862, 'reading': 'H-post', 'tv': 0.3252, 'threshold': 0.0636, 'fit_checked': True}
+{'fps': 87.0, 'type': 'pi4', 'kind': 'defer_frozen', 'frames': 11862, 'reading': 'H-all', 'tv': 0.2596, 'threshold': 0.0636, 'fit_checked': True}
+{'fps': 87.0, 'type': 'pi4', 'kind': 'defer_frozen', 'frames': 11862, 'reading': 'H-post early', 'tv': 0.4081, 'threshold': 0.0636, 'fit_checked': True}
+{'fps': 87.0, 'type': 'pi4', 'kind': 'defer_frozen', 'frames': 11862, 'reading': 'H-all early', 'tv': 0.347, 'threshold': 0.0636, 'fit_checked': True}
+{'verdict': 'none fits', 'best': 'H-post early', 'second': 'H-post', 'log_lr': 23698.71889365639, 'fits': [], 'loglik': {'H-post': -590446.6889790735, 'H-all': -638637.3564050907, 'H-post early': -566747.9700854172, 'H-all early': -642183.7624209854}}

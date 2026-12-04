@@ -1,0 +1,998 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,longtable}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{siunitx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rhoopt}{\rho^\star}
+\newcommand{\Tauzero}{\tau_0}
+\newcommand{\Tf}{T_f}
+\newcommand{\difs}{T_{\mathrm{DIFS}}}
+\newcommand{\slot}{\sigma}
+\newcommand{\deltafour}{\delta}
+\newcommand{\Hf}{H_f}
+\newcommand{\ga}{g_a}
+
+\title{\textbf{From a Survey to a Unified Mathematical Model}\\
+       \large AUTHBC: Frame, Contention, Loss, and Capacity Models
+       for Authenticated UAV Telemetry}
+\author{Mohamed A. Farouk}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\begin{abstract}
+This document describes the mathematical model developed for AUTHBC, an authenticated
+blockchain-style telemetry system for UAV swarms. It begins with the literature and
+design questions that motivate the model, then derives the on-air byte model, frame
+freshness and verification constraints, 802.11 airtime, broadcast contention loss,
+closed-form capacity, batching gain, and several boundary cases. The model is a
+mathematical abstraction, not a claim that a commercial radio implements every 802.11
+timing rule exactly. Its results are distinguished from measurements and ns-3
+simulation results. The main distinction is that the model predicts the interaction
+among payload encoding, authentication placement, signature size, batching, airtime,
+and swarm capacity, whereas ns-3 and hardware separately test whether the contention
+and PHY assumptions hold in practice.
+\end{abstract}
+
+\section{Purpose and scope}
+
+An AUTHBC node generates telemetry records at $\Lambda_i$ records per second. A frame
+contains $b$ records and is sent on a shared 802.11 collision domain. The system is
+useful only if a frame can be decoded and verified independently, arrives before the
+freshness deadline $D_{\max}$, and is not so large or so frequent that channel capacity
+is exceeded.
+
+The complete model therefore has three connected parts:
+\begin{enumerate}
+  \item a \textbf{wire and byte model} for frame size and freshness;
+  \item a \textbf{contention and loss model} for frame delivery;
+  \item a \textbf{capacity model} for the largest swarm that meets a delivery target.
+\end{enumerate}
+
+Let $N$ be the number of stations. In the adopted operating point,
+\[
+\Lambda_i=50~\mathrm{records/s},\qquad D_{\max}=100~\mathrm{ms}.
+\]
+The mean batch fill time is $b/\Lambda_i$. In this document, an error rate
+$p$ denotes frame loss, while $V$ denotes the fraction of records that remain
+verifiable after independent loss and decoding rules.
+
+\subsection{Assumptions and limitations}
+
+The initial channel model assumes one collision domain: every station hears every other
+station, no node is hidden, spatial reuse is absent, and frame capture is not a
+separate analytical term. It assumes homogeneous frame size and offered traffic at an
+operating point. The default result is for one broadcast frame source per station,
+without acknowledgement or retransmission. Propagation is not mobility-dependent.
+
+These assumptions make an exact, tractable model possible. They do not replace ns-3 or
+hardware. Where a real radio differs, for example in backoff, queue behavior, or frame
+capture, the project reports the difference rather than fitting the model to it.
+
+\section{Survey and prior work}
+\label{sec:survey}
+
+\subsection{Stream authentication}
+
+Digital signatures, hash chains, and signed units have long been studied as separate
+techniques. Signatures provide origin authentication and non-repudiation, but their
+cost must be charged per record or amortized over a set of records. Hash chains add
+ordering and tamper evidence, while key records or other self-contained units permit
+independent decoding after loss.
+
+Stream-signing approaches can reduce the cryptographic cost of a packet stream.
+However, a scheme that requires multiple packets for verification is not frame-level
+self-verifiable. On a contended channel, frame airtime and frame count matter as much
+as authenticator bytes.
+
+\subsection{Wireless contention models}
+
+Bianchi's saturation model describes acknowledged 802.11 unicast DCF. It uses
+backoff stages and retransmission states. Broadcast 802.11 is different: it has no
+acknowledgement, no retransmission, and no contention-window doubling. Consequently,
+removing the acknowledgement from a unicast model does not give a valid broadcast
+model. Ma and Chen model broadcast through the sequential backoff process and the
+consecutive freeze process.
+
+The project uses the Ma--Chen broadcast model for its saturation result and ns-3 for
+independent validation. The model was first compared at 802.11a, 6\,Mb/s, and later
+extended to 802.11b, 1\,Mb/s. The 802.11b extension is also the main place where
+periodic source arrivals differ from the Poisson approximation.
+
+\subsection{Wireless telemetry and batching}
+
+A telemetry record is usually smaller than the fixed PHY and MAC overhead of a radio
+frame. Consequently, placing a separate signature on every record creates a large
+number of costly frames. AUTHBC asks whether several records from one source can share
+one frame and one signature, while preserving verification of every frame after loss.
+
+The literature supports batching and aggregation separately. It does not, by itself,
+answer the joint optimization of encoding, placement, signature scheme, and frame batch
+size. AUTHBC adds this joint view.
+
+\subsection{The project contribution}
+
+The project contribution is not a new signature primitive. It is a complete accounting
+framework:
+\begin{itemize}
+  \item a frame that carries several records and a shared signature;
+  \item every frame carrying enough information to verify and decode independently;
+  \item a byte formula for encoding and placement;
+  \item a deadline constraint for batch size;
+  \item a contention model that converts frame load to swarm capacity;
+  \item ns-3 and hardware checks that distinguish model agreement from radio behavior.
+\end{itemize}
+
+\section{The telemetry wire model}
+\label{sec:wire}
+
+\subsection{Record size and placement}
+
+Let $s$ be the mean encoded payload bytes of one record. Let $\Hf$ be the frame header
+overhead and $\ga$ the size of the authentication object. For placement B, one frame
+carries $b$ records and one authentication object:
+\[
+L_f(b,s)=b\,s+\Hf+\ga.
+\]
+The per-record on-air byte cost is
+\[
+C(b,s)=s+\frac{\Hf+\ga}{b}.
+\]
+The key result is that a larger batch amortizes fixed frame and authentication costs:
+\[
+\frac{\partial C}{\partial b}
+=-\frac{\Hf+\ga}{b^2}<0.
+\]
+Adding a record to a small batch reduces the cost per record.
+
+\subsection{Maximum batch size}
+
+Two ceilings are important:
+\[
+b_{\mathrm{MTU}}
+=\left\lfloor\frac{M-\Hf-\ga}{s}\right\rfloor,
+\qquad
+b_{\mathrm{fresh}}
+=\left\lfloor\Lambda_iD_{\max}\right\rfloor.
+\]
+The first is set by the maximum frame payload $M$. The second is set by telemetry
+freshness: the batch must fill within $D_{\max}$. The applicable batch is
+\[
+b^\star=\min\left(b_{\mathrm{MTU}},b_{\mathrm{fresh}}\right).
+\]
+
+At $\Lambda_i=50$\,Hz and $D_{\max}=100$\,ms,
+\[
+b_{\mathrm{fresh}}=\lfloor 50(0.1)\rfloor=5.
+\]
+The project uses $b=4$ after the wire and verification constraints are included.
+
+\subsection{Compression leverage}
+\label{subsec:leverage}
+
+If the MTU ceiling binds, then $b^\star$ is proportional to $1/s$ and
+\[
+C(s)=s+\frac{\Hf+\ga}{b^\star}
+\approx s+\frac{(\Hf+\ga)s}{M-\Hf-\ga}
+=sA,
+\]
+where
+\[
+A=\frac{M}{M-\Hf-\ga}.
+\]
+Thus each payload byte saved at the MTU ceiling saves $A$ bytes on air. For 802.11,
+$A$ is close to one because the MTU is large. For a low-rate link, $A$ is larger.
+
+If freshness binds, $b^\star$ is independent of $s$, so
+\[
+C(s)=s+\frac{\Hf+\ga}{b^\star},
+\qquad
+\frac{dC}{ds}=1.
+\]
+Compression does not amplify beyond $1\times$ in this regime. It only removes a payload
+byte one for one.
+
+\subsection{The frame-linked encoding correction}
+
+An earlier design placed a reference chain link in every record and a delta keyframe
+every $K$ records. That design was not self-verifiable when a dependent frame was lost.
+The corrected lean frame places one chain link in the frame and carries a key record
+from which later records in the frame can be decoded.
+
+At $b=4$, the lean measured frame is approximately
+\[
+173~\mathrm{B},
+\qquad
+C=\frac{173}{4}=43.25~\mathrm{B/record}.
+\]
+The old byte-only headline of $72.0$\,B/record did not include the key-record condition
+required for independent verification.
+
+\section{Loss, decoding, and verification}
+\label{sec:loss}
+
+\subsection{Independent frame loss}
+
+For frame loss probability $p$, a frame that verifies and decodes independently has
+\[
+V=1-p.
+\]
+A block spanning $n$ frames has
+\[
+V_{\mathrm{block}}=(1-p)^n.
+\]
+Frame-level placement is never less verifiable than block-level placement:
+\[
+V_{\mathrm{block}}=(1-p)^n\leq 1-p=V_{\mathrm{frame}}.
+\]
+Equality holds only for $n=1$.
+
+\subsection{Key-record interval}
+\label{subsec:keyrecord}
+
+Suppose one frame in $r$ frames is self-contained. Under independent frame loss,
+\[
+V(r,p)=\frac{1}{r}\sum_{j=1}^{r}(1-p)^j.
+\]
+This is the average fraction of frames that can still be decoded. A simple closed form
+is
+\[
+V(r,p)=\frac{1-p}{r}
+\frac{1-(1-p)^r}{p}.
+\]
+The condition $V(r,p)\geq 1-\eps$ determines the permitted key interval. At
+$p=0.05$,
+\[
+V(1,0.05)=0.95,\qquad V(4,0.05)=0.8811.
+\]
+Therefore $r=4$ fails the adopted delivery target. This is why the final AUTHBC
+placement uses a key record in every frame.
+
+\subsection{A signed unit split over frames}
+
+If a signed unit is split over $n$ frames and all frames must arrive,
+\[
+V_n=(1-p)^n.
+\]
+To preserve a target $V_n\geq 1-\eps$, require
+\[
+p\leq 1-(1-\eps)^{1/n}.
+\]
+Equivalently, the per-frame loss target is
+\[
+\eps_n=1-(1-\eps)^{1/n}.
+\]
+For $\eps=0.05$, splitting a unit into more frames makes the required per-frame
+delivery stricter.
+
+\subsection{Correlated loss}
+
+Independent loss is not the only possible process. If frame loss is correlated, a block
+of $n$ frames satisfies
+\[
+\Pr(\text{all }n\text{ arrive})
+\leq
+\Pr(\text{one given frame arrives}),
+\]
+because a joint probability cannot exceed a marginal probability. Correlation can
+change the mean burst behavior, but it cannot make a multi-frame block more verifiable
+than a frame that verifies independently.
+
+\section{802.11 airtime}
+\label{sec:airtime}
+
+\subsection{802.11a timing}
+
+At 802.11a, 6\,Mb/s, the symbol time is
+$\slot=9~\mu\mathrm{s}$ for backoff, and
+\[
+\difs=SIFS+2\slot=16+18=34~\mu\mathrm{s}.
+\]
+An OFDM PPDU is
+\[
+\Tf^{(\mathrm{OFDM})}
+=T_{\mathrm{PHY}}
+\;+\;
+\left\lceil
+\frac{16+8N_{\mathrm{MPDU}}+6}
+{\mathrm{rate}\,T_{\mathrm{sym}}}
+\right\rceil T_{\mathrm{sym}},
+\]
+where $N_{\mathrm{MPDU}}$ includes application payload and 36\,B of LLC, MAC header,
+and FCS. The ceiling is important because airtime increases in OFDM symbol steps.
+
+For broadcast, every frame has one busy period:
+\[
+T_b=\Tf+\difs.
+\]
+There is no SIFS or ACK.
+
+\subsection{802.11b timing}
+
+At 802.11b, 1\,Mb/s, the long-preamble model uses
+\[
+\slot=20~\mu\mathrm{s},\qquad
+\difs=50~\mu\mathrm{s},\qquad
+W_0=32,
+\]
+and a frame airtime of
+\[
+\Tf=192~\mu\mathrm{s}
++\left\lceil
+\frac{8(N_{\mathrm{MPDU}})}
+{1\,000\,000/1\,000\,000}
+\right\rceil~\mu\mathrm{s}.
+\]
+Equivalently,
+\[
+\Tf=192~\mu\mathrm{s}+8N_{\mathrm{MPDU}}~\mu\mathrm{s}.
+\]
+The PLCP overhead is 192\,\si{\micro\second}: 144\,\si{\micro\second} of long
+preamble and 48\,\si{\micro\second} of header.
+
+\section{Saturated unicast and broadcast contention}
+\label{sec:contention}
+
+\subsection{Why unicast Bianchi is not enough}
+
+Bianchi's model is valid for acknowledged unicast, where failed transmissions can
+return to retransmission states and the contention window expands. A broadcast frame
+has no acknowledgement and no retransmission. It therefore remains in the same
+contention window.
+
+In broadcast, a station that has transmitted can redraw a backoff and may draw zero.
+Stations that deferred their backoff may hold a counter of at least one. Ma and Chen
+call this the consecutive freeze process.
+
+At a node count $N$, define the transmission probability $\tau_s$. In the simple
+approximation,
+\[
+\tau_s=\frac{2}{W_0}.
+\]
+The channel-busy probability is
+\[
+p_{\mathrm{busy}}=1-(1-\tau_s)^N.
+\]
+The probability of exactly one sender in a slot is
+\[
+p_{\mathrm{success}}
+=N\tau_s(1-\tau_s)^{N-1}.
+\]
+The full Ma--Chen model adds freeze stages
+\[
+\tau_f(i)=\frac{\tau_s}{W_0^i},
+\qquad i=1,\ldots,12.
+\]
+It computes the success and busy contributions of these stages. The saturation
+throughput is
+\[
+S=
+\frac{8L\left(p_{\mathrm{success}}+E[N_{\mathrm{sf}}]\right)}
+{\slot+
+\left(p_{\mathrm{busy}}+E[N_{\mathrm{bf}}]\right)\Tf},
+\]
+where $L$ is the application payload in bytes, $E[N_{\mathrm{sf}}]$ is the success
+contribution of freeze stages, and $E[N_{\mathrm{bf}}]$ is their busy contribution.
+
+\subsection{Validation result}
+
+At 802.11a, 6\,Mb/s, 30 ns-3 seeds, and $N=5,10,20,35,50$, the project reports
+agreement within $0.51\%$ for Ma--Chen broadcast goodput. A naive unicast reduction
+was not valid and under-predicted at high node counts by a much larger factor.
+
+\section{Unified loss expression}
+\label{sec:unified-loss}
+
+The unified model is a closed-form approximation for the delivery loss of periodic
+broadcast sources in one collision domain.
+
+\subsection{Other-station start rate}
+
+Let $f$ be the frame rate of each station. The start rate caused by the other $N-1$
+stations is
+\[
+\nu=(N-1)f.
+\]
+The frame airtime without DIFS is $\Tf$.
+
+\subsection{The three loss mechanisms}
+
+The model uses one preamble-detection time
+\[
+\deltafour=4~\mu\mathrm{s},
+\]
+a slot $\slot$, DIFS $\difs$, and contention-window parameter $W$. It first defines
+\[
+a=\nu(\Tf-\deltafour)\left(1-\frac{p}{2}\right),
+\qquad
+\gamma=\nu\difs,
+\qquad
+\eta=\frac{\nu\slot(W-1)}{2}.
+\]
+Here $a$ is the collision-arrival exposure, $\gamma$ is the medium's DIFS-load
+contribution, and $\eta$ measures backoff slots available to the process.
+
+The expected number of co-waiting frames is
+\[
+K=
+\frac{a(1+\gamma+2\eta)}
+{1-\gamma-a}.
+\]
+The three collision terms are
+\[
+p_{\mathrm{tie}}=\frac{aK}{W+K},
+\]
+\[
+p_{\mathrm{zero}}
+=\gamma\left(\frac{2a}{W}+\gamma\right),
+\]
+and
+\[
+p_{\mathrm{detect}}
+=2\deltafour\nu(1+a).
+\]
+The total loss is
+\[
+p
+=p_{\mathrm{tie}}
++p_{\mathrm{zero}}
++p_{\mathrm{detect}}.
+\tag{G5}
+\]
+The three terms represent:
+\begin{enumerate}
+  \item frames drawn by the same backoff slot;
+  \item arrivals at the end of a busy period that receive no backoff;
+  \item arrivals within the detection interval.
+\end{enumerate}
+
+The expression is solved as a fixed point:
+\[
+p^{(k+1)}
+=\min\left(1,\,
+p_{\mathrm{tie}}\bigl(p^{(k)}\bigr)
++p_{\mathrm{zero}}\bigl(p^{(k)}\bigr)
++p_{\mathrm{detect}}\bigl(p^{(k)}\bigr)
+\right).
+\]
+Convergence is usually obtained by damping:
+\[
+p^{(k+1)}_{\mathrm{damped}}
+=\frac{p^{(k)}+p_{\mathrm{new}}}{2}.
+\]
+
+\subsection{Root capacity}
+
+For a target loss $\eps$, substitute $p=\eps$ inside $a$ and find $N$ such that
+\[
+p(N,f,\Tf)=\eps.
+\]
+The root gives
+\[
+N_{\mathrm{root}}
+=
+1+\frac{\nu_\eps}{f},
+\]
+where $\nu_\eps$ is the largest start rate for which $p=\eps$ has not been exceeded.
+This method uses the full loss expression and is especially useful when the frame is
+shorter than the first-order protocol approximation.
+
+\section{The two-constant capacity law}
+\label{sec:law}
+
+\subsection{Derivation}
+
+Let $\eps$ be the allowed loss fraction and $W$ the contention-window parameter.
+The model derives an occupancy ceiling
+\[
+\rhoopt=
+\frac{-\eps(W-1)
++\sqrt{\eps^2(W-1)^2+4\eps W}}
+{2}.
+\]
+Let
+\[
+D_0=W-(W-1)\rhoopt,
+\qquad
+s=\frac{\slot(W-1)}{2}.
+\]
+The probability derivative is
+\[
+p_0'
+=
+\frac{2\rhoopt D_0+(W-1)(\rhoopt)^2}
+{D_0^2}.
+\]
+The effective protocol time is
+\[
+\Tauzero=
+\frac{
+\displaystyle
+(\rhoopt)^2W
+\left[
+(\difs+2s)(1-\rhoopt)+\difs
+\right]
+\!/D_0^2
++2\rhoopt\difs/W
++2\deltafour(1+\rhoopt)
+}{
+p_0'
+}.
+\]
+The capacity law is
+\[
+N_{\mathrm{law}}
+=
+1+
+\frac{\rhoopt}
+{
+f\left[
+\left(1-\eps/2\right)
+(\Tf-\deltafour)
++\Tauzero
+\right]
+}.
+\tag{G9}
+\]
+The first term in the denominator is frame airtime. The second is a protocol and
+contention cost. $\rhoopt$ is the operating occupancy ceiling.
+
+\subsection{Interpretation}
+
+$N_{\mathrm{law}}$ is easy to calculate but is a first-order approximation. It is
+accurate when frame airtime is sufficiently large compared with the protocol time.
+The full root should be used when $\Tf<2\Tauzero$ or when an exact point is needed.
+
+\subsection{Standard test vectors}
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+PHY & Loss target & $\rhoopt$ & $\Tauzero$ \\
+\midrule
+802.11a & 2\% & 0.43523 & 143.27\,\si{\micro\second} \\
+802.11a & 5\% & 0.59486 & 98.04\,\si{\micro\second} \\
+802.11a & 10\% & 0.72054 & 73.89\,\si{\micro\second} \\
+802.11b & 2\% & 0.54796 & 254.94\,\si{\micro\second} \\
+802.11b & 5\% & 0.70845 & 186.04\,\si{\micro\second} \\
+802.11b & 10\% & 0.81696 & 140.79\,\si{\micro\second} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Batching capacity law}
+\label{sec:batch-law}
+
+\subsection{Frame airtime versus batch size}
+
+Suppose frame airtime is affine in batch size:
+\[
+\Tf(b)=\Phi_T+\Psi_Tb.
+\]
+Here $\Phi_T$ is the fixed PHY and MAC cost, and $\Psi_T$ is the airtime added by one
+record.
+
+With record rate $\Lambda$ and frame rate $f=\Lambda/b$, substitute the batch-dependent
+airtime into the capacity law. Define
+\[
+\kappa=1-\frac{\eps}{2},
+\qquad
+B=\frac{\rhoopt}{\kappa},
+\qquad
+\widehat{\tau}
+=\frac{\Tauzero}{\kappa}-\deltafour.
+\]
+The result is
+\[
+N_{\max}(b)-1
+=
+\frac{B b}
+{\Lambda(\Phi_T+\Psi_Tb+\widehat{\tau})}.
+\]
+This can be written
+\[
+N_{\max}(b)-1
+=
+N_{\infty}\frac{b}{b+\beta},
+\tag{G10--G13}
+\]
+where
+\[
+N_{\infty}=\frac{B}{\Lambda\Psi_T},
+\qquad
+\beta=\frac{\Phi_T+\widehat{\tau}}{\Psi_T}.
+\]
+
+\subsection{Why batching gives diminishing returns}
+
+At $b=1$,
+\[
+N_{\max}(1)-1=N_{\infty}\frac{1}{1+\beta}.
+\]
+As $b$ grows,
+\[
+\lim_{b\rightarrow\infty}N_{\max}(b)=1+N_{\infty}.
+\]
+The gain beyond batch one is finite because fixed overhead is amortized, while
+collision exposure remains. The relative gain is
+\[
+\Gamma(b)
+=
+\frac{N_{\max}(b)-1}{N_{\max}(1)-1}
+=
+\frac{b(1+\beta)}{b+\beta}
+<\min(b,1+\beta).
+\]
+This is why the gain bends away from an ideal linear increase.
+
+\subsection{Comparison with ns-3}
+
+The project validated the design law on 802.11a and 802.11b. On 802.11a, the measured
+gain remained within $0.95\%$ of ns-3 to 64 records per frame. On 802.11b, it remained
+within $2\%$ to 32 records per frame. The absolute capacity is more conservative at
+802.11b because periodic arrivals are less Poisson-like than the original approximation.
+
+\section{Periodic-source correction}
+\label{sec:periodic}
+
+For periodic sources, $f$ remains fixed but frame starts are not independent Poisson
+points. The project added a correction factor $R(a+\gamma)$ to the co-waiting term:
+\[
+K\leftarrow K R(a+\gamma).
+\]
+The correction is used only at an implementation stage; it is not fitted to individual
+hardware results.
+
+In 16 newly registered 802.11a and 802.11b ns-3 cells, the corrected periodic-source
+root held within
+\[
+-3.45\%\ldots+0.31\%.
+\]
+The uncorrected Poisson root fell by approximately
+\[
+-3.63\%\ldots-7.76\%.
+\]
+This demonstrates that source regularity is part of the capacity model. It also
+explains why an accurate frame-size model alone is insufficient.
+
+\section{Capture and hardware interpretation}
+\label{sec:capture}
+
+\subsection{Capture is outside the basic model}
+
+The basic unified model assumes that overlapping frames with a detectable collision
+are both lost. In a real radio, one frame may survive if it arrives sufficiently
+stronger.
+
+In ns-3, the project validated a simple capture rule: within a 4\,\si{\micro\second}
+preamble window, the stronger frame is received if its SINR is at least 4\,dB above
+the weaker frame. Hardware does not implement exactly a binary threshold. W1q recorded
+stronger-frame reception of approximately $93.7\%$ at a measured difference of
+$1.5$\,dB, followed by a gradual trend rather than a clean 4\,dB step.
+
+\subsection{Hardware does not uniquely identify the contention window}
+
+Commercial radios may differ in:
+\begin{itemize}
+  \item effective contention-window distribution;
+  \item slot and DIFS implementation;
+  \item frame-burst behavior;
+  \item transmit queues;
+  \item capture and RSSI behavior;
+  \item chipset-specific fixed delays.
+\end{itemize}
+Consequently, the hardware campaign should be read at two levels:
+\begin{enumerate}
+  \item \textbf{capacity ratio:} the robust design gain;
+  \item \textbf{per-frame contention:} the platform-specific behavior.
+\end{enumerate}
+
+\section{Complete model workflow}
+\label{sec:workflow}
+
+The complete model can be used in the following order.
+
+\subsection{Step 1: Select wire parameters}
+
+Choose:
+\[
+(e,\mathrm{placement},\sigma,b).
+\]
+Here $e$ is encoding, placement is inline or batched, $\sigma$ is the signature scheme,
+and $b$ is batch size.
+
+Compute:
+\[
+L_f=b s+\Hf+\ga.
+\]
+Reject the configuration if $L_f>M$ or if the frame cannot decode independently.
+
+\subsection{Step 2: Apply the deadline}
+
+Require
+\[
+\frac{b}{\Lambda_i}\leq D_{\max}.
+\]
+The batch ceiling is
+\[
+b^\star=
+\min\left(
+\left\lfloor\frac{M-\Hf-\ga}{s}\right\rfloor,
+\left\lfloor\Lambda_iD_{\max}\right\rfloor
+\right).
+\]
+
+\subsection{Step 3: Apply verification loss}
+
+At expected frame loss $p$, require
+\[
+V=1-p\geq1-\eps
+\]
+for the final frame-linked design. If keyframes are sparse, use
+\[
+V(r,p)=\frac{1-p}{r}
+\frac{1-(1-p)^r}{p}.
+\]
+For a unit split over $n$ frames, use $\eps_n=1-(1-\eps)^{1/n}$.
+
+\subsection{Step 4: Compute airtime}
+
+Use the exact PHY formula for the selected PHY:
+\[
+\Tf=
+\begin{cases}
+\mathrm{OFDM}\text{ PPDU duration}, & 802.11a/g,\\
+192~\mu\mathrm{s}+8N_{\mathrm{MPDU}}~\mu\mathrm{s}, & 802.11b.
+\end{cases}
+\]
+Include the 36\,B LLC/MAC/FCS overhead when the frame payload is application bytes.
+
+\subsection{Step 5: Compute frame loss or capacity}
+
+At a given $N$, calculate $\nu=(N-1)f$ and solve the three-term loss expression from
+\cref{sec:unified-loss}. For a capacity estimate, solve
+\[
+p(N,f,\Tf)=\eps.
+\]
+The root capacity is $N_{\mathrm{root}}$. If a fast approximation is sufficient, use
+$N_{\mathrm{law}}$ in \cref{sec:law}.
+
+\subsection{Step 6: Apply the batching law}
+
+Fit $\Tf(b)=\Phi_T+\Psi_Tb$ at the relevant PHY. Then
+\[
+N_{\max}(b)-1
+=
+N_\infty\frac{b}{b+\beta}.
+\]
+The law shows that batching raises capacity quickly at small $b$, but the gain is
+bounded.
+
+\subsection{Step 7: Select the optimum}
+
+The project used exhaustive search over encoding, placement, scheme, and batch. The
+adopted configuration is:
+\[
+\text{lean delta coding}
+\times
+\text{Ed25519 frame signature}
+\times
+\text{self-batch}
+\times
+b=4.
+\]
+This is the final design only after the key-record and 95\%-delivery constraints are
+applied.
+
+\section{Model validation and comparison}
+\label{sec:validation}
+
+\subsection{Reference comparisons}
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Comparison & Hardware & ns-3 & Mathematical model \\
+\midrule
+AUTHBC crossing & 30.48--30.67 & 31.03 & 29.50 \\
+Per-record crossing & 9.29--9.37 & $\sim9.72$ & 8.93 \\
+AUTHBC/per-record ratio & 3.272--3.280 & $\sim3.297$ & 3.304 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The hardware ratio differs from the model by less than $1\%$ in the registered
+four-radio sessions. This is stronger evidence for batching gain than for absolute
+capacity. Absolute hardware capacity is implementation-dependent.
+
+\subsection{Interpretation}
+
+The three evidence sources answer different questions:
+\begin{itemize}
+  \item the \textbf{mathematical model} answers which combinations and ceilings matter;
+  \item \textbf{ns-3} tests the 802.11 mechanisms under controlled homogeneous conditions;
+  \item \textbf{hardware} reveals fixed firmware, queue, timing, and PHY effects.
+\end{itemize}
+
+A good model fit is therefore not the same as a complete physical match. Agreement on
+the capacity ratio is robust. Agreement on absolute contention loss and the effective
+backoff window is more limited.
+
+\section{Worked capacity example}
+\label{sec:worked-example}
+
+Consider the 802.11b 173\,B AUTHBC design. Assume:
+\[
+N_{\mathrm{MPDU}}=173+36=209~\mathrm{B},
+\qquad
+f=12.5~\mathrm{frames/s},
+\qquad
+\eps=0.05.
+\]
+The airtime is
+\[
+\Tf=192+8(209)
+=1864~\mu\mathrm{s}.
+\]
+At 802.11b,
+\[
+W=32,\qquad \slot=20~\mu\mathrm{s},
+\qquad \difs=50~\mu\mathrm{s},
+\qquad \deltafour=4~\mu\mathrm{s}.
+\]
+The unified model gives approximately
+\[
+\rhoopt=0.70845,\qquad
+\Tauzero=186.04~\mu\mathrm{s}.
+\]
+The law estimate is
+\[
+N_{\mathrm{law}}
+\approx
+29.34,
+\]
+while the full root estimate is approximately
+\[
+N_{\mathrm{root}}
+\approx29.43.
+\]
+ns-3 gives approximately $31.03$ stations for this configuration, and the four-radio
+hardware campaign reports crossings near $30.48$--$30.67$. The model is conservative
+by roughly $5\%$ in this 802.11b operating region.
+
+\section{Scientific conclusions}
+\label{sec:conclusions}
+
+The mathematical model makes the following conclusions:
+\begin{enumerate}
+  \item frame batching is valuable because the frame and signature costs are fixed;
+  \item every batched frame must remain independently decodable and verifiable;
+  \item the freshness deadline limits batch size independently of encoding and signature;
+  \item the 802.11a broadcast model agrees closely with ns-3 saturation goodput;
+  \item the 802.11b capacity model is conservative unless periodic arrivals are included;
+  \item the batching gain is observed robustly on real radios;
+  \item absolute contention loss is affected by commercial-radio capture and timing;
+  \item the complete claim should be stated with hardware and ns-3 limits.
+\end{enumerate}
+
+The central conclusion is
+\[
+\boxed{
+\text{AUTHBC gains capacity chiefly by reducing frames, not merely authentication bytes.}
+}
+\]
+The optimization is a coupled wire and channel problem. A small frame format, a frame
+signature, and a four-record batch can move the 95\%-delivery capacity substantially,
+but the exact capacity depends on PHY timing and channel behavior.
+
+\appendix
+\section{Notation summary}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.24\linewidth}
+                >{\raggedright\arraybackslash}p{0.68\linewidth}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$N$ & Number of stations in one collision domain \\
+$\Lambda_i$ & Record generation rate of one source \\
+$b$ & Number of records in one frame \\
+$f=\Lambda_i/b$ & Frame generation rate of one source \\
+$s$ & Encoded bytes of one record \\
+$\Hf$ & Frame-header overhead \\
+$\ga$ & Authentication-object size \\
+$M$ & Maximum application frame size \\
+$D_{\max}$ & Freshness deadline \\
+$p$ & Frame-loss probability \\
+$V$ & Fraction of records remaining verifiable \\
+$\eps$ & Allowed frame-loss fraction \\
+$\Tf$ & Frame airtime excluding DIFS \\
+$\difs$ & DIFS duration \\
+$\slot$ & Idle backoff slot duration \\
+$W$ & Contention-window parameter \\
+$\deltafour$ & Preamble-detection window \\
+$\nu=(N-1)f$ & Start rate caused by all other stations \\
+$\rhoopt$ & Unified-model occupancy ceiling \\
+$\Tauzero$ & Unified-model effective protocol time \\
+$N_{\mathrm{law}}$ & Explicit two-constant capacity estimate \\
+$N_{\mathrm{root}}$ & Capacity obtained from the full loss root \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Reference implementation}
+
+The implementation corresponding to this derivation is in:
+\begin{itemize}
+  \item \texttt{src/authbc/models/unified\_capacity.py};
+  \item \texttt{src/authbc/models/broadcast\_dcf.py};
+  \item \texttt{src/authbc/models/phy.py};
+  \item \texttt{analysis/closed\_form\_model.py}.
+\end{itemize}
+
+The related specifications and reports are:
+\begin{itemize}
+  \item \texttt{docs/01\_SYSTEM\_MODEL\_ARCHITECTURE.md};
+  \item \texttt{docs/02\_MATHEMATICAL\_FOUNDATIONS.md};
+  \item \texttt{docs/AIRTIME\_CONTENTION\_PROOFS.md};
+  \item \texttt{docs/revision/2026-11-17\_unified\_model\_spec.md};
+  \item \texttt{docs/revision/2026-11-18\_unified\_model\_validation.md};
+  \item \texttt{docs/revision/2026-11-21\_sending\_pattern\_and\_capture.md}.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{bianchi}
+G.~Bianchi,
+``Performance Analysis of the IEEE 802.11 Distributed Coordination Function,''
+\emph{IEEE Journal on Selected Areas in Communications}, vol.~18, no.~3,
+pp.~535--547, 2000.
+
+\bibitem{machen}
+X.~Ma and X.~Chen,
+``Saturation Performance of IEEE 802.11 Broadcast Networks,''
+\emph{IEEE Communications Letters}, vol.~11, no.~8, pp.~686--688, 2007.
+
+\bibitem{machen2008}
+X.~Ma and X.~Chen,
+``Performance Analysis of IEEE 802.11 Broadcast Scheme in Ad Hoc Wireless LANs,''
+\emph{IEEE Transactions on Vehicular Technology}, vol.~57, no.~6,
+pp.~2923--2933, 2008.
+
+\bibitem{ed25519}
+D.~J.~Bernstein, N.~Duif, T.~ Lange, P.~Schwabe, and B.-Y.~Yang,
+``High-speed high-security signatures,''
+\emph{Journal of Cryptographic Engineering}, vol.~2, no.~2,
+pp.~77--89, 2012.
+
+\bibitem{gennaro}
+R.~Gennaro and P.~Rohatgi,
+``How to Sign Digital Streams,''
+\emph{Advances in Cryptology---CRYPTO 1997}.
+
+\bibitem{wonglam}
+C.~K.~Wong and S.~S.~Lam,
+``Digital Signatures for Flows and Multicasts,''
+\emph{IEEE/ACM Transactions on Networking}, vol.~7, no.~4,
+pp.~502--513, 1999.
+\end{thebibliography}
+
+\end{document}

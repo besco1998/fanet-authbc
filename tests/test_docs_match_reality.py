@@ -65,11 +65,20 @@ def _held_locally() -> set[str]:
                                               if not ln.startswith("#"))}
 
 
+def _held_for_the_matched_model() -> set[str]:
+    """PDFs held for the matched-model survey (its own manifest, 2026-11-29): in docs/literature/
+    on the author's machine, git-ignored, absent from a clone."""
+    import csv
+    text = (REPO / "docs" / "reports" / "2026-11-29_matched_model" / "HELD_LOCALLY.csv").read_text()
+    return {r["file"] for r in csv.DictReader(ln for ln in text.splitlines()
+                                              if not ln.startswith("#"))}
+
+
 def _pdfs() -> int:
-    """PDFs IN THE REPOSITORY. Files of the held-locally manifest may or may not be on disk, so
+    """PDFs IN THE REPOSITORY. Files of either held-locally manifest may or may not be on disk, so
     they are left out either way: the count is the same on the author's machine and on a clone."""
     on_disk = {p.name for p in (REPO / "docs" / "literature").glob("*.pdf")}
-    return len(on_disk - _held_locally())
+    return len(on_disk - _held_locally() - _held_for_the_matched_model())
 
 
 def _highest_finding() -> int:
