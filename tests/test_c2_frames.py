@@ -112,3 +112,31 @@ def test_classifier_reproduces_the_simulation_labels(reading: str) -> None:
         d = cp.tv(cp.binned(cp.normalise(truth[key]), cp.COARSE),
                   cp.binned(cp.normalise(hist[key]), cp.COARSE))
         assert d < thr[87.0][key] / 2, (key, d)
+
+
+def test_a_post_receive_wait_equal_to_the_wait_changes_nothing() -> None:
+    """`d_rx_s` (C2's calibration, 2026-12-04) set equal to `d_s` reproduces the run without it."""
+    import dataclasses  # noqa: PLC0415
+
+    rules = [mc.radios("H-post")[t][1] for t in ("pi4", "pi4", "pi3")]
+    same = [dataclasses.replace(r, d_rx_s=r.d_s) for r in rules]
+    a = dm.run(rules, 87.0, mc.TF, slot_s=mc.SLOT, delta_s=mc.DELTA, seed=4, sim_time_s=20.0)
+    b = dm.run(same, 87.0, mc.TF, slot_s=mc.SLOT, delta_s=mc.DELTA, seed=4, sim_time_s=20.0)
+    assert a == b
+
+
+def test_a_longer_post_receive_wait_moves_deferred_starts() -> None:
+    """With d_rx = d + 44 µs every station's start after another's frame is at least d_rx after it,
+    while after its own frame alone the wait stays d."""
+    import dataclasses  # noqa: PLC0415
+
+    rules = [dataclasses.replace(mc.radios("H-post")[t][1], d_rx_s=94e-6) for t in ("pi4", "pi4")]
+    tr: list = []
+    dm.run(rules, 87.0, mc.TF, slot_s=mc.SLOT, delta_s=mc.DELTA, seed=2, sim_time_s=20.0, trace=tr)
+    seq = sorted(tr, key=lambda x: x[2])
+    pairs = [(a[0] == b[0], b[2] - a[2] - mc.TF) for a, b in zip(seq, seq[1:], strict=False)
+             if b[2] > a[2] + mc.TF]
+    other = [g for same, g in pairs if not same]
+    own = [g for same, g in pairs if same]
+    assert min(other) >= 94e-6 - 1e-9
+    assert min(own) == pytest.approx(50e-6, abs=1e-9)

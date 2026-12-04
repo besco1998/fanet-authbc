@@ -1,0 +1,7 @@
+# run=c2_calibration
+# session=c2_2026-12-04
+# gap_quantile=0.005
+# tail_fraction=0.1
+type,d_us,d_rx_us,slot_shift,fresh_frames,frozen_frames,q0_fresh,w_defer,fresh_within_w,frozen_slot0,c1_q0,c1_w_minus_1
+pi4,50.0,94.0,2,93611,14274,0.0659,16,0.9587,0.008,0.4636,13
+pi3,93.0,91.0,0,54013,1574,0.8996,1,0.8996,0.7738,0.03365,24
