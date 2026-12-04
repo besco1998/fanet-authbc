@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/besco1998/projects/fanet-authbc/analysis/c2_frames.py", line 258, in <module>
+    main()
+  File "/home/besco1998/projects/fanet-authbc/analysis/c2_frames.py", line 253, in main
+    v = cp.score(pooled[fps], pred[fps], thr[fps])
+                              ~~~~^^^^^
+KeyError: 44.0

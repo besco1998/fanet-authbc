@@ -1,0 +1,29 @@
+{'what': 'frame burst off on every board', 'held': True}
+{'what': 'rate check', 'item': '00_R1_600fps', 'measured': 2051.4, 'held': True}
+{'what': 'rate check', 'item': '01_R2_600fps', 'measured': 2091.2, 'held': True}
+{'what': 'rate check', 'item': '02_R3_600fps', 'measured': 2354.4, 'held': True}
+{'what': 'rate check', 'item': '85_R1_600fps', 'measured': 2019.7, 'held': True}
+{'what': 'rate check', 'item': '86_R2_600fps', 'measured': 2061.5, 'held': True}
+{'what': 'rate check', 'item': '87_R3_600fps', 'measured': 2367.7, 'held': True}
+{'what': 'background b', 'item': '7 controls', 'measured': 0.000909, 'held': True}
+{'what': 'link loss alone', 'item': 'pi-A (BCM4345/6)', 'measured': 0.001364, 'held': True}
+{'what': 'link loss alone', 'item': 'pi-B (BCM4345/6)', 'measured': 0.001364, 'held': True}
+{'what': 'link loss alone', 'item': 'Pi 3 (BCM43430/1)', 'measured': 0.001818, 'held': True}
+{'what': 'V1b', 'item': 'ABC at 44/s', 'n_equiv': '', 'u': '0.246', 'measured': 0.002375, 'ci_lo': 0.001926, 'ci_hi': 0.002825, 'windows': 5, 'sim': 0.002058, 'error': -0.1334, 'held': True}
+{'what': 'V1b', 'item': 'ABC at 62/s', 'n_equiv': '', 'u': '0.3467', 'measured': 0.004373, 'ci_lo': 0.003486, 'ci_hi': 0.005259, 'windows': 5, 'sim': 0.003824, 'error': -0.1255, 'held': True}
+{'what': 'V1b', 'item': 'ABC at 78/s', 'n_equiv': '', 'u': '0.4362', 'measured': 0.006022, 'ci_lo': 0.004912, 'ci_hi': 0.007131, 'windows': 5, 'sim': 0.006143, 'error': 0.0202, 'held': True}
+{'what': 'HS1', 'item': 'P6 at 100/s', 'n_equiv': '6', 'u': '0.4944', 'measured': 0.007254, 'ci_lo': 0.005536, 'ci_hi': 0.008973, 'windows': 4, 'sim': 0.007788, 'error': 0.0735, 'held': True}
+{'what': 'HS1', 'item': 'P7 at 116.667/s', 'n_equiv': '7', 'u': '0.5768', 'measured': 0.010916, 'ci_lo': 0.00926, 'ci_hi': 0.012572, 'windows': 4, 'sim': 0.011387, 'error': 0.0431, 'held': True}
+{'what': 'HS1', 'item': 'P8 at 133.333/s', 'n_equiv': '8', 'u': '0.6592', 'measured': 0.014141, 'ci_lo': 0.012872, 'ci_hi': 0.015411, 'windows': 4, 'sim': 0.015489, 'error': 0.0953, 'held': True}
+{'what': 'HS1', 'item': 'P9 at 150/s', 'n_equiv': '9', 'u': '0.7416', 'measured': 0.017321, 'ci_lo': 0.014968, 'ci_hi': 0.019675, 'windows': 4, 'sim': 0.021023, 'error': 0.2137, 'held': False}
+{'what': 'HS1', 'item': 'P10 at 166.667/s', 'n_equiv': '10', 'u': '0.824', 'measured': 0.027322, 'ci_lo': 0.025019, 'ci_hi': 0.029626, 'windows': 4, 'sim': 0.030365, 'error': 0.1114, 'held': True}
+{'what': 'HS1', 'item': 'P11 at 183.333/s', 'n_equiv': '11', 'u': '0.9064', 'measured': 0.049699, 'ci_lo': 0.045908, 'ci_hi': 0.05349, 'windows': 4, 'sim': 0.056, 'error': 0.1268, 'held': True}
+{'what': 'HS1', 'item': 'P12 at 200/s', 'n_equiv': '12', 'u': '0.9888', 'measured': '0/4 usable', 'held': 'not scored (fewer than 3 usable windows)'}
+{'what': 'HS1', 'item': 'P13 at 216.667/s', 'n_equiv': '13', 'u': '1.0712', 'measured': '0/4 usable', 'held': 'not scored (fewer than 3 usable windows)'}
+{'what': 'HS1', 'item': 'A22 at 91.667/s', 'n_equiv': '22', 'u': '0.5126', 'measured': 0.005892, 'ci_lo': 0.0051, 'ci_hi': 0.006684, 'windows': 4, 'sim': 0.008199, 'error': 0.3915, 'held': False}
+{'what': 'HS1', 'item': 'A25 at 104.167/s', 'n_equiv': '25', 'u': '0.5825', 'measured': 0.009181, 'ci_lo': 0.007605, 'ci_hi': 0.010758, 'windows': 4, 'sim': 0.011305, 'error': 0.2313, 'held': False}
+{'what': 'HS1', 'item': 'A28 at 116.667/s', 'n_equiv': '28', 'u': '0.6524', 'measured': 0.013284, 'ci_lo': 0.009321, 'ci_hi': 0.017247, 'windows': 4, 'sim': 0.014412, 'error': 0.0849, 'held': True}
+{'what': 'HS1', 'item': 'A31 at 129.167/s', 'n_equiv': '31', 'u': '0.7223', 'measured': 0.015616, 'ci_lo': 0.010879, 'ci_hi': 0.020354, 'windows': 4, 'sim': 0.018448, 'error': 0.1813, 'held': False}
+{'what': 'HS1', 'item': 'A34 at 141.667/s', 'n_equiv': '34', 'u': '0.7922', 'measured': 0.021465, 'ci_lo': 0.018944, 'ci_hi': 0.023987, 'windows': 4, 'sim': 0.024437, 'error': 0.1384, 'held': True}
+{'what': 'HS1', 'item': 'A37 at 154.167/s', 'n_equiv': '37', 'u': '0.8621', 'measured': 0.031607, 'ci_lo': 0.028004, 'ci_hi': 0.03521, 'windows': 4, 'sim': 0.034978, 'error': 0.1067, 'held': True}
+{'what': 'HS1', 'item': 'A40 at 166.667/s', 'n_equiv': '40', 'u': '0.932', 'measured': 0.058813, 'ci_lo': 0.055962, 'ci_hi': 0.061663, 'windows': 4, 'sim': 0.065414, 'error': 0.1122, 'held': True}

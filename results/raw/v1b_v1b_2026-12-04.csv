@@ -1,0 +1,39 @@
+# python=3.12.3
+# platform=Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
+# cpu=Intel(R) Core(TM) i5-14400F
+# governor=WSL, governor uncontrolled
+# cryptography=45.0.7
+# blspy=2.0.3
+# cbor2=5.8.0
+# msgpack=1.2.1
+# run=v1b
+what,held,item,measured,n_equiv,u,ci_lo,ci_hi,windows,sim,error
+frame burst off on every board,True,,,,,,,,,
+rate check,True,00_R1_600fps,2051.4,,,,,,,
+rate check,True,01_R2_600fps,2091.2,,,,,,,
+rate check,True,02_R3_600fps,2354.4,,,,,,,
+rate check,True,85_R1_600fps,2019.7,,,,,,,
+rate check,True,86_R2_600fps,2061.5,,,,,,,
+rate check,True,87_R3_600fps,2367.7,,,,,,,
+background b,True,7 controls,0.000909,,,,,,,
+link loss alone,True,pi-A (BCM4345/6),0.001364,,,,,,,
+link loss alone,True,pi-B (BCM4345/6),0.001364,,,,,,,
+link loss alone,True,Pi 3 (BCM43430/1),0.001818,,,,,,,
+V1b,True,ABC at 44/s,0.002375,,0.246,0.001926,0.002825,5,0.002058,-0.1334
+V1b,True,ABC at 62/s,0.004373,,0.3467,0.003486,0.005259,5,0.003824,-0.1255
+V1b,True,ABC at 78/s,0.006022,,0.4362,0.004912,0.007131,5,0.006143,0.0202
+HS1,True,P6 at 100/s,0.007254,6,0.4944,0.005536,0.008973,4,0.007788,0.0735
+HS1,True,P7 at 116.667/s,0.010916,7,0.5768,0.00926,0.012572,4,0.011387,0.0431
+HS1,True,P8 at 133.333/s,0.014141,8,0.6592,0.012872,0.015411,4,0.015489,0.0953
+HS1,False,P9 at 150/s,0.017321,9,0.7416,0.014968,0.019675,4,0.021023,0.2137
+HS1,True,P10 at 166.667/s,0.027322,10,0.824,0.025019,0.029626,4,0.030365,0.1114
+HS1,True,P11 at 183.333/s,0.049699,11,0.9064,0.045908,0.05349,4,0.056,0.1268
+HS1,not scored (fewer than 3 usable windows),P12 at 200/s,0/4 usable,12,0.9888,,,,,
+HS1,not scored (fewer than 3 usable windows),P13 at 216.667/s,0/4 usable,13,1.0712,,,,,
+HS1,False,A22 at 91.667/s,0.005892,22,0.5126,0.0051,0.006684,4,0.008199,0.3915
+HS1,False,A25 at 104.167/s,0.009181,25,0.5825,0.007605,0.010758,4,0.011305,0.2313
+HS1,True,A28 at 116.667/s,0.013284,28,0.6524,0.009321,0.017247,4,0.014412,0.0849
+HS1,False,A31 at 129.167/s,0.015616,31,0.7223,0.010879,0.020354,4,0.018448,0.1813
+HS1,True,A34 at 141.667/s,0.021465,34,0.7922,0.018944,0.023987,4,0.024437,0.1384
+HS1,True,A37 at 154.167/s,0.031607,37,0.8621,0.028004,0.03521,4,0.034978,0.1067
+HS1,True,A40 at 166.667/s,0.058813,40,0.932,0.055962,0.061663,4,0.065414,0.1122
