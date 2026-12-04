@@ -113,6 +113,7 @@ HVS model~\cite{hassan2011dsrc} & 34.6 ($-1.8\,\%$) & 122.6 ($-1.5\,\%$) & 3.54 
 \multicolumn{4}{@{}l}{\emph{802.11b, 1\,Mb/s: capacity (nodes)}} \\
 ns-3 & 9.72 & 31.05 & 3.19 \\
 Model$^{a}$ & 9.89 ($+1.7\,\%$) & 30.84 ($-0.7\,\%$) & 3.12 \\
+HVS model$^{a}$~\cite{hassan2011dsrc} & 8.09 ($-16.7\,\%$) & 27.20 ($-12.4\,\%$) & 3.36 \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{802.11b, four radios standing in for $N$ nodes$^{b}$}} \\
 Registered prediction & 8.93 & 29.50 & 3.30 \\
@@ -430,6 +431,41 @@ longer than a one-record frame, was lost 1.24 times as often (95\,\% interval 1.
 $\varepsilon = 0.05$, for the two slot and DIFS timings consistent with the radios. Shaded: the
 window range the hardware left open. Triangle: the standard's window.}
 \label{fig:window}
+\end{figure}
+
+\subsection{The operating point on every platform}\label{sec:oppoint}
+\Cref{fig:oppoint} draws the design operating point of \cref{tab:headline} as delivery curves:
+per-record signing (146\,B frames at 50 frames/s) and AUTHBC (173\,B at 12.5 frames/s), at 802.11a
+and at 802.11b. Every curve and marker comes from a stored result; nothing was run for it.
+\begin{itemize}
+\item \textbf{802.11a (panels a, b).} The model crosses 95\,\% delivery at 34.3 and 121.4 nodes,
+2.6\,\% and 2.5\,\% below ns-3's 35.3 and 124.5; the HVS model~\cite{hassan2011dsrc} lies between
+them (34.6 and 122.6). Both models are slightly pessimistic, and by the same fraction for both
+designs, so the ratio is unchanged.
+\item \textbf{802.11b (panels c, d).} The model follows ns-3 closely (9.89 against 9.72 nodes, and
+30.84 against 31.05). The HVS model is 17\,\% and 12\,\% low here (8.09 and 27.20 nodes). Part of
+the gap is its Poisson senders, which wait together more often than periodic ones when stations
+are few and the channel busy; the rest of its forms also differ from ours, and the two causes were
+not separated.
+\item \textbf{Hardware (panels c, d).} The diamonds are the three valid sessions on four radios,
+each board sending the load of $N/4$ nodes, at the equivalent $N$ of each test point (mean and
+range of the sessions). They lie on a different curve from $N$ real stations, so they are compared
+with their own registered prediction (open triangle: 8.93 and 29.50 nodes), not with the lines.
+The measured crossings, 9.29--9.43 and 30.48--31.11, lie 3--6\,\% above it, as
+\cref{sec:hwratio} explains; both sets of points fall more steeply than ns-3's curve. That
+some of them come close to the model's line is not a test of the model.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig5_operating_point}
+\caption{Delivered fraction against the number of nodes at the design operating point. Top:
+802.11a, 6\,Mb/s. Bottom: 802.11b, 1\,Mb/s. Left: per-record signing; right: AUTHBC. Lines: this
+model with periodic senders, and the HVS model. Circles: ns-3, mean of 30 seeds with 95\,\%
+interval (send instant redrawn in each period). Diamonds: four radios at the equivalent $N$, mean
+and range of three sessions. Open triangles: the registered four-radio prediction of the 95\,\%
+crossing. Note the different vertical scales of the two rows.}
+\label{fig:oppoint}
 \end{figure}
 
 % ==================================================================================================
