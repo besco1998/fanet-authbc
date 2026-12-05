@@ -6169,3 +6169,27 @@ Pi 4s, u = 0.5).
   there: two errors that cancelled.
 * **Recorded as a limit, no tolerance change (Mohamed, 2026-11-30).** The development range over 75
   cells is 0.857–1.072; the committed 0.92–1.18 over 45 cells was against the faulty simulation.
+
+## F144 — V1b's pass and HS1's pessimism are two errors of opposite sign: the radios capture, and the calibrated simulation counts too few collisions (2026-12-05)
+
+**Found** diagnosing HS1's four misses (Mohamed, 2026-12-05; `docs/revision/2026-12-05_v1b_sweep_diagnosis.md`,
+`analysis/v1b_diagnose.py`, `results/raw/v1b_diagnosis.csv`). From each frame's outcome at both
+receivers:
+* **Capture:** of a collided frame, the third board still receives it in κ = 0.50–0.60 of cases at
+  every load in V1a, C2 and V1b. It nearly always decodes one of the two frames, the stronger
+  sender's (pi-A > pi-B > Pi 3, about 90 %). The pair loss is therefore about ¾ of the collision
+  rate. The simulation has no capture.
+* **Missing collisions:** the simulation (δ = 4 µs) has −11 … −45 % of the hardware's collision rate,
+  worst at the lowest loads; at high load the Pi 4–Pi 4 pair is 0.70–0.77 of the hardware's.
+  * **A knife edge:** C2's d_rx − d = 44 µs = 2 slots + δ, so whether a Pi 4 post-backoff and the
+    other Pi 4's deferral collide is decided by floating-point equality. δ 4.000 → 4.001 µs moves
+    the loss by 2–6 %.
+  * **δ = 4 µs is ns-3's OFDM figure;** the DSSS aCCATime is at most 15 µs. δ ≈ 10 µs puts the
+    simulation's collision rate within −14 … +15 % at 21 of 22 points: a fit, not a result.
+* **Ruled out:** beacons and foreign networks on channel 11 (under 1 in 50 lost frames overlapped one).
+  A22's low hardware collision rate (about 5 standard errors under its neighbours' trend) is
+  unexplained.
+* **Consequence:** V1b's 3/3 and the V1a development check (−8 … +5 %) are agreements of two
+  errors that cancel at 44–87 frames/s, the fourth mechanism of a plausible wrong number. The
+  registered outcomes stand; no number in the paper or thesis moves. The fixes (a rule at equality,
+  capture from C2, a DSSS δ) wait on Mohamed and need a new registration and session.
