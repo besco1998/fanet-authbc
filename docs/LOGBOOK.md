@@ -12,6 +12,38 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-06 — W1u: W1t in a new layout (the B+ 25 cm from the centre); no session
+
+**Asked:** after W1t, Mohamed moved the B+ in toward the centre ("about 25 cm" from it). The B+ and
+the Pi 3 are on neighbouring corners, and pi-A is diagonal to the Pi 3. Record:
+`predictions/W1u.md`.
+
+**Method.**
+* W1t's code, plans, rule and score were reused unchanged, from the same start powers. So step 1
+  compares directly with W1t's step 1.
+* The thresholds for the discriminating reading (the Pi 3's loss) were sized before registering,
+  from W1t's raw per-window losses. They were recounted at full precision after a first pass on
+  one-decimal values gave a slightly wrong SD (0.5 against 0.42).
+* **The CI wait was dropped for this run, at Mohamed's question.** W1u adds no analysis code, and
+  the clean-worktree suite had passed. CI passed one minute after the series started, before its
+  first window. The rule is now: wait for CI before board time only when a registration adds
+  analysis code.
+
+**What happened.**
+* Not TUNED in six steps (2.68–3.01×). Every other check held, and all boards reverted.
+* After step 1, the matrix showed the Pi 3 ↔ pi-A link 12–14 dB stronger than in all six W1t
+  steps, although neither board had moved. Mohamed confirmed nothing else changed. That broke the
+  premise of the registered reading (c): the Pi 3's small improvement came only at pi-A.
+* The B+'s own links barely moved, by 3 dB or less.
+
+**Caught before committing:** two values on a rounding edge (11.3455 and 8.8455) had been written
+as 11.4 and 8.9, read from a two-decimal printout. They were recomputed from the counts.
+
+**Left open (Mohamed):** a registered sniffer test of the post-hoc pattern at the Pi 3's 8 dBm, or
+an end to the four-Pi arm.
+
+---
+
 # 2026-12-06 — W1t: W1j on four Pis with a Pi 3 B+; no session
 
 **Asked:** Mohamed got a Pi 3 Model B+ (2026-12-05) and chose "four stations at 2.4 GHz with the

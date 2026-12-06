@@ -1,0 +1,5 @@
+node 1: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=e49646f0c49f throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-50 frameburst=1
+node 2: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=e49646f0c49f throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-49 frameburst=1
+node 3: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=e49646f0c49f throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-51 frameburst=1
+node 4: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=e49646f0c49f throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-79 frameburst=1
+START=1796557161 (13:39:21); windows 4 min; last ends about 13:43:21; boards back on the LAN about 13:44:21

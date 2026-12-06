@@ -179,3 +179,159 @@ same powers, so the B+'s position is the only change between them.
 * **No preflight or window of W1u has been run.**
 
 ---
+
+## Outcome — added 2026-12-06, about 14:10, after the series ended; nothing above this line was changed
+
+**No session was run. The series ended in tuning: not TUNED in six steps, as registered.**
+Nothing about the ratio was measured.
+
+**Order.**
+* Registered at `56280464` (12:33:15), tag `prereg-W1u`.
+* The series started at 13:10:27, before CI had finished. Mohamed asked why each run waits about
+  50 minutes for CI. W1u adds no analysis code, and the clean-worktree suite had passed (3319
+  passed, 2 skipped), so the wait was dropped for this run.
+* CI passed on `56280464` at 13:11:33, before the first window (13:13:05).
+* The series ended at 13:50:29.
+
+**After the first step, Mohamed was asked whether anything but the B+ had moved.** He answered
+"Nothing else changed". The question followed reading (a) below.
+
+**Every step failed on check 6 (balance) alone.** Held in all six:
+* each Pi's rate check in band, none sender-limited, so no RETRY;
+* every Pi reached the other three at join;
+* frame burst 0 on all four, before and after;
+* each power read back at its setting, then the kit's restore;
+* no throttle bit and no under-voltage in any window, all 48 windows complete;
+* alone, each sender reached every receiver at ≥ 97 %. The lowest was pi-A at 0.975 in step 5.
+
+All four boards reverted after every step (24 of 24 logs), and were idle at `0x0` on unchanged
+boots afterwards.
+
+| step | windows | pi-A / pi-B / Pi 3 / B+ (mBm) | G31 spread | W1t's same step | pi-A | pi-B | Pi 3 | B+ |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 13:13:05–13:16:36 | 600 / auto / 1100 / auto | **2.762×** | 3.109× | 5.27 | 3.58 | 6.62 | 9.90 |
+| 2 | 13:19:50–13:23:20 | 500 / 1400 / 1000 / auto | 2.677× | 2.822× | 5.08 | 3.59 | 6.81 | 9.62 |
+| 3 | 13:26:25–13:29:57 | 400 / 1300 / 900 / auto | 2.768× | 2.747× (Pi 3 at 1000) | 5.10 | 3.49 | 6.56 | 9.67 |
+| 4 | 13:33:07–13:36:38 | 400 / 1200 / 800 / auto | 2.881× | 2.737× (Pi 3 at 900) | 4.93 | 3.85 | 9.36 | 11.10 |
+| 5 | 13:39:46–13:43:17 | 400 / 1100 / 800 / auto | 2.917× | 2.862× (Pi 3 at 900) | 5.09 | 3.86 | 9.35 | 11.26 |
+| 6 | 13:46:24–13:49:55 | 400 / 1000 / 800 / auto | 3.006× | 2.758× (Pi 3 at 900) | 4.54 | 3.78 | 9.44 | 11.36 |
+
+* Losses are in % per sender over the four G31 windows.
+* The window times are the first window's start to the last window's end, from the boards'
+  logs.
+* Step 1's plan is the tracked `plan_w1t_tune.txt` (`0a099c998979…`); steps 2–6 carry their own
+  powers. From step 3 on, the rule moved the Pi 3 down as well, so steps 3–6 differ from W1t's in
+  the Pi 3's power.
+* Files: `results/hw/channel24/w1u_2026-12-06/`. It holds the series log and, per step, the plan,
+  the launch, collect and step logs, `tune.csv`, and `node1`–`node4`.
+* **An independent script** (plain Python on the raw JSON, `crosscheck_w1g.py`'s formula) gives
+  all six spreads and all 24 losses exactly.
+
+**The registered readings (a)–(c), step 1 against W1t's step 1 at the same powers:**
+
+* **(a) The Pi 3 ↔ B+ signal: −86 dBm (Pi 3 → B+) and −81 dBm (B+ → Pi 3),** against −85 and −84.
+  * That is −1 and +3 dB: no consistent gain, and less than the +2.5 dB that distance alone
+    gives.
+  * Over the six steps the pair read −86 to −91 and −81 to −82.
+* **(b) The B+'s loss: 9.90 %,** against 10.56 %. It is not below 9.0 %. Over the six steps it ran
+  9.62–11.36 %, the highest of the four in every step.
+* **(c) The Pi 3's loss: 6.62 %, in the registered unresolved band (6.0–7.0 %).**
+  * **The reading's premise failed.** It assumed the Pi 3's signal at each receiver was unchanged,
+    since the Pi 3 did not move. **At pi-A it was not: the Pi 3 ↔ pi-A link read about 12–14 dB
+    stronger in both directions.**
+
+    | | W1t step 1 | W1u step 1 |
+    |---|---|---|
+    | Pi 3 → pi-A | −70 | −58 |
+    | pi-A → Pi 3 | −77 | −63 |
+
+    * It stayed stronger at every step. At 9 dBm, the Pi 3 read −62 at pi-A in W1u against −73
+      and −74 in W1t.
+  * **The Pi 3's loss moved only where its signal moved:**
+
+    | receiver | W1t step 1 | W1u step 1 |
+    |---|---|---|
+    | pi-A | 7.11 % | 5.83 % |
+    | pi-B | 5.73 % | 5.85 % |
+    | B+ | 8.27 % | 8.19 % |
+
+    pi-A's loss at the Pi 3 fell the same way, 7.12 → 5.33 %.
+  * **So (c) gives no support for a partly hidden pair.** Its small fall is the pi-A link's.
+
+**The RSSI matrix** (R1–R4, step 1, at the start powers; the receiver's firmware reading, dBm):
+
+| sender → | pi-A | pi-B | Pi 3 | B+ |
+|---|---|---|---|---|
+| pi-A (6 dBm) | — | −58 | −63 | −77 |
+| pi-B (auto) | −49 | — | −58 | −68 |
+| Pi 3 (11 dBm) | −58 | −62 | — | −86 |
+| B+ (auto) | −69 | −68 | −81 | — |
+
+* **The B+'s own links moved by 3 dB or less in every direction, despite its move** (step 1
+  against W1t's step 1). Taken with the
+  12–14 dB change on a link between two boards that did not move, this is W1s's lesson again: at
+  1 m indoors, the position of a board and its cables sets the other links' multipath. A taped
+  layout does not fix the radio geometry.
+  * Mohamed says nothing else changed. The two readings are also about six hours apart. **The two
+    causes cannot be separated from these data.**
+
+**Reported, not registered: what the later steps show.**
+
+* **The Pi 3's power steps were larger than 1 dB at the receivers.**
+  * From 9 to 8 dBm its signal fell 5–6 dB at pi-A (−62 → −67 or −68) and 6 dB at pi-B (−67 →
+    −73), in all three 8 dBm steps.
+  * From 11 to 9 dBm it fell 4–5 dB.
+  * These are single readings per step: a pointer, not a measurement of the transmitted power.
+* **A step change at 9 → 8 dBm.** For the pair, the loss at the other member:
+
+  | | Pi 3 at 11 / 10 / 9 dBm (steps 1–3) | Pi 3 at 8 dBm (steps 4–6) |
+  |---|---|---|
+  | B+'s loss at the Pi 3 | 9.6–9.9 % | 12.1–12.6 % |
+  | Pi 3's loss at the B+ | 8.1–8.7 % | 11.3–11.6 % |
+
+  * **The B+'s signal at the Pi 3 did not change** (−81 / −82). The Pi 3 → B+ reading went from
+    −86 to −89 over steps 1–3, then to −90 or −91. Alone, the Pi 3 still reached the B+ at
+    ≥ 99.5 %.
+  * **One explanation fits both directions:** once the B+ hears the Pi 3 only at about −91 dBm, it
+    sometimes starts over the Pi 3's frames. Each is then transmitting while the other's frame
+    arrives, and a radio cannot receive while it sends.
+  * **The pattern at the other receivers fits capture deciding the overlaps:**
+    * At pi-B the B+ is the stronger (−68 against −73). There the Pi 3's loss rose (6.1 → 10.9 %)
+      and the B+'s fell (9.5 → 8.8 %).
+    * pi-B's own power also fell 1 dB at step 4, which cannot raise the B+'s loss at the Pi 3.
+  * **This was seen after the fact, in a series not designed for it.** W1t's layout gave a
+    different pattern: the B+ lost 12.35 % at the Pi 3 in W1t's step 1, with the Pi 3 at 11 dBm.
+    **It is a hypothesis, not a finding.** A registered test would alternate the Pi 3 between 9
+    and 8 dBm in one series, with the sniffer recording the start offsets of overlapping Pi 3 and
+    B+ frames (F141's criterion).
+* **The rate checks:**
+
+  | board | cycle (µs) |
+  |---|---|
+  | B+ | 2 019.7–2 021.6 |
+  | pi-A | 2 022.0–2 025.5 |
+  | pi-B | 2 049.1–2 064.8 |
+  | Pi 3 | 2 186.5–2 247.2 |
+
+  The B+ again sits with the Pi 4s (F145). The Pi 3's range reaches lower than in W1t
+  (2 221.7–2 243.7).
+
+**Against the expectations:**
+* "No RETRY": **held.**
+* "(a) up by about 2–3 dB, about 60 %": **not held,** −1 and +3 dB.
+* "(b) below 10.56 %": held, at 9.90 %. "Below 9.0 % about 60 %": **not held.** "Still the
+  highest or second highest": held, the highest in all six steps.
+* "(c) unresolved, about 40 %": **unresolved,** and its premise failed (above).
+* "TUNED within six steps, about one chance in five": **not TUNED.**
+
+**What it means.**
+* In two layouts and twelve steps, power alone did not balance these four Pis within 1.25×.
+  The spread ran 2.68–3.11×.
+* The ends never moved:
+  * **pi-B** was the strongest in every step of both series, at 3.2–3.9 %;
+  * **the B+** was the weakest in every step, at 9.0–11.4 %, at full power, which the rule cannot
+    raise.
+* Moving the B+ 25 cm toward the centre did not change its own links, and changed one it was
+  not part of.
+
+Nothing about the ratio was measured. W1j, W1k and W1n stand as the hardware ratio.
