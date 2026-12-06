@@ -120,10 +120,11 @@ class TestThePlans:
         assert w1t.PLAN.read_text() == "\n".join(w1t.plan()) + "\n"
         assert w1t.TUNE_PLAN.read_text() == "\n".join(w1t.tune_plan()) + "\n"
 
-    def test_w1u_runs_on_the_plans_whose_shas_it_registered(self) -> None:
-        # W1u (predictions/W1u.md) reuses these two plans; a later edit must not change them
-        # under that registration.
-        registered = (REPO / "predictions" / "W1u.md").read_text()
+    @pytest.mark.parametrize("registration", ["W1u.md", "W1v.md"])
+    def test_a_rerun_runs_on_the_plans_whose_shas_it_registered(self, registration: str) -> None:
+        # W1u and W1v reuse these two plans; a later edit must not change them under either
+        # registration.
+        registered = (REPO / "predictions" / registration).read_text()
         for plan in (w1t.PLAN, w1t.TUNE_PLAN):
             assert f"`{hashlib.sha256(plan.read_bytes()).hexdigest()}`" in registered
 
