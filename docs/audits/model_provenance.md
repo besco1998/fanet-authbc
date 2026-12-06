@@ -6218,3 +6218,52 @@ R1–R4, one sender alone at 600 frames/s, 145 B at 1 Mb/s:
 * **What it changes:** nothing registered. For the hardware-matched model (U9), which takes each
   radio's measured rule as input, it supports keying the Pi 3's rule to the BCM43430/1, not to the
   board. A Pi 3 B+ is a Pi 4-class station for the access rule.
+
+## F146 — in four-Pi contention, each receiver's losses follow the order of the signals arriving there; the B+'s 14–30 dB two-way deficit puts balance beyond power control (2026-12-06)
+
+**Found** after the fact, across the tuning preflights of three registered series in three setups
+of the same four Pis: W1t (morning square), W1u (the B+ moved 25 cm in) and W1v (45 cm up on a
+couch). Files: `predictions/W1t.md`, `W1u.md`, `W1v.md`; data in
+`results/hw/channel24/w1{t,u,v}_2026-12-06/`. In each preflight, R1–R4 give a 4×4 RSSI matrix (one
+sender alone in each window, the others' firmware reading at mid-window). The four G31 windows
+give each sender's loss at each receiver.
+
+* **Capture orders the losses.**
+  * At each receiver, the three senders' losses were ranked against their signals there.
+  * In **55 of 56** usable receiver-steps (W1t 24, W1u 24, W1v 8), the sender heard strongest lost
+    least and the one heard weakest lost most. Chance alone gives 1 in 6 per receiver.
+  * The one miss is a tie in the readings (W1u step 6 at the Pi 3, −66 / −66 dBm).
+  * **The discriminating cases.** Where a receiver's signal order differs from the senders'
+    overall loss order, a receiver-local cause (capture) predicts the local order, and a
+    sender-level cause predicts the overall order. The local order held in 8 of 9 such cases; the
+    ninth is the tie.
+  * The 8 come from only two configurations: W1t at pi-A over five steps, and W1u at pi-B over
+    three. So they are not independent.
+* **The B+'s link deficit.**
+  * At the two receivers that hear both pi-B and the B+ (pi-A, the Pi 3), pi-B was 14–30 dB above
+    the B+ in every usable preflight of all three setups (means 21.4 / 18.3 / 22.0 dB).
+  * The B+ had the weakest average link of the four boards in each setup, even after the couch
+    setup raised every link by 8–26 dB.
+  * The pi-B ↔ B+ link, with both at full power, is close to symmetric (0 to 7 dB). Every other
+    link's asymmetry follows the power settings.
+* **What it shows:**
+  * The per-receiver loss pattern of these radios is set by the order of the signals at each
+    receiver, not by their level. This is direct evidence for F144's capture, receiver by receiver.
+  * The B+'s weakness is two-way, so it lies in its antenna path (orientation, surroundings, or the
+    board), not in its transmit setting.
+  * **It explains why W1t, W1u and W1v could not tune.** Power can move pi-B by at most about
+    10 dB (auto, about 14 dBm, down to the 4 dBm floor), and the B+ is already at full power, so a
+    14–30 dB gap cannot be closed.
+* **Limits:**
+  * after the fact, not registered;
+  * one firmware reading per link per preflight;
+  * the corner order was the same in all three setups, so a property of the B+ board is not
+    separated from one of its corner. Its 25 cm move (W1u) and the couch (W1v) did not remove it;
+  * the order test uses three senders per receiver, so each receiver-step is a coarse signal.
+* **What it changes:**
+  * Nothing registered.
+  * For the four-Pi arm: power tuning by W1m's rule cannot balance these boards. The B+'s antenna
+    path, or the board itself, is the lever. A registered check could rotate or swap the B+ and
+    read the R1–R4 matrix alone, a few minutes per position.
+  * For the simulation (F144's open item): a capture model for this hardware should rank by the
+    signal at each receiver.

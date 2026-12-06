@@ -12,6 +12,45 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-06 — W1v: the four Pis on a couch, 45 cm up; no session, and why power cannot balance them
+
+**Asked:** Mohamed rebuilt the square on a couch, the boards 45 cm up with the cables managed, in
+W1t's corner order, without Blue 2: "test and evaluate this setup ... then give me insights".
+Record: `predictions/W1v.md`; F146.
+
+**What happened.**
+* All four Pis had been unplugged for the move, so the first preflight was a RETRY (F129), as
+  expected.
+* Step 1 read 3.008×, no better than W1t or W1u, although every link was 8–26 dB stronger.
+* Between step 1 and step 2, outside any measured window, the Pi 3 B went under-voltage. Its
+  sticky bits ended the series at step 2 (NO-GO on V1). Its power path in the new setup is the
+  suspect.
+
+**The insight came from putting the three series side by side.**
+* Each receiver's losses follow the order of the signals there: 55 of 56 receiver-steps.
+* The B+ sits 14–30 dB below pi-B at the receivers both reach, in both directions.
+* So no power rule within the kit's 10 dB range can balance these four boards. The lever is the
+  B+'s antenna path.
+* **A check that mattered:** the rank match alone could have come from a sender-level effect
+  (pi-B loud everywhere, the B+ quiet everywhere). Only the receivers where the local order
+  differs from the overall order separate the two, and they followed the local order (8 of 9; the
+  ninth is a tie).
+
+**Caught before committing:**
+* the kit stores RSSI as text, so a sort compared strings until the values were cast;
+* a filter meant to drop the RETRY preflight from one count did not apply. The count was redone
+  by hand (55/56, not 59/60);
+* three ranges in the outcome draft were wrong: the link gains (8–26 dB, not 13–19 or my
+  "10–25"), the board averages (16–24 dB), and the rate checks (0.6–2.5 %). All were recomputed
+  from the matrices.
+* **One slip:** a launcher excerpt shown during planning included a line with Blue 2's sudo
+  password, in the tool output only. Output of private tools is now filtered for such lines.
+
+**Left open (Mohamed):** fix the Pi 3 B's power path, then either a short registered check of the
+B+'s antenna path (rotate or swap it, R1–R4 only), or stop the four-Pi arm.
+
+---
+
 # 2026-12-06 — W1u: W1t in a new layout (the B+ 25 cm from the centre); no session
 
 **Asked:** after W1t, Mohamed moved the B+ in toward the centre ("about 25 cm" from it). The B+ and

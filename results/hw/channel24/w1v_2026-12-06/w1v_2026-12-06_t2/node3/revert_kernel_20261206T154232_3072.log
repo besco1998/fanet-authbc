@@ -1,0 +1,162 @@
+== at start 2026-12-06T15:42:32+02:00
+[   10.222402] Bluetooth: HCI socket layer initialized
+[   10.222420] Bluetooth: L2CAP socket layer initialized
+[   10.222501] Bluetooth: SCO socket layer initialized
+[   10.227459] bcm2835-isp bcm2835-isp: Device node output[0] registered as /dev/video13
+[   10.227893] bcm2835-isp bcm2835-isp: Device node capture[0] registered as /dev/video14
+[   10.228275] bcm2835-isp bcm2835-isp: Device node capture[1] registered as /dev/video15
+[   10.228687] bcm2835-isp bcm2835-isp: Device node stats[2] registered as /dev/video16
+[   10.228737] bcm2835-isp bcm2835-isp: Register output node 0 with media controller
+[   10.228753] bcm2835-isp bcm2835-isp: Register capture node 1 with media controller
+[   10.228764] bcm2835-isp bcm2835-isp: Register capture node 2 with media controller
+[   10.228775] bcm2835-isp bcm2835-isp: Register capture node 3 with media controller
+[   10.232043] bcm2835-isp bcm2835-isp: Device node output[0] registered as /dev/video20
+[   10.232444] bcm2835-isp bcm2835-isp: Device node capture[0] registered as /dev/video21
+[   10.232782] bcm2835-isp bcm2835-isp: Device node capture[1] registered as /dev/video22
+[   10.233029] bcm2835-isp bcm2835-isp: Device node stats[2] registered as /dev/video23
+[   10.233055] bcm2835-isp bcm2835-isp: Register output node 0 with media controller
+[   10.233067] bcm2835-isp bcm2835-isp: Register capture node 1 with media controller
+[   10.233076] bcm2835-isp bcm2835-isp: Register capture node 2 with media controller
+[   10.233097] bcm2835-isp bcm2835-isp: Register capture node 3 with media controller
+[   10.233275] bcm2835-isp bcm2835-isp: Loaded V4L2 bcm2835-isp
+[   10.239204] Loaded X.509 cert 'benh@debian.org: 577e021cb980e0e820821ba7b54b4961b8b4fadf'
+[   10.239990] Loaded X.509 cert 'romain.perier@gmail.com: 3abbc6ec146e09d1b6016ab9d6cf71dd233f0328'
+[   10.240739] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[   10.241492] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[   10.271331] bcm2835_codec: module is from the staging directory, the quality is unknown, you have been warned.
+[   10.281937] bcm2835-codec bcm2835-codec: Device registered as /dev/video10
+[   10.282037] bcm2835-codec bcm2835-codec: Loaded V4L2 decode
+[   10.284308] bcm2835-codec bcm2835-codec: Device registered as /dev/video11
+[   10.284359] bcm2835-codec bcm2835-codec: Loaded V4L2 encode
+[   10.287365] bcm2835-codec bcm2835-codec: Device registered as /dev/video12
+[   10.287410] bcm2835-codec bcm2835-codec: Loaded V4L2 isp
+[   10.292510] bcm2835-codec bcm2835-codec: Device registered as /dev/video18
+[   10.292596] bcm2835-codec bcm2835-codec: Loaded V4L2 image_fx
+[   10.300042] Bluetooth: HCI UART driver ver 2.3
+[   10.300074] Bluetooth: HCI UART protocol H4 registered
+[   10.300184] Bluetooth: HCI UART protocol Three-wire (H5) registered
+[   10.300819] Bluetooth: HCI UART protocol Broadcom registered
+[   10.300985] bcm2835-codec bcm2835-codec: Device registered as /dev/video31
+[   10.301018] bcm2835-codec bcm2835-codec: Loaded V4L2 encode_image
+[   10.301604] hci_uart_bcm serial0-0: supply vbat not found, using dummy regulator
+[   10.301783] hci_uart_bcm serial0-0: supply vddio not found, using dummy regulator
+[   10.501826] brcmfmac: F1 signature read @0x18000000=0x1541a9a6
+[   10.510644] brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac43430-sdio for chip BCM43430/1
+[   10.516331] usbcore: registered new interface driver brcmfmac
+[   10.655320] Bluetooth: hci0: BCM: chip id 94
+[   10.655851] Bluetooth: hci0: BCM: features 0x2e
+[   10.659029] Bluetooth: hci0: BCM43430A1
+[   10.659065] Bluetooth: hci0: BCM43430A1 (001.002.009) build 0000
+[   10.661703] Bluetooth: hci0: BCM43430A1 'brcm/BCM43430A1.raspberrypi,3-model-b.hcd' Patch
+[   10.758918] brcmfmac: brcmf_c_process_txcap_blob: no txcap_blob available (err=-2)
+[   10.759731] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM43430/1 wl0: Jul 19 2021 03:24:18 version 7.45.98 (TOB) (56df937 CY) FWID 01-8e14b897
+[   10.842982] Console: switching to colour dummy device 80x25
+[   10.859627] vc4-drm soc:gpu: bound 3f400000.hvs (ops vc4_hvs_ops [vc4])
+[   10.865647] Registered IR keymap rc-cec
+[   10.866328] rc rc0: vc4-hdmi as /devices/platform/soc/3f902000.hdmi/rc/rc0
+[   10.867542] input: vc4-hdmi as /devices/platform/soc/3f902000.hdmi/rc/rc0/input0
+[   10.888185] input: vc4-hdmi HDMI Jack as /devices/platform/soc/3f902000.hdmi/sound/card1/input1
+[   10.891125] vc4-drm soc:gpu: bound 3f902000.hdmi (ops vc4_hdmi_ops [vc4])
+[   10.891552] vc4-drm soc:gpu: bound 3f004000.txp (ops vc4_txp_ops [vc4])
+[   10.891849] vc4-drm soc:gpu: bound 3f206000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   10.892100] vc4-drm soc:gpu: bound 3f207000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   10.892257] vc4-drm soc:gpu: bound 3f807000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   10.892392] vc4-drm soc:gpu: bound 3fc00000.v3d (ops vc4_v3d_ops [vc4])
+[   10.906444] [drm] Initialized vc4 0.0.0 for soc:gpu on minor 0
+[   10.907735] vc4-drm soc:gpu: [drm] Cannot find any crtc or sizes
+[   10.909352] vc4-drm soc:gpu: [drm] Cannot find any crtc or sizes
+[   11.499895] Bluetooth: hci0: BCM: features 0x2e
+[   11.503158] Bluetooth: hci0: BCM43438A1 37.4MHz Raspberry Pi 3-0141
+[   11.503193] Bluetooth: hci0: BCM43430A1 (001.002.009) build 0508
+[   11.904057] Adding 524284k swap on /var/swap.  Priority:-2 extents:17 across:2072576k SS
+[   12.148460] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[   12.148486] Bluetooth: BNEP filters: protocol multicast
+[   12.148506] Bluetooth: BNEP socket layer initialized
+[   12.159247] Bluetooth: MGMT ver 1.23
+[   12.181708] NET: Registered PF_ALG protocol family
+[   16.483779] smsc95xx 1-1.1:1.0 eth0: hardware isn't capable of remote wakeup
+[   16.485745] smsc95xx 1-1.1:1.0 eth0: Link is Down
+[   16.512281] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 1966.991146] warning: `iwconfig' uses wireless extensions which will stop working for Wi-Fi 7 hardware; use nl80211
+[ 2321.384521] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+== at end 2026-12-06T15:42:42+02:00
+[   10.227459] bcm2835-isp bcm2835-isp: Device node output[0] registered as /dev/video13
+[   10.227893] bcm2835-isp bcm2835-isp: Device node capture[0] registered as /dev/video14
+[   10.228275] bcm2835-isp bcm2835-isp: Device node capture[1] registered as /dev/video15
+[   10.228687] bcm2835-isp bcm2835-isp: Device node stats[2] registered as /dev/video16
+[   10.228737] bcm2835-isp bcm2835-isp: Register output node 0 with media controller
+[   10.228753] bcm2835-isp bcm2835-isp: Register capture node 1 with media controller
+[   10.228764] bcm2835-isp bcm2835-isp: Register capture node 2 with media controller
+[   10.228775] bcm2835-isp bcm2835-isp: Register capture node 3 with media controller
+[   10.232043] bcm2835-isp bcm2835-isp: Device node output[0] registered as /dev/video20
+[   10.232444] bcm2835-isp bcm2835-isp: Device node capture[0] registered as /dev/video21
+[   10.232782] bcm2835-isp bcm2835-isp: Device node capture[1] registered as /dev/video22
+[   10.233029] bcm2835-isp bcm2835-isp: Device node stats[2] registered as /dev/video23
+[   10.233055] bcm2835-isp bcm2835-isp: Register output node 0 with media controller
+[   10.233067] bcm2835-isp bcm2835-isp: Register capture node 1 with media controller
+[   10.233076] bcm2835-isp bcm2835-isp: Register capture node 2 with media controller
+[   10.233097] bcm2835-isp bcm2835-isp: Register capture node 3 with media controller
+[   10.233275] bcm2835-isp bcm2835-isp: Loaded V4L2 bcm2835-isp
+[   10.239204] Loaded X.509 cert 'benh@debian.org: 577e021cb980e0e820821ba7b54b4961b8b4fadf'
+[   10.239990] Loaded X.509 cert 'romain.perier@gmail.com: 3abbc6ec146e09d1b6016ab9d6cf71dd233f0328'
+[   10.240739] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[   10.241492] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[   10.271331] bcm2835_codec: module is from the staging directory, the quality is unknown, you have been warned.
+[   10.281937] bcm2835-codec bcm2835-codec: Device registered as /dev/video10
+[   10.282037] bcm2835-codec bcm2835-codec: Loaded V4L2 decode
+[   10.284308] bcm2835-codec bcm2835-codec: Device registered as /dev/video11
+[   10.284359] bcm2835-codec bcm2835-codec: Loaded V4L2 encode
+[   10.287365] bcm2835-codec bcm2835-codec: Device registered as /dev/video12
+[   10.287410] bcm2835-codec bcm2835-codec: Loaded V4L2 isp
+[   10.292510] bcm2835-codec bcm2835-codec: Device registered as /dev/video18
+[   10.292596] bcm2835-codec bcm2835-codec: Loaded V4L2 image_fx
+[   10.300042] Bluetooth: HCI UART driver ver 2.3
+[   10.300074] Bluetooth: HCI UART protocol H4 registered
+[   10.300184] Bluetooth: HCI UART protocol Three-wire (H5) registered
+[   10.300819] Bluetooth: HCI UART protocol Broadcom registered
+[   10.300985] bcm2835-codec bcm2835-codec: Device registered as /dev/video31
+[   10.301018] bcm2835-codec bcm2835-codec: Loaded V4L2 encode_image
+[   10.301604] hci_uart_bcm serial0-0: supply vbat not found, using dummy regulator
+[   10.301783] hci_uart_bcm serial0-0: supply vddio not found, using dummy regulator
+[   10.501826] brcmfmac: F1 signature read @0x18000000=0x1541a9a6
+[   10.510644] brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac43430-sdio for chip BCM43430/1
+[   10.516331] usbcore: registered new interface driver brcmfmac
+[   10.655320] Bluetooth: hci0: BCM: chip id 94
+[   10.655851] Bluetooth: hci0: BCM: features 0x2e
+[   10.659029] Bluetooth: hci0: BCM43430A1
+[   10.659065] Bluetooth: hci0: BCM43430A1 (001.002.009) build 0000
+[   10.661703] Bluetooth: hci0: BCM43430A1 'brcm/BCM43430A1.raspberrypi,3-model-b.hcd' Patch
+[   10.758918] brcmfmac: brcmf_c_process_txcap_blob: no txcap_blob available (err=-2)
+[   10.759731] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM43430/1 wl0: Jul 19 2021 03:24:18 version 7.45.98 (TOB) (56df937 CY) FWID 01-8e14b897
+[   10.842982] Console: switching to colour dummy device 80x25
+[   10.859627] vc4-drm soc:gpu: bound 3f400000.hvs (ops vc4_hvs_ops [vc4])
+[   10.865647] Registered IR keymap rc-cec
+[   10.866328] rc rc0: vc4-hdmi as /devices/platform/soc/3f902000.hdmi/rc/rc0
+[   10.867542] input: vc4-hdmi as /devices/platform/soc/3f902000.hdmi/rc/rc0/input0
+[   10.888185] input: vc4-hdmi HDMI Jack as /devices/platform/soc/3f902000.hdmi/sound/card1/input1
+[   10.891125] vc4-drm soc:gpu: bound 3f902000.hdmi (ops vc4_hdmi_ops [vc4])
+[   10.891552] vc4-drm soc:gpu: bound 3f004000.txp (ops vc4_txp_ops [vc4])
+[   10.891849] vc4-drm soc:gpu: bound 3f206000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   10.892100] vc4-drm soc:gpu: bound 3f207000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   10.892257] vc4-drm soc:gpu: bound 3f807000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   10.892392] vc4-drm soc:gpu: bound 3fc00000.v3d (ops vc4_v3d_ops [vc4])
+[   10.906444] [drm] Initialized vc4 0.0.0 for soc:gpu on minor 0
+[   10.907735] vc4-drm soc:gpu: [drm] Cannot find any crtc or sizes
+[   10.909352] vc4-drm soc:gpu: [drm] Cannot find any crtc or sizes
+[   11.499895] Bluetooth: hci0: BCM: features 0x2e
+[   11.503158] Bluetooth: hci0: BCM43438A1 37.4MHz Raspberry Pi 3-0141
+[   11.503193] Bluetooth: hci0: BCM43430A1 (001.002.009) build 0508
+[   11.904057] Adding 524284k swap on /var/swap.  Priority:-2 extents:17 across:2072576k SS
+[   12.148460] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[   12.148486] Bluetooth: BNEP filters: protocol multicast
+[   12.148506] Bluetooth: BNEP socket layer initialized
+[   12.159247] Bluetooth: MGMT ver 1.23
+[   12.181708] NET: Registered PF_ALG protocol family
+[   16.483779] smsc95xx 1-1.1:1.0 eth0: hardware isn't capable of remote wakeup
+[   16.485745] smsc95xx 1-1.1:1.0 eth0: Link is Down
+[   16.512281] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 1966.991146] warning: `iwconfig' uses wireless extensions which will stop working for Wi-Fi 7 hardware; use nl80211
+[ 2321.384521] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 2730.601683] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 2733.626245] hwmon hwmon1: Undervoltage detected!
+[ 2737.658242] hwmon hwmon1: Voltage normalised
