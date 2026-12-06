@@ -6241,7 +6241,7 @@ give each sender's loss at each receiver.
     three. So they are not independent.
 * **The B+'s link deficit.**
   * At the two receivers that hear both pi-B and the B+ (pi-A, the Pi 3), pi-B was 14–30 dB above
-    the B+ in every usable preflight of all three setups (means 21.4 / 18.3 / 22.0 dB).
+    the B+ in every usable preflight of all three setups (means 21.4 / 18.3 / 22.2 dB).
   * The B+ had the weakest average link of the four boards in each setup, even after the couch
     setup raised every link by 8–26 dB.
   * The pi-B ↔ B+ link, with both at full power, is close to symmetric (0 to 7 dB). Every other
@@ -6267,3 +6267,4 @@ give each sender's loss at each receiver.
     read the R1–R4 matrix alone, a few minutes per position.
   * For the simulation (F144's open item): a capture model for this hardware should rank by the
     signal at each receiver.
+* **Correction (2026-12-06, after `a0880ba1`):** W1v's RETRY preflight had been kept in the gap mean (a filter looked for "RETRY" in `tune.csv`); without it the W1v mean is 22.2 dB, not 22.0. Ranges and conclusions unchanged.

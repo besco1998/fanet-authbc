@@ -43,6 +43,9 @@ Record: `predictions/W1v.md`; F146.
 * three ranges in the outcome draft were wrong: the link gains (8–26 dB, not 13–19 or my
   "10–25"), the board averages (16–24 dB), and the rate checks (0.6–2.5 %). All were recomputed
   from the matrices.
+* **Found after the commit:** the RETRY filter looked for "RETRY" in `tune.csv`, where it never appears. W1v's RETRY
+  preflight stayed in the B+ gap and board means (22.0 → 22.2 dB; board means moved 0.1–0.2 dB). Corrected in place
+  with a visible note; RETRY is now read from `step.log`.
 * **One slip:** a launcher excerpt shown during planning included a line with Blue 2's sudo
   password, in the tool output only. Output of private tools is now filtered for such lines.
 

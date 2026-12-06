@@ -209,9 +209,9 @@ All four boards reverted after every preflight (12 of 12 logs).
 
   | board | W1t | W1v |
   |---|---|---|
-  | pi-A | −68.8 | −52.8 |
-  | pi-B | −62.3 | −46.6 |
-  | Pi 3 | −74.4 | −50.6 |
+  | pi-A | −68.8 | −52.9 |
+  | pi-B | −62.3 | −46.4 |
+  | Pi 3 | −74.4 | −50.4 |
   | B+ | −77.2 | −61.4 |
 
 * **(c) The ends did not move:** pi-B was the strongest sender (3.31 %, 3.52 %) and the B+ the
@@ -246,7 +246,7 @@ recorded preflights.
 * **The B+ is weak in both directions, by 14–30 dB.**
   * At the two receivers that hear both pi-B and the B+ (pi-A, the Pi 3), pi-B's signal was
     14–30 dB above the B+'s in every usable preflight of all three series (means 21.4 / 18.3 /
-    22.0 dB).
+    22.2 dB).
   * **The pi-B ↔ B+ link is close to symmetric** (0 to 7 dB), with both at full power. Every
     other link's asymmetry follows the power settings. So the B+ hears as weakly as it is heard:
     the cause is in its antenna path (orientation, the board's surroundings or the board itself),
@@ -263,3 +263,5 @@ recorded preflights.
 * **Before any further run, the Pi 3 B's power path must read `0x0` under load.**
 
 Nothing about the ratio was measured. W1j, W1k and W1n stand as the hardware ratio.
+
+**Correction, 2026-12-06 about 16:25** (after commit `a0880ba1`): the scripts behind three figures above dropped RETRY preflights by looking for the word in `tune.csv`, which a RETRY's `tune.csv` does not contain. So W1v's RETRY preflight was kept. Without it: W1v's mean B+ gap is **22.2 dB** (was 22.0), and the W1v board means are pi-A −52.9, pi-B −46.4, Pi 3 −50.4, B+ −61.4 dBm (were −52.8 / −46.6 / −50.6 / −61.4). The values above are corrected; every range and conclusion is unchanged. The 55/56 count had already excluded it. RETRY is now read from `step.log`.
