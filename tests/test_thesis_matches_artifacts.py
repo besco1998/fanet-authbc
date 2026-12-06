@@ -575,7 +575,9 @@ NOT_YET_IN_THE_THESIS: frozenset[str] = frozenset(
      # and of the same day: V1b and the three-radio delivery sweep (HS1)
      "prereg-V1b",
      # Mohamed's choice of 2026-12-06: W1j repeated on four Pis, the TP-Link sniffing
-     "prereg-W1t"})
+     "prereg-W1t",
+     # Mohamed's move of 2026-12-06: the B+ to 25 cm from the centre
+     "prereg-W1u"})
 
 
 class TestTheRegistrationsOfAppendixB:

@@ -6,6 +6,7 @@ each validity condition can be broken alone and the scorer must notice it.
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import subprocess
 import sys
@@ -118,6 +119,13 @@ class TestThePlans:
     def test_the_tracked_plans_are_what_the_code_writes(self) -> None:
         assert w1t.PLAN.read_text() == "\n".join(w1t.plan()) + "\n"
         assert w1t.TUNE_PLAN.read_text() == "\n".join(w1t.tune_plan()) + "\n"
+
+    def test_w1u_runs_on_the_plans_whose_shas_it_registered(self) -> None:
+        # W1u (predictions/W1u.md) reuses these two plans; a later edit must not change them
+        # under that registration.
+        registered = (REPO / "predictions" / "W1u.md").read_text()
+        for plan in (w1t.PLAN, w1t.TUNE_PLAN):
+            assert f"`{hashlib.sha256(plan.read_bytes()).hexdigest()}`" in registered
 
     def test_the_tuning_plan_is_the_four_rate_checks_then_four_g31_windows(self) -> None:
         labels = [w[0] for w in _windows(w1t.tune_plan({1: 500, 2: 1400, 3: None, 4: 900}))]
