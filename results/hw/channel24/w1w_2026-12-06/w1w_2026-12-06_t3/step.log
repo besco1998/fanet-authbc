@@ -1,0 +1,23 @@
+  [1] ok  rate check | pi-A (BCM4345/6) | 2033.0 
+  [1] ok  rate check | pi-B (BCM4345/6) | 2032.7 
+  [1] ok  rate check | Pi 3 (BCM43430/1) | 2244.9 
+  [1] ok  rate check | Pi 3 B+ (BCM4345/6) | 2020.2 
+  [3] ok  no throttle bit on any board (V1) | every window | 0x0 
+  [3] ok  every peer reached at join (V3) | pi-A (BCM4345/6) | [2, 3, 4] 
+  [3] ok  every peer reached at join (V3) | pi-B (BCM4345/6) | [1, 3, 4] 
+  [3] ok  every peer reached at join (V3) | Pi 3 (BCM43430/1) | [1, 2, 4] 
+  [3] ok  every peer reached at join (V3) | Pi 3 B+ (BCM4345/6) | [1, 2, 3] 
+  [3] ok  frame burst 0 before and after (V4) | all four | 1:0/0 2:0/0 3:0/0 4:0/0 
+  [3] ok  power 4 dBm, then the restore (V6) | pi-A (BCM4345/6) | 400->4 
+  [3] ok  power 13 dBm, then the restore (V6) | pi-B (BCM4345/6) | 1300->13 
+  [3] ok  power 9 dBm, then the restore (V6) | Pi 3 (BCM43430/1) | 900->9 
+  [3] ok  power auto, then the restore (V6) | Pi 3 B+ (BCM4345/6) | auto->31 
+  [4] ok  every window complete | all four | 8/8 
+  [5] ok  no window under-voltage | all windows | 0 
+  [6] NO  senders within 1.25x | G31 | 2.282 | usable 4/4
+  [7] ok  alone, every receiver >= 97 % | pi-A (BCM4345/6) | 0.9946 
+  [7] ok  alone, every receiver >= 97 % | pi-B (BCM4345/6) | 0.9942 
+  [7] ok  alone, every receiver >= 97 % | Pi 3 (BCM43430/1) | 0.994 
+  [7] ok  alone, every receiver >= 97 % | Pi 3 B+ (BCM4345/6) | 0.9955 
+  [tune] ok  ADJUST: node2 down to 1200; node3 down to 800 | 1:400,2:1200,3:800,4:auto |  
+ADJUST POWERS=1:400,2:1200,3:800,4:auto

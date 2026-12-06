@@ -6268,3 +6268,46 @@ give each sender's loss at each receiver.
   * For the simulation (F144's open item): a capture model for this hardware should rank by the
     signal at each receiver.
 * **Correction (2026-12-06, after `a0880ba1`):** W1v's RETRY preflight had been kept in the gap mean (a filter looked for "RETRY" in `tune.csv`); without it the W1v mean is 22.2 dB, not 22.0. Ranges and conclusions unchanged.
+* **Out-of-sample test (W1w, registered at `13062934`, 2026-12-06): WEAKENED.**
+  * Registered rule: at each receiver whose three readings differ, the full loss order follows the
+    signal order. Held ≥ 90 %, fails < 75 %.
+  * Result: **19 of 24** receiver-steps (79.2 %). In every one of the five misses, the two senders
+    that swapped were 1–3 dB apart at that receiver.
+  * Discriminating cases: 4. **The local order held in none.** Three followed the senders' overall
+    loss order, and one followed neither. The after-the-fact count above (8 of 9 local) did not
+    replicate.
+  * After the fact, over all four series: every sender pair **≥ 4 dB apart** at a receiver lost in
+    signal order, **202 of 202**; pairs 1–3 dB apart, 30 of 35, all five breaks in W1w. A single
+    RSSI reading differs from the kit's per-peer reading by up to 3–7 dB (median 0), so a 1–3 dB
+    order is within reading noise. This threshold reading is fitted to these data and needs its own
+    registered check before use.
+  * **What stands:** capture orders the losses where the signals are clearly apart. The claim that
+    the order is "set by the signal order, not by the level" holds only for gaps of several dB. At
+    near-ties a sender-level effect appears.
+  * The B+'s gap also survived the 90° rotation: 22.5 dB at the start powers (17.5–22.5 over W1w's
+    six steps). See `predictions/W1w.md`.
+
+## F147 — the Pi 3 B's transmit power falls about 3 dB per commanded dB at 6–11 dBm, while pi-B's follows the request (2026-12-06)
+
+**Found** after the fact in W1w's tuning series (`predictions/W1w.md`, data in
+`results/hw/channel24/w1w_2026-12-06/`). Descriptive, not registered.
+
+* **The measurement.**
+  * The Pi 3 B (BCM43430/1) was stepped 11 → 6 dBm over six steps.
+  * Its R-window signal at the other three receivers fell **2.6 / 2.9 / 3.3 dB per commanded dB**
+    (least squares, at pi-A / pi-B / the B+).
+  * pi-B (BCM4345/6), stepped 14 → 10 dBm over five, read **1.1 / 1.3** at pi-A / the Pi 3.
+  * Over narrower ranges, W1t read 1.7–2.3 for the Pi 3 and W1u 1.6–3.8.
+* **Not the request, not the receivers:**
+  * the driver read back each setting exactly (e.g. "txpower asked 800: txpower 8.00 dBm");
+  * the same receivers read pi-B at close to 1 dB per dB.
+* **What it changes:**
+  * W1m's tuning rule assumes a 1 dB step moves a sender by 1 dB. On the Pi 3 it moved about 3 dB:
+    in W1w it went from second-best (4.73 %) to second-worst (6.48 %) in one step and stayed there.
+  * Any power-balancing rule for this chip needs its measured slope, not its nominal one.
+* **Limits:**
+  * one board of each chip;
+  * one firmware RSSI reading per link per step (single readings carry 3–7 dB of noise);
+  * W1w's range is 5 dB wide; the earlier series' ranges are 2–3 dB.
+  * Whether the chip's output is quantised, or its power table is non-linear at low settings, is
+    not separated. No conducted-power measurement was made.

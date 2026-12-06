@@ -12,6 +12,47 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-06 — W1w: the B+ rotated 90°; no session, and F146's capture rule weakened out of sample
+
+**Asked:** Mohamed fixed the Pi 3 B's power and rotated the B+ 90° counter-clockwise: "try again".
+The Pi 3 B, rebooted with his approval, still showed a 6 s under-voltage at start-up, so he changed
+its adapter. It then read `0x0` from boot and under a staged 1 / 2 / 4-core load. Record:
+`predictions/W1w.md`; F146 (updated), F147.
+
+**What was registered, and why.**
+* **(a) Did the rotation close the B+'s gap?**
+* **(c) F146's capture rule, on data it had not seen.** F146 came from after-the-fact counting, and
+  a corrected or newly found reading is used only after a fresh registered check.
+
+**What happened.**
+* No RETRY (only the Pi 3 B was cold; pi-B, which creates the cell, was warm). Every check held in
+  all six steps. **Not TUNED in six steps** (2.19–2.81×).
+* **(a) No change: 22.5 dB.** The B+'s links moved −5..+2 dB, inside the −4..+7 dB that links it
+  did not touch moved by between the two series.
+* **(c) Weakened: 19 of 24 (79.2 %).** Every miss was a pair of senders 1–3 dB apart at that
+  receiver, and none of the four discriminating cases followed the local order. F146's 8-of-9 did
+  not replicate.
+
+**What was learned, after the fact (stated as such in the record).**
+* Every sender pair ≥ 4 dB apart lost in signal order, over all four series: 202 of 202. A single
+  RSSI reading carries 3–7 dB of noise, so near-tie orders mean little. This threshold is fitted;
+  it needs its own registration.
+* **F147:** the Pi 3 B's output falls about 3 dB per commanded dB, so a 1 dB step of the rule
+  overshoots it. Seen because the rule stepped it over 5 dB for the first time.
+
+**Method notes.**
+* **The recount script was checked against W1v's recorded numbers before W1w ran** (3.008×, the
+  four losses, the 24.5 dB gap, −61.3 dBm): exact.
+* **A unit-name trap repeated:** the first wait on the clean suite watched `w1w-fast`, not
+  `authbc-w1w-fast`, and "finished" at once with Result=success. Caught by listing the units.
+* **A plan hash that changes at every step** looked like a plan change. It is the tune plan with
+  that step's powers written in; the same powers give the same hash in every series.
+
+**Left open (Mohamed):** the B+'s gap survived a move, a new setup and a rotation. The options are
+to swap the B+ for another board, to drop it and run three Pis, or to stop the four-Pi arm.
+
+---
+
 # 2026-12-06 — W1v: the four Pis on a couch, 45 cm up; no session, and why power cannot balance them
 
 **Asked:** Mohamed rebuilt the square on a couch, the boards 45 cm up with the cables managed, in
