@@ -1,0 +1,162 @@
+== at start 2026-12-06T07:25:49+02:00
+[    7.338700] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4345/6 wl0: Aug 29 2023 01:47:08 version 7.45.265 (28bca26 CY) FWID 01-b677b91b
+[    7.349094] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[    7.442175] Bluetooth: hci0: BCM: chip id 107
+[    7.442657] Bluetooth: hci0: BCM: features 0x2f
+[    7.443794] Bluetooth: hci0: BCM4345C0
+[    7.443813] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0000
+[    7.446378] Bluetooth: hci0: BCM4345C0 'brcm/BCM4345C0.raspberrypi,4-model-b.hcd' Patch
+[    7.771782] Adding 524284k swap on /var/swap.  Priority:-2 extents:3 across:770044k SS
+[    7.910123] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[    7.910141] Bluetooth: BNEP filters: protocol multicast
+[    7.910153] Bluetooth: BNEP socket layer initialized
+[    8.172229] Bluetooth: hci0: BCM: features 0x2f
+[    8.173498] Bluetooth: hci0: BCM43455 37.4MHz Raspberry Pi 3+-0190
+[    8.173513] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0382
+[    8.191757] Bluetooth: MGMT ver 1.23
+[    8.204295] NET: Registered PF_ALG protocol family
+[    8.723078] bcmgenet fd580000.ethernet: configuring instance for external RGMII (RX delay)
+[    8.723945] bcmgenet fd580000.ethernet eth0: Link is Down
+[    8.762843] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[348249.059979] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[348249.120056] warning: `iwconfig' uses wireless extensions which will stop working for Wi-Fi 7 hardware; use nl80211
+[348454.828161] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[348458.059704] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[348609.847496] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[348815.762074] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[348819.012122] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[348980.589525] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[353221.140942] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[353224.387987] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[375402.719524] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[375607.940507] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[375611.206019] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[375777.225121] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[379752.080747] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[379755.309250] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[504971.604975] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[505327.061651] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[505330.284545] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[505366.905472] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[505722.135861] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[505725.380630] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[505762.909355] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[506117.214812] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[506120.452704] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[506170.583854] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[506170.617654] ------------[ cut here ]------------
+[506170.617674] WARNING: CPU: 0 PID: 23680 at drivers/net/wireless/broadcom/brcm80211/brcmfmac/core.c:963 brcmf_remove_interface+0x22c/0x288 [brcmfmac]
+[506170.617733] Modules linked in: cmac algif_hash aes_arm64 aes_generic algif_skcipher af_alg bnep brcmfmac_wcc brcmfmac joydev hci_uart btbcm binfmt_misc tc358762 vc4 brcmutil edt_ft5x06 bcm2835_codec(C) bcm2835_isp(C) bcm2835_v4l2(C) cfg80211 bluetooth snd_soc_hdmi_codec rpi_hevc_dec drm_display_helper bcm2835_mmal_vchiq(C) v3d vc_sm_cma(C) v4l2_mem2mem ecdh_generic gpu_sched cec ecc videobuf2_dma_contig videobuf2_vmalloc videobuf2_memops rfkill drm_dma_helper drm_shmem_helper videobuf2_v4l2 libaes drm_kms_helper snd_soc_core videodev raspberrypi_hwmon snd_compress snd_bcm2835(C) snd_pcm_dmaengine snd_pcm videobuf2_common raspberrypi_gpiomem snd_timer mc snd nvmem_rmem uio_pdrv_genirq uio fuse dm_mod ip_tables x_tables ipv6 rpi_panel_attiny_regulator regmap_i2c i2c_mux_pinctrl i2c_mux i2c_bcm2835 i2c_brcmstb panel_simple drm drm_panel_orientation_quirks backlight
+[506170.617882] CPU: 0 UID: 0 PID: 23680 Comm: kworker/0:2 Tainted: G         C         6.12.109+rpt-rpi-v8 #1  Debian 1:6.12.109-1+rpt1
+[506170.617890] Tainted: [C]=CRAP
+[506170.617893] Hardware name: Raspberry Pi 4 Model B Rev 1.5 (DT)
+[506170.617897] Workqueue: events brcmf_fweh_event_worker [brcmfmac]
+[506170.617925] pstate: 00000005 (nzcv daif -PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[506170.617930] pc : brcmf_remove_interface+0x22c/0x288 [brcmfmac]
+[506170.617954] lr : brcmf_fweh_event_worker+0x35c/0x528 [brcmfmac]
+[506170.617977] sp : ffffffc0876a3c70
+[506170.617979] x29: ffffffc0876a3c70 x28: ffffff8041b13400 x27: ffffffd39d086e40
+[506170.617989] x26: ffffff8041b13433 x25: ffffff804680de00 x24: ffffff8046257810
+[506170.617997] x23: ffffff8046257800 x22: ffffff80418248e0 x21: ffffff8046257830
+[506170.618005] x20: ffffff8041b13450 x19: ffffff804680de00 x18: 0000000000000000
+[506170.618012] x17: 0000000000000000 x16: ffffffd3ccbda030 x15: 0000005578a8bac0
+[506170.618021] x14: 0000000000000000 x13: 0000010065746100 x12: 0000000000000000
+[506170.618029] x11: 00000000000000c0 x10: 0000000000001a50 x9 : ffffffd39cf841e4
+[506170.618037] x8 : ffffff8047c73bb0 x7 : fffffffffff5ca55 x6 : 0000000000000000
+[506170.618045] x5 : 0000000000000001 x4 : 0000000000000000 x3 : 0000000000000001
+[506170.618052] x2 : 0000000000000000 x1 : 0000000000000000 x0 : 0000000000000000
+[506170.618060] Call trace:
+[506170.618064]  brcmf_remove_interface+0x22c/0x288 [brcmfmac]
+[506170.618088]  brcmf_fweh_event_worker+0x35c/0x528 [brcmfmac]
+[506170.618111]  process_one_work+0x158/0x3d0
+[506170.618122]  worker_thread+0x190/0x318
+[506170.618128]  kthread+0x11c/0x128
+[506170.618135]  ret_from_fork+0x10/0x20
+[506170.618141] ---[ end trace 0000000000000000 ]---
+[506527.398634] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[506530.640229] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[506568.635205] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[506923.118983] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[506926.372918] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[506964.170309] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+== at end 2026-12-06T07:26:01+02:00
+[    7.442175] Bluetooth: hci0: BCM: chip id 107
+[    7.442657] Bluetooth: hci0: BCM: features 0x2f
+[    7.443794] Bluetooth: hci0: BCM4345C0
+[    7.443813] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0000
+[    7.446378] Bluetooth: hci0: BCM4345C0 'brcm/BCM4345C0.raspberrypi,4-model-b.hcd' Patch
+[    7.771782] Adding 524284k swap on /var/swap.  Priority:-2 extents:3 across:770044k SS
+[    7.910123] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[    7.910141] Bluetooth: BNEP filters: protocol multicast
+[    7.910153] Bluetooth: BNEP socket layer initialized
+[    8.172229] Bluetooth: hci0: BCM: features 0x2f
+[    8.173498] Bluetooth: hci0: BCM43455 37.4MHz Raspberry Pi 3+-0190
+[    8.173513] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0382
+[    8.191757] Bluetooth: MGMT ver 1.23
+[    8.204295] NET: Registered PF_ALG protocol family
+[    8.723078] bcmgenet fd580000.ethernet: configuring instance for external RGMII (RX delay)
+[    8.723945] bcmgenet fd580000.ethernet eth0: Link is Down
+[    8.762843] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[348249.059979] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[348249.120056] warning: `iwconfig' uses wireless extensions which will stop working for Wi-Fi 7 hardware; use nl80211
+[348454.828161] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[348458.059704] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[348609.847496] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[348815.762074] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[348819.012122] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[348980.589525] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[353221.140942] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[353224.387987] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[375402.719524] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[375607.940507] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[375611.206019] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[375777.225121] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[379752.080747] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[379755.309250] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[504971.604975] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[505327.061651] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[505330.284545] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[505366.905472] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[505722.135861] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[505725.380630] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[505762.909355] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[506117.214812] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[506120.452704] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[506170.583854] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[506170.617654] ------------[ cut here ]------------
+[506170.617674] WARNING: CPU: 0 PID: 23680 at drivers/net/wireless/broadcom/brcm80211/brcmfmac/core.c:963 brcmf_remove_interface+0x22c/0x288 [brcmfmac]
+[506170.617733] Modules linked in: cmac algif_hash aes_arm64 aes_generic algif_skcipher af_alg bnep brcmfmac_wcc brcmfmac joydev hci_uart btbcm binfmt_misc tc358762 vc4 brcmutil edt_ft5x06 bcm2835_codec(C) bcm2835_isp(C) bcm2835_v4l2(C) cfg80211 bluetooth snd_soc_hdmi_codec rpi_hevc_dec drm_display_helper bcm2835_mmal_vchiq(C) v3d vc_sm_cma(C) v4l2_mem2mem ecdh_generic gpu_sched cec ecc videobuf2_dma_contig videobuf2_vmalloc videobuf2_memops rfkill drm_dma_helper drm_shmem_helper videobuf2_v4l2 libaes drm_kms_helper snd_soc_core videodev raspberrypi_hwmon snd_compress snd_bcm2835(C) snd_pcm_dmaengine snd_pcm videobuf2_common raspberrypi_gpiomem snd_timer mc snd nvmem_rmem uio_pdrv_genirq uio fuse dm_mod ip_tables x_tables ipv6 rpi_panel_attiny_regulator regmap_i2c i2c_mux_pinctrl i2c_mux i2c_bcm2835 i2c_brcmstb panel_simple drm drm_panel_orientation_quirks backlight
+[506170.617882] CPU: 0 UID: 0 PID: 23680 Comm: kworker/0:2 Tainted: G         C         6.12.109+rpt-rpi-v8 #1  Debian 1:6.12.109-1+rpt1
+[506170.617890] Tainted: [C]=CRAP
+[506170.617893] Hardware name: Raspberry Pi 4 Model B Rev 1.5 (DT)
+[506170.617897] Workqueue: events brcmf_fweh_event_worker [brcmfmac]
+[506170.617925] pstate: 00000005 (nzcv daif -PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[506170.617930] pc : brcmf_remove_interface+0x22c/0x288 [brcmfmac]
+[506170.617954] lr : brcmf_fweh_event_worker+0x35c/0x528 [brcmfmac]
+[506170.617977] sp : ffffffc0876a3c70
+[506170.617979] x29: ffffffc0876a3c70 x28: ffffff8041b13400 x27: ffffffd39d086e40
+[506170.617989] x26: ffffff8041b13433 x25: ffffff804680de00 x24: ffffff8046257810
+[506170.617997] x23: ffffff8046257800 x22: ffffff80418248e0 x21: ffffff8046257830
+[506170.618005] x20: ffffff8041b13450 x19: ffffff804680de00 x18: 0000000000000000
+[506170.618012] x17: 0000000000000000 x16: ffffffd3ccbda030 x15: 0000005578a8bac0
+[506170.618021] x14: 0000000000000000 x13: 0000010065746100 x12: 0000000000000000
+[506170.618029] x11: 00000000000000c0 x10: 0000000000001a50 x9 : ffffffd39cf841e4
+[506170.618037] x8 : ffffff8047c73bb0 x7 : fffffffffff5ca55 x6 : 0000000000000000
+[506170.618045] x5 : 0000000000000001 x4 : 0000000000000000 x3 : 0000000000000001
+[506170.618052] x2 : 0000000000000000 x1 : 0000000000000000 x0 : 0000000000000000
+[506170.618060] Call trace:
+[506170.618064]  brcmf_remove_interface+0x22c/0x288 [brcmfmac]
+[506170.618088]  brcmf_fweh_event_worker+0x35c/0x528 [brcmfmac]
+[506170.618111]  process_one_work+0x158/0x3d0
+[506170.618122]  worker_thread+0x190/0x318
+[506170.618128]  kthread+0x11c/0x128
+[506170.618135]  ret_from_fork+0x10/0x20
+[506170.618141] ---[ end trace 0000000000000000 ]---
+[506527.398634] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[506530.640229] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[506568.635205] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[506923.118983] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[506926.372918] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[506964.170309] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[507318.999812] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[507322.256310] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting

@@ -6193,3 +6193,28 @@ receivers:
   errors that cancel at 44–87 frames/s, the fourth mechanism of a plausible wrong number. The
   registered outcomes stand; no number in the paper or thesis moves. The fixes (a rule at equality,
   capture from C2, a DSSS δ) wait on Mohamed and need a new registration and session.
+
+## F145 — the Pi 3's longer rate-check cycle goes with its radio chip, not its host class: a Pi 3 B+ (the Pi 4s' chip and firmware on a Pi 3-class host) cycles like the Pi 4s (2026-12-06)
+
+**Found** in W1t's six tuning preflights (`predictions/W1t.md`, reported item (a), read from the
+preflights because no session ran; `results/hw/channel24/w1t_2026-12-06/`). Each preflight runs
+R1–R4, one sender alone at 600 frames/s, 145 B at 1 Mb/s:
+
+| board | host | radio, firmware | R-check cycle, six preflights |
+|---|---|---|---|
+| pi-A, pi-B (Pi 4 Model B) | BCM2711, 1 800 MHz | BCM4345/6, 7.45.265 | 2 022.0–2 062.4 µs |
+| **Pi 3 Model B+** | BCM2837B0, 1 400 MHz | **BCM4345/6, 7.45.265** | **2 019.5–2 023.5 µs** |
+| Pi 3 Model B | BCM2837, 1 200 MHz | BCM43430/1, 7.45.98 | 2 221.7–2 243.7 µs |
+
+* **What it shows:** the B+ is about 210 µs faster per frame than the Pi 3 B and within the Pi
+  4s' range. The Pi 3 B's ~10 % longer cycle (W1j and V1b too, against the Pi 4s' 2.0–2.1 ms)
+  goes with its radio (chip and firmware), not with a Pi 3-class host.
+* **Limits:**
+  * one B+ and one Pi 3 B;
+  * the hosts are not identical (the B+'s CPU is 17 % faster, and its kernel newer: 6.12.119
+    against 6.12.109);
+  * the readings are preflights', not a registered session's.
+  * A host effect smaller than the Pi 4s' own spread (40 µs) is not excluded.
+* **What it changes:** nothing registered. For the hardware-matched model (U9), which takes each
+  radio's measured rule as input, it supports keying the Pi 3's rule to the BCM43430/1, not to the
+  board. A Pi 3 B+ is a Pi 4-class station for the access rule.

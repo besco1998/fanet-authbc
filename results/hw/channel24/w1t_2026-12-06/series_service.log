@@ -1,0 +1,27 @@
+06:46:32 series starts at 1:600,2:auto,3:1100,4:auto
+06:46:32 preflight 1 (tuning step 1) at 1:600,2:auto,3:1100,4:auto
+06:46:43 w1t_2026-12-06_t1: launched at 1:600,2:auto,3:1100,4:auto, START=1796532522 (06:48:42), windows 240s
+06:53:07 w1t_2026-12-06_t1: ADJUST POWERS=1:500,2:1400,3:1000,4:auto (exit 5)
+06:53:07 ADJUST -> 1:500,2:1400,3:1000,4:auto
+06:53:07 preflight 2 (tuning step 2) at 1:500,2:1400,3:1000,4:auto
+06:53:19 w1t_2026-12-06_t2: launched at 1:500,2:1400,3:1000,4:auto, START=1796532917 (06:55:17), windows 240s
+06:59:43 w1t_2026-12-06_t2: ADJUST POWERS=1:400,2:1300,3:1000,4:auto (exit 5)
+06:59:43 ADJUST -> 1:400,2:1300,3:1000,4:auto
+06:59:43 preflight 3 (tuning step 3) at 1:400,2:1300,3:1000,4:auto
+06:59:54 w1t_2026-12-06_t3: launched at 1:400,2:1300,3:1000,4:auto, START=1796533312 (07:01:52), windows 240s
+07:06:32 w1t_2026-12-06_t3: ADJUST POWERS=1:400,2:1200,3:900,4:auto (exit 5)
+07:06:32 ADJUST -> 1:400,2:1200,3:900,4:auto
+07:06:32 preflight 4 (tuning step 4) at 1:400,2:1200,3:900,4:auto
+07:06:42 w1t_2026-12-06_t4: launched at 1:400,2:1200,3:900,4:auto, START=1796533721 (07:08:41), windows 240s
+07:13:08 w1t_2026-12-06_t4: ADJUST POWERS=1:400,2:1100,3:900,4:auto (exit 5)
+07:13:08 ADJUST -> 1:400,2:1100,3:900,4:auto
+07:13:08 preflight 5 (tuning step 5) at 1:400,2:1100,3:900,4:auto
+07:13:20 w1t_2026-12-06_t5: launched at 1:400,2:1100,3:900,4:auto, START=1796534118 (07:15:18), windows 240s
+07:19:45 w1t_2026-12-06_t5: ADJUST POWERS=1:400,2:1000,3:900,4:auto (exit 5)
+07:19:45 ADJUST -> 1:400,2:1000,3:900,4:auto
+07:19:45 preflight 6 (tuning step 6) at 1:400,2:1000,3:900,4:auto
+07:19:56 w1t_2026-12-06_t6: launched at 1:400,2:1000,3:900,4:auto, START=1796534514 (07:21:54), windows 240s
+07:26:20 w1t_2026-12-06_t6: ADJUST POWERS=1:400,2:900,3:900,4:auto (exit 5)
+07:26:20 ADJUST -> 1:400,2:900,3:900,4:auto
+07:26:20 not TUNED in six steps: no session, the series ends
+07:26:20 series ended

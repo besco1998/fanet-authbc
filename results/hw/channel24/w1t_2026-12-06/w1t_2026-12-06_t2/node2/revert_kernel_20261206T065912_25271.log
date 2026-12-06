@@ -1,0 +1,162 @@
+== at start 2026-12-06T06:59:12+02:00
+[   12.945040] usbcore: registered new interface driver brcmfmac
+[   12.989589] Bluetooth: HCI UART driver ver 2.3
+[   12.989609] Bluetooth: HCI UART protocol H4 registered
+[   12.989661] Bluetooth: HCI UART protocol Three-wire (H5) registered
+[   12.991177] hci_uart_bcm serial0-0: supply vbat not found, using dummy regulator
+[   12.991302] hci_uart_bcm serial0-0: supply vddio not found, using dummy regulator
+[   12.991438] bcm2835-isp bcm2835-isp: Device node capture[1] registered as /dev/video22
+[   12.992041] Bluetooth: HCI UART protocol Broadcom registered
+[   13.000369] bcm2835-codec bcm2835-codec: Device registered as /dev/video12
+[   13.000397] bcm2835-codec bcm2835-codec: Loaded V4L2 isp
+[   13.000509] bcm2835-isp bcm2835-isp: Device node stats[2] registered as /dev/video23
+[   13.000527] bcm2835-isp bcm2835-isp: Register output node 0 with media controller
+[   13.000534] bcm2835-isp bcm2835-isp: Register capture node 1 with media controller
+[   13.000539] bcm2835-isp bcm2835-isp: Register capture node 2 with media controller
+[   13.000544] bcm2835-isp bcm2835-isp: Register capture node 3 with media controller
+[   13.000811] bcm2835-isp bcm2835-isp: Loaded V4L2 bcm2835-isp
+[   13.007792] bcm2835-codec bcm2835-codec: Device registered as /dev/video18
+[   13.007821] bcm2835-codec bcm2835-codec: Loaded V4L2 image_fx
+[   13.010857] vc4-drm gpu: bound fe400000.hvs (ops vc4_hvs_ops [vc4])
+[   13.012053] bcm2835-codec bcm2835-codec: Device registered as /dev/video31
+[   13.012107] bcm2835-codec bcm2835-codec: Loaded V4L2 encode_image
+[   13.023930] Registered IR keymap rc-cec
+[   13.024011] rc rc0: vc4-hdmi-0 as /devices/platform/soc/fef00700.hdmi/rc/rc0
+[   13.024092] input: vc4-hdmi-0 as /devices/platform/soc/fef00700.hdmi/rc/rc0/input0
+[   13.028271] input: vc4-hdmi-0 HDMI Jack as /devices/platform/soc/fef00700.hdmi/sound/card1/input1
+[   13.032107] vc4-drm gpu: bound fef00700.hdmi (ops vc4_hdmi_ops [vc4])
+[   13.033639] Registered IR keymap rc-cec
+[   13.033723] rc rc1: vc4-hdmi-1 as /devices/platform/soc/fef05700.hdmi/rc/rc1
+[   13.033803] input: vc4-hdmi-1 as /devices/platform/soc/fef05700.hdmi/rc/rc1/input2
+[   13.035935] input: vc4-hdmi-1 HDMI Jack as /devices/platform/soc/fef05700.hdmi/sound/card2/input3
+[   13.038732] vc4-drm gpu: bound fef05700.hdmi (ops vc4_hdmi_ops [vc4])
+[   13.038996] vc4-drm gpu: bound fe004000.txp (ops vc4_txp_ops [vc4])
+[   13.039123] vc4-drm gpu: bound fe206000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   13.039240] vc4-drm gpu: bound fe207000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   13.039347] vc4-drm gpu: bound fe20a000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   13.039418] vc4-drm gpu: bound fe216000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   13.039513] vc4-drm gpu: bound fec12000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   13.041418] [drm] Initialized vc4 0.0.0 for gpu on minor 1
+[   13.041685] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+[   13.047688] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+[   13.047858] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+[   13.344580] Bluetooth: hci0: BCM: chip id 107
+[   13.344802] Bluetooth: hci0: BCM: features 0x2f
+[   13.345818] Bluetooth: hci0: BCM4345C0
+[   13.345823] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0000
+[   13.644211] Bluetooth: hci0: BCM4345C0 'brcm/BCM4345C0.raspberrypi,4-model-b.hcd' Patch
+[   13.651068] brcmfmac: brcmf_c_process_txcap_blob: no txcap_blob available (err=-2)
+[   13.651447] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4345/6 wl0: Aug 29 2023 01:47:08 version 7.45.265 (28bca26 CY) FWID 01-b677b91b
+[   13.661193] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[   14.352866] Bluetooth: hci0: BCM: features 0x2f
+[   14.354127] Bluetooth: hci0: BCM43455 37.4MHz Raspberry Pi 3+-0190
+[   14.354138] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0382
+[   14.430772] Adding 524284k swap on /var/swap.  Priority:-2 extents:4 across:1327100k SS
+[   14.672677] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[   14.672695] Bluetooth: BNEP filters: protocol multicast
+[   14.672708] Bluetooth: BNEP socket layer initialized
+[   14.677104] Bluetooth: MGMT ver 1.23
+[   14.690496] NET: Registered PF_ALG protocol family
+[   15.856208] bcmgenet fd580000.ethernet: configuring instance for external RGMII (RX delay)
+[   15.856936] bcmgenet fd580000.ethernet eth0: Link is Down
+[   15.890688] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[348245.366718] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[348245.427199] warning: `iwconfig' uses wireless extensions which will stop working for Wi-Fi 7 hardware; use nl80211
+[348451.570355] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[348454.803118] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[348606.227501] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[348812.525351] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[348976.962782] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[353217.877897] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[353221.095977] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[375398.902064] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[375604.475886] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[375607.684958] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[375773.402390] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[379748.577939] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[379751.767501] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[504966.719562] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[505322.539910] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[505325.776719] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[505361.968762] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+== at end 2026-12-06T06:59:25+02:00
+[   12.989609] Bluetooth: HCI UART protocol H4 registered
+[   12.989661] Bluetooth: HCI UART protocol Three-wire (H5) registered
+[   12.991177] hci_uart_bcm serial0-0: supply vbat not found, using dummy regulator
+[   12.991302] hci_uart_bcm serial0-0: supply vddio not found, using dummy regulator
+[   12.991438] bcm2835-isp bcm2835-isp: Device node capture[1] registered as /dev/video22
+[   12.992041] Bluetooth: HCI UART protocol Broadcom registered
+[   13.000369] bcm2835-codec bcm2835-codec: Device registered as /dev/video12
+[   13.000397] bcm2835-codec bcm2835-codec: Loaded V4L2 isp
+[   13.000509] bcm2835-isp bcm2835-isp: Device node stats[2] registered as /dev/video23
+[   13.000527] bcm2835-isp bcm2835-isp: Register output node 0 with media controller
+[   13.000534] bcm2835-isp bcm2835-isp: Register capture node 1 with media controller
+[   13.000539] bcm2835-isp bcm2835-isp: Register capture node 2 with media controller
+[   13.000544] bcm2835-isp bcm2835-isp: Register capture node 3 with media controller
+[   13.000811] bcm2835-isp bcm2835-isp: Loaded V4L2 bcm2835-isp
+[   13.007792] bcm2835-codec bcm2835-codec: Device registered as /dev/video18
+[   13.007821] bcm2835-codec bcm2835-codec: Loaded V4L2 image_fx
+[   13.010857] vc4-drm gpu: bound fe400000.hvs (ops vc4_hvs_ops [vc4])
+[   13.012053] bcm2835-codec bcm2835-codec: Device registered as /dev/video31
+[   13.012107] bcm2835-codec bcm2835-codec: Loaded V4L2 encode_image
+[   13.023930] Registered IR keymap rc-cec
+[   13.024011] rc rc0: vc4-hdmi-0 as /devices/platform/soc/fef00700.hdmi/rc/rc0
+[   13.024092] input: vc4-hdmi-0 as /devices/platform/soc/fef00700.hdmi/rc/rc0/input0
+[   13.028271] input: vc4-hdmi-0 HDMI Jack as /devices/platform/soc/fef00700.hdmi/sound/card1/input1
+[   13.032107] vc4-drm gpu: bound fef00700.hdmi (ops vc4_hdmi_ops [vc4])
+[   13.033639] Registered IR keymap rc-cec
+[   13.033723] rc rc1: vc4-hdmi-1 as /devices/platform/soc/fef05700.hdmi/rc/rc1
+[   13.033803] input: vc4-hdmi-1 as /devices/platform/soc/fef05700.hdmi/rc/rc1/input2
+[   13.035935] input: vc4-hdmi-1 HDMI Jack as /devices/platform/soc/fef05700.hdmi/sound/card2/input3
+[   13.038732] vc4-drm gpu: bound fef05700.hdmi (ops vc4_hdmi_ops [vc4])
+[   13.038996] vc4-drm gpu: bound fe004000.txp (ops vc4_txp_ops [vc4])
+[   13.039123] vc4-drm gpu: bound fe206000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   13.039240] vc4-drm gpu: bound fe207000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   13.039347] vc4-drm gpu: bound fe20a000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   13.039418] vc4-drm gpu: bound fe216000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   13.039513] vc4-drm gpu: bound fec12000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   13.041418] [drm] Initialized vc4 0.0.0 for gpu on minor 1
+[   13.041685] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+[   13.047688] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+[   13.047858] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+[   13.344580] Bluetooth: hci0: BCM: chip id 107
+[   13.344802] Bluetooth: hci0: BCM: features 0x2f
+[   13.345818] Bluetooth: hci0: BCM4345C0
+[   13.345823] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0000
+[   13.644211] Bluetooth: hci0: BCM4345C0 'brcm/BCM4345C0.raspberrypi,4-model-b.hcd' Patch
+[   13.651068] brcmfmac: brcmf_c_process_txcap_blob: no txcap_blob available (err=-2)
+[   13.651447] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4345/6 wl0: Aug 29 2023 01:47:08 version 7.45.265 (28bca26 CY) FWID 01-b677b91b
+[   13.661193] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[   14.352866] Bluetooth: hci0: BCM: features 0x2f
+[   14.354127] Bluetooth: hci0: BCM43455 37.4MHz Raspberry Pi 3+-0190
+[   14.354138] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0382
+[   14.430772] Adding 524284k swap on /var/swap.  Priority:-2 extents:4 across:1327100k SS
+[   14.672677] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[   14.672695] Bluetooth: BNEP filters: protocol multicast
+[   14.672708] Bluetooth: BNEP socket layer initialized
+[   14.677104] Bluetooth: MGMT ver 1.23
+[   14.690496] NET: Registered PF_ALG protocol family
+[   15.856208] bcmgenet fd580000.ethernet: configuring instance for external RGMII (RX delay)
+[   15.856936] bcmgenet fd580000.ethernet eth0: Link is Down
+[   15.890688] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[348245.366718] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[348245.427199] warning: `iwconfig' uses wireless extensions which will stop working for Wi-Fi 7 hardware; use nl80211
+[348451.570355] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[348454.803118] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[348606.227501] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[348812.525351] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[348976.962782] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[353217.877897] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[353221.095977] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[375398.902064] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[375604.475886] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[375607.684958] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[375773.402390] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[379748.577939] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[379751.767501] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[504966.719562] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[505322.539910] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[505325.776719] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[505361.968762] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[505717.585415] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[505721.509740] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting

@@ -12,6 +12,54 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-06 — W1t: W1j on four Pis with a Pi 3 B+; no session
+
+**Asked:** Mohamed got a Pi 3 Model B+ (2026-12-05) and chose "four stations at 2.4 GHz with the
+sniffer", then "Repeat W1j on 4 Pis". Record: `predictions/W1t.md`; F145.
+
+**Bring-up (2026-12-05/06).**
+* The B+ runs the Pi 4s' radio firmware byte for byte (BCM4345/6, 7.45.265).
+* **Two power adapters were weak:** the one sold as official, and Blue 2's. The board read
+  under-voltage on both. Swapping adapters fixed every Pi (`0x0`); Blue 2 kept the weakest.
+* **A slip of mine:** a CPU load test meant to check the supply took the B+ off the network. Its
+  busy loops survived `kill $(jobs -p)` inside `sh -c`, on a board that was already
+  under-voltage, and Mohamed had to replug it. Since then:
+  * each load process gets its own `timeout`;
+  * no board showing under-voltage is load-tested.
+
+**Before registering.**
+* **The kit's helpers were run on the B+ by hand,** piped over ssh so nothing was written to the
+  board: frame burst, RSSI, the `auto` power line.
+* **The parsers were run on V1b's real files,** not only on synthetic sessions. That showed the
+  kit's per-peer RSSI equals the zero-address reading in ad-hoc mode, so it is not per peer. The
+  geometry record became the R1–R4 matrix, from the single-sender windows.
+* **The TP-Link is down between captures,** so it sends nothing during preflights.
+* **The clean-worktree suite failed once,** on the pick-up guide's stated count: 3291 fast tests
+  against 3320 collected, the 29 new ones. Fixed in the guide in the registration commit.
+* The series driver's four branches (RETRY, two RETRYs, six ADJUSTs, NO-GO) were dry-run with stub
+  boards before any board time.
+
+**The series (06:46–07:26): no session.**
+* Six preflights, every one failing on balance alone: 3.109 / 2.822 / 2.747 / 2.737 / 2.862 /
+  2.758×.
+* The B+ was the weakest sender throughout, at full power; pi-B the strongest at every power from
+  `auto` to 10 dBm. Its loss did not follow its power.
+* An independent script reproduces all six spreads and 24 losses exactly.
+
+**My first draft of the outcome had two wrong ranges and a wrong reference,** found by checking
+each sentence against the per-step tables before committing:
+* "pi-A hears the B+ 2–3 dB above the Pi 3": it is −1 to +5 dB, step by step;
+* "pi-B hears the Pi 3 3–5 dB above": it is 2–5 dB;
+* F145's first draft said the Pi 3 B's long cycle dated from W1d. In W1d it was 3.8–5.5 ms, a
+  different regime.
+
+I also first read the per-receiver losses as "mixed" against a hidden-pair hypothesis, then as
+fitting it. Both readings fit plain capture too, so the outcome states the hypothesis as untested
+and names the measurement that would separate the two (F141's start-offset criterion, with the
+sniffer).
+
+---
+
 # 2026-11-30 — Mohamed's amendments; a bug in the matched event simulation (failure report)
 
 **Asked:** the amendments of 2026-11-30 (DECISIONS): the 45 cells are development evidence; register

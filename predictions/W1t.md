@@ -194,3 +194,107 @@ repeated in place.
 * **No preflight or window of W1t has been run.**
 
 ---
+
+## Outcome — added 2026-12-06, 07:40, after the series ended; nothing above this line was changed
+
+**No session was run. The series ended in tuning: not TUNED in six steps, as registered.**
+Nothing about the ratio was measured.
+
+**Order.**
+* Registered at `deb72cae` (05:53:09), tag `prereg-W1t`; CI green on it at 06:45:20.
+* The series started at 06:46:32, and the first preflight's windows at 06:48:42. It ended at
+  07:26:20.
+
+**Every step failed on check 6 (balance) alone.** Held in all six:
+* each Pi's rate check in band, none sender-limited, so no RETRY;
+* every Pi reached the other three at join;
+* frame burst 0 on all four, before and after;
+* each power read back at its setting (`auto` reads back as 31 dBm), then the kit's restore;
+* no throttle bit and no under-voltage in any window, all 48 windows complete;
+* alone, each sender reached every receiver at ≥ 97 %. The closest call was the B+ at 0.970 in
+  step 1; it read 0.991–0.994 after that.
+
+All four boards reverted after every step (24 of 24 logs), and were idle at `0x0` on unchanged
+boots afterwards.
+
+| step | windows | pi-A / pi-B / Pi 3 / B+ (mBm) | G31 spread | pi-A | pi-B | Pi 3 | B+ | the rule's next move |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 06:48:42–06:52:37 | 600 / auto / 1100 / auto | **3.109×** | 6.03 | 3.40 | 7.04 | 10.56 | pi-A, pi-B and the Pi 3 down |
+| 2 | 06:55:17–06:59:13 | 500 / 1400 / 1000 / auto | 2.822× | 5.31 | 3.20 | 7.71 | 9.04 | pi-A and pi-B down |
+| 3 | 07:01:52–07:05:48 | 400 / 1300 / 1000 / auto | 2.747× | 5.30 | 3.29 | 7.22 | 9.03 | pi-B and the Pi 3 down |
+| 4 | 07:08:41–07:12:38 | 400 / 1200 / 900 / auto | 2.737× | 5.58 | 3.34 | 7.77 | 9.15 | pi-B down |
+| 5 | 07:15:18–07:19:14 | 400 / 1100 / 900 / auto | 2.862× | 5.89 | 3.38 | 8.10 | 9.66 | pi-B down |
+| 6 | 07:21:54–07:25:49 | 400 / 1000 / 900 / auto | 2.758× | 5.60 | 3.39 | 7.86 | 9.35 | (the sixth step: the series ends) |
+
+* Losses are in % per sender over the four G31 windows.
+* Times run from each step's START to its last window's end, from the boards' logs.
+* Step 1's plan is the tracked `plan_w1t_tune.txt` (`0a099c998979…`); steps 2–6 carry their own
+  powers.
+* Files: `results/hw/channel24/w1t_2026-12-06/`. It holds the series log and, per step, the plan,
+  the launch, collect and step logs, `tune.csv`, and `node1`–`node4`.
+* **An independent script** (plain Python on the raw JSON, the formula of `crosscheck_w1g.py`)
+  gives all six spreads and all 24 losses exactly.
+
+**Against the expectations:**
+* "The first preflight may be a RETRY, perhaps one chance in three": **no RETRY.** The Pi 3 B and
+  the B+ ran at 1 Mb/s in their first ad-hoc session since boot, with pi-B (warm) creating the
+  cell.
+* "The first balance reading outside 1.25×": **held**, at 3.109×.
+* "TUNED within six steps, about one chance in two": **it did not tune.**
+* "V3 holds: the B+ joins the cell like the Pi 4s": **held** in all six steps.
+* The rest was registered for the session, so it is not reached. The B+'s cycle (a) is reported
+  below from the preflights' rate checks, which is not the registered reading.
+
+**What the steps show** (reported, not scored):
+* **The B+ was the weakest sender in every step, at full power (`auto`), at 9.0–10.6 %.** The
+  rule has no knob to raise it; it could only bring the others down.
+* **pi-B was the strongest sender in every step, at 3.20–3.40 %,** at every power from `auto`
+  down to 10 dBm, with no trend against its power.
+  * Its signal at pi-A fell from −49 to −55 dBm over the six steps, and at the B+ from −69 to −74.
+  * At `auto` and at 14 dBm its signal at the three others was the same (−49 / −58 / −69 and
+    −50 / −57 / −69 dBm). That suggests `auto` transmits at about 14 dBm here, although `iw`
+    reports 31 dBm. One reading per step: a pointer, not a measurement of transmitted power.
+* **The RSSI matrix** (R1–R4, step 1, at the start powers; receiver's firmware reading, dBm):
+
+  | sender → | pi-A | pi-B | Pi 3 | B+ |
+  |---|---|---|---|---|
+  | pi-A (6 dBm) | — | −57 | −77 | −76 |
+  | pi-B (auto) | −49 | — | −58 | −69 |
+  | Pi 3 (11 dBm) | −70 | −61 | — | −85 |
+  | B+ (auto) | −71 | −66 | −84 | — |
+
+  **The weakest pair is the Pi 3 and the B+, at −81 to −90 dBm both ways in all six steps,**
+  yet each reached the other at ≥ 99 % alone.
+* **Each sender's loss at each receiver** (%, over the six steps):
+  * pi-B: 2.7–3.9 at every receiver.
+  * pi-A: 3.2–3.8 at pi-B; 6.1–7.2 at the Pi 3 and the B+.
+  * The Pi 3: 5.5–6.0 at pi-B; 7.1–9.2 at pi-A and the B+.
+  * The B+: 7.0–9.3 at pi-A; 9.5–10.4 at pi-B; 9.9–12.3 at the Pi 3.
+* **The B+'s rate-check cycle** in the six preflights was 2 019.5–2 023.5 µs. The Pi 4s read
+  2 022.0–2 062.4 µs and the Pi 3 2 221.7–2 243.7 µs. That is nearer the Pi 4s, as expected, but
+  from preflights, not the registered session.
+
+**A hypothesis, not tested here.**
+* The Pi 3 and the B+ may decode each other's frames without always deferring to them. F141 found
+  in simulation that a station whose links are weak is partly hidden: others start over its
+  frames.
+* If so, the two would collide more often with each other than carrier sense allows. Capture
+  would then decide which survives at each receiver.
+* The receiver pattern fits this:
+  * pi-A hears the B+ about as strongly as the Pi 3 (from 1 dB below to 5 dB above, step by
+    step). In all six steps the B+ lost less there than at pi-B (7.0–9.3 % against 9.5–10.4 %).
+  * pi-B hears the Pi 3 2–5 dB above the B+. There the Pi 3 lost least (5.5–6.0 %) and the B+
+    more.
+* **The same pattern also follows from ordinary collisions with capture, so it does not separate
+  the two.** What would separate them is the sniffer's start offsets for overlapping Pi 3 / B+
+  frames: a start more than a slot plus the CCA reaction time into the other's frame means the
+  starter did not sense it (F141's criterion). The preflights ran without the sniffer, so it is
+  not measured.
+
+**What it means.** In this square, power alone does not balance four Pis within 1.25×:
+* the weakest sender is already at full power;
+* the strongest does not respond to its own power over the grid;
+* the spread stayed at 2.7–3.1× across six steps.
+
+As in W1m, the lever left is physical: the layout, which is Mohamed's to set. Nothing about the
+ratio was measured.
