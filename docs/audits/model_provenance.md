@@ -6292,6 +6292,15 @@ give each sender's loss at each receiver.
   rate of 90 % would give 20 of 20 about one time in eight. Pairs 1–3 dB apart: 3 of 4. See
   `predictions/W1x.md`.
 
+* **The ≥ 4 dB rule, second registered test (W1y, `adb00e2c`, 2026-12-07): HELD, 49 of 49 pairs**
+  over six steps (41 of 41 without the step with the Pi 3 B's dip). **Pooled with W1x: 69 of 69.**
+  Counted as independent, which the pairs within a receiver-step are not, 69 of 69 has probability
+  0.029 at a true rate of 95 % and 0.0007 at 90 %. Pairs 1–3 dB apart: 6 of 8.
+  * After the fact (not registered): at pi-B in W1y's steps 4–6 the B+ lost less than the Pi 3
+    (6.98–7.58 against 8.37–8.65 %), although the Pi 3 lost less overall. There the B+ arrived 8–9 dB
+    above the Pi 3, which had been turned down. The order is set at each receiver. See
+    `predictions/W1y.md`.
+
 ## F147 — the Pi 3 B's transmit power falls about 3 dB per commanded dB at 6–11 dBm, while pi-B's follows the request (2026-12-06)
 
 **Found** after the fact in W1w's tuning series (`predictions/W1w.md`, data in
@@ -6318,3 +6327,12 @@ give each sender's loss at each receiver.
     not separated. No conducted-power measurement was made.
 * **Out-of-sample test (W1x, registered): not applicable.** The series stopped at step 2 (the Pi 3
   B's under-voltage) after the Pi 3 had taken two commanded powers; the reading needs three.
+* **Out-of-sample test (W1y, `adb00e2c`, registered): HELD, median 3.125 dB per commanded dB**
+  (held ≥ 2.0, fails ≤ 1.5).
+  * The Pi 3 was stepped 11 → 8 dBm over six steps. Its signal fell 9 dB at each of its three
+    receivers: 25/8 at each, a coincidence of the readings, checked by hand.
+  * Without the step with its under-voltage: 3.00 / 3.06 / 3.12, median 3.06.
+  * **Control: pi-B (14 → 10 dBm), median 1.00.**
+  * Consequence seen in W1y: each 1 dB the rule took from the Pi 3 cost it about 3 dB. Its loss rose
+    from 5.56 to about 7.4 %, and the spread among pi-A, pi-B and the Pi 3 widened from 1.26 to
+    1.74×. See `predictions/W1y.md`.

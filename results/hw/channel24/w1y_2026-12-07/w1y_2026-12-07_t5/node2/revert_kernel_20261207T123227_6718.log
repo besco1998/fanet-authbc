@@ -1,0 +1,162 @@
+== at start 2026-12-07T12:32:27+02:00
+[   12.872021] input: vc4-hdmi-0 as /devices/platform/soc/fef00700.hdmi/rc/rc0/input0
+[   12.875364] input: vc4-hdmi-0 HDMI Jack as /devices/platform/soc/fef00700.hdmi/sound/card1/input1
+[   12.876875] vc4-drm gpu: bound fef00700.hdmi (ops vc4_hdmi_ops [vc4])
+[   12.879083] Registered IR keymap rc-cec
+[   12.879196] rc rc1: vc4-hdmi-1 as /devices/platform/soc/fef05700.hdmi/rc/rc1
+[   12.879619] input: vc4-hdmi-1 as /devices/platform/soc/fef05700.hdmi/rc/rc1/input2
+[   12.885726] input: vc4-hdmi-1 HDMI Jack as /devices/platform/soc/fef05700.hdmi/sound/card2/input3
+[   12.886169] vc4-drm gpu: bound fef05700.hdmi (ops vc4_hdmi_ops [vc4])
+[   12.886571] vc4-drm gpu: bound fe004000.txp (ops vc4_txp_ops [vc4])
+[   12.886884] vc4-drm gpu: bound fe206000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.887090] vc4-drm gpu: bound fe207000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.887230] vc4-drm gpu: bound fe20a000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.887319] vc4-drm gpu: bound fe216000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.887489] vc4-drm gpu: bound fec12000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.890376] [drm] Initialized vc4 0.0.0 for gpu on minor 1
+[   12.892271] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+[   12.896763] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+[   12.896949] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+[   13.133702] Bluetooth: hci0: BCM: chip id 107
+[   13.133938] Bluetooth: hci0: BCM: features 0x2f
+[   13.134953] Bluetooth: hci0: BCM4345C0
+[   13.134957] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0000
+[   13.447188] brcmfmac: brcmf_c_process_txcap_blob: no txcap_blob available (err=-2)
+[   13.447553] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4345/6 wl0: Aug 29 2023 01:47:08 version 7.45.265 (28bca26 CY) FWID 01-b677b91b
+[   13.456008] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[   13.464111] Bluetooth: hci0: BCM4345C0 'brcm/BCM4345C0.raspberrypi,4-model-b.hcd' Patch
+[   14.186044] Bluetooth: hci0: BCM: features 0x2f
+[   14.187300] Bluetooth: hci0: BCM43455 37.4MHz Raspberry Pi 3+-0190
+[   14.187307] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0382
+[   14.237381] Adding 524284k swap on /var/swap.  Priority:-2 extents:4 across:1327100k SS
+[   14.477476] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[   14.477492] Bluetooth: BNEP filters: protocol multicast
+[   14.477503] Bluetooth: BNEP socket layer initialized
+[   14.481961] Bluetooth: MGMT ver 1.23
+[   14.493930] NET: Registered PF_ALG protocol family
+[   15.609812] bcmgenet fd580000.ethernet: configuring instance for external RGMII (RX delay)
+[   15.613861] bcmgenet fd580000.ethernet eth0: Link is Down
+[   15.647872] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 2073.501055] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 2073.552932] warning: `iwconfig' uses wireless extensions which will stop working for Wi-Fi 7 hardware; use nl80211
+[ 2429.059896] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 2471.345191] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 2827.240019] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 2827.404677] ieee80211 phy0: brcmf_fweh_call_event_handler: no interface object
+[ 2868.013601] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 3223.051386] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 3226.278340] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 3262.827194] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 3618.062384] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 3621.278401] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 3657.283008] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 3657.317888] ------------[ cut here ]------------
+[ 3657.317902] WARNING: CPU: 0 PID: 3994 at drivers/net/wireless/broadcom/brcm80211/brcmfmac/core.c:963 brcmf_remove_interface+0x22c/0x288 [brcmfmac]
+[ 3657.317948] Modules linked in: cmac algif_hash aes_arm64 aes_generic algif_skcipher af_alg bnep binfmt_misc brcmfmac_wcc vc4 brcmfmac hci_uart snd_soc_hdmi_codec brcmutil cfg80211 btbcm bcm2835_codec(C) bcm2835_v4l2(C) bluetooth bcm2835_isp(C) drm_display_helper cec bcm2835_mmal_vchiq(C) v3d drm_dma_helper rpi_hevc_dec gpu_sched ecdh_generic snd_soc_core ecc rfkill drm_shmem_helper vc_sm_cma(C) v4l2_mem2mem libaes videobuf2_vmalloc videobuf2_dma_contig snd_compress drm_kms_helper videobuf2_memops videobuf2_v4l2 snd_pcm_dmaengine snd_bcm2835(C) videodev snd_pcm raspberrypi_hwmon videobuf2_common snd_timer raspberrypi_gpiomem mc snd nvmem_rmem uio_pdrv_genirq uio drm fuse drm_panel_orientation_quirks backlight dm_mod ip_tables x_tables ipv6 i2c_brcmstb
+[ 3657.318077] CPU: 0 UID: 0 PID: 3994 Comm: kworker/0:1 Tainted: G         C         6.12.93+rpt-rpi-v8 #1  Debian 1:6.12.93-1+rpt1
+[ 3657.318085] Tainted: [C]=CRAP
+[ 3657.318087] Hardware name: Raspberry Pi 4 Model B Rev 1.4 (DT)
+[ 3657.318092] Workqueue: events brcmf_fweh_event_worker [brcmfmac]
+[ 3657.318119] pstate: 00000005 (nzcv daif -PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[ 3657.318124] pc : brcmf_remove_interface+0x22c/0x288 [brcmfmac]
+[ 3657.318148] lr : brcmf_fweh_event_worker+0x35c/0x528 [brcmfmac]
+[ 3657.318171] sp : ffffffc08428bc70
+[ 3657.318173] x29: ffffffc08428bc70 x28: ffffff80418d7880 x27: ffffffdf0a9cfe40
+[ 3657.318182] x26: ffffff80418d78b3 x25: ffffff8042eaba00 x24: ffffff8082752010
+[ 3657.318191] x23: ffffff8082752000 x22: ffffff8080e608e0 x21: ffffff8082752030
+[ 3657.318199] x20: ffffff80418d78d0 x19: ffffff8042eaba00 x18: 0000000000000000
+[ 3657.318206] x17: 0000000000000000 x16: ffffffdf62dd4fd0 x15: 0000005590eb78a0
+[ 3657.318214] x14: 0000000000000000 x13: 0000010065746100 x12: 0000000063657073
+[ 3657.318222] x11: 00000000000000c0 x10: 0000000000001a50 x9 : ffffffdf0a9ad1dc
+[ 3657.318230] x8 : ffffff8043f49ab0 x7 : 0000000879339076 x6 : 0000000000000000
+[ 3657.318238] x5 : 0000000000000002 x4 : 0000000000000000 x3 : 0000000000000001
+[ 3657.318245] x2 : 0000000000000000 x1 : 0000000000000000 x0 : 0000000000000000
+[ 3657.318253] Call trace:
+[ 3657.318257]  brcmf_remove_interface+0x22c/0x288 [brcmfmac]
+[ 3657.318280]  brcmf_fweh_event_worker+0x35c/0x528 [brcmfmac]
+[ 3657.318303]  process_one_work+0x158/0x3d0
+[ 3657.318314]  worker_thread+0x190/0x318
+[ 3657.318320]  kthread+0x11c/0x128
+[ 3657.318324]  ret_from_fork+0x10/0x20
+[ 3657.318331] ---[ end trace 0000000000000000 ]---
+== at end 2026-12-07T12:32:42+02:00
+[   12.875364] input: vc4-hdmi-0 HDMI Jack as /devices/platform/soc/fef00700.hdmi/sound/card1/input1
+[   12.876875] vc4-drm gpu: bound fef00700.hdmi (ops vc4_hdmi_ops [vc4])
+[   12.879083] Registered IR keymap rc-cec
+[   12.879196] rc rc1: vc4-hdmi-1 as /devices/platform/soc/fef05700.hdmi/rc/rc1
+[   12.879619] input: vc4-hdmi-1 as /devices/platform/soc/fef05700.hdmi/rc/rc1/input2
+[   12.885726] input: vc4-hdmi-1 HDMI Jack as /devices/platform/soc/fef05700.hdmi/sound/card2/input3
+[   12.886169] vc4-drm gpu: bound fef05700.hdmi (ops vc4_hdmi_ops [vc4])
+[   12.886571] vc4-drm gpu: bound fe004000.txp (ops vc4_txp_ops [vc4])
+[   12.886884] vc4-drm gpu: bound fe206000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.887090] vc4-drm gpu: bound fe207000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.887230] vc4-drm gpu: bound fe20a000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.887319] vc4-drm gpu: bound fe216000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.887489] vc4-drm gpu: bound fec12000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.890376] [drm] Initialized vc4 0.0.0 for gpu on minor 1
+[   12.892271] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+[   12.896763] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+[   12.896949] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+[   13.133702] Bluetooth: hci0: BCM: chip id 107
+[   13.133938] Bluetooth: hci0: BCM: features 0x2f
+[   13.134953] Bluetooth: hci0: BCM4345C0
+[   13.134957] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0000
+[   13.447188] brcmfmac: brcmf_c_process_txcap_blob: no txcap_blob available (err=-2)
+[   13.447553] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4345/6 wl0: Aug 29 2023 01:47:08 version 7.45.265 (28bca26 CY) FWID 01-b677b91b
+[   13.456008] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[   13.464111] Bluetooth: hci0: BCM4345C0 'brcm/BCM4345C0.raspberrypi,4-model-b.hcd' Patch
+[   14.186044] Bluetooth: hci0: BCM: features 0x2f
+[   14.187300] Bluetooth: hci0: BCM43455 37.4MHz Raspberry Pi 3+-0190
+[   14.187307] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0382
+[   14.237381] Adding 524284k swap on /var/swap.  Priority:-2 extents:4 across:1327100k SS
+[   14.477476] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[   14.477492] Bluetooth: BNEP filters: protocol multicast
+[   14.477503] Bluetooth: BNEP socket layer initialized
+[   14.481961] Bluetooth: MGMT ver 1.23
+[   14.493930] NET: Registered PF_ALG protocol family
+[   15.609812] bcmgenet fd580000.ethernet: configuring instance for external RGMII (RX delay)
+[   15.613861] bcmgenet fd580000.ethernet eth0: Link is Down
+[   15.647872] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 2073.501055] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 2073.552932] warning: `iwconfig' uses wireless extensions which will stop working for Wi-Fi 7 hardware; use nl80211
+[ 2429.059896] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 2471.345191] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 2827.240019] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 2827.404677] ieee80211 phy0: brcmf_fweh_call_event_handler: no interface object
+[ 2868.013601] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 3223.051386] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 3226.278340] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 3262.827194] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 3618.062384] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 3621.278401] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 3657.283008] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 3657.317888] ------------[ cut here ]------------
+[ 3657.317902] WARNING: CPU: 0 PID: 3994 at drivers/net/wireless/broadcom/brcm80211/brcmfmac/core.c:963 brcmf_remove_interface+0x22c/0x288 [brcmfmac]
+[ 3657.317948] Modules linked in: cmac algif_hash aes_arm64 aes_generic algif_skcipher af_alg bnep binfmt_misc brcmfmac_wcc vc4 brcmfmac hci_uart snd_soc_hdmi_codec brcmutil cfg80211 btbcm bcm2835_codec(C) bcm2835_v4l2(C) bluetooth bcm2835_isp(C) drm_display_helper cec bcm2835_mmal_vchiq(C) v3d drm_dma_helper rpi_hevc_dec gpu_sched ecdh_generic snd_soc_core ecc rfkill drm_shmem_helper vc_sm_cma(C) v4l2_mem2mem libaes videobuf2_vmalloc videobuf2_dma_contig snd_compress drm_kms_helper videobuf2_memops videobuf2_v4l2 snd_pcm_dmaengine snd_bcm2835(C) videodev snd_pcm raspberrypi_hwmon videobuf2_common snd_timer raspberrypi_gpiomem mc snd nvmem_rmem uio_pdrv_genirq uio drm fuse drm_panel_orientation_quirks backlight dm_mod ip_tables x_tables ipv6 i2c_brcmstb
+[ 3657.318077] CPU: 0 UID: 0 PID: 3994 Comm: kworker/0:1 Tainted: G         C         6.12.93+rpt-rpi-v8 #1  Debian 1:6.12.93-1+rpt1
+[ 3657.318085] Tainted: [C]=CRAP
+[ 3657.318087] Hardware name: Raspberry Pi 4 Model B Rev 1.4 (DT)
+[ 3657.318092] Workqueue: events brcmf_fweh_event_worker [brcmfmac]
+[ 3657.318119] pstate: 00000005 (nzcv daif -PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[ 3657.318124] pc : brcmf_remove_interface+0x22c/0x288 [brcmfmac]
+[ 3657.318148] lr : brcmf_fweh_event_worker+0x35c/0x528 [brcmfmac]
+[ 3657.318171] sp : ffffffc08428bc70
+[ 3657.318173] x29: ffffffc08428bc70 x28: ffffff80418d7880 x27: ffffffdf0a9cfe40
+[ 3657.318182] x26: ffffff80418d78b3 x25: ffffff8042eaba00 x24: ffffff8082752010
+[ 3657.318191] x23: ffffff8082752000 x22: ffffff8080e608e0 x21: ffffff8082752030
+[ 3657.318199] x20: ffffff80418d78d0 x19: ffffff8042eaba00 x18: 0000000000000000
+[ 3657.318206] x17: 0000000000000000 x16: ffffffdf62dd4fd0 x15: 0000005590eb78a0
+[ 3657.318214] x14: 0000000000000000 x13: 0000010065746100 x12: 0000000063657073
+[ 3657.318222] x11: 00000000000000c0 x10: 0000000000001a50 x9 : ffffffdf0a9ad1dc
+[ 3657.318230] x8 : ffffff8043f49ab0 x7 : 0000000879339076 x6 : 0000000000000000
+[ 3657.318238] x5 : 0000000000000002 x4 : 0000000000000000 x3 : 0000000000000001
+[ 3657.318245] x2 : 0000000000000000 x1 : 0000000000000000 x0 : 0000000000000000
+[ 3657.318253] Call trace:
+[ 3657.318257]  brcmf_remove_interface+0x22c/0x288 [brcmfmac]
+[ 3657.318280]  brcmf_fweh_event_worker+0x35c/0x528 [brcmfmac]
+[ 3657.318303]  process_one_work+0x158/0x3d0
+[ 3657.318314]  worker_thread+0x190/0x318
+[ 3657.318320]  kthread+0x11c/0x128
+[ 3657.318324]  ret_from_fork+0x10/0x20
+[ 3657.318331] ---[ end trace 0000000000000000 ]---
+[ 4012.305378] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled

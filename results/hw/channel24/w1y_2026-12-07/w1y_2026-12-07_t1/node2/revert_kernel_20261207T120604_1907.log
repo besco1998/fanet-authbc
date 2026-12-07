@@ -1,0 +1,162 @@
+== at start 2026-12-07T12:06:04+02:00
+[   12.680288] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[   12.700202] bcm2835-codec bcm2835-codec: Device registered as /dev/video10
+[   12.700234] bcm2835-codec bcm2835-codec: Loaded V4L2 decode
+[   12.700517] bcm2835-isp bcm2835-isp: Device node output[0] registered as /dev/video13
+[   12.721683] bcm2835-isp bcm2835-isp: Device node capture[0] registered as /dev/video14
+[   12.721865] bcm2835-codec bcm2835-codec: Device registered as /dev/video11
+[   12.721887] bcm2835-codec bcm2835-codec: Loaded V4L2 encode
+[   12.722417] bcm2835-isp bcm2835-isp: Device node capture[1] registered as /dev/video15
+[   12.722634] bcm2835-isp bcm2835-isp: Device node stats[2] registered as /dev/video16
+[   12.722654] bcm2835-isp bcm2835-isp: Register output node 0 with media controller
+[   12.722661] bcm2835-isp bcm2835-isp: Register capture node 1 with media controller
+[   12.722665] bcm2835-isp bcm2835-isp: Register capture node 2 with media controller
+[   12.722671] bcm2835-isp bcm2835-isp: Register capture node 3 with media controller
+[   12.727334] bcm2835-isp bcm2835-isp: Device node output[0] registered as /dev/video20
+[   12.733555] bcm2835-codec bcm2835-codec: Device registered as /dev/video12
+[   12.733582] bcm2835-codec bcm2835-codec: Loaded V4L2 isp
+[   12.734419] bcm2835-isp bcm2835-isp: Device node capture[0] registered as /dev/video21
+[   12.761552] bcm2835-isp bcm2835-isp: Device node capture[1] registered as /dev/video22
+[   12.761855] bcm2835-codec bcm2835-codec: Device registered as /dev/video18
+[   12.761883] bcm2835-codec bcm2835-codec: Loaded V4L2 image_fx
+[   12.768514] Bluetooth: HCI UART driver ver 2.3
+[   12.768536] Bluetooth: HCI UART protocol H4 registered
+[   12.768612] Bluetooth: HCI UART protocol Three-wire (H5) registered
+[   12.770227] hci_uart_bcm serial0-0: supply vbat not found, using dummy regulator
+[   12.778215] hci_uart_bcm serial0-0: supply vddio not found, using dummy regulator
+[   12.785371] Bluetooth: HCI UART protocol Broadcom registered
+[   12.786320] bcm2835-isp bcm2835-isp: Device node stats[2] registered as /dev/video23
+[   12.786350] bcm2835-isp bcm2835-isp: Register output node 0 with media controller
+[   12.786359] bcm2835-isp bcm2835-isp: Register capture node 1 with media controller
+[   12.786363] bcm2835-isp bcm2835-isp: Register capture node 2 with media controller
+[   12.786368] bcm2835-isp bcm2835-isp: Register capture node 3 with media controller
+[   12.787339] bcm2835-isp bcm2835-isp: Loaded V4L2 bcm2835-isp
+[   12.788075] bcm2835-codec bcm2835-codec: Device registered as /dev/video31
+[   12.788114] bcm2835-codec bcm2835-codec: Loaded V4L2 encode_image
+[   12.850793] brcmfmac: F1 signature read @0x18000000=0x15264345
+[   12.855118] brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac43455-sdio for chip BCM4345/6
+[   12.855452] usbcore: registered new interface driver brcmfmac
+[   12.870467] vc4-drm gpu: bound fe400000.hvs (ops vc4_hvs_ops [vc4])
+[   12.871861] Registered IR keymap rc-cec
+[   12.871941] rc rc0: vc4-hdmi-0 as /devices/platform/soc/fef00700.hdmi/rc/rc0
+[   12.872021] input: vc4-hdmi-0 as /devices/platform/soc/fef00700.hdmi/rc/rc0/input0
+[   12.875364] input: vc4-hdmi-0 HDMI Jack as /devices/platform/soc/fef00700.hdmi/sound/card1/input1
+[   12.876875] vc4-drm gpu: bound fef00700.hdmi (ops vc4_hdmi_ops [vc4])
+[   12.879083] Registered IR keymap rc-cec
+[   12.879196] rc rc1: vc4-hdmi-1 as /devices/platform/soc/fef05700.hdmi/rc/rc1
+[   12.879619] input: vc4-hdmi-1 as /devices/platform/soc/fef05700.hdmi/rc/rc1/input2
+[   12.885726] input: vc4-hdmi-1 HDMI Jack as /devices/platform/soc/fef05700.hdmi/sound/card2/input3
+[   12.886169] vc4-drm gpu: bound fef05700.hdmi (ops vc4_hdmi_ops [vc4])
+[   12.886571] vc4-drm gpu: bound fe004000.txp (ops vc4_txp_ops [vc4])
+[   12.886884] vc4-drm gpu: bound fe206000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.887090] vc4-drm gpu: bound fe207000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.887230] vc4-drm gpu: bound fe20a000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.887319] vc4-drm gpu: bound fe216000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.887489] vc4-drm gpu: bound fec12000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.890376] [drm] Initialized vc4 0.0.0 for gpu on minor 1
+[   12.892271] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+[   12.896763] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+[   12.896949] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+[   13.133702] Bluetooth: hci0: BCM: chip id 107
+[   13.133938] Bluetooth: hci0: BCM: features 0x2f
+[   13.134953] Bluetooth: hci0: BCM4345C0
+[   13.134957] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0000
+[   13.447188] brcmfmac: brcmf_c_process_txcap_blob: no txcap_blob available (err=-2)
+[   13.447553] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4345/6 wl0: Aug 29 2023 01:47:08 version 7.45.265 (28bca26 CY) FWID 01-b677b91b
+[   13.456008] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[   13.464111] Bluetooth: hci0: BCM4345C0 'brcm/BCM4345C0.raspberrypi,4-model-b.hcd' Patch
+[   14.186044] Bluetooth: hci0: BCM: features 0x2f
+[   14.187300] Bluetooth: hci0: BCM43455 37.4MHz Raspberry Pi 3+-0190
+[   14.187307] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0382
+[   14.237381] Adding 524284k swap on /var/swap.  Priority:-2 extents:4 across:1327100k SS
+[   14.477476] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[   14.477492] Bluetooth: BNEP filters: protocol multicast
+[   14.477503] Bluetooth: BNEP socket layer initialized
+[   14.481961] Bluetooth: MGMT ver 1.23
+[   14.493930] NET: Registered PF_ALG protocol family
+[   15.609812] bcmgenet fd580000.ethernet: configuring instance for external RGMII (RX delay)
+[   15.613861] bcmgenet fd580000.ethernet eth0: Link is Down
+[   15.647872] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 2073.501055] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 2073.552932] warning: `iwconfig' uses wireless extensions which will stop working for Wi-Fi 7 hardware; use nl80211
+== at end 2026-12-07T12:06:17+02:00
+[   12.700202] bcm2835-codec bcm2835-codec: Device registered as /dev/video10
+[   12.700234] bcm2835-codec bcm2835-codec: Loaded V4L2 decode
+[   12.700517] bcm2835-isp bcm2835-isp: Device node output[0] registered as /dev/video13
+[   12.721683] bcm2835-isp bcm2835-isp: Device node capture[0] registered as /dev/video14
+[   12.721865] bcm2835-codec bcm2835-codec: Device registered as /dev/video11
+[   12.721887] bcm2835-codec bcm2835-codec: Loaded V4L2 encode
+[   12.722417] bcm2835-isp bcm2835-isp: Device node capture[1] registered as /dev/video15
+[   12.722634] bcm2835-isp bcm2835-isp: Device node stats[2] registered as /dev/video16
+[   12.722654] bcm2835-isp bcm2835-isp: Register output node 0 with media controller
+[   12.722661] bcm2835-isp bcm2835-isp: Register capture node 1 with media controller
+[   12.722665] bcm2835-isp bcm2835-isp: Register capture node 2 with media controller
+[   12.722671] bcm2835-isp bcm2835-isp: Register capture node 3 with media controller
+[   12.727334] bcm2835-isp bcm2835-isp: Device node output[0] registered as /dev/video20
+[   12.733555] bcm2835-codec bcm2835-codec: Device registered as /dev/video12
+[   12.733582] bcm2835-codec bcm2835-codec: Loaded V4L2 isp
+[   12.734419] bcm2835-isp bcm2835-isp: Device node capture[0] registered as /dev/video21
+[   12.761552] bcm2835-isp bcm2835-isp: Device node capture[1] registered as /dev/video22
+[   12.761855] bcm2835-codec bcm2835-codec: Device registered as /dev/video18
+[   12.761883] bcm2835-codec bcm2835-codec: Loaded V4L2 image_fx
+[   12.768514] Bluetooth: HCI UART driver ver 2.3
+[   12.768536] Bluetooth: HCI UART protocol H4 registered
+[   12.768612] Bluetooth: HCI UART protocol Three-wire (H5) registered
+[   12.770227] hci_uart_bcm serial0-0: supply vbat not found, using dummy regulator
+[   12.778215] hci_uart_bcm serial0-0: supply vddio not found, using dummy regulator
+[   12.785371] Bluetooth: HCI UART protocol Broadcom registered
+[   12.786320] bcm2835-isp bcm2835-isp: Device node stats[2] registered as /dev/video23
+[   12.786350] bcm2835-isp bcm2835-isp: Register output node 0 with media controller
+[   12.786359] bcm2835-isp bcm2835-isp: Register capture node 1 with media controller
+[   12.786363] bcm2835-isp bcm2835-isp: Register capture node 2 with media controller
+[   12.786368] bcm2835-isp bcm2835-isp: Register capture node 3 with media controller
+[   12.787339] bcm2835-isp bcm2835-isp: Loaded V4L2 bcm2835-isp
+[   12.788075] bcm2835-codec bcm2835-codec: Device registered as /dev/video31
+[   12.788114] bcm2835-codec bcm2835-codec: Loaded V4L2 encode_image
+[   12.850793] brcmfmac: F1 signature read @0x18000000=0x15264345
+[   12.855118] brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac43455-sdio for chip BCM4345/6
+[   12.855452] usbcore: registered new interface driver brcmfmac
+[   12.870467] vc4-drm gpu: bound fe400000.hvs (ops vc4_hvs_ops [vc4])
+[   12.871861] Registered IR keymap rc-cec
+[   12.871941] rc rc0: vc4-hdmi-0 as /devices/platform/soc/fef00700.hdmi/rc/rc0
+[   12.872021] input: vc4-hdmi-0 as /devices/platform/soc/fef00700.hdmi/rc/rc0/input0
+[   12.875364] input: vc4-hdmi-0 HDMI Jack as /devices/platform/soc/fef00700.hdmi/sound/card1/input1
+[   12.876875] vc4-drm gpu: bound fef00700.hdmi (ops vc4_hdmi_ops [vc4])
+[   12.879083] Registered IR keymap rc-cec
+[   12.879196] rc rc1: vc4-hdmi-1 as /devices/platform/soc/fef05700.hdmi/rc/rc1
+[   12.879619] input: vc4-hdmi-1 as /devices/platform/soc/fef05700.hdmi/rc/rc1/input2
+[   12.885726] input: vc4-hdmi-1 HDMI Jack as /devices/platform/soc/fef05700.hdmi/sound/card2/input3
+[   12.886169] vc4-drm gpu: bound fef05700.hdmi (ops vc4_hdmi_ops [vc4])
+[   12.886571] vc4-drm gpu: bound fe004000.txp (ops vc4_txp_ops [vc4])
+[   12.886884] vc4-drm gpu: bound fe206000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.887090] vc4-drm gpu: bound fe207000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.887230] vc4-drm gpu: bound fe20a000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.887319] vc4-drm gpu: bound fe216000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.887489] vc4-drm gpu: bound fec12000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   12.890376] [drm] Initialized vc4 0.0.0 for gpu on minor 1
+[   12.892271] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+[   12.896763] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+[   12.896949] vc4-drm gpu: [drm] Cannot find any crtc or sizes
+[   13.133702] Bluetooth: hci0: BCM: chip id 107
+[   13.133938] Bluetooth: hci0: BCM: features 0x2f
+[   13.134953] Bluetooth: hci0: BCM4345C0
+[   13.134957] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0000
+[   13.447188] brcmfmac: brcmf_c_process_txcap_blob: no txcap_blob available (err=-2)
+[   13.447553] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4345/6 wl0: Aug 29 2023 01:47:08 version 7.45.265 (28bca26 CY) FWID 01-b677b91b
+[   13.456008] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[   13.464111] Bluetooth: hci0: BCM4345C0 'brcm/BCM4345C0.raspberrypi,4-model-b.hcd' Patch
+[   14.186044] Bluetooth: hci0: BCM: features 0x2f
+[   14.187300] Bluetooth: hci0: BCM43455 37.4MHz Raspberry Pi 3+-0190
+[   14.187307] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0382
+[   14.237381] Adding 524284k swap on /var/swap.  Priority:-2 extents:4 across:1327100k SS
+[   14.477476] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[   14.477492] Bluetooth: BNEP filters: protocol multicast
+[   14.477503] Bluetooth: BNEP socket layer initialized
+[   14.481961] Bluetooth: MGMT ver 1.23
+[   14.493930] NET: Registered PF_ALG protocol family
+[   15.609812] bcmgenet fd580000.ethernet: configuring instance for external RGMII (RX delay)
+[   15.613861] bcmgenet fd580000.ethernet eth0: Link is Down
+[   15.647872] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 2073.501055] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 2073.552932] warning: `iwconfig' uses wireless extensions which will stop working for Wi-Fi 7 hardware; use nl80211
+[ 2429.059896] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled

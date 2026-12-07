@@ -12,6 +12,63 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-07 — W1y: W1x's layout again; not tuned, a second charger failed, F147 and the ≥ 4 dB rule held
+
+**Asked:** Mohamed changed the Pi 3 B's charger and cable: "reboot it and try again". The layout is
+W1x's, unchanged (his answer). Record: `predictions/W1y.md`; F146 and F147 updated.
+
+**Before registering.**
+* **The charger change cut power to pi-B and the Pi 3 B** (no shutdown record on either; new boots at
+  11:25 and 11:26). That cleared the Pi 3 B's sticky bits, so the soft reboot he asked for was not
+  done, and he was told why.
+* The Pi 3 B read `0x0` at all 30 readings of the staged 1 / 2 / 4-core load check.
+
+**What was registered, and why.**
+* (a) **W1x's three-board balance** (1.083×, found after the fact) now needed its own registered
+  check (the rule for corrected or after-the-fact readings).
+* (c) the ≥ 4 dB rule again, and (d) F147, which W1x could not test.
+* (e) link drift between two sessions in one layout, without a prediction: a null for single links.
+
+**What happened.**
+* RETRY first (F129), then five ADJUSTs and **a NO-GO at step 6: the Pi 3 B dipped for 6 s inside
+  its own solo window** (R3, 8 dBm, 12:43:13–19), 1 h 17 min after boot, on the second charger.
+  Step 6 read 2.152×, so there was no session either way.
+* **Not tuned: 2.007–2.163× over six steps**, the B+ weakest in every one.
+* (a) **1.259×, weakened** (held at ≤ 1.25×). It widened to 1.74× as the rule turned the Pi 3 down.
+* (c) **Held, 49 of 49** (69 of 69 with W1x). (d) **Held: 3.125 dB/dB** (pi-B 1.00).
+* (e) Links moved −10..+4 dB with nothing moved; pi-A → Pi 3 read −44 / −34 / −43 in W1w / W1x / W1y.
+
+**Method notes.**
+* **A clean-tree trap.** The first clean suite was built with `git archive` and failed 16 tests:
+  registration tests run `git show <commit>:<path>`, and the copy has no `.git`. Read from one
+  failing test before acting; rebuilt as a `git worktree`; 3 325 collected, green.
+* **`gh run list --commit` needs the full sha.** With a 12-character prefix it returned nothing and
+  the CI watcher failed at once; the run was found by listing and watched by id.
+* **(d)'s three equal slopes (25/8 at each receiver) were checked by hand** before they were
+  reported: the readings happen to give the same weighted sum.
+* **Every number in the outcome was generated from counts** (one rounding), the tables included, and
+  cross-checked against the kit's `tune.csv`: 28 of 28 losses, 7 of 7 spreads.
+* **The clean run of the outcome commit failed one test, recorded here, not hidden:**
+  `test_contention_hw.py::…on_the_loopback`, at `assert … 95 <= sent["sent"] <= 100`: the sender
+  sent fewer than 95 of 100 frames in its 1 s window. The commit changes no code.
+  * Run alone it passed.
+  * The sender sent 100 of 100 in 15 runs unloaded and in 15 runs with 32 busy loops on 16 cores.
+  * Its loop sends overdue frames at once after any delay, so it loses frames only if the whole
+    process pauses for more than about 50 ms across its 1 s deadline. CPU contention does not do
+    that; a pause of the WSL VM would. That is a hypothesis, not shown: the run kept only the tail
+    of its output, so the count is not known.
+  * It is the second time this test has failed under load in a clean run. The first, on its
+    receive count, was a race with the receiver's bind (above, the U-F entry).
+  * **Not fixed:** the fix is a change to the test's timing assumption, which is Mohamed's to
+    decide (Law 3: no widened tolerance). The next clean run decides the push.
+
+**Left open (Mohamed):**
+* the Pi 3 B's power path: two chargers have now dipped inside a window;
+* its reboot, to clear the sticky bits;
+* whether to go on with the four-Pi arm. Six series have not tuned with the B+ where it is.
+
+---
+
 # 2026-12-07 — W1x: pi-B raised and moved out; NO-GO on the Pi 3 B's power, and the ≥ 4 dB rule held
 
 **Asked:** after W1w, Mohamed had pi-B rebooted ("reboot pi b now"), then moved it about 50 cm
