@@ -12,6 +12,49 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-07 — the afternoon's balance checks, then W1z: 1.340× at best, not tuned; the Pi 3 B held
+
+**Asked:** after W1y, Mohamed: "test the balance now in quick manner, don't ask questions". Then he
+worked on the Pi 3 B's power and moved the boards between checks. Then: "Can we make it fast then
+fine tune". Record: `predictions/W1z.md`; F146 updated.
+
+**The unregistered balance checks** (one round each at W1t's start powers; script
+`run_diag_balance.sh`, private; data `results/hw/channel24/diagbal_2026-12-07*`):
+* **13:43, stopped before any window.** The Pi 3 B read `0x50005` on the official supply: under-
+  voltage now, continuously at idle. The launcher had started three boards; they found the B+
+  missing, reverted and disarmed their timers on their own.
+* **A new cable** gave four dips in 46 s at idle (not run). **Another original cable** dipped once at
+  power-on (14:04) and held under a staged load check.
+* **Six checks, 14:10–15:17:** 3.146 / 1.614 / 1.622 / 1.945 / 2.464 / **1.420×**, each after a
+  change Mohamed made. Every one was formally a NO-GO on the Pi 3 B's sticky bits from its power-on
+  dip; every other check held. The B+'s links moved by up to 19 dB between checks; handling a board
+  moves its links by more than tuning can.
+* **A method change, stated:** the first check after a fresh boot would have hidden F129's fast
+  round behind the sticky-bit NO-GO, so the diagnostic script repeats a round that shows the
+  post-boot rate, not only a RETRY verdict.
+
+**W1z (registered).**
+* Mohamed soft-rebooted the Pi 3 B at 16:03 (my own reboot command was refused by the session's
+  permission check, and was not worked around). Boot `bcf298c2`: `0x0`, load check 30 of 30.
+* Not TUNED in six steps: **1.468 / 1.544 / 1.398 / 1.505 / 1.501 / 1.340×.** No RETRY (pi-B was
+  warm; my 80 % expectation of a RETRY had ignored that F129 follows the cell's creator, as W1w had
+  already shown).
+* **The Pi 3 B held `0x0` in all 48 windows.** Every other check held.
+* **(b) ≥ 4 dB rule: 70 of 70** (139 of 139 pooled).
+* **Why it did not tune** (after the fact): pi-A reached its floor at step 3, and pi-B's 14 → 10 dBm
+  took it across no other sender at any receiver, so nothing changed but round-to-round variation.
+  The B+ loses 9.08–9.75 % at pi-A, where it is 14–25 dB below the others.
+
+**Method notes.**
+* All numbers generated from counts and cross-checked against the kit (36 of 36 losses, 6 of 6
+  spreads); re-runs identical. Three wording errors in the first outcome draft were caught against
+  the tables before commit (a 4–7 dB that was 4–5, a 16–25 dB that was 14–25, two re-rounded ranges).
+
+**Left open (Mohamed):** whether the four-Pi arm goes on. If it does, the remaining gap is the B+ at
+pi-A, a layout question, not a power one; the rule's six steps cannot move it.
+
+---
+
 # 2026-12-07 — W1y: W1x's layout again; not tuned, a second charger failed, F147 and the ≥ 4 dB rule held
 
 **Asked:** Mohamed changed the Pi 3 B's charger and cable: "reboot it and try again". The layout is

@@ -1,0 +1,162 @@
+== at start 2026-12-07T16:22:49+02:00
+[ 2754.663195] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 3110.788098] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 3114.020589] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 5448.808027] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 5804.385667] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 5807.664788] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 5846.286638] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 6201.414138] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 6204.665903] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 6239.330266] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 6594.410039] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 6597.663024] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 6631.707700] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 6987.244593] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 6990.483500] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 7027.556226] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 7383.698719] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 7386.950315] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 7422.868702] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 7422.911614] brcmfmac: brcmf_sdio_read_control: last control frame is being processed.
+[ 7424.911064] ieee80211 phy0: brcmf_cfg80211_get_channel: chanspec failed (-512)
+[ 7424.914279] ieee80211 phy0: brcmf_cfg80211_get_tx_power: error (-512)
+[ 7424.916581] brcmfmac: brcmf_sdio_read_control: last control frame is being processed.
+[ 7427.632412] brcmfmac: brcmf_sdio_bus_rxctl: resumed on timeout
+[ 7427.635673] ieee80211 phy0: brcmf_cfg80211_get_tx_power: error (-110)
+[ 7778.389925] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 7781.619832] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[41114.402150] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[41114.446196] ieee80211 phy0: brcmf_cfg80211_get_tx_power: error (-512)
+[41468.915628] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[41472.144978] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[41509.272930] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[41864.406405] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[41867.674221] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[41904.697524] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[42259.868348] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[42263.113644] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[75774.228665] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[76129.394670] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[76132.626186] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[76172.038316] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[76527.574770] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[76530.805307] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[76568.731877] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[76923.422949] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[76926.655184] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[76963.568283] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[77318.435470] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[77321.703288] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[77358.000237] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[77712.648574] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[77715.904625] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[77768.353443] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[78123.439653] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[78126.691736] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[78166.981106] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[78521.878576] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[78525.181821] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[81976.444177] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[82001.007336] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[82004.247709] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[83472.357373] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[83826.702810] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[83830.000743] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[84497.957850] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[84853.153833] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[84856.405199] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[85289.520849] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[85644.620940] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[85647.855814] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[86078.107689] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[86432.794273] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[86436.024931] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[86728.257552] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[87084.962778] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[87088.216144] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[87231.394497] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[87586.603012] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[87589.883355] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[91179.065943] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+== at end 2026-12-07T16:23:01+02:00
+[ 3114.020589] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 5448.808027] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 5804.385667] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 5807.664788] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 5846.286638] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 6201.414138] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 6204.665903] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 6239.330266] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 6594.410039] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 6597.663024] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 6631.707700] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 6987.244593] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 6990.483500] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 7027.556226] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 7383.698719] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 7386.950315] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 7422.868702] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 7422.911614] brcmfmac: brcmf_sdio_read_control: last control frame is being processed.
+[ 7424.911064] ieee80211 phy0: brcmf_cfg80211_get_channel: chanspec failed (-512)
+[ 7424.914279] ieee80211 phy0: brcmf_cfg80211_get_tx_power: error (-512)
+[ 7424.916581] brcmfmac: brcmf_sdio_read_control: last control frame is being processed.
+[ 7427.632412] brcmfmac: brcmf_sdio_bus_rxctl: resumed on timeout
+[ 7427.635673] ieee80211 phy0: brcmf_cfg80211_get_tx_power: error (-110)
+[ 7778.389925] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 7781.619832] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[41114.402150] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[41114.446196] ieee80211 phy0: brcmf_cfg80211_get_tx_power: error (-512)
+[41468.915628] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[41472.144978] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[41509.272930] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[41864.406405] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[41867.674221] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[41904.697524] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[42259.868348] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[42263.113644] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[75774.228665] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[76129.394670] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[76132.626186] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[76172.038316] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[76527.574770] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[76530.805307] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[76568.731877] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[76923.422949] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[76926.655184] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[76963.568283] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[77318.435470] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[77321.703288] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[77358.000237] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[77712.648574] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[77715.904625] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[77768.353443] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[78123.439653] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[78126.691736] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[78166.981106] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[78521.878576] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[78525.181821] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[81976.444177] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[82001.007336] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[82004.247709] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[83472.357373] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[83826.702810] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[83830.000743] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[84497.957850] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[84853.153833] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[84856.405199] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[85289.520849] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[85644.620940] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[85647.855814] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[86078.107689] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[86432.794273] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[86436.024931] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[86728.257552] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[87084.962778] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[87088.216144] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[87231.394497] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[87586.603012] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[87589.883355] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[91179.065943] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[91534.268453] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[91537.519973] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting

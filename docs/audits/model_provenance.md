@@ -6301,6 +6301,14 @@ give each sender's loss at each receiver.
     above the Pi 3, which had been turned down. The order is set at each receiver. See
     `predictions/W1y.md`.
 
+* **The ≥ 4 dB rule, third registered test (W1z, `9d79df64`, 2026-12-07): HELD, 70 of 70 pairs**
+  over six steps. **Pooled with W1x and W1y: 139 of 139.** The full-order rule (not registered)
+  matched at all 24 receiver-steps.
+  * A consequence seen in W1z: a power step that takes no sender across another at any receiver
+    leaves the captures, and so the losses, unchanged. pi-B was turned 14 → 10 dBm (its signal −4 to
+    −5 dB everywhere), stayed on the same side of every other sender at every receiver, and its loss
+    moved only 5.21–5.74 %. See `predictions/W1z.md`.
+
 ## F147 — the Pi 3 B's transmit power falls about 3 dB per commanded dB at 6–11 dBm, while pi-B's follows the request (2026-12-06)
 
 **Found** after the fact in W1w's tuning series (`predictions/W1w.md`, data in

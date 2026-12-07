@@ -1,0 +1,162 @@
+== at start 2026-12-07T14:31:28+02:00
+[   10.387795] bcm2835-isp bcm2835-isp: Register capture node 3 with media controller
+[   10.388096] bcm2835-codec bcm2835-codec: Device registered as /dev/video10
+[   10.388138] bcm2835-codec bcm2835-codec: Loaded V4L2 decode
+[   10.392682] bcm2835-codec bcm2835-codec: Device registered as /dev/video11
+[   10.392747] bcm2835-codec bcm2835-codec: Loaded V4L2 encode
+[   10.398523] bcm2835-codec bcm2835-codec: Device registered as /dev/video12
+[   10.398590] bcm2835-codec bcm2835-codec: Loaded V4L2 isp
+[   10.406238] bcm2835-codec bcm2835-codec: Device registered as /dev/video18
+[   10.406395] bcm2835-codec bcm2835-codec: Loaded V4L2 image_fx
+[   10.414478] bcm2835-isp bcm2835-isp: Device node output[0] registered as /dev/video20
+[   10.415045] bcm2835-isp bcm2835-isp: Device node capture[0] registered as /dev/video21
+[   10.415451] bcm2835-isp bcm2835-isp: Device node capture[1] registered as /dev/video22
+[   10.415765] bcm2835-isp bcm2835-isp: Device node stats[2] registered as /dev/video23
+[   10.415798] bcm2835-isp bcm2835-isp: Register output node 0 with media controller
+[   10.415810] bcm2835-isp bcm2835-isp: Register capture node 1 with media controller
+[   10.415819] bcm2835-isp bcm2835-isp: Register capture node 2 with media controller
+[   10.415829] bcm2835-isp bcm2835-isp: Register capture node 3 with media controller
+[   10.416113] bcm2835-isp bcm2835-isp: Loaded V4L2 bcm2835-isp
+[   10.427939] bcm2835-codec bcm2835-codec: Device registered as /dev/video31
+[   10.427990] bcm2835-codec bcm2835-codec: Loaded V4L2 encode_image
+[   10.526782] Bluetooth: Core ver 2.22
+[   10.527034] NET: Registered PF_BLUETOOTH protocol family
+[   10.527054] Bluetooth: HCI device and connection manager initialized
+[   10.527084] Bluetooth: HCI socket layer initialized
+[   10.527099] Bluetooth: L2CAP socket layer initialized
+[   10.527127] Bluetooth: SCO socket layer initialized
+[   10.536460] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[   10.561177] Loaded X.509 cert 'benh@debian.org: 577e021cb980e0e820821ba7b54b4961b8b4fadf'
+[   10.561868] Loaded X.509 cert 'romain.perier@gmail.com: 3abbc6ec146e09d1b6016ab9d6cf71dd233f0328'
+[   10.562764] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[   10.563459] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[   10.642903] Bluetooth: HCI UART driver ver 2.3
+[   10.642928] Bluetooth: HCI UART protocol H4 registered
+[   10.643023] Bluetooth: HCI UART protocol Three-wire (H5) registered
+[   10.643469] Bluetooth: HCI UART protocol Broadcom registered
+[   10.644234] hci_uart_bcm serial0-0: supply vbat not found, using dummy regulator
+[   10.644417] hci_uart_bcm serial0-0: supply vddio not found, using dummy regulator
+[   10.744204] brcmfmac: F1 signature read @0x18000000=0x15264345
+[   10.751699] brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac43455-sdio for chip BCM4345/6
+[   10.752526] usbcore: registered new interface driver brcmfmac
+[   11.002781] Bluetooth: hci0: BCM: chip id 107
+[   11.003082] Bluetooth: hci0: BCM: features 0x2f
+[   11.004242] Bluetooth: hci0: BCM4345C0
+[   11.004268] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0000
+[   11.009023] Bluetooth: hci0: BCM4345C0 'brcm/BCM4345C0.raspberrypi,3-model-b-plus.hcd' Patch
+[   11.021233] brcmfmac: brcmf_c_process_txcap_blob: no txcap_blob available (err=-2)
+[   11.021761] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4345/6 wl0: Aug 29 2023 01:47:08 version 7.45.265 (28bca26 CY) FWID 01-b677b91b
+[   11.035007] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[   11.398499] Console: switching to colour dummy device 80x25
+[   11.421470] vc4-drm soc:gpu: bound 3f400000.hvs (ops vc4_hvs_ops [vc4])
+[   11.426398] Registered IR keymap rc-cec
+[   11.426845] rc rc0: vc4-hdmi as /devices/platform/soc/3f902000.hdmi/rc/rc0
+[   11.427324] input: vc4-hdmi as /devices/platform/soc/3f902000.hdmi/rc/rc0/input0
+[   11.474573] input: vc4-hdmi HDMI Jack as /devices/platform/soc/3f902000.hdmi/sound/card1/input1
+[   11.478577] vc4-drm soc:gpu: bound 3f902000.hdmi (ops vc4_hdmi_ops [vc4])
+[   11.479115] vc4-drm soc:gpu: bound 3f004000.txp (ops vc4_txp_ops [vc4])
+[   11.479470] vc4-drm soc:gpu: bound 3f206000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   11.479666] vc4-drm soc:gpu: bound 3f207000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   11.479819] vc4-drm soc:gpu: bound 3f807000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   11.479953] vc4-drm soc:gpu: bound 3fc00000.v3d (ops vc4_v3d_ops [vc4])
+[   11.509209] [drm] Initialized vc4 0.0.0 for soc:gpu on minor 0
+[   11.511915] vc4-drm soc:gpu: [drm] Cannot find any crtc or sizes
+[   11.512759] vc4-drm soc:gpu: [drm] Cannot find any crtc or sizes
+[   11.790118] Bluetooth: hci0: BCM: features 0x2f
+[   11.792083] Bluetooth: hci0: BCM43455 37.4MHz Raspberry Pi 3+-0190
+[   11.792114] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0382
+[   11.792571] Bluetooth: hci0: BCM: Using default device address (43:45:c0:00:1f:ac)
+[   12.186171] Adding 524284k swap on /var/swap.  Priority:-2 extents:3 across:2310140k SS
+[   12.426041] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[   12.426074] Bluetooth: BNEP filters: protocol multicast
+[   12.426102] Bluetooth: BNEP socket layer initialized
+[   12.433456] Bluetooth: MGMT ver 1.23
+[   12.452824] NET: Registered PF_ALG protocol family
+[   13.947090] lan78xx 1-1.1.1:1.0 eth0: Link is Down
+[   14.084471] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[  275.590462] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[  275.682199] warning: `iwconfig' uses wireless extensions which will stop working for Wi-Fi 7 hardware; use nl80211
+[  629.128276] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[  632.487716] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 1301.175577] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+== at end 2026-12-07T14:31:40+02:00
+[   10.388138] bcm2835-codec bcm2835-codec: Loaded V4L2 decode
+[   10.392682] bcm2835-codec bcm2835-codec: Device registered as /dev/video11
+[   10.392747] bcm2835-codec bcm2835-codec: Loaded V4L2 encode
+[   10.398523] bcm2835-codec bcm2835-codec: Device registered as /dev/video12
+[   10.398590] bcm2835-codec bcm2835-codec: Loaded V4L2 isp
+[   10.406238] bcm2835-codec bcm2835-codec: Device registered as /dev/video18
+[   10.406395] bcm2835-codec bcm2835-codec: Loaded V4L2 image_fx
+[   10.414478] bcm2835-isp bcm2835-isp: Device node output[0] registered as /dev/video20
+[   10.415045] bcm2835-isp bcm2835-isp: Device node capture[0] registered as /dev/video21
+[   10.415451] bcm2835-isp bcm2835-isp: Device node capture[1] registered as /dev/video22
+[   10.415765] bcm2835-isp bcm2835-isp: Device node stats[2] registered as /dev/video23
+[   10.415798] bcm2835-isp bcm2835-isp: Register output node 0 with media controller
+[   10.415810] bcm2835-isp bcm2835-isp: Register capture node 1 with media controller
+[   10.415819] bcm2835-isp bcm2835-isp: Register capture node 2 with media controller
+[   10.415829] bcm2835-isp bcm2835-isp: Register capture node 3 with media controller
+[   10.416113] bcm2835-isp bcm2835-isp: Loaded V4L2 bcm2835-isp
+[   10.427939] bcm2835-codec bcm2835-codec: Device registered as /dev/video31
+[   10.427990] bcm2835-codec bcm2835-codec: Loaded V4L2 encode_image
+[   10.526782] Bluetooth: Core ver 2.22
+[   10.527034] NET: Registered PF_BLUETOOTH protocol family
+[   10.527054] Bluetooth: HCI device and connection manager initialized
+[   10.527084] Bluetooth: HCI socket layer initialized
+[   10.527099] Bluetooth: L2CAP socket layer initialized
+[   10.527127] Bluetooth: SCO socket layer initialized
+[   10.536460] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[   10.561177] Loaded X.509 cert 'benh@debian.org: 577e021cb980e0e820821ba7b54b4961b8b4fadf'
+[   10.561868] Loaded X.509 cert 'romain.perier@gmail.com: 3abbc6ec146e09d1b6016ab9d6cf71dd233f0328'
+[   10.562764] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[   10.563459] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[   10.642903] Bluetooth: HCI UART driver ver 2.3
+[   10.642928] Bluetooth: HCI UART protocol H4 registered
+[   10.643023] Bluetooth: HCI UART protocol Three-wire (H5) registered
+[   10.643469] Bluetooth: HCI UART protocol Broadcom registered
+[   10.644234] hci_uart_bcm serial0-0: supply vbat not found, using dummy regulator
+[   10.644417] hci_uart_bcm serial0-0: supply vddio not found, using dummy regulator
+[   10.744204] brcmfmac: F1 signature read @0x18000000=0x15264345
+[   10.751699] brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac43455-sdio for chip BCM4345/6
+[   10.752526] usbcore: registered new interface driver brcmfmac
+[   11.002781] Bluetooth: hci0: BCM: chip id 107
+[   11.003082] Bluetooth: hci0: BCM: features 0x2f
+[   11.004242] Bluetooth: hci0: BCM4345C0
+[   11.004268] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0000
+[   11.009023] Bluetooth: hci0: BCM4345C0 'brcm/BCM4345C0.raspberrypi,3-model-b-plus.hcd' Patch
+[   11.021233] brcmfmac: brcmf_c_process_txcap_blob: no txcap_blob available (err=-2)
+[   11.021761] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4345/6 wl0: Aug 29 2023 01:47:08 version 7.45.265 (28bca26 CY) FWID 01-b677b91b
+[   11.035007] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[   11.398499] Console: switching to colour dummy device 80x25
+[   11.421470] vc4-drm soc:gpu: bound 3f400000.hvs (ops vc4_hvs_ops [vc4])
+[   11.426398] Registered IR keymap rc-cec
+[   11.426845] rc rc0: vc4-hdmi as /devices/platform/soc/3f902000.hdmi/rc/rc0
+[   11.427324] input: vc4-hdmi as /devices/platform/soc/3f902000.hdmi/rc/rc0/input0
+[   11.474573] input: vc4-hdmi HDMI Jack as /devices/platform/soc/3f902000.hdmi/sound/card1/input1
+[   11.478577] vc4-drm soc:gpu: bound 3f902000.hdmi (ops vc4_hdmi_ops [vc4])
+[   11.479115] vc4-drm soc:gpu: bound 3f004000.txp (ops vc4_txp_ops [vc4])
+[   11.479470] vc4-drm soc:gpu: bound 3f206000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   11.479666] vc4-drm soc:gpu: bound 3f207000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   11.479819] vc4-drm soc:gpu: bound 3f807000.pixelvalve (ops vc4_crtc_ops [vc4])
+[   11.479953] vc4-drm soc:gpu: bound 3fc00000.v3d (ops vc4_v3d_ops [vc4])
+[   11.509209] [drm] Initialized vc4 0.0.0 for soc:gpu on minor 0
+[   11.511915] vc4-drm soc:gpu: [drm] Cannot find any crtc or sizes
+[   11.512759] vc4-drm soc:gpu: [drm] Cannot find any crtc or sizes
+[   11.790118] Bluetooth: hci0: BCM: features 0x2f
+[   11.792083] Bluetooth: hci0: BCM43455 37.4MHz Raspberry Pi 3+-0190
+[   11.792114] Bluetooth: hci0: BCM4345C0 (003.001.025) build 0382
+[   11.792571] Bluetooth: hci0: BCM: Using default device address (43:45:c0:00:1f:ac)
+[   12.186171] Adding 524284k swap on /var/swap.  Priority:-2 extents:3 across:2310140k SS
+[   12.426041] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[   12.426074] Bluetooth: BNEP filters: protocol multicast
+[   12.426102] Bluetooth: BNEP socket layer initialized
+[   12.433456] Bluetooth: MGMT ver 1.23
+[   12.452824] NET: Registered PF_ALG protocol family
+[   13.947090] lan78xx 1-1.1.1:1.0 eth0: Link is Down
+[   14.084471] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[  275.590462] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[  275.682199] warning: `iwconfig' uses wireless extensions which will stop working for Wi-Fi 7 hardware; use nl80211
+[  629.128276] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[  632.487716] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 1301.175577] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
+[ 1655.558396] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[ 1658.923001] ieee80211 phy0: brcmf_cfg80211_reg_notifier: Firmware rejected country setting
