@@ -587,7 +587,9 @@ NOT_YET_IN_THE_THESIS: frozenset[str] = frozenset(
      # W1x's layout again, the Pi 3 B on a different charger, 2026-12-07
      "prereg-W1y",
      # the layout of the 15:13 balance check, registered before its tuning series, 2026-12-07
-     "prereg-W1z"})
+     "prereg-W1z",
+     # the TP-Link as node 4 on the Pi 3 B+, a confirming preflight at the tuned powers, 2026-12-07
+     "prereg-W1aa"})
 
 
 class TestTheRegistrationsOfAppendixB:
