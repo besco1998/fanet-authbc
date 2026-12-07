@@ -1,0 +1,1 @@
+{"tag":"00_R1_600fps","node":4,"senders":"1 25 1:600,2:auto,3:900,4:auto","bytes":145,"tx_packets":1,"tx_dropped":0,"rx_packets":11105,"boot_before":"9aca5c12","boot_after":"9aca5c12","bssid":"4e:fa:80:29:ff:59","rate_ctl":"FIXED CCK_1M 0x00 0","throttled_before":"0x0","throttled_after":"0x0"}

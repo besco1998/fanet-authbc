@@ -190,3 +190,92 @@ One session only.
 * **The run script** (private, `~/.authbc_hw_tools/run_w1aa.sh`) is the TP-Link tuning wrapper with
   the plan from `dsss_w1aa.py`, the verdict from `--preflight`, and on GO the long run with
   `launch_w1t_tp.sh`. It holds no credentials; the tools it calls do, and those are not in the repo.
+
+---
+
+## Outcome — added 2026-12-08, about 00:30, after the long run was scored once; nothing above this line was changed
+
+**No valid session: the gate read ABORT at 1.763×** (rule ≤ 1.5×), so the session is void, as
+registered. V5 failed too (A31 1.710×). Every other validity check held:
+* the eight rate checks in band;
+* background 0.072 %;
+* no throttle bit on any board in any window;
+* one cell, frame burst 0, every power read back.
+
+W1aa-1 to W1aa-6 are not scored.
+
+* **The confirming preflight (windows 23:30:14–23:34:14): GO at 1.120×,** all 23 checks held.
+  * Reading (a): 1.120× against t3's 1.178×.
+  * Losses: pi-A 7.07, pi-B 7.48, Pi 3 6.80, TP-Link 6.68 %.
+* **The long run (23:36:50–00:02:50):** all 52 windows on all four boards, collected 4/4, no RETRY.
+  * Its four G31 windows are the preflight's windows: the same positions (4–7) and the same seeded
+    send schedules on every board.
+  * They read pi-A 7.27, pi-B 5.31, Pi 3 7.03, TP-Link 4.12 %: **1.763×**.
+* **Reported, not scored** (a void session, as W1h): crossings 30.341 (CI 30.27–30.48) and 9.251
+  (9.18–9.29), ratio 3.2797. These are not a result. They are stated so that nothing is hidden.
+* **(b) The capture pair at pi-B:**
+  * **missed in the preflight:** the TP-Link 13 dB louder, losing 9.55 % against 7.33 %;
+  * **held in the session:** 12 dB louder, losing 5.85 % against 7.52 %.
+  * The prediction "a miss again" held in the preflight and failed in the session.
+* **(c) The TP-Link's rate checks:** 1 963.8 µs (preflight), then 1 962.3 and 1 962.7 µs (session).
+  Held.
+* **(d) Each sender's loss at each receiver, G31** (preflight → session; the receiver's signal in dBm,
+  unchanged within 1 dB):
+
+  | sender | at pi-A | at pi-B | at Pi 3 | at TP-Link |
+  |---|---|---|---|---|
+  | pi-A | — | 3.37 → 3.62 (−50) | 7.65 → 8.11 (−56) | 10.20 → 10.08 |
+  | pi-B | 3.39 → 3.44 (−41) | — | **10.81 → 7.60** (−60) | **8.24 → 4.88** |
+  | Pi 3 | 6.99 → 7.27 (−55) | 7.33 → 7.52 (−69) | — | 6.09 → 6.30 |
+  | TP-Link | **9.26 → 5.78** (−52) | **9.55 → 5.85** (−56) | 1.22 → 0.74 (−50) | — |
+
+**What changed between the preflight and the session** (read after the fact, not registered):
+* **Not the links.** Every signal the Pis read moved by at most 1 dB.
+* **Not the random draws.** Both kits seed each window by node and window index, so the two sets of
+  G31 windows sent identical schedules.
+* **The change is confined to the TP-Link–pi-B pair** (bold above). Each of those four losses
+  happens when the TP-Link and pi-B transmit at once:
+  * at pi-A the louder pi-B wins;
+  * at the Pi 3 the louder TP-Link wins;
+  * a sender cannot receive while it sends.
+
+  In the session the two overlapped less.
+* **A session-level state.** The two sessions are each consistent across their four G31 windows, and
+  different from each other. The session's A31, twelve minutes later, agrees (1.710×).
+* **The long run is the odd one out.** Over the 20 G31 windows of tonight's five short sessions (p1,
+  s2, t2, t3, the preflight):
+  * the TP-Link lost 7.82–10.29 % per window at pi-A, against 5.20–6.11 % in the session's four;
+  * pi-B lost 9.93–11.56 % at the Pi 3, against 6.11–8.76 %.
+
+  The ranges do not overlap.
+* **The cause is not known.** Every session is a fresh join (a new BSSID, the TP-Link's driver
+  reloaded). That is a candidate, untested.
+* **My ±0.08× noise estimate was wrong.** It came from one pair of sessions (p1, s2). At P, three
+  sessions read 1.178, 1.120 and 1.763×. Mohamed's rule rested on that estimate. The rule worked as
+  registered (the gate decided, not the preflight), but the preflight's margin did not carry over to
+  the session.
+* **Window 43 (P9.75):**
+  * The TP-Link received none of pi-B's first 1 092 frames (about 7.5 s), while it received pi-A and
+    the Pi 3 from the first frame. pi-A and the Pi 3 received pi-B normally.
+  * The window passed the usable rule. P9.75 lies past the per-record crossing, so neither the
+    crossing nor the gate is affected.
+  * It is a receive gap for one peer; the cause is not known.
+
+**Expectations against outcome:** preflight GO (85 %): yes. Gate GO (65 %): no. (b) a miss again
+(80 %): yes in the preflight, no in the session.
+
+**Checks on these numbers:**
+* The scorer was read once.
+* An independent recount from the raw JSON, with no repo code, gives the same values:
+  * gate 1.7627 and A31 1.7097;
+  * the background and all eight capacity points;
+  * the crossings and the ratio;
+  * the capture pair and the rate-check cycles.
+
+  It was first checked against W1n s2's known answers, all identical.
+* The scorer re-run gives identical rows.
+
+**Data:** `results/hw/channel24/w1aa_2026-12-07/` (the series log, `pre1`, `run`),
+`results/hw/channel24/w1aa_2026-12-07_run_windows.csv`, `results/raw/w1aa_w1aa_2026-12-07_run.csv`.
+
+**Next is Mohamed's.**

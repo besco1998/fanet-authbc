@@ -12,6 +12,50 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-07/08 night — W1aa: the preflight GO at 1.120×, the same windows 1.763× in the long run
+
+**Asked:** Mohamed's registration rule (`predictions/W1aa.md`, `prereg-W1aa` at `828b7ac1`): a
+confirming preflight at the tuned powers, GO at ≤ 1.5×, the spread reported either way, no re-tuning.
+
+**Method.** `analysis/dsss_w1aa.py` was written test-first. Only registered functions were composed:
+W1f's node-4 rules, W1t's Pi checks, the preflight's rate rows, W1g's crossings. Its known answers
+were:
+* W1n s2: crossings 31.108 / 9.434, ratio 3.2973, background 0.004356, V5 1.495, gate 1.41;
+* the four rounds' verdicts: p1, t2, t3 GO; s2 NO-GO on V6 alone.
+
+The RETRY rule first used W1t's checks 3–5. The registered preflight (`hw_preflight.check`) also
+requires check 2, the TP-Link's rate check, so the rule was aligned to it before registering.
+**A slip caught before commit:** I wrote the capture-pair test's s2 and t2 dBm values from memory
+(−57/−64, −56/−64). Read from the raw files they are −56/−63 and −57/−65. The test now carries the
+read values.
+
+**The run** (23:28–00:04, CI green first):
+* The preflight read GO at 1.120×, every check held.
+* The long run completed 52/52 windows on all four boards.
+* **The gate read ABORT at 1.763×, and V5 failed at 1.710×: void.**
+* Reported, not scored: ratio 3.2797.
+
+**What the evidence says** (details in the outcome section of `predictions/W1aa.md`):
+* The G31 windows of the preflight and of the run are the same windows, with identical seeded send
+  schedules. Every link moved by at most 1 dB.
+* The whole change sits in the TP-Link–pi-B pair, in the four losses that need the two to transmit
+  at once. They overlapped less in the run.
+* Each session is consistent across its four G31 windows. Over tonight's five short sessions (20 G31
+  windows) the TP-Link lost 7.82–10.29 % at pi-A; in the run 5.20–6.11 %. The ranges do not
+  overlap, so this is a session-level state.
+* **The cause is not known.** The fresh join is a candidate (a new BSSID each session, and the
+  TP-Link's driver reloaded).
+* ⚠️ **My "±0.08× repeat noise" came from one pair of sessions** and Mohamed's rule rested on it. At
+  one setting, three sessions read 1.178, 1.120 and 1.763×. This is the small-sample pattern again: a
+  spread from two samples is not a noise estimate.
+* **Window 43:** the TP-Link heard none of pi-B's first 1 092 frames while hearing the other Pis. It
+  lies past the crossing, so it is reported only.
+
+**Checks.** An independent recount from the raw JSON (no repo code) was first checked against W1n
+s2's known answers. It reproduces every number of the run. The scorer re-run gives identical rows.
+
+---
+
 # 2026-12-07 evening — the TP-Link on the Pi 3 B+: a community driver built there, and 1.425 → 1.178× in three steps
 
 **Asked:** after W1z, Mohamed moved boards and asked for quick balance checks; then "use the tplink on pi3

@@ -1,0 +1,48 @@
+Running timer as unit: authbc-revert.timer
+Will run service as unit: authbc-revert.service
+Running timer as unit: authbc-reboot.timer
+Will run service as unit: authbc-reboot.service
+[2026-12-07T23:28:15+02:00] deadmen armed: revert 660 s, reboot 960 s | node=3 nodes=1,2,3 freq=2462 windows=8 plan=plan_w1aa_preflight.txt sha=0fe13254e098
+[2026-12-07T23:28:15+02:00] env: kernel 6.12.109+rpt-rpi-v8 | brcmfmac  | firmware brcmf_c_preinit_dcmds: Firmware: BCM43430/1 wl0: Jul 19 2021 03:24:18 version 7.45.98 (TOB) (56df937 CY) FWID 01-8e14b89
+[2026-12-07T23:28:16+02:00] governor: ondemand -> performance; throttled 0x0
+[2026-12-07T23:28:33+02:00] type:  	type IBSS 	channel 11 (2462 MHz), width: 20 MHz, center1: 2462 MHz 
+[2026-12-07T23:28:35+02:00] peer 10.0.0.1 reachable, mac d8:3a:dd:16:a7:33
+[2026-12-07T23:28:37+02:00] peer 10.0.0.2 reachable, mac e4:5f:01:67:5f:43
+[2026-12-07T23:28:37+02:00] frameburst before the windows: 0 (asked: 0)
+[2026-12-07T23:28:37+02:00] txpower asked 900:  txpower 9.00 dBm
+{"received_unique": 11103, "senders": 1, "duplicates": 0}
+[2026-12-07T23:30:40+02:00] window 00_R1_600fps done (senders 1, 25 s)
+{"received_unique": 10836, "senders": 1, "duplicates": 0}
+[2026-12-07T23:31:09+02:00] window 01_R2_600fps done (senders 2, 25 s)
+{"sent": 9944, "achieved_fps": 449.5, "late": 9022}
+{"received_unique": 0, "senders": 0, "duplicates": 0}
+[2026-12-07T23:31:40+02:00] window 02_R3_600fps done (senders 3, 25 s)
+{"received_unique": 11438, "senders": 1, "duplicates": 0}
+[2026-12-07T23:32:10+02:00] window 03_R4_600fps done (senders 4, 25 s)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7724, "senders": 3, "duplicates": 0}
+[2026-12-07T23:32:40+02:00] window 04_G31_125fps done (senders 1,2,3,4, 25 s)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7712, "senders": 3, "duplicates": 0}
+[2026-12-07T23:33:09+02:00] window 05_G31_125fps done (senders 1,2,3,4, 25 s)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7696, "senders": 3, "duplicates": 0}
+[2026-12-07T23:33:40+02:00] window 06_G31_125fps done (senders 1,2,3,4, 25 s)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7704, "senders": 3, "duplicates": 0}
+[2026-12-07T23:34:09+02:00] window 07_G31_125fps done (senders 1,2,3,4, 25 s)
+[2026-12-07T23:34:10+02:00] frameburst after the windows: 0
+[2026-12-07T23:34:10+02:00] revert: starting
+1
+[2026-12-07T23:34:10+02:00] revert: step frameburst_on rc=0 43 ms
+[2026-12-07T23:34:10+02:00] revert: step ibss_leave rc=0 11 ms
+[2026-12-07T23:34:10+02:00] revert: step addr_flush rc=0 16 ms
+[2026-12-07T23:34:10+02:00] revert: step link_down rc=0 521 ms
+[2026-12-07T23:34:10+02:00] revert: step type_managed rc=0 14 ms
+[2026-12-07T23:34:10+02:00] revert: step link_up rc=0 16 ms
+[2026-12-07T23:34:10+02:00] revert: step wpa_start rc=0 103 ms
+[2026-12-07T23:34:11+02:00] revert: step nm_managed rc=0 91 ms
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/30)
+[2026-12-07T23:34:14+02:00] revert: step con_up rc=0 914 ms
+[2026-12-07T23:34:19+02:00] revert: finished, wlan0 = inet 192.168.1.22
+[2026-12-07T23:34:25+02:00] reverted OK, both deadmen disarmed

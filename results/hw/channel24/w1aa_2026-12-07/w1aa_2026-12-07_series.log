@@ -1,0 +1,50 @@
+23:28:06 W1aa starts at 1:600,2:auto,3:900,4:auto (prereg-W1aa 828b7ac1)
+  w1aa_2026-12-07_pre1 | node 1: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=0fe13254e098 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-46 frameburst=1
+  w1aa_2026-12-07_pre1 | node 2: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=0fe13254e098 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-41 frameburst=1
+  w1aa_2026-12-07_pre1 | node 3: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=0fe13254e098 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-48 frameburst=1
+  w1aa_2026-12-07_pre1 | node 4: kit=[f7ce1acf354a 68aa968517a6 ced63513d935 ] plan=0fe13254e098 throttled=0x0 ntp=yes running=0 sudo=yes driver=8188eu rate_ctl=[RA ]
+23:28:16 w1aa_2026-12-07_pre1: launched at 1:600,2:auto,3:900,4:auto (TP-Link fixed), START=1796679014 (23:30:14), windows 240s, last ends about 23:34:14
+  w1aa_2026-12-07_pre1 | boards finished: 4/4 at 23:34:30
+  w1aa_2026-12-07_pre1 | node1: 37 files; windows done 8; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-07T23:34:24+02:00] reverted OK, both deadmen disarmed
+  w1aa_2026-12-07_pre1 | node2: 37 files; windows done 8; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-07T23:34:26+02:00] reverted OK, both deadmen disarmed
+  w1aa_2026-12-07_pre1 | node3: 37 files; windows done 8; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-07T23:34:25+02:00] reverted OK, both deadmen disarmed
+  w1aa_2026-12-07_pre1 | node4: 24 files; windows done 8;  [2026-12-07T23:34:24+02:00] reverted OK: back on the home Wi-Fi, deadman disarme
+  w1aa_2026-12-07_pre1 |   [1] ok  rate check | pi-A (BCM4345/6) | 2019.9 
+  w1aa_2026-12-07_pre1 |   [1] ok  rate check | pi-B (BCM4345/6) | 2066.1 
+  w1aa_2026-12-07_pre1 |   [1] ok  rate check | Pi 3 (BCM43430/1) | 2253.7 
+  w1aa_2026-12-07_pre1 |   [2] ok  rate check | TP-Link on the Pi 3 B+ (RTL8188EUS) | 1963.8 
+  w1aa_2026-12-07_pre1 |   [3] ok  no throttle bit on any board (V1) | every window, all four | 0x0 
+  w1aa_2026-12-07_pre1 |   [3] ok  node 4 joined the Pis' cell | 4e:fa:80:29:ff:59 | reached [1, 2, 3] 
+  w1aa_2026-12-07_pre1 |   [3] ok  node 4 rate fixed at join | FIXED CCK_1M 0x00 0 |  
+  w1aa_2026-12-07_pre1 |   [3] ok  every peer reached at join (V3) | pi-A (BCM4345/6) | [2, 3] 
+  w1aa_2026-12-07_pre1 |   [3] ok  every peer reached at join (V3) | pi-B (BCM4345/6) | [1, 3] 
+  w1aa_2026-12-07_pre1 |   [3] ok  every peer reached at join (V3) | Pi 3 (BCM43430/1) | [1, 2] 
+  w1aa_2026-12-07_pre1 |   [3] ok  frame burst 0 before and after (V4) | the three Pis | 1:0/0 2:0/0 3:0/0 
+  w1aa_2026-12-07_pre1 |   [3] ok  power 6 dBm, then the restore (V6) | pi-A (BCM4345/6) | 600->6 
+  w1aa_2026-12-07_pre1 |   [3] ok  power auto, then the restore (V6) | pi-B (BCM4345/6) | auto->31 
+  w1aa_2026-12-07_pre1 |   [3] ok  power 9 dBm, then the restore (V6) | Pi 3 (BCM43430/1) | 900->9 
+  w1aa_2026-12-07_pre1 |   [4] ok  every window complete | all four | 8/8 
+  w1aa_2026-12-07_pre1 |   [4] ok  node 4's rules in every window | one boot, the Pis' cell, 1 Mb/s fixed | 8/8 
+  w1aa_2026-12-07_pre1 |   [4] ok  four G31 windows usable | G31 | 4/4 
+  w1aa_2026-12-07_pre1 |   [5] ok  no window under-voltage | all windows | 0 
+  w1aa_2026-12-07_pre1 |   [6] ok  senders within 1.5x | G31 | 1.12 
+  w1aa_2026-12-07_pre1 |   [7] ok  alone, every receiver >= 97 % | pi-A (BCM4345/6) | 0.9959 
+  w1aa_2026-12-07_pre1 |   [7] ok  alone, every receiver >= 97 % | pi-B (BCM4345/6) | 0.9956 
+  w1aa_2026-12-07_pre1 |   [7] ok  alone, every receiver >= 97 % | Pi 3 (BCM43430/1) | 0.9941 
+  w1aa_2026-12-07_pre1 |   [7] ok  alone, every receiver >= 97 % | TP-Link on the Pi 3 B+ (RTL8188EUS) | 0.9905 
+23:34:41 w1aa_2026-12-07_pre1: GO SPREAD=1.12 (exit 0)
+23:34:41 GO: the long run starts at once
+23:34:41 run: the long run at 1:600,2:auto,3:900,4:auto, plan sha256 f879dc8f2c07
+  w1aa_2026-12-07_run | node 1: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=f879dc8f2c07 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-47 frameburst=1
+  w1aa_2026-12-07_run | node 2: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=f879dc8f2c07 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-42 frameburst=1
+  w1aa_2026-12-07_run | node 3: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=f879dc8f2c07 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-50 frameburst=1
+  w1aa_2026-12-07_run | node 4: kit=[f7ce1acf354a 68aa968517a6 ced63513d935 ] plan=f879dc8f2c07 throttled=0x0 ntp=yes running=0 sudo=yes driver=8188eu rate_ctl=[RA ]
+23:34:51 w1aa_2026-12-07_run: launched at 1:600,2:auto,3:900,4:auto (TP-Link fixed), START=1796679410 (23:36:50), windows 1560s, last ends about 00:02:50
+  w1aa_2026-12-07_run | boards finished: 4/4 at 00:03:08
+  w1aa_2026-12-07_run | node1: 239 files; windows done 52; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-08T00:03:03+02:00] reverted OK, both deadmen disarmed
+  w1aa_2026-12-07_run | node2: 239 files; windows done 52; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-08T00:03:01+02:00] reverted OK, both deadmen disarmed
+  w1aa_2026-12-07_run | node3: 239 files; windows done 52; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-08T00:03:02+02:00] reverted OK, both deadmen disarmed
+  w1aa_2026-12-07_run | node4: 147 files; windows done 52;  [2026-12-08T00:03:02+02:00] reverted OK: back on the home Wi-Fi, deadman disarme
+00:03:49 run: scored once (exit 0);   what=gate (decides whether this run is the session)  group=ABORT  measured=1.763  band_hi=1.5  held=False  windows=pi-A=7.27% pi-B=5.31% Pi 3=7.03% TP-Link=4.12%; usable 4/4
+00:03:49 run:   what=session  group=VOID  held=False  windows=52
+00:03:49 W1aa ended

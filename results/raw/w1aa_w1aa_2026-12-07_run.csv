@@ -1,0 +1,47 @@
+# python=3.12.3
+# platform=Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
+# cpu=Intel(R) Core(TM) i5-14400F
+# governor=WSL, governor uncontrolled
+# cryptography=45.0.7
+# blspy=2.0.3
+# cbor2=5.8.0
+# msgpack=1.2.1
+# run=w1aa
+# config_hash=d99a41c7ab84e45e
+what,group,measured,predicted,band_lo,band_hi,held,windows,tplink_dbm,pi3_dbm,tplink_loss_pct,pi3_loss_pct
+gate (decides whether this run is the session),ABORT,1.763,,,1.5,False,pi-A=7.27% pi-B=5.31% Pi 3=7.03% TP-Link=4.12%; usable 4/4,,,,
+session,VOID,,,,,False,52,,,,
+no throttle bit on any board (V1),"every window, all four",0x0,,,,True,,,,,
+node 4 joined the Pis' cell,0e:32:34:c8:d3:22,"reached [1, 2, 3]",,,,True,,,,,
+node 4 rate fixed at join,FIXED CCK_1M 0x00 0,,FIXED CCK_1M,,,True,,,,,
+every peer reached at join (V3),pi-A (BCM4345/6),"[2, 3]",,,,True,,,,,
+every peer reached at join (V3),pi-B (BCM4345/6),"[1, 3]",,,,True,,,,,
+every peer reached at join (V3),Pi 3 (BCM43430/1),"[1, 2]",,,,True,,,,,
+frame burst 0 before and after (V4),the three Pis,1:0/0 2:0/0 3:0/0,,,,True,,,,,
+"power 6 dBm, then the restore (V6)",pi-A (BCM4345/6),600->6,,,,True,,,,,
+"power auto, then the restore (V6)",pi-B (BCM4345/6),auto->31,,,,True,,,,,
+"power 9 dBm, then the restore (V6)",Pi 3 (BCM43430/1),900->9,,,,True,,,,,
+senders within 1.5x (V5),A31,1.71,,,1.5,False,pi-A=7.23% pi-B=5.49% Pi 3=6.81% TP-Link=4.23%,,,,
+rate check before,pi-A (BCM4345/6),2021.1,2224.0,1900.0,2600.0,True,1,,,,
+rate check before,pi-B (BCM4345/6),2063.8,2224.0,1900.0,2600.0,True,1,,,,
+rate check before,Pi 3 (BCM43430/1),2235.7,2224.0,1900.0,2600.0,True,1,,,,
+rate check before,TP-Link on the Pi 3 B+ (RTL8188EUS),1962.3,2224.0,1900.0,2600.0,True,1,,,,
+rate check after,pi-A (BCM4345/6),2020.1,2224.0,1900.0,2600.0,True,1,,,,
+rate check after,pi-B (BCM4345/6),2057.4,2224.0,1900.0,2600.0,True,1,,,,
+rate check after,Pi 3 (BCM43430/1),2214.3,2224.0,1900.0,2600.0,True,1,,,,
+rate check after,TP-Link on the Pi 3 B+ (RTL8188EUS),1962.7,2224.0,1900.0,2600.0,True,1,,,,
+background (V2),controls,0.00072,,,0.01,True,8,,,,
+capacity-equivalent,A29,0.96338,,,,void (session): scored,4/4,,,,
+capacity-equivalent,A30,0.95451,,,,void (session): scored,4/4,,,,
+capacity-equivalent,A31,0.94129,,,,void (session): scored,4/4,,,,
+capacity-equivalent,A32,0.92383,,,,void (session): scored,4/4,,,,
+crossing,AUTHBC,30.341,29.502,26.552,32.452,void (session): True,95% CI 30.27-30.48 (100% bracketed),,,,
+capacity-equivalent,P9,0.95784,,,,void (session): scored,4/4,,,,
+capacity-equivalent,P9.25,0.95008,,,,void (session): scored,4/4,,,,
+capacity-equivalent,P9.5,0.93536,,,,void (session): scored,4/4,,,,
+capacity-equivalent,P9.75,0.9113,,,,void (session): scored,4/4,,,,
+crossing,per-record,9.251,8.929,8.036,9.822,void (session): True,95% CI 9.18-9.29 (100% bracketed),,,,
+ratio,AUTHBC/per-record,3.2797,3.3041,2.9737,3.6345,void (session): True,,,,,
+repeatability (W1aa-6),ratio vs W1j's 3.280,3.2797,3.28,3.116,3.444,void (session): True,,,,,
+TP-Link rate checks (reading c),within 1960-1980 us,1962.3 | 1962.7,,1960,1980,True,,,,,
+capture pair TP-Link vs Pi 3 at pi-B (reading b),held,-56 vs -68 dBm,missed,,,False,,-56.0,-68.0,5.85,7.52
