@@ -583,7 +583,9 @@ NOT_YET_IN_THE_THESIS: frozenset[str] = frozenset(
      # Mohamed's couch setup with the B+ rotated 90 degrees, 2026-12-06
      "prereg-W1w",
      # Mohamed's couch setup with pi-B raised and moved out, 2026-12-07
-     "prereg-W1x"})
+     "prereg-W1x",
+     # W1x's layout again, the Pi 3 B on a different charger, 2026-12-07
+     "prereg-W1y"})
 
 
 class TestTheRegistrationsOfAppendixB:
