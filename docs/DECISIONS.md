@@ -390,6 +390,15 @@ same day.
 |---|---|---|
 | **Which elasticities to quote** (work package C, `docs/revision/2026-11-30_model_improvements.md`) | **(G9)'s closed-form elasticities, with the root of (G5)+(G25)'s finite differences beside them** | The brief's 1 % agreement test against the root stays recorded as failed (64 of 70 values differ by > 1 % relative, at most 0.077 absolute): (G9) is the tangent at ρ*, and (G25) adds a dependence on N. A reader sees both numbers |
 
+## Decided by Mohamed, 2026-12-07 — the TP-Link as node 4's radio on the Pi 3 B+, and a confirming preflight
+
+| decision | chosen | what it costs, or leaves open |
+|---|---|---|
+| **Node 4's radio** (the B+'s own radio stayed 14–25 dB down at pi-A in every four-Pi layout, W1t–W1z) | **The TP-Link TL-WN722N on the B+**, on the community driver approved for Blue 2 (`af3bf004`) **plus a three-line signature-only patch he approved** for the Raspberry Pi 6.12 tree ("patch it and rebuild") | W1t's question (does the ratio hold on four Pi radios) is set aside, not answered: node 4's radio is again W1j's. No sniffer during a run (the TP-Link was it; the AR9271 could take the role later). The TP-Link's power cannot be set, so only the Pis can follow it. Out-of-tree kernel code as root on the B+; rollback in the LOGBOOK |
+| **Quick unregistered steps before registering** ("go with B, run the quick steps") | Three rounds of W1m's rule: **1.425 → 1.273 → 1.178×, TUNED** | The tuned powers are chosen from unregistered data: a selection of the setup, disclosed in W1aa, not of any scored quantity |
+| **The preflight before the session** (W1aa) | **A confirming read of the tuned powers; the session goes ahead if its spread is ≤ 1.5×, the long run's own gate, and the spread is reported either way** | Repeat noise is about ±0.08×, so 1.178× could read near 1.26×; registering the gate's threshold in advance stops a borderline read from becoming a decision made after seeing it. A read between 1.25× and 1.5× starts a run whose own gate may still abort it |
+| **The capture-rule miss** | **Scored on all four rounds before registering, its final status stated in W1aa** | 25 of 29; all four misses are the TP-Link over the Pi 3 at pi-B (4–11 dB). The rule does not hold for that pair; the cause is open |
+
 ## Decision → downstream frozen artifacts (blast-radius map)
 Use this whenever a decision changes, to know exactly what to re-run + re-freeze + re-validate.
 - **BLS size** → `e4_crossover.csv`, `e4_bytes.csv`, `framesizes.csv`, E5 (`g_a` dict). *(F1: E4 was the missed one.)*

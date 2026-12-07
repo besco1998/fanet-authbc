@@ -1,0 +1,30 @@
+[2026-12-07T20:49:21+02:00] deadman armed: revert in 660 s | start=1796669479 windows=8 plan sha=88832e710720 | tplink=tplink0 driver=8188eu boot=9aca5c12 uptime=1781.29s
+[2026-12-07T20:50:49+02:00] driver reloaded: tplink=tplink0 srcversion=1252084F62C3D6D814611DA
+[2026-12-07T20:51:04+02:00] peer 10.0.0.1 reachable, mac d8:3a:dd:16:a7:33
+[2026-12-07T20:51:06+02:00] peer 10.0.0.2 reachable, mac e4:5f:01:67:5f:43
+[2026-12-07T20:51:08+02:00] peer 10.0.0.3 reachable, mac b8:27:eb:7f:96:4b
+[2026-12-07T20:51:08+02:00] after join: {"bssid":"ae:bc:75:e6:50:ce","rate_ctl":"FIXED CCK_1M 0x00 0","boot":"9aca5c12","peers_reachable":[1,2,3]}
+{"received_unique": 11107, "senders": 1, "duplicates": 0}
+[2026-12-07T20:51:45+02:00] window 00_R1_600fps done (senders 1 25 1:600,2:auto,3:1000,4:auto)
+{"received_unique": 10812, "senders": 1, "duplicates": 0}
+[2026-12-07T20:52:15+02:00] window 01_R2_600fps done (senders 2)
+{"received_unique": 9436, "senders": 1, "duplicates": 0}
+[2026-12-07T20:52:45+02:00] window 02_R3_600fps done (senders 3)
+{"sent": 11473, "achieved_fps": 518.3, "late": 9474}
+{"received_unique": 0, "senders": 0, "duplicates": 0}
+[2026-12-07T20:53:14+02:00] window 03_R4_600fps done (senders 4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7567, "senders": 3, "duplicates": 0}
+[2026-12-07T20:53:46+02:00] window 04_G31_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7578, "senders": 3, "duplicates": 0}
+[2026-12-07T20:54:14+02:00] window 05_G31_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7598, "senders": 3, "duplicates": 0}
+[2026-12-07T20:54:45+02:00] window 06_G31_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7544, "senders": 3, "duplicates": 0}
+[2026-12-07T20:55:14+02:00] window 07_G31_125fps done (senders 1,2,3,4)
+[2026-12-07T20:55:14+02:00] at end: bssid=ae:bc:75:e6:50:ce rate_ctl=FIXED CCK_1M 0x00 0 boot=9aca5c12
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/8)
+[2026-12-07T20:55:34+02:00] reverted OK: back on the home Wi-Fi, deadman disarmed

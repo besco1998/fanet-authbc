@@ -12,6 +12,77 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-07 evening — the TP-Link on the Pi 3 B+: a community driver built there, and 1.425 → 1.178× in three steps
+
+**Asked:** after W1z, Mohamed moved boards and asked for quick balance checks; then "use the tplink on pi3
+b+ … plan correctly to use it instead to try to balance the boards"; then "go with B, run the quick
+steps". All of it unregistered; the registration that follows is `predictions/W1aa.md`.
+
+**Three more checks with the B+'s own radio** (`diagbal_2026-12-07h/i/j`, one round each at W1t's start
+powers): **1.488 / 1.569 / 1.970×**. Moving the B+ "closer to pi-A" raised its signal there by 1 dB. At 17:28
+the B+'s links moved by at most 4 dB while pi-B's rose about 7 dB and Pi 3 → pi-A fell 14 dB; at 17:42
+the B+–Pi 3 link fell 10–12 dB. Read after the fact, the loss
+order followed **where each board ranks at each receiver** (loudest / middle / quietest): in the three
+checks without near-ties, the boards loudest at two receivers lost least and a board loudest nowhere lost
+most. The B+ was loudest nowhere in every layout tried.
+
+**The TP-Link as the B+'s radio.**
+* The in-kernel `rtl8xxxu` drives it on the B+, and lists **no IBSS mode** (managed and monitor only), so it
+  cannot join the cell. The only route found: the community driver approved for Blue 2 (aircrack-ng/
+  rtl8188eus `af3bf004`, F124–F125), built on the B+ (kernel 6.12.119, arm64). No `git` there: cloned in
+  WSL, the commit verified, copied as an archive (sha matched both ends); `bc` installed for the Makefile.
+* **The build failed once, on one line:** the Raspberry Pi 6.12 tree's `set_monitor_channel` takes a
+  `net_device`, the driver's does not. Stopped and reported; Mohamed approved a three-line signature-only
+  patch ("patch it and rebuild"); the callback is for monitor mode, which node 4 does not use. Rebuilt
+  at `-j1` with `-k` so that any further error would show in one pass: none.
+* **The first build (`-j2`) took the B+ past its 60 °C soft limit:** sticky `0x80000`, cleared only by a
+  reboot, which Mohamed did. The `-j1` rebuild peaked near 54 °C. Lesson: compile on a Pi at `-j1`.
+* Installed as on Blue 2 (`ifname=tplink0`, `rtl8xxxu` blacklisted), plus a NetworkManager drop-in that
+  leaves it unmanaged; it comes up by itself at boot. Rollback: two files and the module out, `depmod`,
+  `modprobe rtl8xxxu`.
+* **The runner** `hw/channel/run_window_plan_tplink_pi.sh` (77b43454) is Blue 2's line for line but for
+  the host: NetworkManager instead of iwd; a driver reload before the join instead of Blue 2's fresh boot;
+  the B+'s throttle state in every window's counters; a mid-window `iw station get` of the Pis.
+* **A timing trap avoided before it was hit:** the Pis' runner pings every node of the plan's `# nodes:`
+  line 12 s after its own join and aborts if one is missing, while the TP-Link joins 40 s before the
+  first window, about 80 s later. W1h/W1j's plans listed `1,2,3`; so does `plan_tplink_pi_tune.txt`.
+* **Not usable: the TP-Link's own signal readings of the Pis** were identical to the dB in all 8 windows
+  of a round (−40 / −42 / −41); the driver does not appear to refresh them in ad-hoc mode.
+
+**The rounds** (`diagtp_2026-12-07/`; read by a scratch composition of registered functions whose known
+answers it reproduced first: W1m tune2's checks and 1.584×, W1z step 1's 1.468×; every spread and loss
+then recounted from the raw files by an independent script, identical):
+
+| round | Pi 3 | pi-A | pi-B | Pi 3 | TP-Link | spread | verdict |
+|---|---|---|---|---|---|---|---|
+| p1 | 11 dBm | 7.08 | 7.68 | 5.39 | 6.72 | 1.425× | ADJUST |
+| s2 | 11 dBm (bug) | 6.90 | 7.61 | 5.65 | 6.79 | 1.345× | NO-GO (V6) |
+| t2 | 10 dBm | 7.22 | 7.98 | 6.27 | 6.65 | 1.273× | ADJUST |
+| t3 | 9 dBm | 6.89 | 7.42 | 6.75 | 6.30 | **1.178×** | **TUNED** (21 of 21 checks) |
+
+* **The TP-Link did what it was put there for, partly:** its signal rose 20 dB at the Pi 3 (now loudest
+  there, 1.08 % loss) and 7 dB at pi-A, where it is still 11 dB under pi-B and loses 8.8–9.8 %.
+* **s2 was my bug.** The series wrapper passed each step's powers to the reader but launched the same plan
+  file, whose first window carries the powers the Pis set; the Pi 3 stayed at 11 dBm and the reader's V6
+  caught it. Fixed: each step's plan is generated (`dsss_w1t.py --tune-plan` under the TP plan's header;
+  at the start powers it equals the committed plan byte for byte), and the wrapper refuses a plan whose
+  R1 line lacks the step's powers. The accident measured repeatability: the same setting read 1.425 and
+  1.345×, about ±0.08×.
+* Every TP-Link rate check 1 961.5–1 962.6 µs (W1m: 1 962.9–1 977.5); `rate_ctl` fixed at every join.
+
+**The capture rule on these rounds** (W1x's definition, receivers limited to the three Pis because node 4
+has no zero-address reading): **25 of 29.** **All four misses are one pair:** at pi-B the TP-Link is
+louder than the Pi 3 by 4 / 7 / 8 / 11 dB and loses more (9.33 / 9.40 / 9.32 / 8.90 % against 6.25 /
+6.87 / 7.14 / 7.17 %). Every other pair held, 15 of them with the TP-Link. Not explained.
+⚠️ **A correction to what I told Mohamed:** I said the first miss's two signals were read by different
+methods. They were not: every signal in these matrices is the receiver's zero-address reading mid-way
+through the sender's solo rate window, the TP-Link's included.
+
+**Where it lives:** the registration `predictions/W1aa.md`; the decision in `DECISIONS.md` (2026-12-07);
+the driver facts in this entry and the private tools folder (patch, wrappers, launcher).
+
+---
+
 # 2026-12-07 — the afternoon's balance checks, then W1z: 1.340× at best, not tuned; the Pi 3 B held
 
 **Asked:** after W1y, Mohamed: "test the balance now in quick manner, don't ask questions". Then he
