@@ -149,3 +149,135 @@ mid-window readings (`any`); losses are the four G31 windows.
 * **No preflight or window of W1x has been run.**
 
 ---
+
+## Outcome — added 2026-12-07, about 03:00, after the series ended; nothing above this line was changed
+
+**No session was run. The series ended in a NO-GO at tuning step 2**, as registered: **the Pi 3 B
+went under-voltage during that step's last G31 window.** Nothing about the ratio was measured, so
+W1x-1 to W1x-6 are not scored.
+
+**Order.**
+* Registered at `7b73c015` (02:22:01), tag `prereg-W1x`.
+* The series started at 02:22:20 and ended at 02:42:04.
+* CI on `7b73c015` ran in parallel (no analysis code was added).
+
+| preflight | counts as | windows | pi-A / pi-B / Pi 3 / B+ (mBm) | G31 spread | pi-A | pi-B | Pi 3 | B+ | rule |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | RETRY, not a step | 02:24:55–02:28:24 | 600 / auto / 1100 / auto | (3.235×) | 0.52 | 0.70 | 0.67 | 1.67 | RETRY: all four sender-limited, 1 666.0–1 666.3 µs (F129) |
+| 2 | **step 1** | 02:31:30–02:35:00 | 600 / auto / 1100 / auto | **1.923×** | 4.98 | 5.02 | 5.39 | 9.58 | ADJUST |
+| 3 | step 2 | 02:38:05–02:41:35 | 500 / 1400 / 1000 / auto | 2.169× | 5.17 | 4.67 | 5.77 | 10.12 | **NO-GO**: the Pi 3 B's under-voltage in window 07 (V1, check 5) |
+
+* Losses are in % per sender over the four G31 windows.
+* The window times are the first window's start to the last window's end, from the boards' logs.
+* Preflight 1 ran at the rate the boards use in their first ad-hoc session after a boot (F129), as
+  expected with pi-B freshly booted. Its losses are not comparable; it is reported, not read.
+* Files: `results/hw/channel24/w1x_2026-12-07/`.
+* **An independent script** (plain Python on the raw JSON) gives all three spreads and all twelve
+  losses exactly. A second run of it gives identical output.
+* **Step 2's spread uses all four G31 windows,** as the kit computes it. The kit marks window 07
+  unusable, so the balance check could not pass in any case. Without window 07, the spread is
+  2.198×.
+
+**The under-voltage.**
+* The Pi 3 B read `0x0` before and after each of step 2's first seven windows, and at every launch
+  (12 of 12 board readings at launch were `0x0`).
+* After window 07 (02:41:10–02:41:35) it read `0x50000`. Its kernel logged "Undervoltage
+  detected!" at 02:41:23 and "Voltage normalised" at 02:41:27: **a 4 s dip inside the window.**
+* Afterwards it sat idle on the same boot, at 43.5 °C, still reading `0x50000`; the bits are sticky.
+* **This is the new adapter of 2026-12-06.** It passed a staged 1 / 2 / 4-core load check and all
+  48 windows of W1w at `0x0`, and dipped once here about ten hours later. Nothing was power-cycled.
+* Every other check held in both steps:
+  * rate checks 2 035.4–2 037.0 / 2 059.0–2 061.9 / 2 250.4–2 250.6 / 2 020.0–2 020.1 µs (pi-A /
+    pi-B / Pi 3 / B+);
+  * every peer reached;
+  * frame burst 0;
+  * the powers read back;
+  * all windows complete (8 of 8 in each);
+  * alone, each sender reached every receiver at ≥ 99.3 %.
+* All four boards reverted after every preflight (12 of 12 "reverted OK").
+
+**The registered readings (step 1, the first preflight that was not a RETRY):**
+
+* **(a) R = −4.7 dB: not separable from drift** (|R| < 7 dB).
+  * pi-B's six links moved by −12 to +3 dB (mean −4.7). The other six moved by −5 to +10 dB
+    (mean 0.0).
+  * pi-B's mean link was −52.5 dBm, against −47.8 in W1w.
+  * By link, the change sits on **pi-B ↔ Pi 3, down 11–12 dB in both directions**. pi-B ↔ pi-A
+    moved +1 / +3, and pi-B ↔ B+ −4 / −5. A link the move did not touch, pi-A → Pi 3, rose 10 dB, so
+    single links move this much without a move.
+  * **The B+'s gap: 21.5 dB** (27 at pi-A, 16 at the Pi 3), against 22.5 in W1w.
+* **(b) The spread: 1.923×**, between the registered bands: neither a clear improvement (≤ 1.8×)
+  nor none (≥ 2.4×).
+  * It is the lowest first-step spread of the four-Pi series (W1t 3.109×, W1u 2.762×, W1v 3.008×,
+    W1w 2.557×).
+  * **The weakest sender is still the B+ (9.58 %). The strongest is now pi-A (4.98 %), just ahead of
+    pi-B (5.02 %).** pi-B's loss rose from 3.83 % in W1w.
+* **(c) The ≥ 4 dB capture rule, first registered test: HELD, 20 of 20 pairs** over the two steps
+  that were not RETRYs.
+  * Step 1 gave 10 of 10. Step 2 gave 10 of 10, with or without window 07.
+  * Pairs 1–3 dB apart: 3 of 4 in signal order (no prediction).
+  * **The sample is small.** Twenty pairs, not independent within a receiver-step. A true rate of
+    90 % would still give 20 of 20 about one time in eight.
+* **(d) F147: not applicable.** The series stopped after the Pi 3 had taken two commanded powers
+  (11 and 10 dBm), and the reading needs three.
+* **(e) The matrices and per-receiver losses** (R1–R4 at mid-window, the receiver's firmware
+  reading; G31 loss of each sender at each receiver):
+
+  | link (dBm) | W1w step 1 | W1x step 1 | W1x step 2 |
+  |---|---|---|---|
+  | pi-A → pi-B | −49 | −46 | −47 |
+  | pi-A → Pi 3 | −44 | −34 | −41 |
+  | pi-A → B+ | −73 | −75 | −78 |
+  | pi-B → pi-A | −40 | −39 | −40 |
+  | pi-B → Pi 3 | −36 | −48 | −48 |
+  | pi-B → B+ | −61 | −66 | −68 |
+  | Pi 3 → pi-A | −41 | −37 | −41 |
+  | Pi 3 → pi-B | −41 | −52 | −55 |
+  | Pi 3 → B+ | −64 | −67 | −70 |
+  | B+ → pi-A | −61 | −66 | −66 |
+  | B+ → pi-B | −60 | −64 | −65 |
+  | B+ → Pi 3 | −60 | −64 | −63 |
+  
+  | loss at receiver (%) | W1x step 1 | W1x step 2 |
+  |---|---|---|
+  | pi-A at pi-B | 3.29 | 3.46 |
+  | pi-A at Pi 3 | 2.69 | 2.76 |
+  | pi-A at B+ | 8.96 | 9.29 |
+  | pi-B at pi-A | 4.74 | 4.18 |
+  | pi-B at Pi 3 | 5.90 | 5.87 |
+  | pi-B at B+ | 4.43 | 3.95 |
+  | Pi 3 at pi-A | 5.08 | 5.56 |
+  | Pi 3 at pi-B | 5.55 | 5.57 |
+  | Pi 3 at B+ | 5.55 | 6.16 |
+  | B+ at pi-A | 9.76 | 10.39 |
+  | B+ at pi-B | 9.56 | 10.11 |
+  | B+ at Pi 3 | 9.41 | 9.87 |
+
+**Expectations against the outcome:**
+
+| registered expectation | outcome |
+|---|---|
+| first preflight a RETRY, about 75 % | RETRY (F129) |
+| a NO-GO on two RETRYs, about 10 % | no; the NO-GO came from under-voltage, which no expectation covered |
+| (a) \|R\| ≥ 7 dB, about 30 % | −4.7 dB, not separable |
+| (b) clear improvement about 10 %, none about 55 % | 1.923×, between |
+| (c) held, about 80 % | held, 20 of 20 |
+| (d) applies, about 80 % | did not apply (two powers) |
+| TUNED within six steps, about 8 % | no; stopped at step 2 |
+
+**After the fact (not registered):**
+* **Without the B+, the other three boards were nearly balanced at step 1.** pi-A, pi-B and the
+  Pi 3 lost 4.98 / 5.02 / 5.39 %, a spread of 1.08× among the three. In step 2 they read 1.24×.
+  * This is in a four-board network. A three-board session contends differently, so this does not
+    predict a three-board spread.
+* **The F146 full-order rule (not registered here)** matched at 7 of 8 receiver-steps. The miss is a
+  2 dB tie at pi-A (the Pi 3 −37, pi-B −39 dBm).
+
+**What W1x shows:**
+* Raising pi-B and moving it out cost it about 11–12 dB to the Pi 3, and little elsewhere. Net of
+  drift, its links did not change by more than unmoved boards' links do.
+* The three boards other than the B+ came together (4.98–5.39 %). The B+ stayed at 9.6–10.1 %, and
+  it alone now sets the spread.
+* The ≥ 4 dB capture rule held at its first registered test, on a small sample.
+* **The Pi 3 B's power path is still not reliable.** The next run needs it fixed and the board
+  rebooted (its bits are sticky). Both are Mohamed's.

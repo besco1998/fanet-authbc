@@ -6287,6 +6287,11 @@ give each sender's loss at each receiver.
   * The B+'s gap also survived the 90° rotation: 22.5 dB at the start powers (17.5–22.5 over W1w's
     six steps). See `predictions/W1w.md`.
 
+* **The ≥ 4 dB rule, first registered test (W1x, `7b73c015`, 2026-12-07): HELD, 20 of 20 pairs**
+  (≥ 95 % held, < 90 % fails) over the two steps that were not RETRYs. The sample is small: a true
+  rate of 90 % would give 20 of 20 about one time in eight. Pairs 1–3 dB apart: 3 of 4. See
+  `predictions/W1x.md`.
+
 ## F147 — the Pi 3 B's transmit power falls about 3 dB per commanded dB at 6–11 dBm, while pi-B's follows the request (2026-12-06)
 
 **Found** after the fact in W1w's tuning series (`predictions/W1w.md`, data in
@@ -6311,3 +6316,5 @@ give each sender's loss at each receiver.
   * W1w's range is 5 dB wide; the earlier series' ranges are 2–3 dB.
   * Whether the chip's output is quantised, or its power table is non-linear at low settings, is
     not separated. No conducted-power measurement was made.
+* **Out-of-sample test (W1x, registered): not applicable.** The series stopped at step 2 (the Pi 3
+  B's under-voltage) after the Pi 3 had taken two commanded powers; the reading needs three.

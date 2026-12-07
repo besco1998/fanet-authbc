@@ -12,6 +12,41 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-07 — W1x: pi-B raised and moved out; NO-GO on the Pi 3 B's power, and the ≥ 4 dB rule held
+
+**Asked:** after W1w, Mohamed had pi-B rebooted ("reboot pi b now"), then moved it about 50 cm
+higher than the square and 30 cm diagonally out from its corner: "test the setup again". Record:
+`predictions/W1x.md`; F146 and F147 updated.
+
+**What was registered, and why.**
+* (a) pi-B's link change **net of drift.** The drift was learned in W1w: links a change did not touch
+  moved by −4..+7 dB. Unmoved boards gave R between −5.3 and +4.7, so the band was set at ±7.
+* (c) the ≥ 4 dB rule, fitted after the fact in W1w, now registered.
+* (d) F147, registered for its first out-of-sample test.
+
+**What happened.**
+* RETRY first (F129; pi-B fresh), as expected.
+* Step 1 read **1.923×**, the lowest first step of the four-Pi series. pi-A, pi-B and the Pi 3 lost
+  4.98–5.39 %; the B+ 9.58 %.
+* **Step 2 was a NO-GO.** The Pi 3 B's new adapter dipped for 4 s inside the last G31 window
+  (kernel log, 02:41:23–27). It had passed a staged load check and W1w's 48 windows at `0x0`.
+* (a) R −4.7 dB, not separable. The change sits on pi-B ↔ Pi 3 (−11 / −12 dB), but an untouched
+  link rose 10 dB.
+* (c) **Held, 20 of 20** (a small sample). (d) Not applicable (two powers).
+
+**Method notes.**
+* **A date rollover** was caught at planning: the series script's default date was the only date in
+  the tools, and it was set to the new day.
+* **The kit's "usable 3/4" was checked in the code before it was described.** It gates the balance
+  check; it does not drop the window from the spread. The spread without that window (2.198×) is
+  reported beside it.
+
+**Left open (Mohamed):** the Pi 3 B's power supply (a known-good supply or a shorter, thicker cable),
+then its reboot to clear the sticky bits. Then decide: another attempt in this layout, three Pis, or
+stop the four-Pi arm.
+
+---
+
 # 2026-12-06 — W1w: the B+ rotated 90°; no session, and F146's capture rule weakened out of sample
 
 **Asked:** Mohamed fixed the Pi 3 B's power and rotated the B+ 90° counter-clockwise: "try again".
