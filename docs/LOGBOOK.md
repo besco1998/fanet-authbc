@@ -101,6 +101,23 @@ in 0.30–0.60 is inspected before use".
 **Where it lives:** `predictions/J1.md` (Outcome), F149, `results/raw/j1_2026-12-08.csv`, sessions
 in `results/hw/channel24/j1_2026-12-08/`.
 
+**6. Failure report: CI red on the outcome commit (`f4bf2e63`, run 48056617794).**
+* **Symptom.** `test_j1_rescores_to_the_committed_rows` failed on CI. Every count, class and verdict
+  field matched. The float fields `gap_p10_us` and `gap_p50_us` differed in their last digits, for
+  example 43.77995206823107 against 43.77995206785854 (about 1e-11 relative).
+* **Root cause.**
+  * numpy is not pinned: 2.5.0 here, 2.5.5 on CI.
+  * The clock maps' `np.polyfit` (LAPACK) rounds differently in the last bits on the two.
+  * My new test demanded bit-identical floats across machines: a wrong specification, not a wrong
+    result.
+  * The locally written CSV and its byte-identical re-run were both made on this machine, so they
+    could not show it.
+* **Fix.** The test now compares counts, classes and strings exactly and float fields to 1e-9
+  relative, with the reason in the test. I checked that it rejects a changed count (121/122), a
+  changed register value and a changed share.
+* **Not changed:** the scorer, the committed rows, the verdict.
+* Same class as this morning's CI failure: a property of the machine leaking into a comparison.
+
 ---
 
 # 2026-12-08 — J1 registered: what sets the TP-Link's same-slot state at each join

@@ -216,9 +216,25 @@ def test_j1_rescores_to_the_committed_rows(j1_rows: list[dict], tmp_path: Path) 
     out = tmp_path / "j1.csv"
     js._write(out, j1_rows, " ".join(s.name for s in J1))
 
-    def body(p: Path) -> list[str]:   # the '#' header carries the machine; the rows must not
-        return [ln for ln in p.read_text().splitlines() if not ln.startswith("#")]
-    assert body(out) == body(J1_CSV)
+    def body(p: Path) -> list[list[str]]:   # the '#' header carries the machine; the rows must not
+        return [ln.split(",") for ln in p.read_text().splitlines() if not ln.startswith("#")]
+
+    def same(a: str, b: str) -> bool:
+        # Counts, classes and verdict fields must match exactly. Times come through the clock maps'
+        # np.polyfit, whose last bits differ between numpy builds (CI 2.5.5 vs 2.5.0 differed by
+        # ~1e-11 relative in gap_p10/p50, 2026-12-08); so a float field matches to 1e-9 relative.
+        if a == b:
+            return True
+        try:
+            return "." in a + b and float(a) == pytest.approx(float(b), rel=1e-9)
+        except ValueError:
+            return False
+
+    got, want = body(out), body(J1_CSV)
+    assert len(got) == len(want) and got[0] == want[0]
+    bad = [(i, k, a, b) for i, (r, w) in enumerate(zip(got, want, strict=True))
+           for k, (a, b) in enumerate(zip(r, w, strict=True)) if not same(a, b)]
+    assert not bad, bad[:5]
 
 
 def test_j1_verdict(j1_rows: list[dict]) -> None:
