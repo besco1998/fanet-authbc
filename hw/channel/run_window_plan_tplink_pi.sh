@@ -42,6 +42,21 @@
 #     the gain (L2H = 70 - gain in all of J1's joins), so a pin moves them too;
 #   * odm/adaptivity in the per-join dump.
 #
+# Option 2 (docs/revision/2026-12-08_option2_plan.md) adds, and changes nothing the windows did
+# before:
+#   * a plan header line "# timing <LABEL> slot=0x<hh> be=0x<hhhhhhhh>" gives windows labelled
+#     LABEL a MAC timing. 3 s before such a window opens, if that timing is not the one held, Turbo
+#     EDCA is stopped (dis_turboedca 1: hal/hal_dm.c returns before it writes or restores 0x508),
+#     then the BE parameters 0x508 and the slot 0x51B are written through the driver's write_reg
+#     and all three are read back. The order matters: with Turbo EDCA running, 0x508 would be
+#     rewritten within 2 s;
+#   * a join writes 0x51B and 0x508 itself (core/rtw_wlan_util.c update_capinfo, WMMOnAssocRsp)
+#     and the driver reload before it resets dis_turboedca, so the held timing is dropped at every
+#     join and re-applied before the next timed window;
+#   * a window with no timing after a timed one is refused unless a rejoin (J) lies between: only
+#     a reload returns the driver to its defaults. The revert leaves the timing in place; the next
+#     session's reload clears it.
+#
 # Text from Blue 2's runner, kept as it was:
 #
 # Probe 3's script (results/hw/channel24/probe4c_2026-11-05/node4/blue_probe_iw.sh), whose join,
@@ -116,9 +131,25 @@ START="$1"
 PLAN="$2"
 PIS=$(grep -m1 '^# nodes:' "$PLAN" | cut -d: -f2 | tr -d ' ')
 mapfile -t WINDOWS < <(grep -vE '^\s*(#|$)' "$PLAN")
+declare -A TIMING   # label -> "slot be", from the plan's "# timing" lines
+while read -r _ _ _label rest; do
+    s=""; b=""
+    for kv in $rest; do
+        case "$kv" in slot=*) s=${kv#slot=} ;; be=*) b=${kv#be=} ;; esac
+    done
+    [[ "$s" =~ ^0x[0-9a-f]{2}$ && "$b" =~ ^0x[0-9a-f]{8}$ ]] \
+        || { echo "bad timing line: # timing $_label $rest" >&2; exit 2; }
+    TIMING[$_label]="$s $b"
+done < <(grep -E '^# timing ' "$PLAN")
+timed=""
 for spec in "${WINDOWS[@]}"; do
     read -r _label _rate _bytes _senders sec _ <<<"$spec"
     [ "${sec:-$MEASURE}" = "$MEASURE" ] || { echo "node 4 runs $MEASURE s windows only: $spec" >&2; exit 2; }
+    if [ "$_label" = "$REJOIN" ]; then timed=""
+    elif [ -n "${TIMING[$_label]:-}" ]; then timed=1
+    elif [ -n "$timed" ]; then
+        echo "an untimed window after a timed one needs a rejoin between them: $spec" >&2; exit 2
+    fi
 done
 SESSION_S=$(( ${#WINDOWS[@]} * SLOT + 120 ))
 
@@ -141,8 +172,9 @@ if [ "${DRY:-0}" = 1 ]; then
     for k in "${!WINDOWS[@]}"; do
         read -r label rate bytes senders _ <<<"${WINDOWS[$k]}"
         pin=$(pin_of "$label")
+        tm=${TIMING[$label]:-}
         echo "window $k $label open $((START + k * SLOT)) seconds $MEASURE rate $rate bytes $bytes" \
-             "senders $senders${pin:+ pin $pin} action $(action "$k")"
+             "senders $senders${pin:+ pin $pin}${tm:+ timing ${tm% *}/${tm#* }} action $(action "$k")"
     done
     echo "session_s $SESSION_S"
     exit 0
@@ -161,6 +193,7 @@ join_cell() {   # $1 = join index: reload the driver, join the Pis' cell, find t
     t0=$(date +%s.%N)
     modprobe -r 8188eu >>"$L" 2>&1; sleep 2; modprobe 8188eu >>"$L" 2>&1; sleep 5
     T=$(tplink)
+    TIMING_HELD=""   # the reload reset the driver; the join below rewrites 0x51B and 0x508
     [ -n "$T" ] || { log "TP-Link not found after the driver reload (join $n)"; return 1; }
     log "driver reloaded: tplink=$T srcversion=$(modinfo -F srcversion 8188eu 2>/dev/null) (join $n)"
     for i in /sys/class/net/wlan*; do [ "$(basename "$i")" != "$T" ] && ip link set "$(basename "$i")" down; done
@@ -238,6 +271,22 @@ pin_gain() {   # $1 = gain (decimal), $2 = tag: hold DIG at it; the result to th
     drv_line "$2" pin
 }
 
+TIMING_HELD=""
+set_timing() {   # $1 = "slot be", $2 = label, $3 = tag: stop Turbo EDCA, write BE and the slot, read back
+    local s=${1% *} b=${1#* } d="/proc/net/8188eu/$T" r508 r51b tb
+    echo 1 >"$d/dis_turboedca" 2>>"$L"
+    echo "508 ${b#0x} 4" >"$d/write_reg" 2>>"$L"
+    echo "51b ${s#0x} 1" >"$d/write_reg" 2>>"$L"
+    r508=$(reg 508 4); r51b=$(reg 51b 1); tb=$(sed 's/.*://' "$d/dis_turboedca" 2>/dev/null)
+    if [[ "$r508" =~ ^0x[0-9a-fA-F]+$ && "$r51b" =~ ^0x[0-9a-fA-F]+$ ]] \
+            && (( r508 == b && r51b == s )) && [ "$tb" = Disable ]; then
+        TIMING_HELD=$1; log "timing $2 (slot $s be $b) for $3: read 0x508=$r508 0x51b=$r51b turbo=$tb"
+    else
+        TIMING_HELD=""; log "TIMING FAILED $2 (slot $s be $b) for $3: read 0x508=$r508 0x51b=$r51b turbo=$tb"
+    fi
+    drv_line "$3" timing
+}
+
 # Join 40 s before the first window: the Pis' cell exists by then, so this station joins it.
 wait_s=$((START - 40 - $(date +%s)))
 [ $wait_s -gt 0 ] && sleep $wait_s
@@ -250,6 +299,12 @@ nj=0
 for k in "${!WINDOWS[@]}"; do
     read -r label rate bytes senders _ <<<"${WINDOWS[$k]}"
     open=$((START + k * SLOT))
+    tm=${TIMING[$label]:-}
+    if [ -n "$tm" ] && [ "$tm" != "$TIMING_HELD" ]; then
+        wait_s=$((open - 3 - $(date +%s)))
+        [ $wait_s -gt 0 ] && sleep $wait_s
+        set_timing "$tm" "$label" "$(printf "%02d_%s_%sfps" "$k" "$label" "$rate")"
+    fi
     pin=$(pin_of "$label")
     if [ -n "$pin" ] && [ "$pin" != "$PIN_HELD" ]; then
         wait_s=$((open - 3 - $(date +%s)))

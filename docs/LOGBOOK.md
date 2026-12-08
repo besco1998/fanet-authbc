@@ -12,6 +12,161 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-09 — Option 2 prepared: source checked, 94 µs target replaced by a three-target sweep, timing hook and bench module written; no board touched
+
+**WHAT.**
+* Mohamed chose option 2 of `docs/revision/2026-12-08_balance_without_new_hardware.md`: give node 4
+  (the TP-Link on the Pi 3 B+) the Pi 4s' access timing, then run one registered session.
+* The plan, `docs/revision/2026-12-08_option2_plan.md`, and the note it cites are copied verbatim
+  from `origin claude/project-thread-4dn4s2` (`0740c4e8`).
+* The step plan asked for approval once the read-only checks below were done. The approval dialog
+  closed before it returned an answer; Mohamed then wrote "continue". I took that as approval of the
+  desk steps only. Board time waits for his explicit go.
+
+**1. Law 2: the B+'s driver source** (rtl8188eus `af3bf004`, read-only over ssh).
+* **Confirmed:**
+  * `update_capinfo` (`core/rtw_wlan_util.c:3082–3103`) sets the slot. It is called only at
+    create or join time: `rtw_mlme_ext.c:11523/11584/12697`, plus `rtw_ap.c` in AP mode.
+  * `rtl8188e_hal_init.c:2656` also writes 0x09.
+  * The only register write is through `HW_VAR_SLOT_TIME` (`:4022`). A hook that runs after the
+    join is therefore the last writer.
+  * With `dis_turboedca` set, `hal/hal_dm.c` returns before any write or restore. Its proc entry
+    takes `"%d"` and reads back "Turbo-EDCA :Disable".
+  * `write_reg` takes hex `addr val len`, with len 1, 2 or 4.
+  * `HW_VAR_AC_PARAM_BE` writes `REG_EDCA_BE_PARAM`.
+* **Corrections to the plan (none changes the design):**
+  * The Turbo EDCA constants are at `hal_dm.c:376–377`; the plan cites 356–357.
+  * With WMM off, `WMMOnAssocRsp` sets AIFS = SIFS + 2 × slot (34 µs at a 9 µs slot). The 0x2b
+    seen on the board is Turbo EDCA's constant, not WMM's.
+  * J2's reads of 0x508: `0x5ea42b` in 204, `0x00a42b` in 33. Turbo EDCA switches the TXOP by
+    itself.
+  * The plan's "ECWmin 4, uniform 0–15 as the Pi 4s" holds only after the TP-Link's own frames.
+    After waiting, it draws nothing (item 2).
+
+**2. Desk check on J2's committed G31 windows** (post hoc, read-only). The measure is each station's
+start after the end of the last other frame, for frames that waited through that frame
+(`hw_join_state.start_gaps`), cut at 600 µs instead of 100:
+
+| station | n | p0.5 / p5 / p50 / p90 (µs) | share < 100 µs |
+|---|---|---|---|
+| pi-A (Pi 4) | 6 847 | 85 / 110 / 181.5 / 314 | 0.032 |
+| pi-B (Pi 4) | 6 804 | 62 / 109 / 177.0 / 311 | 0.035 |
+| Pi 3 B | 6 645 | 55 / 86 / 98.7 / 216 | 0.509 (80–99 µs: 3 226) |
+| TP-Link | 1 273 | 9.5 / 38 / 50.7 / 66 | 0.958 |
+
+* **The TP-Link draws no backoff after waiting.** It starts at a near-fixed delay (IQR 47.6–54.4
+  µs). The Pi 4s draw (a 20 µs lattice from about 110 µs). The Pi 3 B also starts at a near-fixed
+  delay, about 91 µs.
+* **The plan's 94 µs is the Pi 4s' earliest start** (C2's 0.5th percentile), not their median.
+* A TP-Link moved to 94 µs would start on the Pi 3 B's fixed start. The plan's checks (B2, A3) look
+  only at pi-B.
+* **Why the TP-Link has a fifth of the Pis' n:**
+  * It rarely waits through a whole frame: about 220 such frames per window, against about 1 300
+    for each Pi.
+  * Its access delay (start minus the earliest start its schedule allows) has p50 1.0 ms. The Pis'
+    is 1.8–2.5 ms.
+  * So it goes first after nearly every busy period. That is F148's priority, seen directly.
+    Post hoc.
+
+**3. Mohamed's decision**, asked with item 2's evidence: **"Sweep 3 targets (Recommended)"**. Stage B
+tries starts of about 70, 82 and 94 µs with all four sending. A rule fixed in advance (item 6)
+picks one, never loss or ratio. The registration then fixes the value.
+
+**4. Kit: node 4's timing hook** (`hw/channel/run_window_plan_tplink_pi.sh`, in J2's pin-hook
+pattern).
+* **The header line:** `# timing <LABEL> slot=0x<hh> be=0x<hhhhhhhh>` gives every window with that
+  label a timing.
+* **Before such a window** (open − 3 s), if that timing is not the one held, the hook:
+  1. writes `dis_turboedca` 1;
+  2. writes `write_reg 508`, then `51b`;
+  3. reads all three back, and logs `timing …` or `TIMING FAILED`. A driver line goes to
+     `drv_node4.jsonl` with when = `timing`.
+* **Every join drops the held timing.** The reload resets the driver, and the join rewrites 0x51B
+  and 0x508.
+* **The DRY check refuses** an untimed window after a timed one unless a rejoin lies between, and
+  refuses a malformed timing line.
+* Windows without a timing line run exactly as before. J1's and J2's runner tests pass.
+
+**5. Bench module** `analysis/hw_timing.py` (calibration, not scored). It writes the plans
+`plan_opt2_b01.txt` and, after run 1, `plan_opt2_b2.txt`, and computes, per window:
+* start-after with the cut as a parameter;
+* access delay;
+* the TP-Link's solo cycle, by `dsss_three`'s formula;
+* the driver reads against the label's timing;
+* pi-B's re-send share (`window_state`);
+* **both waiting** against each Pi.
+
+**One change from the approved step plan, made before any bench data.**
+* **The step plan defined "both waiting" as** the TP-Link's waited-through frames (scheduled before
+  the frame began) with y also waiting.
+* **Coded, that population is about 213 TP-Link frames per window.** These are the cases where the
+  TP-Link had just lost a contention, so the measure selects on an earlier loss.
+* **It now counts every instant E at which the medium goes idle** (no other timed frame on air)
+  and both stations had a frame offered by E. That is the "waiting" of J1's registered re-send
+  measure (`hw_overlap.resend_response`), and it includes immediate re-sends.
+* **It also reports carrier-sense misses** both ways: the TP-Link starting on y's frame (`tp_late`),
+  and y starting on the TP-Link's (`y_late`).
+* **"Unresolved" counts the blind spot:** a frame offered by E that no monitor timed. A collision
+  lost at both other monitors looks like this.
+* **It will be raised with Mohamed when I ask for board time.**
+
+**6. Validate.**
+* `start_after` at cut 100 equals `js.start_gaps` bit for bit, in every window and for every station.
+* At cut 600 it reproduces item 2's figures exactly (n, counts below 100 µs, p50 to 1e-9).
+* `both_waiting` equals an independent brute-force loop over every frame end (scratchpad
+  `opt2/brute_both.py`) on J2 s2 `05_G31`: all 15 counts, and 10 395 idle instants.
+* **At the driver's defaults** (J2 G31, s1–s3 pooled):
+
+  | | pi-A | pi-B | Pi 3 B |
+  |---|---|---|---|
+  | same-slot share | 0.105 (597/5 690) | 0.115 (651/5 663) | 0.000 (0/4 743) |
+  | unresolved | 399 | 642 | 1 345 |
+
+  * The Pi 3 B, at about 91 µs, is never in the TP-Link's slot at about 51.
+  * pi-B's count includes its re-sends: J1's measure reads 0.84–0.90 per window.
+  * The blind spot is largest for the Pi 3 B.
+* **Tests:** 32 in `tests/test_hw_timing.py`:
+  * the register word and the plans (a 3 × 3 Latin square, then a rejoin);
+  * the hook's DRY schedule equals the Pis', with the timing on the mapped windows;
+  * the refusals;
+  * Turbo EDCA stopped before 0x508 is written;
+  * the join dropping the timing;
+  * worked cases for the counts;
+  * every branch of the rule;
+  * the J2 known answers above.
+
+**7. Predictions for run 1, written before it** (`plan_opt2_b01.txt`, about 4 min of windows):
+* **B0 (defaults):**
+  * reads 0x51B `0x9`, 0x508 `0x5ea42b` or `0xa42b`, Turbo Enable;
+  * the TP-Link's solo cycle (R4) ≈ 1 962 µs (J2 s1: 1 962.4);
+  * its start-after p50 over PB and G31: 50–54 µs.
+* **B1** (slot 0x14, 0x508 frozen at `0x5ea42b`, Turbo off):
+  * reads equal the set values;
+  * solo cycle **2 025–2 065 µs**, +82 ± 20 over B0. **A move of less than +40 µs stops the run:
+    Failure Report (Law 3)**;
+  * start-after p50 ≈ 51 µs if the delay is a fixed offset, ≈ 63 µs if it waits one slot.
+  * o = round(p50 − 43), pooled over B1P and B1G, sets run 2's AIFS = T − o.
+* **B1b** (TXOP 0): solo cycle as B1's, unless the TP-Link bursts broadcasts. A shorter cycle at
+  B1 than at B1b is a finding to report.
+
+**8. The rule for run 2, fixed now** (`hw_timing.pick`).
+* **Windows:** the nine T-windows (3 per target, Latin square), valid ones only:
+  * every read of 0x51B, 0x508 and Turbo equals the timing;
+  * every board sent ≥ 99 %;
+  * clock maps ≤ 100 µs.
+* **Eligible:** pooled pi-B re-send share ≤ 0.10.
+* **Pick:** the eligible target with the lowest worst same-slot share over the three Pis. Within
+  0.02 of it is a tie, and a tie goes to the target nearest 94 µs.
+* **Fewer than 50 both-waiting cases against any Pi at any target:** repeat once, with three more
+  windows per target.
+* **No eligible target:** stop and report.
+* **Loss, spread and ratio are reported, never used.**
+
+**Where it lives:** `docs/revision/2026-12-08_option2_plan.md`, `analysis/hw_timing.py`,
+`tests/test_hw_timing.py`, `experiments/channel24/plan_opt2_b01.txt`, and node 4's runner.
+
+---
+
 # 2026-12-08 — J2 run and scored: the held gain reproduced J1's late start in full, a quarter of its deferral; verdict "the gain does not set it"
 
 **WHAT.** Mohamed: "go" (in answer to "confirm the layout is untouched since J1 and say go"). J2 ran
