@@ -12,6 +12,97 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-08 — J1 run and scored: no low join in 18; the registration's expected registers were the wrong cell's; post hoc, a late-start state at gain 59
+
+**WHAT.** Mohamed: "i confirm and go" (boards untouched since W1aa). J1 ran as registered. Outcome in
+`predictions/J1.md`, finding F149. Nothing was tuned, pinned or written.
+
+**1. The run** (unit `authbc-j1`, private launcher; 13:04–13:48).
+* Three sessions, launched and collected one after another.
+* Every session: 26/26 windows on every board, all four reverted OK, 5 rejoins, 0 overran.
+  * The rejoins took 26.1–26.2 s, done 33.1 s before their first G31 window.
+  * Every join was in the session's Pi cell (one BSSID per session), `FIXED CCK_1M`, 3/3 peers.
+  * 54 driver lines per session (6 joins + 16 read windows × 3).
+* Boards on their registered boots and `0x0` before s1 and after every session.
+* An operational check of each session (scratch, no states computed) was run as it was collected.
+
+**2. Reads outside the registered set: checked against the source before use, as J1 requires.**
+s1's reads gave 0x51B `0x09`, 0x514 `0x0e0a0e0a`, 0x63C `0x0e0e0808`, VO `0x97`, VI `0x5ea324` and
+BK `0xa44f`, the same in all 162 reads of J1. The source trace (rtl8188eus `af3bf004`):
+* **The slip.** The expected set came from the bench check, where the TP-Link *created* a cell
+  (`start_create_ibss`). J1 *joins* the Pis' cell (`start_clnt_join`), whose beacons carry WMM and HT.
+  * `rtw_joinbss_cmd` (`core/rtw_cmd.c:1462–1493`) then builds a WMM IE and an HT-cap IE:
+    `qos_option=1`, `ht_option=1` in every join dump (the bench read 0/0).
+  * **This morning's entry is wrong for the join path.** "Slot: IBSS ⇒ 20 µs" and "SIFS is fixed"
+    hold only when the TP-Link creates the cell.
+* **Slot 9 µs.** The join callback calls `update_capinfo(pmlmeinfo->capability)`
+  (`core/rtw_mlme_ext.c:12697`). `capability` is set only by an association response
+  (`:3267`), so it is 0 in IBSS, which takes the non-IBSS branch: 11n ⇒ short slot
+  (`core/rtw_wlan_util.c:3087`). `SetBeaconRelatedRegisters8188E` also writes 9
+  (`rtl8188e_hal_init.c:2656`).
+* **OFDM SIFS 0x0e:** `HW_VAR_RESP_SIFS` (`rtl8188e_hal_init.c:4281`), whenever the mode is not exactly
+  11g or 11bg.
+* **VO 0x97: a misparse.**
+  * The join's IE loop (`core/rtw_mlme_ext.c:14281`) matches the 4-byte WMM OUI on the driver's own
+    rebuilt 7-byte *information* element.
+  * `WMM_param_handler` copies an 18-byte *parameter* element from it with no length check
+    (`core/rtw_wlan_util.c:1511`; the beacon path checks the length, `:2603`).
+  * So `ac_param[1]` is the HT-cap's MCS bytes {0xFF, 0, 0, 0}: ACI 3 (VO), AIFSN 15, CW 0, TXOP 0.
+    The AIFS is 15 × 9 + 16 = 151 = `0x97`.
+  * VI and BK are never written and keep the chip's init values (`usb_halinit.c:679–680`).
+  * BE gets 0x10 until Turbo EDCA's first run. Turbo EDCA's writes also overwrite the value its
+    "restore" puts back (`rtl8188e_hal_init.c:4074`), so BE stays a Turbo value from then on.
+* **Broadcasts are unaffected.**
+  * In ad hoc, `update_attrib` takes the AP/mesh/ad-hoc branch (`core/rtw_xmit.c:1477`); the bc/mc
+    entry's `qos_en=0` gives priority 0, the BE queue.
+  * The ACM downgrade is only in the station branch (`:1500`).
+* **Effect on J1: none.** Registers are not validity criteria, and these were constant, so they
+  could not separate states.
+
+**3. Validate-Results.** Expectations were written before scoring: shapes, the bands, and "a window
+in 0.30–0.60 is inspected before use".
+* **Scored once** (`hw_join_state.py --score s1 s2 s3`, capped).
+  * A second run gave a byte-identical CSV (sha256 `f3c48ec32f1a799d…`).
+  * Code, plan and kit hashes equal the registered prefixes.
+* **Recount.** Four windows were recounted through `hw_overlap.window_rows`: s1 20 (77/115), s1 21
+  (64/114), s3 04 (93/111), s2 16 (90/137). All agree.
+  * The same script reproduced F148's p1 04 (85/108) first.
+* **Inspected:** s1 window 21, share 0.561, the one window in the 0.30–0.60 zone.
+  * All four boards sent 2 750 frames; the clock maps' SD was 3.9 and 8.1 µs.
+  * Timed shares and losses match its normal neighbour (window 24).
+  * The TP-Link simply started in pi-B's slot less often (90 same-slot against 121). A real
+    measurement.
+* **0x508 as registered:** `0x5ea42b` in all 108 G31 reads; `0x00a42b` only in R1–R3.
+
+**4. Result** (registered; `predictions/J1.md`).
+* 18/18 usable; 36/36 windows high; no changed join.
+* Level: **not separated**, low rate ≤ 0.153 per join.
+* Tracking: not testable (no low joins).
+
+**5. Post hoc, after the outcome was fixed** (F149; hypotheses only).
+* **The late group.** The registered secondaries (start gap, deferrals) split the joins:
+  * 4 late joins: gap p50 53.4–54.5 µs, deferred 17–37 % per window;
+  * 14 normal joins: 50.2–52.6 µs, 2–12 %;
+  * both windows of every join on one side.
+* **The gain.** The registered per-window gain 0xC50 was 59 in exactly the late joins and 56–58
+  elsewhere, with no gradient below 59.
+* **The gain is the weakest peer's signal percentage.** That was seen only when the RSSI file was
+  read next: equal in 36/36 windows. Every peer read −41 in the late joins.
+* **The committed sessions**, read last:
+  * F148's high sessions: weakest peer −42/−43.
+  * W1aa's run: −41, with pi-B at −36..−41.
+* **Order matters here.** The split, the gain match and the RSSI link were each found by looking,
+  in that order. Hence "hypothesis" and a separating test (pinned gain), not a claim.
+* **Caught on the way.**
+  * I first wrote "the gain changes only at rejoins". There are no reads in the J windows, so drift
+    over ~2 min fits as well. Corrected in F149 and in the limits.
+  * The registered level question has the same confound: rejoin and elapsed time go together in J1.
+
+**Where it lives:** `predictions/J1.md` (Outcome), F149, `results/raw/j1_2026-12-08.csv`, sessions
+in `results/hw/channel24/j1_2026-12-08/`.
+
+---
+
 # 2026-12-08 — J1 registered: what sets the TP-Link's same-slot state at each join
 
 **WHAT.** Mohamed: "test what sets the TP-Link's behaviour at each join" (F148's second lever).

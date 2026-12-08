@@ -1,0 +1,94 @@
+[2026-12-08T13:17:18+02:00] deadman armed: revert in 1200 s | start=1796728756 windows=26 plan sha=3f71d6717f38 | tplink=tplink0 driver=8188eu boot=9aca5c12 uptime=61057.94s
+[2026-12-08T13:18:46+02:00] driver reloaded: tplink=tplink0 srcversion=1252084F62C3D6D814611DA (join 0)
+[2026-12-08T13:19:01+02:00] peer 10.0.0.1 reachable, mac d8:3a:dd:16:a7:33
+[2026-12-08T13:19:03+02:00] peer 10.0.0.2 reachable, mac e4:5f:01:67:5f:43
+[2026-12-08T13:19:05+02:00] peer 10.0.0.3 reachable, mac b8:27:eb:7f:96:4b
+[2026-12-08T13:19:05+02:00] after join: {"bssid":"da:e7:d7:39:a3:18","rate_ctl":"FIXED CCK_1M 0x00 0","boot":"9aca5c12","peers_reachable":[1,2,3],"join":0,"t_start":"1796728718.637184230","t_done":"1796728745.323316756"}
+{"received_unique": 11144, "senders": 1, "duplicates": 0}
+[2026-12-08T13:19:42+02:00] window 00_R1_600fps done (senders 1)
+{"received_unique": 11133, "senders": 1, "duplicates": 0}
+[2026-12-08T13:20:12+02:00] window 01_R2_600fps done (senders 2)
+{"received_unique": 9977, "senders": 1, "duplicates": 0}
+[2026-12-08T13:20:42+02:00] window 02_R3_600fps done (senders 3)
+{"sent": 11499, "achieved_fps": 518.6, "late": 9484}
+{"received_unique": 0, "senders": 0, "duplicates": 0}
+[2026-12-08T13:21:11+02:00] window 03_R4_600fps done (senders 4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7560, "senders": 3, "duplicates": 0}
+[2026-12-08T13:21:43+02:00] window 04_G31_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7634, "senders": 3, "duplicates": 0}
+[2026-12-08T13:22:11+02:00] window 05_G31_125fps done (senders 1,2,3,4)
+[2026-12-08T13:22:16+02:00] rejoin 1 in window 06_J_50fps
+[2026-12-08T13:22:24+02:00] driver reloaded: tplink=tplink0 srcversion=1252084F62C3D6D814611DA (join 1)
+[2026-12-08T13:22:38+02:00] peer 10.0.0.1 reachable, mac d8:3a:dd:16:a7:33
+[2026-12-08T13:22:40+02:00] peer 10.0.0.2 reachable, mac e4:5f:01:67:5f:43
+[2026-12-08T13:22:42+02:00] peer 10.0.0.3 reachable, mac b8:27:eb:7f:96:4b
+[2026-12-08T13:22:42+02:00] after join: {"bssid":"da:e7:d7:39:a3:18","rate_ctl":"FIXED CCK_1M 0x00 0","boot":"9aca5c12","peers_reachable":[1,2,3],"join":1,"t_start":"1796728936.726972374","t_done":"1796728962.876464492"}
+[2026-12-08T13:22:43+02:00] window 06_J_50fps done (rejoin)
+[2026-12-08T13:22:46+02:00] window 07_J_50fps done (idle)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7607, "senders": 3, "duplicates": 0}
+[2026-12-08T13:23:42+02:00] window 08_G31_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7563, "senders": 3, "duplicates": 0}
+[2026-12-08T13:24:11+02:00] window 09_G31_125fps done (senders 1,2,3,4)
+[2026-12-08T13:24:16+02:00] rejoin 2 in window 10_J_50fps
+[2026-12-08T13:24:24+02:00] driver reloaded: tplink=tplink0 srcversion=1252084F62C3D6D814611DA (join 2)
+[2026-12-08T13:24:38+02:00] peer 10.0.0.1 reachable, mac d8:3a:dd:16:a7:33
+[2026-12-08T13:24:40+02:00] peer 10.0.0.2 reachable, mac e4:5f:01:67:5f:43
+[2026-12-08T13:24:42+02:00] peer 10.0.0.3 reachable, mac b8:27:eb:7f:96:4b
+[2026-12-08T13:24:42+02:00] after join: {"bssid":"da:e7:d7:39:a3:18","rate_ctl":"FIXED CCK_1M 0x00 0","boot":"9aca5c12","peers_reachable":[1,2,3],"join":2,"t_start":"1796729056.747405989","t_done":"1796729082.920324352"}
+[2026-12-08T13:24:43+02:00] window 10_J_50fps done (rejoin)
+[2026-12-08T13:24:46+02:00] window 11_J_50fps done (idle)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7631, "senders": 3, "duplicates": 0}
+[2026-12-08T13:25:42+02:00] window 12_G31_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7582, "senders": 3, "duplicates": 0}
+[2026-12-08T13:26:11+02:00] window 13_G31_125fps done (senders 1,2,3,4)
+[2026-12-08T13:26:16+02:00] rejoin 3 in window 14_J_50fps
+[2026-12-08T13:26:24+02:00] driver reloaded: tplink=tplink0 srcversion=1252084F62C3D6D814611DA (join 3)
+[2026-12-08T13:26:38+02:00] peer 10.0.0.1 reachable, mac d8:3a:dd:16:a7:33
+[2026-12-08T13:26:40+02:00] peer 10.0.0.2 reachable, mac e4:5f:01:67:5f:43
+[2026-12-08T13:26:42+02:00] peer 10.0.0.3 reachable, mac b8:27:eb:7f:96:4b
+[2026-12-08T13:26:42+02:00] after join: {"bssid":"da:e7:d7:39:a3:18","rate_ctl":"FIXED CCK_1M 0x00 0","boot":"9aca5c12","peers_reachable":[1,2,3],"join":3,"t_start":"1796729176.750208913","t_done":"1796729202.886756573"}
+[2026-12-08T13:26:43+02:00] window 14_J_50fps done (rejoin)
+[2026-12-08T13:26:46+02:00] window 15_J_50fps done (idle)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7640, "senders": 3, "duplicates": 0}
+[2026-12-08T13:27:42+02:00] window 16_G31_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7621, "senders": 3, "duplicates": 0}
+[2026-12-08T13:28:11+02:00] window 17_G31_125fps done (senders 1,2,3,4)
+[2026-12-08T13:28:16+02:00] rejoin 4 in window 18_J_50fps
+[2026-12-08T13:28:24+02:00] driver reloaded: tplink=tplink0 srcversion=1252084F62C3D6D814611DA (join 4)
+[2026-12-08T13:28:38+02:00] peer 10.0.0.1 reachable, mac d8:3a:dd:16:a7:33
+[2026-12-08T13:28:40+02:00] peer 10.0.0.2 reachable, mac e4:5f:01:67:5f:43
+[2026-12-08T13:28:42+02:00] peer 10.0.0.3 reachable, mac b8:27:eb:7f:96:4b
+[2026-12-08T13:28:42+02:00] after join: {"bssid":"da:e7:d7:39:a3:18","rate_ctl":"FIXED CCK_1M 0x00 0","boot":"9aca5c12","peers_reachable":[1,2,3],"join":4,"t_start":"1796729296.755909311","t_done":"1796729322.900812781"}
+[2026-12-08T13:28:43+02:00] window 18_J_50fps done (rejoin)
+[2026-12-08T13:28:46+02:00] window 19_J_50fps done (idle)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7619, "senders": 3, "duplicates": 0}
+[2026-12-08T13:29:42+02:00] window 20_G31_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7574, "senders": 3, "duplicates": 0}
+[2026-12-08T13:30:11+02:00] window 21_G31_125fps done (senders 1,2,3,4)
+[2026-12-08T13:30:16+02:00] rejoin 5 in window 22_J_50fps
+[2026-12-08T13:30:24+02:00] driver reloaded: tplink=tplink0 srcversion=1252084F62C3D6D814611DA (join 5)
+[2026-12-08T13:30:38+02:00] peer 10.0.0.1 reachable, mac d8:3a:dd:16:a7:33
+[2026-12-08T13:30:40+02:00] peer 10.0.0.2 reachable, mac e4:5f:01:67:5f:43
+[2026-12-08T13:30:42+02:00] peer 10.0.0.3 reachable, mac b8:27:eb:7f:96:4b
+[2026-12-08T13:30:42+02:00] after join: {"bssid":"da:e7:d7:39:a3:18","rate_ctl":"FIXED CCK_1M 0x00 0","boot":"9aca5c12","peers_reachable":[1,2,3],"join":5,"t_start":"1796729416.715810893","t_done":"1796729442.882485595"}
+[2026-12-08T13:30:43+02:00] window 22_J_50fps done (rejoin)
+[2026-12-08T13:30:46+02:00] window 23_J_50fps done (idle)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7600, "senders": 3, "duplicates": 0}
+[2026-12-08T13:31:42+02:00] window 24_G31_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7579, "senders": 3, "duplicates": 0}
+[2026-12-08T13:32:11+02:00] window 25_G31_125fps done (senders 1,2,3,4)
+[2026-12-08T13:32:11+02:00] at end: bssid=da:e7:d7:39:a3:18 rate_ctl=FIXED CCK_1M 0x00 0 boot=9aca5c12
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/18)
+[2026-12-08T13:32:28+02:00] reverted OK: back on the home Wi-Fi, deadman disarmed

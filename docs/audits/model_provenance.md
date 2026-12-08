@@ -6418,3 +6418,73 @@ safe range").
   * The levers, each Mohamed's decision: node 4's radio; the state, which is set at or before the
     join, with an unknown mechanism; the session design (W1h's attempt-until-GO, with the selection
     bias stated); power, bounded at 1.347×.
+
+## F149 — J1: in 18 fresh joins the TP-Link never took W1aa's low state; post hoc, a milder late-start state came in 4 joins, exactly those where every peer read −41 at the TP-Link and its gain sat at 59 (2026-12-08)
+
+**Registered** as J1 (`predictions/J1.md`, tag `prereg-J1` at `7eeff6a2`), Mohamed's request
+"test what sets the TP-Link's behaviour at each join". Run 2026-12-08 13:04–13:48, scored once.
+* Code: `analysis/hw_join_state.py`, tested by `tests/test_hw_join_state.py`.
+* Rows: `results/raw/j1_2026-12-08.csv`.
+* Sessions: `results/hw/channel24/j1_2026-12-08/`.
+* Method, checks and slips: `docs/LOGBOOK.md`, 2026-12-08 "J1 run and scored".
+
+* **The registered result.**
+  * 18 of 18 joins were usable, and all 36 G31 windows read high: share 0.561–0.938.
+  * **Level: not separated.** The low state's rate per join is ≤ 0.153 (one-sided 95 %).
+  * **Mechanism: not testable.** There were no low joins.
+  * Three registers read outside the registration's expected set. This was a slip: the set was taken
+    from a cell the TP-Link created, while J1 joins the Pis' WMM/HT cell.
+    * Slot 9 µs, OFDM SIFS 0x0e.
+    * VO `0x97`: a driver misparse of its own WMM information element (LOGBOOK).
+    * None acts on the broadcasts (BE queue), and all were constant.
+* **Post hoc, not registered: two kinds of high join.** They split by two of the registered
+  secondary readouts, with both windows of each join on the same side.
+
+  | | late (4 joins, 8 windows) | normal (14 joins, 28 windows) | W1aa's run (F148) |
+  |---|---|---|---|
+  | TP-Link start after the frame it waited through, p50 per window | 53.4–54.5 µs | 50.2–52.6 µs | 54.4–54.7 µs |
+  | deferred at pi-B's re-sends (pooled) | 260/980 = 26.5 % | 217/3213 = 6.8 % | 74 % |
+  | same slot at pi-B's re-sends (pooled) | 651/980 = 0.664 | 2812/3213 = 0.875 | 0.19 |
+  | TP-Link–pi-B same-slot per 1 000 TP-Link frames | 32.7–42.5 | 33.5–54.9 | 10–13 |
+
+  * The late joins were s1's 4th and s2's 2nd–4th. s3 had none.
+  * **In collisions, the late joins are high-state joins.** Their same-slot counts overlap the normal
+    joins' and are three times the run's. The late state is not W1aa's low state.
+* **What went with it, post hoc.** The TP-Link's gain 0xC50 (one of the 13 registered settings) was
+  **59 in all 8 late windows** and **56–58 in all 28 others**.
+  * There is no gradient below 59. Pooled share by gain: 56 → 0.898, 57 → 0.859, 58 → 0.873,
+    59 → 0.664.
+  * The gain was constant over each join's 6 reads and differed between joins. There are no reads
+    in the J windows, so a change at the rejoin cannot be told from drift over the ~2 min between
+    joins.
+  * **In all 36 windows the gain equalled the weakest peer's signal percentage** (the runner's RSSI
+    is that percentage minus 100): −41 ↔ 59, −42 ↔ 58, −43 ↔ 57, −44 ↔ 56.
+  * In the late joins **every peer** read −41. In the normal joins the weakest read −42 to −44, and
+    the peers were 1–5 dB apart.
+* **The committed sessions agree in direction** (`rssi_node4.jsonl`, read after J1's outcome):
+  * F148's five high sessions: weakest peer −42 or −43 in every window.
+  * W1aa's low run: pi-A and the Pi 3 at −41 in all 52 windows, and pi-B **stronger** at −36 to −41
+    (−39 in 36 of them).
+  * So a weakest peer at −41 goes with the later start in 5 of 5 cases (J1's 4 joins and the run),
+    and −42 or below with the normal start in 19 of 19. But −41 alone does not give the run's level.
+    The run also had pi-B 2–5 dB up.
+* **How strong.** If the 4 late joins were placed at random among 18, the chance that they are
+  exactly the 4 at gain 59 is 1 / C(18, 4) = 1/3060. But the split was drawn after seeing the data,
+  13 settings were looked at, and the RSSI link was found by looking. **This is a hypothesis.**
+* **The hypothesis: the TP-Link's response to pi-B's re-sends follows what its receiver sees.** That
+  is the gain DIG sets from the weakest peer, or the peers' levels themselves (pi-B's above all).
+  It is not a state drawn by the join as such. F148's "per-session state" may then be a 1–3 dB
+  difference at the TP-Link.
+  * The two candidates can be separated by pinning the gain (0xC50, with DIG's adaptation off) at 56
+    and at 59 or more, alternating within one cell, on J1's measure.
+* **Limits:**
+  * one layout and one day;
+  * 18 joins of about 2.5 minutes each;
+  * RSSI at 1 dB resolution, read once per window;
+  * gain and RSSI reads only in the G31 and R windows;
+  * the low state was not seen, so nothing here is tested against it.
+* **What it changes:**
+  * Nothing registered.
+  * For the four-board arm, the balance threat F148 named was absent in 18 joins and 3 cells. A
+    milder shift came in 4 of 18.
+  * The next test is Mohamed's: a pinned-gain registration, more joins, or neither.

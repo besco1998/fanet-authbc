@@ -199,3 +199,41 @@ def test_pooled_shares_match_f148(known: dict) -> None:
         return sum(r["same_b"] for r in rows) / sum(r["waiting_b"] for r in rows)
     assert pooled("diagtp_2026-12-07_p1") == pytest.approx(389 / 480)
     assert pooled(RUN.name) == pytest.approx(94 / 507)
+
+
+# ---- J1's outcome (predictions/J1.md, F149): the committed sessions re-score to the committed rows
+J1 = [H / "j1_2026-12-08" / f"j1_2026-12-08_{s}" for s in ("s1", "s2", "s3")]
+J1_CSV = REPO / "results" / "raw" / "j1_2026-12-08.csv"
+
+
+@pytest.fixture(scope="module")
+def j1_rows() -> list[dict]:
+    plan = js.PLAN.read_text()
+    return [r for s in J1 for r in js.score_session(s, plan)]
+
+
+def test_j1_rescores_to_the_committed_rows(j1_rows: list[dict], tmp_path: Path) -> None:
+    out = tmp_path / "j1.csv"
+    js._write(out, j1_rows, " ".join(s.name for s in J1))
+
+    def body(p: Path) -> list[str]:   # the '#' header carries the machine; the rows must not
+        return [ln for ln in p.read_text().splitlines() if not ln.startswith("#")]
+    assert body(out) == body(J1_CSV)
+
+
+def test_j1_verdict(j1_rows: list[dict]) -> None:
+    v = js.verdicts(j1_rows)
+    assert len(j1_rows) == 36 and all(r["usable"] for r in j1_rows)
+    assert v["level"] == ("not separated: all 18 joins high; the low state's rate per join "
+                          "≤ 0.153 (one-sided 95%)")
+    assert v["changed_joins"] == 0
+    assert not any(t["tracks"] for t in v["tracking"].values())
+
+
+@pytest.mark.parametrize(("session", "tag", "same", "waiting"), [
+    ("j1_2026-12-08_s1", "21_G31_125fps", 64, 114),     # the lowest window
+    ("j1_2026-12-08_s3", "04_G31_125fps", 93, 111)])
+def test_j1_pinned_counts(j1_rows: list[dict], session: str, tag: str, same: int,
+                          waiting: int) -> None:
+    r = next(r for r in j1_rows if r["session"] == session and r["window"] == tag)
+    assert (r["same_b"], r["waiting_b"]) == (same, waiting)
