@@ -1,0 +1,23 @@
+01:46:57 option 2 bench b01: plan 136e8b92bad8
+  node 1 (pi-a@192.168.1.25): up_since=2026-12-06 14:57:17 boot=898acebf now=1796773618 ntp=yes throttled=0x0 running=0 wlan0=up
+  node 2 (pi@192.168.1.20): up_since=2026-12-07 11:25:36 boot=2f98c26c now=1796773619 ntp=yes throttled=0x0 running=0 wlan0=up
+  node 3 (pi-c@192.168.1.22): up_since=2026-12-07 16:03:22 boot=bcf298c2 now=1796773620 ntp=yes throttled=0x0 running=0 wlan0=up
+  node 4 (pi-d@192.168.1.14): up_since=2026-12-07 20:19:40 boot=9aca5c12 now=1796773621 ntp=yes throttled=0x0 running=0 wlan0=up
+  Blue 2 (192.168.1.10): ssh: connect to host 192.168.1.10 port 22: No route to host
+  b01 | node 1: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=136e8b92bad8 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-50 frameburst=1
+  b01 | node 2: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=136e8b92bad8 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-37 frameburst=1
+  b01 | node 3: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=136e8b92bad8 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-41 frameburst=1
+  b01 | node 4: kit=[0d3c66abe3c8 68aa968517a6 ced63513d935 ] plan=136e8b92bad8 throttled=0x0 ntp=yes running=0 sudo=yes driver=8188eu rate_ctl=[RA ]
+01:47:13 b01: launched, START=1796773750 (01:49:10), windows 210s, last ends about 01:52:40
+  b01 | boards finished: 4/4 at 01:53:00
+  b01 | node1: 28 files; windows done 7; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-09T01:52:53+02:00] reverted OK, both deadmen disarmed
+  b01 | node2: 32 files; windows done 7; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-09T01:52:56+02:00] reverted OK, both deadmen disarmed
+  b01 | node3: 28 files; windows done 7; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-09T01:52:51+02:00] reverted OK, both deadmen disarmed
+  b01 | node4: 26 files; windows done 7;  [2026-12-09T01:52:52+02:00] reverted OK: back on the home Wi-Fi, deadman disarme
+01:53:12 b01: node 4 timings set: 2, failed: 0, joins recorded: 1
+  node 1 (pi-a@192.168.1.25): up_since=2026-12-06 14:57:17 boot=898acebf now=1796773993 ntp=yes throttled=0x0 running=0 wlan0=up
+  node 2 (pi@192.168.1.20): up_since=2026-12-07 11:25:36 boot=2f98c26c now=1796773994 ntp=yes throttled=0x0 running=0 wlan0=up
+  node 3 (pi-c@192.168.1.22): up_since=2026-12-07 16:03:22 boot=bcf298c2 now=1796773994 ntp=yes throttled=0x0 running=0 wlan0=up
+  node 4 (pi-d@192.168.1.14): up_since=2026-12-07 20:19:40 boot=9aca5c12 now=1796773996 ntp=yes throttled=0x0 running=0 wlan0=up
+  Blue 2 (192.168.1.10): ssh: connect to host 192.168.1.10 port 22: No route to host
+01:53:17 b01 collected. Score by hand: hw_timing.py --score /home/besco1998/projects/fanet-authbc/results/hw/channel24/opt2_bench_2026-12-09/opt2_2026-12-09_b01 --plan-file /home/besco1998/projects/fanet-authbc/results/hw/channel24/opt2_bench_2026-12-09/opt2_2026-12-09_b01/plan_opt2_b01.txt --out ...

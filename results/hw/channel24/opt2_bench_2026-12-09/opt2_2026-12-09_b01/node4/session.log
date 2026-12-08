@@ -1,0 +1,32 @@
+[2026-12-09T01:47:12+02:00] deadman armed: revert in 630 s | start=1796773750 windows=7 plan sha=136e8b92bad8 | tplink=tplink0 driver=8188eu boot=9aca5c12 uptime=106052.56s
+[2026-12-09T01:48:40+02:00] driver reloaded: tplink=tplink0 srcversion=1252084F62C3D6D814611DA (join 0)
+[2026-12-09T01:48:55+02:00] peer 10.0.0.1 reachable, mac d8:3a:dd:16:a7:33
+[2026-12-09T01:48:57+02:00] peer 10.0.0.2 reachable, mac e4:5f:01:67:5f:43
+[2026-12-09T01:48:59+02:00] peer 10.0.0.3 reachable, mac b8:27:eb:7f:96:4b
+[2026-12-09T01:48:59+02:00] after join: {"bssid":"a6:4a:cd:ae:92:8c","rate_ctl":"FIXED CCK_1M 0x00 0","boot":"9aca5c12","peers_reachable":[1,2,3],"join":0,"t_start":"1796773713.269540748","t_done":"1796773739.917151975"}
+{"sent": 11437, "achieved_fps": 518.1, "late": 9429}
+{"received_unique": 0, "senders": 0, "duplicates": 0}
+[2026-12-09T01:49:35+02:00] window 00_R4_600fps done (senders 4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 2715, "senders": 1, "duplicates": 0}
+[2026-12-09T01:50:07+02:00] window 01_PB_125fps done (senders 2,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7537, "senders": 3, "duplicates": 0}
+[2026-12-09T01:50:35+02:00] window 02_G31_125fps done (senders 1,2,3,4)
+[2026-12-09T01:50:37+02:00] timing B1R (slot 0x14 be 0x005ea42b) for 03_B1R_600fps: read 0x508=0x5ea42b 0x51b=0x14 turbo=Disable
+{"sent": 11191, "achieved_fps": 506.7, "late": 9392}
+{"received_unique": 0, "senders": 0, "duplicates": 0}
+[2026-12-09T01:51:06+02:00] window 03_B1R_600fps done (senders 4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 2722, "senders": 1, "duplicates": 0}
+[2026-12-09T01:51:35+02:00] window 04_B1P_125fps done (senders 2,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7548, "senders": 3, "duplicates": 0}
+[2026-12-09T01:52:07+02:00] window 05_B1G_125fps done (senders 1,2,3,4)
+[2026-12-09T01:52:07+02:00] timing B1bR (slot 0x14 be 0x0000a42b) for 06_B1bR_600fps: read 0x508=0xa42b 0x51b=0x14 turbo=Disable
+{"sent": 10714, "achieved_fps": 484.8, "late": 9232}
+{"received_unique": 0, "senders": 0, "duplicates": 0}
+[2026-12-09T01:52:35+02:00] window 06_B1bR_600fps done (senders 4)
+[2026-12-09T01:52:35+02:00] at end: bssid=a6:4a:cd:ae:92:8c rate_ctl=FIXED CCK_1M 0x00 0 boot=9aca5c12
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/28)
+[2026-12-09T01:52:52+02:00] reverted OK: back on the home Wi-Fi, deadman disarmed

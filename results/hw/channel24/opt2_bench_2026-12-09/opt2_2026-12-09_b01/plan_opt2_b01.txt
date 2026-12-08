@@ -1,0 +1,13 @@
+# nodes: 1,2,3
+# Option 2, Stage B run 1 (calibration, not scored): B0 at the driver's defaults (R4, PB, G31); B1 with the slot at 20 us and Turbo EDCA's uplink word frozen (B1R, B1P, B1G); B1b with TXOP 0 (B1bR)
+# timing B1R slot=0x14 be=0x005ea42b
+# timing B1P slot=0x14 be=0x005ea42b
+# timing B1G slot=0x14 be=0x005ea42b
+# timing B1bR slot=0x14 be=0x0000a42b
+R4 600 145 4 25 1:600,2:auto,3:900,4:auto
+PB 125 145 2,4
+G31 125 145 1,2,3,4
+B1R 600 145 4
+B1P 125 145 2,4
+B1G 125 145 1,2,3,4
+B1bR 600 145 4

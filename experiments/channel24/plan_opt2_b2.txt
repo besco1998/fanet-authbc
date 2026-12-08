@@ -1,0 +1,22 @@
+# nodes: 1,2,3
+# Option 2, Stage B run 2 (calibration, not scored): start targets 70/82/94 us, AIFS = target - 10 us (B1's offset), TXOP 0, ECWmin 4, ECWmax 10, slot 20 us, Turbo EDCA off; a 3x3 Latin square of G31 windows (T<target>), then a rejoin and one window at each target (A<target>)
+# timing T70 slot=0x14 be=0x0000a43c
+# timing T82 slot=0x14 be=0x0000a448
+# timing T94 slot=0x14 be=0x0000a454
+# timing A70 slot=0x14 be=0x0000a43c
+# timing A82 slot=0x14 be=0x0000a448
+# timing A94 slot=0x14 be=0x0000a454
+T70 125 145 1,2,3,4 25 1:600,2:auto,3:900,4:auto
+T82 125 145 1,2,3,4
+T94 125 145 1,2,3,4
+T94 125 145 1,2,3,4
+T70 125 145 1,2,3,4
+T82 125 145 1,2,3,4
+T82 125 145 1,2,3,4
+T94 125 145 1,2,3,4
+T70 125 145 1,2,3,4
+J 0 145 0
+J 0 145 0
+A70 125 145 1,2,3,4
+A82 125 145 1,2,3,4
+A94 125 145 1,2,3,4

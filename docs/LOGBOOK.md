@@ -12,6 +12,74 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-09 — Option 2 Stage B run 1 (calibration): the slot register sets the backoff; the TP-Link bursts under Turbo EDCA's TXOP; o = 10
+
+**WHAT.**
+* **Go:** Mohamed answered "continue" to "Do you approve the both-waiting change, and may I start
+  run 1 … with the layout and powers as in J2?" I took that as yes to both.
+* **Launch:** at 01:46, from the private `run_opt2.sh b01`, unit `authbc-opt2-b01`. Windows ran
+  01:49:10–01:52:40.
+* **The boards** before and after: J1's and J2's boots, `0x0`.
+* **The join** found all three Pis.
+* **Both timings were applied and read back** (0x508, 0x51B, `Disable`). Every window was valid:
+  reads equal to the timing, ≥ 99 % sent, clock maps ≤ 8.4 µs.
+* **Scored once:** `results/raw/opt2_bench_b01_2026-12-09.csv`. A re-score is byte-identical.
+* **Expectations** were written during the windows, before any reading (scratchpad
+  `opt2/expect_b01.md`).
+
+| step | TP-Link solo cycle (µs) | predicted | TP-Link start-after p50 (µs) |
+|---|---|---|---|
+| B0: driver defaults | 1 962.6 | 1 950–1 975 ✓ | 48.3 (PB), 50.6 (G31) |
+| B1: slot 20 µs, 0x508 frozen at `0x5ea42b` | 2 007.4 (+44.8) | 2 025–2 065 **✗** | 49.1 (B1P), 54.4 (B1G) |
+| B1b: slot 20 µs, TXOP 0 (`0xa42b`) | 2 099.9 (+92.5 on B1) | "as B1 unless it bursts" **✗** | — |
+
+**Inspected before going on** (Law 6): the TP-Link's gap between consecutive frames in the three solo
+windows, on the common clock. The script is scratchpad `opt2/solo_gaps.py`.
+
+| step | gaps under 30 µs (bursts, ~SIFS) | the other gaps |
+|---|---|---|
+| B0 | 0.497 | uniform over about 40–180 µs |
+| B1 | 0.491 | uniform over about 40–360 µs, 20 µs lattice |
+| B1b | 0.005 | uniform over about 40–360 µs, 20 µs lattice |
+
+* **The slot register sets the backoff slot**, and the backoff is uniform over 0–15 slots
+  (ECWmin 4). The source's reading holds.
+* **The TP-Link bursts.** Under Turbo EDCA's uplink word (TXOP 0x5e, about 3 ms), half of its
+  saturated frames go out back to back about SIFS apart, with no backoff. TXOP 0 stops it. This is
+  the plan's B1b question, answered "yes".
+* **So B1's prediction failed on a wrong premise** (no bursts), not on the slot. With half the frames
+  bursting, the expected shift is about 0.5 × 82.5 ≈ +41 µs; measured +44.8. The stop line (+40)
+  was not crossed.
+* **For option 2:** the target's TXOP 0 is necessary, not cosmetic.
+* **For earlier sessions:** every TP-Link rate check since W1j ran with these bursts. Mohamed should
+  decide whether this gets an F-number.
+* **Cross-check, an independent route:** the receivers' span/seq cycle equals the airtime plus the
+  timeline's mean gap: 1 962.6 / 2 007.3 / 2 099.9 µs.
+
+**The waited start** (start-after, `opt2/b1_startafter.py`):
+* At B1 its mode stays at 40–60 µs, so the delay is a fixed offset after AIFS, not one slot.
+* What changes at 20 µs is a tail from 60 to 250 µs on a 20 µs lattice. Starts above 70 µs rise
+  from 5 % (B0) to 32 % (B1).
+* **Reading (hypothesis):** a frozen counter left from its own frames resumes after the wait. With
+  20 µs slots that counter lasts longer, so another station's frame interrupts it more often.
+* **The offset by the rule fixed in advance:** o = round(52.93 − 43) = **10**, pooled over B1P and
+  B1G (the mode alone would give about 8).
+* Run 2's AIFS: 60, 72 and 84 µs (`plan_opt2_b2.txt`; a test holds it equal to `plan_b2(10)`).
+
+**Expectations for run 2, written now, before it:**
+* **Every window's reads equal its timing.** The hook writes 7 times in the Latin square (it
+  re-writes only on a change) and 3 times after the rejoin.
+* **The TP-Link's start-after mode** sits about 10 µs above each AIFS (≈ T). Its p50 is T to T + 15,
+  pulled up by the counter tail (TXOP 0 means every frame of its own now leaves a counter).
+* **pi-B's re-send share (eligibility)** falls as T moves past pi-B's re-sends (44–55 µs). At T70
+  the gap is only 15–21 µs, so it may stay above 0.10 under the 20 µs same-slot rule.
+* **The same-slot share against the Pi 3 B** rises as T nears its ~91 µs fixed start, highest at
+  T94. Against the Pi 4s it rises at T94 (their first slot, about 110 µs).
+* **So no target may be clean:** T70 risks pi-B, T82 and T94 risk the Pi 3 B. The rule picks the
+  least bad eligible one, or reports "none eligible".
+
+---
+
 # 2026-12-09 — Option 2 prepared: source checked, 94 µs target replaced by a three-target sweep, timing hook and bench module written; no board touched
 
 **WHAT.**

@@ -66,6 +66,10 @@ class TestPlans:
     def test_run_1_file_equals_the_generator(self) -> None:
         assert ht.PLANS["b01"].read_text() == ht.plan_b01()
 
+    def test_run_2_file_equals_the_generator_at_b1s_offset(self) -> None:
+        # o = round(52.93 - 43) = 10: run 1's B1P and B1G pooled (LOGBOOK 2026-12-09, run 1).
+        assert ht.PLANS["b2"].read_text() == ht.plan_b2(10)
+
     def test_run_1_times_only_b1_and_b1b(self) -> None:
         tm = ht.timings(ht.plan_b01())
         assert tm == {"B1R": (0x14, ht.TURBO_UL), "B1P": (0x14, ht.TURBO_UL),
