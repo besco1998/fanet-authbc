@@ -12,6 +12,83 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-08 — J1 registered: what sets the TP-Link's same-slot state at each join
+
+**WHAT.** Mohamed: "test what sets the TP-Link's behaviour at each join" (F148's second lever).
+Planned and registered: `predictions/J1.md`, `prereg-J1`. No J1 window has run.
+
+**1. Desk check while planning** (read-only; the six committed sessions; `hw_overlap`'s
+`timeline`, `scheduled_starts`, `resend_response`, with each Pi's send log as its schedule). It asked
+whose behaviour changed between the short sessions and W1aa's run.
+* **Per-window spread of F148's measure** (TP-Link same slot at pi-B's re-sends, waiting cases):
+  * 0.62–0.89 in all 20 short-session G31 windows (t3's window 06 lowest, 77/125);
+  * 0.15–0.23 in the run's four G31 windows, and 0.09–0.26 in all 20 of its 145 B four-sender
+    windows.
+  * Waiting cases per window: 104–137. The gap between the states is clean.
+* **pi-B did not change.** The gap of an immediate re-send after its own frame was p10/p50/p90 =
+  44/49/55 µs, pi-A's and pi-B's alike, in all six sessions.
+* **The TP-Link did.** Measured: its start minus the end of the frame before it, when it had waited
+  through that frame.
+  * Median 51.3–53.4 µs in the short sessions, 54.5 µs in the run. Per window: 50.9–53.8 against
+    54.4–54.7.
+  * p10: 44.6–45.8 against 47.6 µs.
+  * Its same-slot share at pi-A's re-sends fell less: 0.75–0.82 against 0.71.
+* **A Pi never started in the same slot as another Pi's re-send** (0 of 725–917 waiting cases per
+  pair and session; the Pi 3 makes no immediate re-sends). Only the TP-Link goes without a backoff after deferring.
+* **Reading:** the state is the TP-Link's, about 2 µs in when it starts once the medium is idle.
+  * This is close to the several-µs per-event error, but it is a shift of a median over hundreds of
+    cases.
+  * Exploratory: it is registered in J1 as a secondary readout, not decided on.
+
+**2. The driver's source** (aircrack-ng/rtl8188eus `af3bf004`): what is set at a join, or later.
+* **The BE register 0x508** is written at the join (`core/rtw_wlan_util.c:1536`, `WMMOnAssocRsp`).
+  Without WMM: AIFS = SIFS + 2 slots = 50 µs; CWmin 15 (b/g mode) or 31 (b only).
+* **Turbo EDCA** (`hal/hal_dm.c:370`) rewrites 0x508 every watchdog (2 s): `0x5ea42b` or `0x00a42b`,
+  both AIFS 43 µs, chosen by whether the received bytes exceed 4× the sent ones.
+  * It runs while the driver counts itself linked. In ad hoc, that needs more than two station
+    entries (`core/rtw_mi.c:228`).
+  * `dis_turboedca` only stops it. It does not restore the join's value.
+* **CCK carrier sense 0xA0A** (`hal/phydm/phydm_cck_pd.c:156`): 0xcd or 0x83 by the minimum RSSI, and
+  in the middle band by a hysteresis on the CCK false-alarm average. **Gain 0xC50:** DIG.
+* **Slot** (`update_capinfo`): IBSS ⇒ 20 µs. **SIFS** is fixed (`update_wireless_mode`:
+  `0x0a0a0808`).
+* **The TP-Link's broadcasts use the BE queue** (`core/rtw_xmit.c:4313`; the high queue is AP power
+  save only).
+* **No single candidate fits the 2 µs shift on its own.** Turbo on/off would be 7 µs; HT's SIFS
+  would be 6 µs. Hence a test that reads them all, not a guess.
+
+**3. Bench check on the B+ alone** (about 09:30; on the LAN, the Pis untouched; the runner's join
+on a cell of the TP-Link's own):
+* driver reload 7.4 s; the join's 10 s wait done at 20.0 s; pings to absent peers (the worst case)
+  done at 29.2 s.
+* `read_reg` works, 9–14 ms per register. `mac_reg_dump` and `bb_reg_dump` take 117 ms each.
+* `mstat` is not compiled in. The peer count comes from `all_sta_info`.
+* Read outside a cell of peers:
+  * 0x500 `0x2f3232`; 0x504/0x508/0x50C `0xa432`; 0x514 `0x0a0a0a0a`; 0x51B `0x14`;
+    0x63C `0x0a0a0808`; 0xA0A `0x83`; 0xC50 `0x1c`;
+  * `qos_option=0`, `ht_option=0`, Turbo-EDCA Enable.
+  * All as the source predicts.
+* Afterwards the TP-Link was left as the revert leaves it, and the B+ was on the LAN throughout.
+
+**4. Design** (the plan approved by Mohamed): three sessions at W1aa's layout and powers. Each
+session is R1–R4, two G31 windows, then five times `J J G31 G31`: 18 joins and 36 G31 windows.
+* At each J pair node 4 rejoins exactly as at the session's start.
+* It reads 11 registers, its peer table and Turbo EDCA's switch in every window, at 6, 13 and 19 s.
+* It dumps the driver's whole state at each join.
+* Verdicts and validity are in `predictions/J1.md`.
+
+**Code.**
+* `analysis/hw_join_state.py`, 36 tests: the plan, the classes and verdicts, the parsers against
+  the runner, the runner's DRY schedule equal to the Pis', and known answers on all 24 committed
+  G31 windows.
+* **Node 4's runner** gains the rejoin, the reads and DRY. It now takes a window's senders from the
+  plan's fourth column alone, which closes the "seen but not fixed" note of the entry below.
+
+**Slip.** In one test I first wrote the 18-join bound as 0.15338. The value is 1 − 0.05^(1/18) =
+0.15332; the test was corrected, the code was right.
+
+---
+
 # 2026-12-08 — CI failed on F148's commit: the reducers read a window's senders from whichever record came first
 
 **WHAT.**

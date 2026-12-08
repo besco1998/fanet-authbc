@@ -12,6 +12,24 @@
 #     os_dep/linux/ioctl_cfg80211.c, on Realtek's scale, not Broadcom's) in rssi_node4.jsonl.
 # Node 4 is not in the plan's "# nodes:" line (as plan_w1h.txt): the Pis would ping it 12 s after
 # their own join and abort, long before this station joins.
+#
+# J1 (predictions/J1.md, 2026-12-08) adds, and changes nothing the windows did before:
+#   * a plan line labelled J is a rejoin slot, its senders 0. At the first J of a run of them the
+#     TP-Link is left as the revert leaves it, then joined exactly as at the start (join_cell); at
+#     the next J it idles. The question is whether the TP-Link's same-slot state (F148) is drawn at
+#     each join, so a rejoin must be the session's join, repeated;
+#   * at each join, before any window: the driver's whole state (drv_node4_join<n>.txt) and
+#     meta_node4_join<n>.json (the first join keeps meta_node4_join.json, which the reducers read);
+#   * in each window, at 6, 13 and 19 s, the registers F148's candidates live in, through the
+#     driver's read_reg, and its peer table, one JSON line each (drv_node4.jsonl). Registers:
+#     EDCA VO/VI/BE/BK 0x500-0x50C (BE is rewritten every 2 s by Turbo EDCA, hal/hal_dm.c), SIFS
+#     0x514, slot 0x51B, response SIFS 0x63C, CCK carrier-sense threshold 0xA0A and gain 0xC50
+#     (phydm), CCK false-alarm counts 0xA58/0xA5C (partial: phydm resets them every 2 s);
+#   * a window's senders are the plan's fourth column alone (the power column no longer leaks into
+#     the ctr record: CI run 47953686094);
+#   * DRY=1 prints the schedule and changes nothing; windows must be 25 s (node 4 ignores the
+#     plan's seconds column, so a plan that sets another length is refused rather than desynced).
+#
 # Text from Blue 2's runner, kept as it was:
 #
 # Probe 3's script (results/hw/channel24/probe4c_2026-11-05/node4/blue_probe_iw.sh), whose join,
@@ -29,6 +47,7 @@
 #
 # Run as root:  systemd-run --collect --unit=authbc-w1f <this> <start-epoch> <plan-file>
 #               <this> revert          (what the deadman calls)
+#               DRY=1 <this> <start-epoch> <plan-file>
 set -u
 O="$(dirname "$(readlink -f "$0")")"
 L="$O/session.log"
@@ -37,6 +56,9 @@ NODE=4
 IP="10.0.0.$NODE"
 MEASURE=25
 SLOT=30
+REJOIN=J
+READ_REGS="500:4 504:4 508:4 50c:4 514:4 51b:1 63c:4 a0a:1 c50:1 a58:4 a5c:4"
+DUMPS="ap_info qos_option ht_option mlmext_state dis_turboedca rate_ctl all_sta_info mac_reg_dump bb_reg_dump"
 TPLINK_MAC=d0:37:45:2b:23:b0
 log() { echo "[$(date -Is)] $*" >>"$L"; }
 tplink() {   # the TP-Link's interface, found by its hardware address
@@ -47,17 +69,20 @@ tplink() {   # the TP-Link's interface, found by its hardware address
 boot_id() { cut -c1-8 /proc/sys/kernel/random/boot_id; }
 bssid() { $IW dev "$1" link 2>/dev/null | awk '/Joined IBSS/ {print $3; exit}'; }
 ratectl() { tr '\n' ' ' <"/proc/net/8188eu/$1/rate_ctl" 2>/dev/null | sed 's/ *$//'; }
+thr() { vcgencmd get_throttled 2>/dev/null | cut -d= -f2; }
+
+tp_leave() {   # the TP-Link as the revert leaves it: auto rate, out of the cell, down, managed
+    echo "0xff" >"/proc/net/8188eu/$1/rate_ctl" 2>/dev/null
+    $IW dev "$1" ibss leave 2>/dev/null
+    ip addr flush dev "$1" 2>/dev/null
+    ip link set "$1" down 2>/dev/null
+    $IW dev "$1" set type managed 2>/dev/null
+}
 
 revert() {
     pkill -f "bcast_(tx|rx).py" 2>/dev/null
     local t; t=$(tplink)
-    if [ -n "$t" ]; then
-        echo "0xff" >"/proc/net/8188eu/$t/rate_ctl" 2>/dev/null
-        $IW dev "$t" ibss leave 2>/dev/null
-        ip addr flush dev "$t" 2>/dev/null
-        ip link set "$t" down 2>/dev/null
-        $IW dev "$t" set type managed 2>/dev/null
-    fi
+    [ -n "$t" ] && tp_leave "$t"
     ip link set wlan0 up 2>/dev/null
     systemctl start wpa_supplicant                 # as revert_adhoc.sh: before NM can associate
     nmcli dev set wlan0 managed yes >>"$L" 2>&1
@@ -77,49 +102,102 @@ if [ "${1:-}" = revert ]; then revert; exit 0; fi
 START="$1"
 PLAN="$2"
 PIS=$(grep -m1 '^# nodes:' "$PLAN" | cut -d: -f2 | tr -d ' ')
-WINDOWS=$(grep -cvE '^\s*(#|$)' "$PLAN")
-SESSION_S=$(( WINDOWS * SLOT + 120 ))
+mapfile -t WINDOWS < <(grep -vE '^\s*(#|$)' "$PLAN")
+for spec in "${WINDOWS[@]}"; do
+    read -r _label _rate _bytes _senders sec _ <<<"$spec"
+    [ "${sec:-$MEASURE}" = "$MEASURE" ] || { echo "node 4 runs $MEASURE s windows only: $spec" >&2; exit 2; }
+done
+SESSION_S=$(( ${#WINDOWS[@]} * SLOT + 120 ))
+
+action() {   # what node 4 does in window $1: rx, rx+tx, rejoin or idle
+    local label senders prev=""
+    read -r label _ _ senders _ <<<"${WINDOWS[$1]}"
+    [ "$1" -gt 0 ] && read -r prev _ <<<"${WINDOWS[$(( $1 - 1 ))]}"
+    if [ "$label" = "$REJOIN" ]; then
+        if [ "$prev" = "$REJOIN" ]; then echo idle; else echo rejoin; fi
+    elif [[ ",$senders," == *",$NODE,"* ]]; then echo rx+tx
+    else echo rx; fi
+}
+
+if [ "${DRY:-0}" = 1 ]; then
+    echo "join 0 at $((START - 40))"
+    for k in "${!WINDOWS[@]}"; do
+        read -r label rate bytes senders _ <<<"${WINDOWS[$k]}"
+        echo "window $k $label open $((START + k * SLOT)) seconds $MEASURE rate $rate bytes $bytes" \
+             "senders $senders action $(action "$k")"
+    done
+    echo "session_s $SESSION_S"
+    exit 0
+fi
+
 systemctl stop authbc-w1f-revert.timer 2>/dev/null
 systemd-run --on-active=$((SESSION_S + 300)) --unit=authbc-w1f-revert "$0" revert >/dev/null 2>&1
 T=$(tplink)
-log "deadman armed: revert in $((SESSION_S + 300)) s | start=$START windows=$WINDOWS plan sha=$(sha256sum "$PLAN" | cut -c1-12) | tplink=$T driver=$(basename "$(readlink -f "/sys/class/net/$T/device/driver")") boot=$(boot_id) uptime=$(cut -d' ' -f1 /proc/uptime)s"
+log "deadman armed: revert in $((SESSION_S + 300)) s | start=$START windows=${#WINDOWS[@]} plan sha=$(sha256sum "$PLAN" | cut -c1-12) | tplink=$T driver=$(basename "$(readlink -f "/sys/class/net/$T/device/driver")") boot=$(boot_id) uptime=$(cut -d' ' -f1 /proc/uptime)s"
 [ -n "$T" ] || { log "TP-Link not found"; revert; exit 1; }
 
-# Join 40 s before the first window: the Pis' cell exists by then, so this station joins it.
-wait_s=$((START - 40 - $(date +%s)))
-[ $wait_s -gt 0 ] && sleep $wait_s
-nmcli dev set wlan0 managed no >>"$L" 2>&1        # leave the LAN as run_window_plan2.sh does
-systemctl stop wpa_supplicant >>"$L" 2>&1
-sleep 2
-modprobe -r 8188eu >>"$L" 2>&1; sleep 2; modprobe 8188eu >>"$L" 2>&1; sleep 5
-T=$(tplink)
-[ -n "$T" ] || { log "TP-Link not found after the driver reload"; revert; exit 1; }
-log "driver reloaded: tplink=$T srcversion=$(modinfo -F srcversion 8188eu 2>/dev/null)"
-for i in /sys/class/net/wlan*; do [ "$(basename "$i")" != "$T" ] && ip link set "$(basename "$i")" down; done
-ip link set "$T" down
-$IW dev "$T" set type ibss >>"$L" 2>&1
-ip link set "$T" up
-sleep 2
-$IW dev "$T" ibss join authbc-mesh 2462 fixed-freq >>"$L" 2>&1
-echo "0x00 0" >"/proc/net/8188eu/$T/rate_ctl" 2>>"$L"
-ip addr add "$IP/24" dev "$T" >>"$L" 2>&1
-sleep 10
 reached=()
 declare -A PEER_MAC
-for k in ${PIS//,/ }; do
-    if ping -c 3 -W 2 "10.0.0.$k" >/dev/null 2>&1; then
-        reached+=("$k")
-        PEER_MAC[$k]=$(ip neigh show "10.0.0.$k" dev "$T" 2>/dev/null | grep -oE 'lladdr [0-9a-f:]{17}' | cut -d' ' -f2)
-        log "peer 10.0.0.$k reachable, mac ${PEER_MAC[$k]:-unknown}"
-    else log "peer 10.0.0.$k UNREACHABLE"; fi
-done
-B0=$(boot_id)
-printf '{"bssid":"%s","rate_ctl":"%s","boot":"%s","peers_reachable":[%s]}\n' \
-    "$(bssid "$T")" "$(ratectl "$T")" "$B0" "$(IFS=,; echo "${reached[*]}")" >"$O/meta_node4_join.json"
-log "after join: $(cat "$O/meta_node4_join.json")"
-sync
+join_cell() {   # $1 = join index: reload the driver, join the Pis' cell, find the peers, record
+    local n=$1 k t0 meta
+    t0=$(date +%s.%N)
+    modprobe -r 8188eu >>"$L" 2>&1; sleep 2; modprobe 8188eu >>"$L" 2>&1; sleep 5
+    T=$(tplink)
+    [ -n "$T" ] || { log "TP-Link not found after the driver reload (join $n)"; return 1; }
+    log "driver reloaded: tplink=$T srcversion=$(modinfo -F srcversion 8188eu 2>/dev/null) (join $n)"
+    for i in /sys/class/net/wlan*; do [ "$(basename "$i")" != "$T" ] && ip link set "$(basename "$i")" down; done
+    ip link set "$T" down
+    $IW dev "$T" set type ibss >>"$L" 2>&1
+    ip link set "$T" up
+    sleep 2
+    $IW dev "$T" ibss join authbc-mesh 2462 fixed-freq >>"$L" 2>&1
+    echo "0x00 0" >"/proc/net/8188eu/$T/rate_ctl" 2>>"$L"
+    ip addr add "$IP/24" dev "$T" >>"$L" 2>&1
+    sleep 10
+    reached=()
+    PEER_MAC=()
+    for k in ${PIS//,/ }; do
+        if ping -c 3 -W 2 "10.0.0.$k" >/dev/null 2>&1; then
+            reached+=("$k")
+            PEER_MAC[$k]=$(ip neigh show "10.0.0.$k" dev "$T" 2>/dev/null | grep -oE 'lladdr [0-9a-f:]{17}' | cut -d' ' -f2)
+            log "peer 10.0.0.$k reachable, mac ${PEER_MAC[$k]:-unknown}"
+        else log "peer 10.0.0.$k UNREACHABLE"; fi
+    done
+    B0=$(boot_id)
+    meta="$O/meta_node4_join.json"; [ "$n" -gt 0 ] && meta="$O/meta_node4_join$n.json"
+    printf '{"bssid":"%s","rate_ctl":"%s","boot":"%s","peers_reachable":[%s],"join":%d,"t_start":"%s","t_done":"%s"}\n' \
+        "$(bssid "$T")" "$(ratectl "$T")" "$B0" "$(IFS=,; echo "${reached[*]}")" "$n" "$t0" "$(date +%s.%N)" >"$meta"
+    log "after join: $(cat "$meta")"
+    drv_dump "$n"
+    sync
+}
 
-thr() { vcgencmd get_throttled 2>/dev/null | cut -d= -f2; }
+drv_dump() {   # $1 = join index: the driver's whole state after a join, before any window
+    local e
+    {
+        echo "=== host"
+        echo "$(vcgencmd measure_temp) $(vcgencmd measure_clock arm) throttled=$(thr) uptime=$(cut -d' ' -f1 /proc/uptime)"
+        for e in $DUMPS; do echo "=== $e"; cat "/proc/net/8188eu/$T/$e" 2>&1; done
+    } >"$O/drv_node4_join$1.txt"
+    drv_line "join$1" join
+}
+
+reg() {   # $1 hex address, $2 bytes: one register through the driver's read_reg
+    echo "$1 $2" >"/proc/net/8188eu/$T/read_reg" 2>/dev/null && sed -n 's/.*)=//p' "/proc/net/8188eu/$T/read_reg"
+}
+
+drv_line() {   # $1 tag, $2 when: the named registers and the peer table, one JSON line
+    local regs="" a v peers
+    for a in $READ_REGS; do
+        v=$(reg "${a%%:*}" "${a##*:}")
+        regs+="\"0x${a%%:*}\":\"${v:-error}\","
+    done
+    peers=$(grep -oE "sta's macaddr:[0-9a-f:]{17}" "/proc/net/8188eu/$T/all_sta_info" 2>/dev/null \
+        | cut -d: -f2- | grep -v '^ff:ff:ff:ff:ff:ff$' | paste -sd, -)
+    echo "{\"tag\":\"$1\",\"when\":\"$2\",\"t\":\"$(date +%s.%N)\",\"node\":$NODE,\"regs\":{${regs%,}},\"peers\":\"$peers\",\"turbo\":\"$(sed 's/.*://' "/proc/net/8188eu/$T/dis_turboedca" 2>/dev/null)\"}" \
+        >>"$O/drv_node${NODE}.jsonl"
+}
+
 rssi_line() {   # $1 tag: each reached Pi's signal at the TP-Link, one JSON line (as the Pis' rssi_line)
     local peers="" k v
     for k in "${reached[@]}"; do
@@ -131,23 +209,51 @@ rssi_line() {   # $1 tag: each reached Pi's signal at the TP-Link, one JSON line
         >>"$O/rssi_node${NODE}.jsonl"
 }
 
-k=0
-while read -r label rate bytes senders; do
+# Join 40 s before the first window: the Pis' cell exists by then, so this station joins it.
+wait_s=$((START - 40 - $(date +%s)))
+[ $wait_s -gt 0 ] && sleep $wait_s
+nmcli dev set wlan0 managed no >>"$L" 2>&1        # leave the LAN as run_window_plan2.sh does
+systemctl stop wpa_supplicant >>"$L" 2>&1
+sleep 2
+join_cell 0 || { revert; exit 1; }
+
+nj=0
+for k in "${!WINDOWS[@]}"; do
+    read -r label rate bytes senders _ <<<"${WINDOWS[$k]}"
     open=$((START + k * SLOT))
     wait_s=$((open - $(date +%s)))
     [ $wait_s -gt 0 ] && sleep $wait_s
     tag=$(printf "%02d_%s_%sfps" "$k" "$label" "$rate")
+    act=$(action "$k")
+    if [ "$act" = rejoin ] || [ "$act" = idle ]; then
+        b0=$(boot_id); th0=$(thr)
+        if [ "$act" = rejoin ]; then
+            nj=$((nj + 1))
+            log "rejoin $nj in window $tag"
+            tp_leave "$T"
+            join_cell "$nj" || { revert; exit 1; }
+            [ "$(date +%s)" -lt $((open + 2 * SLOT)) ] || log "REJOIN $nj OVERRAN: done after the next window's open"
+        fi
+        printf '{"tag":"%s","node":%d,"senders":"%s","bytes":%s,"action":"%s","join":%d,"boot_before":"%s","boot_after":"%s","bssid":"%s","rate_ctl":"%s","throttled_before":"%s","throttled_after":"%s"}\n' \
+            "$tag" "$NODE" "$senders" "$bytes" "$act" "$nj" "$b0" "$(boot_id)" "$(bssid "$T")" \
+            "$(ratectl "$T")" "$th0" "$(thr)" >"$O/ctr_node${NODE}_$tag.json"
+        sync
+        log "window $tag done ($act)"
+        continue
+    fi
     tp0=$(cat "/sys/class/net/$T/statistics/tx_packets"); td0=$(cat "/sys/class/net/$T/statistics/tx_dropped")
     rp0=$(cat "/sys/class/net/$T/statistics/rx_packets"); b0=$(boot_id); th0=$(thr)
     python3 "$O/bcast_rx.py" --seconds "$MEASURE" --self "$IP" --out "$O/rx_node${NODE}_$tag.json" >>"$L" 2>&1 &
     rx_pid=$!
     ( sleep $((MEASURE / 2)); rssi_line "$tag" ) &
+    ( sleep 6; drv_line "$tag" 6s; sleep 7; drv_line "$tag" 13s; sleep 6; drv_line "$tag" 19s ) &
+    drv_pid=$!
     sleep 1         # every receiver is bound before any sender starts
-    if [[ ",$senders," == *",$NODE,"* ]]; then
+    if [ "$act" = rx+tx ]; then
         python3 "$O/bcast_tx.py" --rate "$rate" --bytes "$bytes" --redraw --seed "$((NODE * 1000 + k))" \
             --seconds "$((MEASURE - 3))" --out "$O/tx_node${NODE}_$tag.json" >>"$L" 2>&1
     fi
-    wait "$rx_pid"
+    wait "$rx_pid" "$drv_pid"
     printf '{"tag":"%s","node":%d,"senders":"%s","bytes":%s,"tx_packets":%d,"tx_dropped":%d,"rx_packets":%d,"boot_before":"%s","boot_after":"%s","bssid":"%s","rate_ctl":"%s","throttled_before":"%s","throttled_after":"%s"}\n' \
         "$tag" "$NODE" "$senders" "$bytes" \
         $(( $(cat "/sys/class/net/$T/statistics/tx_packets") - tp0 )) \
@@ -156,8 +262,7 @@ while read -r label rate bytes senders; do
         "$b0" "$(boot_id)" "$(bssid "$T")" "$(ratectl "$T")" "$th0" "$(thr)" >"$O/ctr_node${NODE}_$tag.json"
     sync
     log "window $tag done (senders $senders)"
-    k=$((k + 1))
-done < <(grep -vE '^\s*(#|$)' "$PLAN")
+done
 
 log "at end: bssid=$(bssid "$T") rate_ctl=$(ratectl "$T") boot=$(boot_id)"
 sync
