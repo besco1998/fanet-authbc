@@ -135,6 +135,29 @@ def _files(session: Path) -> dict[str, dict[str, dict[int, dict]]]:
     return by
 
 
+def senders_of(ctr: dict[int, dict]) -> list[int]:
+    """A window's senders, as its nodes' counter records state them.
+
+    Every record that parses as a comma list of node numbers must agree, and one that does not
+    parse is passed over. Until 2026-12-08 the field was read from whichever record the directory
+    listing gave first. In W1aa's and its tuning checks' sessions, node 4's kit wrote its first
+    window's field with the plan line's extra columns ("1 25 1:600,2:auto,..."). A CI runner that
+    listed that record first failed (LOGBOOK, 2026-12-08). No parseable record disagreed in any
+    committed session, so no output changed.
+    """
+    parsed: dict[int, tuple[int, ...]] = {}
+    for n in sorted(ctr):
+        try:
+            parsed[n] = tuple(int(s) for s in str(ctr[n]["senders"]).split(","))
+        except (KeyError, ValueError):
+            continue
+    if not parsed:
+        raise ValueError("no node's counter record states the window's senders")
+    if len(set(parsed.values())) > 1:
+        raise ValueError(f"the nodes' counter records disagree on the senders: {parsed}")
+    return list(next(iter(parsed.values())))
+
+
 def _undervoltage(before: str, after: str) -> bool:
     """A window is spoiled if a board was under-voltage at its end or became so during it."""
     b, a = int(before or "0x0", 16), int(after or "0x0", 16)
@@ -146,7 +169,7 @@ def window_rows(session: Path) -> list[dict]:
     for tag, parts in sorted(_files(session).items()):
         tx, rx, ctr = parts.get("tx", {}), parts.get("rx", {}), parts.get("ctr", {})
         label = tag.split("_")[1]
-        senders = [int(s) for s in next(iter(ctr.values()))["senders"].split(",")]
+        senders = senders_of(ctr)
         rate = float(tag.rsplit("_", 1)[1].removesuffix("fps"))
         power_ok = not any(_undervoltage(c.get("throttled_before", ""),
                                          c.get("throttled_after", "")) for c in ctr.values())

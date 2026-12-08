@@ -226,8 +226,9 @@ def _complete(parts: dict[str, dict[int, dict]], senders: list[int], nodes: set[
 def window_rows(session: Path, nodes: set[int] | None = None) -> list[dict]:
     """W1d's reducer on the complete windows; incomplete ones listed as unusable, not reduced.
 
-    W1d's reducer is registered and unchanged; it expects every file of a window to exist, so it
-    is run on a view of the session holding only complete windows.
+    W1d's reducer is registered and unchanged, except that since 2026-12-08 a window's senders are
+    read by `senders_of` (no committed output changed). It expects every file of a window to
+    exist, so it is run on a view of the session holding only complete windows.
     """
     nodes = set(BOARDS) if nodes is None else nodes
     by = w1d._files(session)
@@ -235,7 +236,7 @@ def window_rows(session: Path, nodes: set[int] | None = None) -> list[dict]:
     missing: list[str] = []
     for tag, parts in sorted(by.items()):
         ctr = parts.get("ctr", {})
-        senders = [int(s) for s in next(iter(ctr.values()))["senders"].split(",")] if ctr else []
+        senders = w1d.senders_of(ctr) if ctr else []
         (complete if ctr and _complete(parts, senders, nodes) else missing).append(tag)
     with tempfile.TemporaryDirectory() as tmp:
         for path in session.rglob("*_node*_*.json"):

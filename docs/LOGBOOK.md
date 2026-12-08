@@ -12,6 +12,51 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-08 — CI failed on F148's commit: the reducers read a window's senders from whichever record came first
+
+**WHAT.**
+* CI run 47953686094 on `46ac0915`: 6 failed, 3 363 passed.
+* All six failures were in `tests/test_w1aa.py`'s preflight tests (p1, s2, t2, t3), at
+  `analysis/dsss_w1f.py:238`: `ValueError: invalid literal for int() with base 10: '1 25 1:600'`.
+* Locally, and in CI on `828b7ac1` and `7d00bbde`, the same tests passed.
+
+**ROOT CAUSE: two faults together.**
+* **The data.** Node 4's kit on the B+ wrote its first window's (`00_R1`) `senders` field with
+  the plan line's extra columns: `"1 25 1:600,2:auto,3:1100,4:auto"`.
+  * Every session it ran has this: the four diagtp sessions and W1aa's pre1 and run.
+  * The three Pis wrote `"1"`.
+  * The raw files stay as they are.
+* **The code.** W1d's, W1f's and S0's reducers took the field from
+  `next(iter(ctr.values()))`, the record the directory listing happened to give first.
+  * Locally that is a Pi's record. On this runner it was node 4's.
+  * The two earlier green runs were luck of the listing order.
+
+**Why no registered number was at risk.** The malformed field cannot be parsed, so a bad order
+raises; it cannot give a wrong value. Every parseable record agrees in every committed session.
+
+**FIX.**
+* `dsss_three.senders_of` reads the records in node order and passes over one that does not parse.
+  It raises if the parseable records disagree, or if none parses.
+* The three reducers call it.
+* **Verification against the old code:** every committed session was run through W1d's, W1f's and
+  S0's readers before and after the change.
+  * All 429 outputs that succeeded before are identical after.
+  * The 18 that differ were already errors: sessions of the older kit, whose records carry no
+    `senders` at all. They now fail with a clearer message.
+
+**REGRESSION GUARD.** `tests/test_senders_record.py`, 7 tests:
+* the malformed record in three orders;
+* disagreement and no parseable record, each an error;
+* the CI failure itself: diagtp p1 read with node 4's records listed first, giving the same rows
+  as the normal order.
+
+With the fix stashed, the guard fails.
+
+**Seen but not fixed:** the kit's mismatch with the plan line's extra columns. It did not change
+what node 4 sent: it is not a sender in `00_R1`, and the field is only a log.
+
+---
+
 # 2026-12-08 — desk study after W1aa: what changed between the preflight and the run, and whether the balance margin can hold every time
 
 **Asked (Mohamed):** "Look into the TP-Link/pi-B overlap at the desk first", then "Also study if we

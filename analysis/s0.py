@@ -71,7 +71,7 @@ def window_spans(session: Path) -> dict[str, tuple[int, int, list[int]]]:
     """{tag: (first ns, last ns, senders)} from the receivers' timestamp files."""
     out: dict[str, tuple[int, int, list[int]]] = {}
     for tag, parts in w1d._files(session).items():
-        senders = [int(s) for s in next(iter(parts["ctr"].values()))["senders"].split(",")]
+        senders = w1d.senders_of(parts["ctr"])
         times = []
         for n, d in hs.node_dirs(session).items():
             p = d / f"rxts_node{n}_{tag}.csv"
