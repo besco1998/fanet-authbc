@@ -6488,3 +6488,70 @@ safe range").
   * For the four-board arm, the balance threat F148 named was absent in 18 joins and 3 cells. A
     milder shift came in 4 of 18.
   * The next test is Mohamed's: a pinned-gain registration, more joins, or neither.
+
+## F150 — J2: holding the TP-Link's gain at 59 rather than 56 reproduced J1's late start in full but only a quarter of its extra deferral; registered verdict "the gain does not set it" (2026-12-08)
+
+**Registered** as J2 (`predictions/J2.md`, tag `prereg-J2` at `06f5eb6c`), Mohamed's choice "A
+pinned-gain test". Run 2026-12-08 19:27–20:08, scored once.
+* Code: `analysis/hw_gain_pin.py`, tested by `tests/test_hw_gain_pin.py`.
+* Rows: `results/raw/j2_2026-12-08.csv`.
+* Sessions: `results/hw/channel24/j2_2026-12-08/`.
+* Method and checks: `docs/LOGBOOK.md`, 2026-12-08 "J2 run and scored".
+
+* **What a pin moves** (source and bench, before the run): the gain 0xC50; the EDCCA thresholds
+  0xC4C, which `phydm_adaptivity` sets from it (L2H = 70 − gain) with adaptivity disabled; and the
+  noise-histogram thresholds, measurement only. The linked CCK threshold 0xA0A depends on the RSSI
+  alone. So J2 tests **the driver's gain setting with the EDCCA threshold tied to it**.
+* **The registered result.**
+  * 54 of 54 windows valid; every pinned window held its pin in all three reads.
+  * d = mean deferral share at 59 − at 56 = **0.050** (95 % interval 0.031–0.069; per session 0.028,
+    0.058, 0.063).
+  * **Verdict: "the gain does not set it"**, since the interval's top is below 0.10, half of J1's
+    natural contrast of 0.199.
+* ⚠️ **The verdict's scope.**
+  * It excludes a shift of J1's size from the setting alone.
+  * It does not say the setting has no effect: d is positive in every session, and none of 20 000
+    permutation draws reached it.
+* **Reported, not decided on: the start gap followed the pin entirely.**
+  * Start after the frame it waited through, p50 per window:
+
+    | | at 59 (24 windows) | at 56 (24 windows) |
+    |---|---|---|
+    | J2, held | 52.8–54.3 µs | 49.7–51.1 µs |
+    | J1, natural | 53.4–54.5 µs (late joins) | 50.2–52.6 µs (normal joins, 56–58) |
+
+    No J2 window overlaps the other value's.
+  * **So J1's late start is the setting's.** About 3 µs, with the EDCCA threshold that moves with it.
+  * Same-slot share at pi-B's re-sends: 0.823 at 59 against 0.870 at 56 (pooled). J1: 0.664 late,
+    0.875 normal. No window in W1aa's low state.
+  * **The spread did not change** (mean 1.320 at 59, 1.338 at 56). A held gain is not a balance
+    lever.
+* **Post hoc, not registered: the deferral needs something more.** Mean deferral share per window,
+  J1 and J2 together, by gain and pi-B's level at the TP-Link (as the driver reports it; each cell's
+  range is over its (source, gain, level) groups):
+
+  | | gain 56–58 | gain 59 |
+  |---|---|---|
+  | pi-B −42 to −44 | 0.057–0.080 (J1 natural, J2 natural and held at 56) | **0.108–0.132** (J2, held; 24 windows) |
+  | pi-B −41 | 0.064–0.083 (J1, 3 joins, 6 windows) | **0.267** (J1's 4 late joins, 8 windows; every peer −41) |
+
+  * Neither the gain 59 alone (J2) nor pi-B at −41 alone (J1) gave J1's late level. Only the two
+    together did.
+  * **A hypothesis:** the later start gives the TP-Link more time to sense pi-B's re-send, and how
+    often it does so then depends on pi-B's level.
+  * The pi-B −41 row rests on 4 late joins and 3 normal ones, grouped after the data. Other
+    differences between those joins (pi-A and the Pi 3 also at −41) are not separated.
+* **Limits:**
+  * **The driver's RSSI reads did not change within a join**: two windows in J1, 22 windows (11 min)
+    in each J2 session. So they may be join-time values, not live levels. Both F149's gain relation
+    and the post-hoc table rest on them.
+  * The pin moved the EDCCA threshold with the gain. Which of the two sets the start delay is not
+    separated.
+  * One layout, one day, three cells; pi-B at −43/−44 in all of them.
+* **What it changes:**
+  * Nothing registered.
+  * F149's late start is now attributed: it is the driver's gain setting (with its EDCCA
+    threshold). Its large deferral is not attributed.
+  * For the four-board arm: the held gain left the spread unchanged.
+  * The next test is Mohamed's. One option: the gain held at 59 with pi-B 2–3 dB stronger, which
+    tests the interaction directly. Others: separate the EDCCA threshold from the gain, or stop.

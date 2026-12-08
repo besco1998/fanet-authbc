@@ -224,3 +224,65 @@ class TestJ1KnownAnswers:
         assert gp.window_problems(J1_S1, "04_G31_125fps", 57, st, meta, gains) == []
         assert gp.window_problems(J1_S1, "04_G31_125fps", 56, st, meta, gains) == [
             "gain reads [57.0, 57.0, 57.0] (pin 56)"]
+
+
+# ---- J2's outcome (predictions/J2.md, F150): the committed sessions re-score to the committed rows
+J2 = [REPO / "results" / "hw" / "channel24" / "j2_2026-12-08" / f"j2_2026-12-08_{s}"
+      for s in ("s1", "s2", "s3")]
+J2_CSV = REPO / "results" / "raw" / "j2_2026-12-08.csv"
+
+
+@pytest.fixture(scope="module")
+def j2_rows() -> list[dict]:
+    plan = gp.PLAN.read_text()
+    return [r for s in J2 for r in gp.score_session(s, plan)]
+
+
+def test_j2_rescores_to_the_committed_rows(j2_rows: list[dict], tmp_path: Path) -> None:
+    out = tmp_path / "j2.csv"
+    gp._write(out, j2_rows, " ".join(s.name for s in J2))
+
+    def body(p: Path) -> list[list[str]]:   # the '#' header carries the machine; the rows must not
+        return [ln.split(",") for ln in p.read_text().splitlines() if not ln.startswith("#")]
+
+    def same(a: str, b: str) -> bool:
+        # Counts, pins and validity exactly; floats to 1e-9 relative, since the clock maps'
+        # np.polyfit differs in its last bits between numpy builds (J1, CI 2026-12-08).
+        if a == b:
+            return True
+        try:
+            return "." in a + b and float(a) == pytest.approx(float(b), rel=1e-9)
+        except ValueError:
+            return False
+
+    got, want = body(out), body(J2_CSV)
+    assert len(got) == len(want) == 55 and got[0] == want[0]
+    bad = [(i, k, a, b) for i, (r, w) in enumerate(zip(got, want, strict=True))
+           for k, (a, b) in enumerate(zip(r, w, strict=True)) if not same(a, b)]
+    assert not bad, bad[:5]
+
+
+def test_j2_verdict(j2_rows: list[dict]) -> None:
+    assert len(j2_rows) == 54 and all(r["valid"] for r in j2_rows)
+    e = gp.effect(gp.pinned(j2_rows))
+    assert (e["n_low"], e["n_high"], e["perm_kind"]) == (24, 24, "20000 draws")
+    assert e["d"] == pytest.approx(0.04985058696516273, rel=1e-9)
+    assert e["p"] == 1 / (gp.PERM_DRAWS + 1) and e["p_mirror"] == 1.0
+    assert 0.03 < e["ci_lo"] < e["d"] < e["ci_hi"] < gp.D_MIN
+    assert gp.verdict(e) == "the gain does not set it"
+
+
+def test_j2_the_start_gap_separates_by_pin(j2_rows: list[dict]) -> None:
+    # Reported, not registered: every window held at 59 started later than every window at 56.
+    p50 = {v: [r["gap_p50_us"] for r in j2_rows if r["pin"] == v] for v in (gp.LOW, gp.HIGH)}
+    assert min(p50[gp.HIGH]) > max(p50[gp.LOW])
+    assert 52.7 < min(p50[gp.HIGH]) and max(p50[gp.LOW]) < 51.2
+
+
+@pytest.mark.parametrize(("session", "tag", "waiting", "deferred", "same_b"), [
+    ("j2_2026-12-08_s2", "13_P59_125fps", 123, 13, 106),     # recounted via window_rows
+    ("j2_2026-12-08_s3", "06_P56_125fps", 136, 7, 120)])
+def test_j2_pinned_counts(j2_rows: list[dict], session: str, tag: str, waiting: int,
+                          deferred: int, same_b: int) -> None:
+    r = next(r for r in j2_rows if r["session"] == session and r["window"] == tag)
+    assert (r["waiting_b"], r["deferred_b"], r["same_b"]) == (waiting, deferred, same_b)

@@ -1,0 +1,6 @@
+boards finished: 4/4 at 20:08:12
+node1: 107 files; windows done 22; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-08T20:08:06+02:00] reverted OK, both deadmen disarmed
+node2: 107 files; windows done 22; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-08T20:08:08+02:00] reverted OK, both deadmen disarmed
+node3: 107 files; windows done 22; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-08T20:08:04+02:00] reverted OK, both deadmen disarmed
+node4: 68 files; windows done 22;  [2026-12-08T20:08:06+02:00] reverted OK: back on the home Wi-Fi, deadman disarme
+COLLECT_DONE

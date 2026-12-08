@@ -12,6 +12,58 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-08 — J2 run and scored: the held gain reproduced J1's late start in full, a quarter of its deferral; verdict "the gain does not set it"
+
+**WHAT.** Mohamed: "go" (in answer to "confirm the layout is untouched since J1 and say go"). J2 ran
+as registered. Outcome in `predictions/J2.md`, finding F150. Nothing was tuned; only the pins were
+written.
+
+**1. The run** (unit `authbc-j2`, private launcher `run_j2.sh`; 19:27–20:08).
+* Three sessions, launched and collected one after another; 22/22 windows on every board in each.
+* Each session: one join in the Pi cell (26.7 s, done 10.6–11.0 s before window 0), 12 pins, no
+  failure, `set_result = 1` in 23/23 commands, 79 driver lines.
+* A per-session health check (operational only, no measure computed) after each collection: every
+  pinned window's gain reads equal its pin; 0xC4C and 0xA0A as predicted; no throttling; node 4's
+  boot unchanged. Boards after s3: J1's boot IDs, `0x0`.
+
+**2. Scored once** (`hw_gain_pin.py --score`), after writing the expectations (scratchpad
+`j2/validate_expect.md`, 19:35, during s1).
+* 54/54 valid. d = 0.050 (0.031–0.069), p = 1/20 001, per session 0.028/0.058/0.063.
+* **Verdict: "the gain does not set it."**
+
+**3. Validate-Results.**
+* **The surprise:** d lies between the two outcomes I had expected (≈ 0.2 or ≈ 0), in the band I had
+  written down as one to inspect before writing anything. Inspected:
+  * a second scoring gave a byte-identical CSV and summary;
+  * two windows recounted through `hw_overlap.window_rows` agree exactly (s2 13: 123/13/106; s3 06:
+    136/7/120);
+  * per-session d by hand from the CSV rows agree;
+  * the raw windows show no outlier carrying d. The P59 shares spread over 0.073–0.226, the P56 ones
+    over 0.018–0.136; s1 drifts up in both values alike, which the ABBA order cancels.
+* **What the raw windows did show:** the start gap p50 separates completely, every P59 window
+  (52.8–54.3 µs) above every P56 window (49.7–51.1 µs). That is J1's late start in full.
+* So the result is not a bug. It is a partial effect: the setting moves the start fully and the
+  deferral by a quarter.
+* **Provenance:** the CSV header carries the environment and `config_hash`; all three plan copies
+  equal the registered plan; the kit's sha prefixes were checked before launch.
+
+**4. Post hoc** (F150's table, hypothesis only): J1 and J2 together. Gain 59 with pi-B at −43/−44
+(J2) gives 0.11–0.13; pi-B at −41 with gain 57–58 (J1) gives normal levels; only J1's late joins (gain
+59 and every peer −41) reached 0.27.
+
+**5. A limit I noticed while reading the windows.** The RSSI the driver reports did not change within
+any join: 22 windows over 11 minutes in each J2 session. So it may be a join-time value. F149's gain
+relation and the post-hoc table both rest on it. Stated in F150.
+
+**6. Tests:** five outcome tests in `tests/test_hw_gain_pin.py`. The committed sessions re-score to
+the committed rows (counts exact, floats to 1e-9 relative, as J1). They also pin the verdict, the
+start-gap separation and the two recounted windows' counts.
+
+**Where it lives:** `predictions/J2.md` (Outcome), F150, `results/raw/j2_2026-12-08.csv`,
+`results/hw/channel24/j2_2026-12-08/`.
+
+---
+
 # 2026-12-08 — J2 registered: the TP-Link's gain held at 56 and at 59; the bench showed a pin moves the EDCCA thresholds with it
 
 **WHAT.** After J1 (F149), Mohamed chose "A pinned-gain test". The plan was approved; the bench check

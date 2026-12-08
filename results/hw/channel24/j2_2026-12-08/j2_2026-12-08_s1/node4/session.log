@@ -1,0 +1,95 @@
+[2026-12-08T19:27:25+02:00] deadman armed: revert in 1080 s | start=1796750963 windows=22 plan sha=5dd61a1009b2 | tplink=tplink0 driver=8188eu boot=9aca5c12 uptime=83264.93s
+[2026-12-08T19:28:53+02:00] driver reloaded: tplink=tplink0 srcversion=1252084F62C3D6D814611DA (join 0)
+[2026-12-08T19:29:08+02:00] peer 10.0.0.1 reachable, mac d8:3a:dd:16:a7:33
+[2026-12-08T19:29:10+02:00] peer 10.0.0.2 reachable, mac e4:5f:01:67:5f:43
+[2026-12-08T19:29:12+02:00] peer 10.0.0.3 reachable, mac b8:27:eb:7f:96:4b
+[2026-12-08T19:29:12+02:00] after join: {"bssid":"4e:30:71:84:73:dc","rate_ctl":"FIXED CCK_1M 0x00 0","boot":"9aca5c12","peers_reachable":[1,2,3],"join":0,"t_start":"1796750925.622726093","t_done":"1796750952.304390221"}
+{"received_unique": 11030, "senders": 1, "duplicates": 0}
+[2026-12-08T19:29:49+02:00] window 00_R1_600fps done (senders 1)
+{"received_unique": 10889, "senders": 1, "duplicates": 0}
+[2026-12-08T19:30:18+02:00] window 01_R2_600fps done (senders 2)
+{"received_unique": 10120, "senders": 1, "duplicates": 0}
+[2026-12-08T19:30:49+02:00] window 02_R3_600fps done (senders 3)
+{"sent": 11472, "achieved_fps": 518.2, "late": 9482}
+{"received_unique": 0, "senders": 0, "duplicates": 0}
+[2026-12-08T19:31:19+02:00] window 03_R4_600fps done (senders 4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7598, "senders": 3, "duplicates": 0}
+[2026-12-08T19:31:49+02:00] window 04_G31_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7547, "senders": 3, "duplicates": 0}
+[2026-12-08T19:32:19+02:00] window 05_G31_125fps done (senders 1,2,3,4)
+[2026-12-08T19:32:20+02:00] pin 56 for 06_P56_125fps:  [DIG] {Pause, lv=1} val = 56, 0} set_result = 1  
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7559, "senders": 3, "duplicates": 0}
+[2026-12-08T19:32:48+02:00] window 06_P56_125fps done (senders 1,2,3,4)
+[2026-12-08T19:32:50+02:00] unpin 56:  [DIG] {Resume, lv=1} val = 0, 0} set_result = 1  
+[2026-12-08T19:32:50+02:00] pin 59 for 07_P59_125fps:  [DIG] {Pause, lv=1} val = 59, 0} set_result = 1  
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7602, "senders": 3, "duplicates": 0}
+[2026-12-08T19:33:18+02:00] window 07_P59_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7595, "senders": 3, "duplicates": 0}
+[2026-12-08T19:33:48+02:00] window 08_P59_125fps done (senders 1,2,3,4)
+[2026-12-08T19:33:50+02:00] unpin 59:  [DIG] {Resume, lv=1} val = 0, 0} set_result = 1  
+[2026-12-08T19:33:50+02:00] pin 56 for 09_P56_125fps:  [DIG] {Pause, lv=1} val = 56, 0} set_result = 1  
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7611, "senders": 3, "duplicates": 0}
+[2026-12-08T19:34:19+02:00] window 09_P56_125fps done (senders 1,2,3,4)
+[2026-12-08T19:34:20+02:00] unpin 56:  [DIG] {Resume, lv=1} val = 0, 0} set_result = 1  
+[2026-12-08T19:34:20+02:00] pin 59 for 10_P59_125fps:  [DIG] {Pause, lv=1} val = 59, 0} set_result = 1  
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7564, "senders": 3, "duplicates": 0}
+[2026-12-08T19:34:48+02:00] window 10_P59_125fps done (senders 1,2,3,4)
+[2026-12-08T19:34:50+02:00] unpin 59:  [DIG] {Resume, lv=1} val = 0, 0} set_result = 1  
+[2026-12-08T19:34:50+02:00] pin 56 for 11_P56_125fps:  [DIG] {Pause, lv=1} val = 56, 0} set_result = 1  
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7572, "senders": 3, "duplicates": 0}
+[2026-12-08T19:35:20+02:00] window 11_P56_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7554, "senders": 3, "duplicates": 0}
+[2026-12-08T19:35:48+02:00] window 12_P56_125fps done (senders 1,2,3,4)
+[2026-12-08T19:35:50+02:00] unpin 56:  [DIG] {Resume, lv=1} val = 0, 0} set_result = 1  
+[2026-12-08T19:35:50+02:00] pin 59 for 13_P59_125fps:  [DIG] {Pause, lv=1} val = 59, 0} set_result = 1  
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7574, "senders": 3, "duplicates": 0}
+[2026-12-08T19:36:19+02:00] window 13_P59_125fps done (senders 1,2,3,4)
+[2026-12-08T19:36:20+02:00] unpin 59:  [DIG] {Resume, lv=1} val = 0, 0} set_result = 1  
+[2026-12-08T19:36:20+02:00] pin 56 for 14_P56_125fps:  [DIG] {Pause, lv=1} val = 56, 0} set_result = 1  
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7503, "senders": 3, "duplicates": 0}
+[2026-12-08T19:36:48+02:00] window 14_P56_125fps done (senders 1,2,3,4)
+[2026-12-08T19:36:50+02:00] unpin 56:  [DIG] {Resume, lv=1} val = 0, 0} set_result = 1  
+[2026-12-08T19:36:50+02:00] pin 59 for 15_P59_125fps:  [DIG] {Pause, lv=1} val = 59, 0} set_result = 1  
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7606, "senders": 3, "duplicates": 0}
+[2026-12-08T19:37:19+02:00] window 15_P59_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7545, "senders": 3, "duplicates": 0}
+[2026-12-08T19:37:48+02:00] window 16_P59_125fps done (senders 1,2,3,4)
+[2026-12-08T19:37:50+02:00] unpin 59:  [DIG] {Resume, lv=1} val = 0, 0} set_result = 1  
+[2026-12-08T19:37:50+02:00] pin 56 for 17_P56_125fps:  [DIG] {Pause, lv=1} val = 56, 0} set_result = 1  
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7599, "senders": 3, "duplicates": 0}
+[2026-12-08T19:38:19+02:00] window 17_P56_125fps done (senders 1,2,3,4)
+[2026-12-08T19:38:20+02:00] unpin 56:  [DIG] {Resume, lv=1} val = 0, 0} set_result = 1  
+[2026-12-08T19:38:20+02:00] pin 59 for 18_P59_125fps:  [DIG] {Pause, lv=1} val = 59, 0} set_result = 1  
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7586, "senders": 3, "duplicates": 0}
+[2026-12-08T19:38:48+02:00] window 18_P59_125fps done (senders 1,2,3,4)
+[2026-12-08T19:38:50+02:00] unpin 59:  [DIG] {Resume, lv=1} val = 0, 0} set_result = 1  
+[2026-12-08T19:38:50+02:00] pin 56 for 19_P56_125fps:  [DIG] {Pause, lv=1} val = 56, 0} set_result = 1  
+{"sent": 2749, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7579, "senders": 3, "duplicates": 0}
+[2026-12-08T19:39:19+02:00] window 19_P56_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7567, "senders": 3, "duplicates": 0}
+[2026-12-08T19:39:48+02:00] window 20_P56_125fps done (senders 1,2,3,4)
+[2026-12-08T19:39:50+02:00] unpin 56:  [DIG] {Resume, lv=1} val = 0, 0} set_result = 1  
+[2026-12-08T19:39:50+02:00] pin 59 for 21_P59_125fps:  [DIG] {Pause, lv=1} val = 59, 0} set_result = 1  
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7570, "senders": 3, "duplicates": 0}
+[2026-12-08T19:40:20+02:00] window 21_P59_125fps done (senders 1,2,3,4)
+[2026-12-08T19:40:20+02:00] at end: bssid=4e:30:71:84:73:dc rate_ctl=FIXED CCK_1M 0x00 0 boot=9aca5c12
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/22)
+[2026-12-08T19:40:36+02:00] reverted OK: back on the home Wi-Fi, deadman disarmed

@@ -1,0 +1,51 @@
+19:27:09 J2: plan 5dd61a1009b2, three sessions
+  node 1 (pi-a@192.168.1.25): up_since=2026-12-06 14:57:17 boot=898acebf now=1796750830 ntp=yes throttled=0x0 running=0 wlan0=up
+  node 2 (pi@192.168.1.20): up_since=2026-12-07 11:25:36 boot=2f98c26c now=1796750831 ntp=yes throttled=0x0 running=0 wlan0=up
+  node 3 (pi-c@192.168.1.22): up_since=2026-12-07 16:03:22 boot=bcf298c2 now=1796750832 ntp=yes throttled=0x0 running=0 wlan0=up
+  node 4 (pi-d@192.168.1.14): up_since=2026-12-07 20:19:40 boot=9aca5c12 now=1796750834 ntp=yes throttled=0x0 running=0 wlan0=up
+  s1 | node 1: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=5dd61a1009b2 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-49 frameburst=1
+  s1 | node 2: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=5dd61a1009b2 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-37 frameburst=1
+  s1 | node 3: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=5dd61a1009b2 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-40 frameburst=1
+  s1 | node 4: kit=[cd62162e46b4 68aa968517a6 ced63513d935 ] plan=5dd61a1009b2 throttled=0x0 ntp=yes running=0 sudo=yes driver=8188eu rate_ctl=[RA ]
+19:27:25 s1: launched, START=1796750963 (19:29:23), windows 660s, last ends about 19:40:23
+  s1 | boards finished: 4/4 at 19:40:42
+  s1 | node1: 107 files; windows done 22; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-08T19:40:36+02:00] reverted OK, both deadmen disarmed
+  s1 | node2: 107 files; windows done 22; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-08T19:40:39+02:00] reverted OK, both deadmen disarmed
+  s1 | node3: 107 files; windows done 22; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-08T19:40:36+02:00] reverted OK, both deadmen disarmed
+  s1 | node4: 68 files; windows done 22;  [2026-12-08T19:40:36+02:00] reverted OK: back on the home Wi-Fi, deadman disarme
+19:40:57 s1: node 4 pins: 12, failed: 0, pin reads: 12, joins recorded: 1
+  node 1 (pi-a@192.168.1.25): up_since=2026-12-06 14:57:17 boot=898acebf now=1796751658 ntp=yes throttled=0x0 running=0 wlan0=up
+  node 2 (pi@192.168.1.20): up_since=2026-12-07 11:25:36 boot=2f98c26c now=1796751659 ntp=yes throttled=0x0 running=0 wlan0=up
+  node 3 (pi-c@192.168.1.22): up_since=2026-12-07 16:03:22 boot=bcf298c2 now=1796751660 ntp=yes throttled=0x0 running=0 wlan0=up
+  node 4 (pi-d@192.168.1.14): up_since=2026-12-07 20:19:40 boot=9aca5c12 now=1796751661 ntp=yes throttled=0x0 running=0 wlan0=up
+  s2 | node 1: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=5dd61a1009b2 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-49 frameburst=1
+  s2 | node 2: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=5dd61a1009b2 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-38 frameburst=1
+  s2 | node 3: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=5dd61a1009b2 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-41 frameburst=1
+  s2 | node 4: kit=[cd62162e46b4 68aa968517a6 ced63513d935 ] plan=5dd61a1009b2 throttled=0x0 ntp=yes running=0 sudo=yes driver=8188eu rate_ctl=[RA ]
+19:41:11 s2: launched, START=1796751789 (19:43:09), windows 660s, last ends about 19:54:09
+  s2 | boards finished: 4/4 at 19:54:26
+  s2 | node1: 107 files; windows done 22; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-08T19:54:21+02:00] reverted OK, both deadmen disarmed
+  s2 | node2: 107 files; windows done 22; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-08T19:54:23+02:00] reverted OK, both deadmen disarmed
+  s2 | node3: 107 files; windows done 22; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-08T19:54:20+02:00] reverted OK, both deadmen disarmed
+  s2 | node4: 68 files; windows done 22;  [2026-12-08T19:54:21+02:00] reverted OK: back on the home Wi-Fi, deadman disarme
+19:54:41 s2: node 4 pins: 12, failed: 0, pin reads: 12, joins recorded: 1
+  node 1 (pi-a@192.168.1.25): up_since=2026-12-06 14:57:17 boot=898acebf now=1796752482 ntp=yes throttled=0x0 running=0 wlan0=up
+  node 2 (pi@192.168.1.20): up_since=2026-12-07 11:25:36 boot=2f98c26c now=1796752483 ntp=yes throttled=0x0 running=0 wlan0=up
+  node 3 (pi-c@192.168.1.22): up_since=2026-12-07 16:03:22 boot=bcf298c2 now=1796752483 ntp=yes throttled=0x0 running=0 wlan0=up
+  node 4 (pi-d@192.168.1.14): up_since=2026-12-07 20:19:40 boot=9aca5c12 now=1796752485 ntp=yes throttled=0x0 running=0 wlan0=up
+  s3 | node 1: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=5dd61a1009b2 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-49 frameburst=1
+  s3 | node 2: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=5dd61a1009b2 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-38 frameburst=1
+  s3 | node 3: kit=[7eb6cb4a6c55 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 74c12f82a09e ] plan=5dd61a1009b2 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-40 frameburst=1
+  s3 | node 4: kit=[cd62162e46b4 68aa968517a6 ced63513d935 ] plan=5dd61a1009b2 throttled=0x0 ntp=yes running=0 sudo=yes driver=8188eu rate_ctl=[RA ]
+19:54:54 s3: launched, START=1796752613 (19:56:53), windows 660s, last ends about 20:07:53
+  s3 | boards finished: 4/4 at 20:08:12
+  s3 | node1: 107 files; windows done 22; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-08T20:08:06+02:00] reverted OK, both deadmen disarmed
+  s3 | node2: 107 files; windows done 22; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-08T20:08:08+02:00] reverted OK, both deadmen disarmed
+  s3 | node3: 107 files; windows done 22; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-08T20:08:04+02:00] reverted OK, both deadmen disarmed
+  s3 | node4: 68 files; windows done 22;  [2026-12-08T20:08:06+02:00] reverted OK: back on the home Wi-Fi, deadman disarme
+20:08:30 s3: node 4 pins: 12, failed: 0, pin reads: 12, joins recorded: 1
+  node 1 (pi-a@192.168.1.25): up_since=2026-12-06 14:57:17 boot=898acebf now=1796753311 ntp=yes throttled=0x0 running=0 wlan0=up
+  node 2 (pi@192.168.1.20): up_since=2026-12-07 11:25:36 boot=2f98c26c now=1796753312 ntp=yes throttled=0x0 running=0 wlan0=up
+  node 3 (pi-c@192.168.1.22): up_since=2026-12-07 16:03:22 boot=bcf298c2 now=1796753313 ntp=yes throttled=0x0 running=0 wlan0=up
+  node 4 (pi-d@192.168.1.14): up_since=2026-12-07 20:19:40 boot=9aca5c12 now=1796753314 ntp=yes throttled=0x0 running=0 wlan0=up
+20:08:35 J2: three sessions collected. Score once by hand: hw_gain_pin.py --score
