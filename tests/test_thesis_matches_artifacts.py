@@ -591,7 +591,9 @@ NOT_YET_IN_THE_THESIS: frozenset[str] = frozenset(
      # the TP-Link as node 4 on the Pi 3 B+, a confirming preflight at the tuned powers, 2026-12-07
      "prereg-W1aa",
      # Mohamed, 2026-12-08: test what sets the TP-Link's same-slot state at each join (F148)
-     "prereg-J1"})
+     "prereg-J1",
+     # Mohamed, 2026-12-08: a pinned-gain test of F149's late-start state
+     "prereg-J2"})
 
 
 class TestTheRegistrationsOfAppendixB:

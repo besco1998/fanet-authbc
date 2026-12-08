@@ -12,6 +12,100 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-08 — J2 registered: the TP-Link's gain held at 56 and at 59; the bench showed a pin moves the EDCCA thresholds with it
+
+**WHAT.** After J1 (F149), Mohamed chose "A pinned-gain test". The plan was approved; the bench check
+then refuted one of its premises (below), and Mohamed answered "Run J2 as planned (Recommended)".
+Registered as `predictions/J2.md`, tag `prereg-J2`. No J2 window has run.
+
+**1. The source reading** (aircrack-ng/rtl8188eus `af3bf004`, the copy built on the B+, read over
+ssh, read-only).
+* **The pin.** `odm/cmd` takes `pause <func> <type> <level> <value…>`, parsed as hex.
+  * `pause 0 1 1 <v>` is `phydm_pause_func(F00_DIG, PHYDM_PAUSE, 1)`. It writes the gain through
+    `odm_write_dig` and stores the value it replaced.
+  * While paused, `phydm_dig` returns before touching the gain (`phydm_dig.c:331`).
+  * `pause 0 3 1` resumes and writes the stored value back. With nothing paused, that value is stale
+    (possibly 0), so the runner never resumes without a pin held.
+  * A pause at a level not above the one held fails, so a change of value is resume, then pause.
+  * The scan path also pauses DIG, at level 0, and its resume would release a pin. So every window's
+    three gain reads must equal its pin (a validity criterion).
+* **Who reads the gain** (`grep cur_ig_value`, the CE build, the 8188E's branches):
+  * `phydm_adaptivity` and `odm_dm_reset` set the **EDCCA thresholds 0xC4C** from it;
+  * `phydm_ccx` sets the **NHM/FAHM thresholds** (0x890/0x898/0x89C/0xE28) from it, measurement only;
+  * DIG itself;
+  * the CCK threshold's gain-based branch is AP-only. The CE branch, once linked, gives 0xcd whenever
+    the weakest peer's percentage exceeds 35 (`phydm_cck_pd.c:147`), which J1's 56–59 always did;
+  * the LNA-saturation check is not built for CE (`phydm_features_ce.h:44`).
+* **The EDCCA thresholds.** `phydm_adaptivity` runs whenever `edcca_enable` is 1, adaptivity on or
+  off.
+  * The 8188E is not a gain-index EDCCA chip (`phydm_pre_define.h:381`). Its branch sets
+    L2H = `th_l2h_ini` + 0x32 − gain and H2L = L2H − 8, with lower bounds 0 (`phydm_adaptivity.c:689–699`).
+  * With `th_l2h_ini` 0x14 that is L2H = 70 − gain. All 18 of J1's join dumps fit it (gains 56–58).
+  * Whether the threshold acts on channel access is not settled. `0x524[11]`, which the source sets
+    only when adaptivity is on (`phydm_adaptivity.c:711`), reads 1 in J1's and the bench's dumps, set
+    elsewhere; the source does not say what it gates.
+* **The RSSI** of a CCK frame is LNA gain − 2 × VGA index from the AGC's own report
+  (`phydm_cck_rssi_8188e`, `phydm_phystatus.c:827`), not 0xC50. So a pin should not move it.
+
+**2. The bench check** (16:33–16:35; the B+ alone on the LAN, the Pis untouched; scratch script run as
+root: driver reload, join a cell of its own, then the steps).
+* `odm/adaptivity`: `RTW_ADAPTIVITY_EN_DISABLE`, `edcca_enable 1`, `th_l2h_ini 0x14`, difference 8.
+* Unlinked, DIG held the gain at `0x1c`.
+* Pin `0x38`: 11 ms, `set_result = 1`; 16 reads 2 s apart, all `0x38`. Resume and pin `0x3b`:
+  11 + 12 ms; 16 reads, all `0x3b`. Resume: 15 ms; `0x1c` within 1 s, 10 reads.
+* The full dumps before and during the pin at 56 (about 30 s apart) differed in **38 words**. Each
+  was classed against the source (`predictions/J2.md` lists them):
+  * the gain 0xC50 and the EDCCA thresholds 0xC4C (`0x8122032a` → `0x8106030e`) follow the pin;
+  * the NHM thresholds follow it too, measurement only;
+  * 0xA0A went 0x83 → 0x40: the unlinked branch, on the false-alarm average, which fell with the
+    higher gain;
+  * the rest are counters, reports, the TSF, FIFO and beacon-queue pointers, the sequence counter,
+    the rate adapter's report timer, and two words the source does not name for the 8188E. No
+    reader of the gain writes any of them.
+* The bench cannot show DIG taking the gain back to a linked value: the cell had no peers. Stated in
+  the registration.
+
+**3. A premise of my plan was wrong.** The plan said: adaptivity is compiled off, so no EDCCA
+threshold follows the gain. The bench showed 0xC4C moving with the pin.
+* **Why I was wrong:** "adaptivity disabled" switches off the adaptive *mode*, not the code path.
+  `phydm_adaptivity` still runs and still sets the thresholds from the gain, as long as
+  `edcca_enable` is 1. I had read the compile flag, not the function.
+* I stopped and asked Mohamed. The options: run as planned, reading 0xC4C in every window and
+  wording the verdict for both; separate gain and threshold now (a 2×2 with the thresholds pinned
+  through the adaptivity pause, after another bench check, about twice the board time); or stop and
+  run no J2. **His answer: "Run J2 as planned (Recommended)".**
+* **What changed:** 0xC4C is read in every window, and the verdict is worded "the driver's gain
+  setting, with the threshold tied to it" against "the signal levels". The windows, the measure and
+  the thresholds of the plan are unchanged.
+
+**4. The kit.** Node 4's runner gets a pin hook: before a `P<v>` window (open − 3 s), if v differs from
+the pin held, it resumes the held pin (if any) and pauses DIG at v. The result goes to the session
+log, a read tagged `pin` to `drv_node4.jsonl`.
+* Also 0xC4C in the window reads and `odm/adaptivity` in the join dump.
+* The DRY schedule equals the Pis' for all 22 windows (fields 1–13). J1's 40 tests pass with the
+  edited runner: the pin field sits before `action`, and `READ_REGS` is unchanged.
+
+**5. The analysis** (`analysis/hw_gain_pin.py`, 31 tests).
+* **Known answers on J1's committed data:**
+  * grouped by natural gain (59 against 56–58), `effect()` gives d = 0.1991, p = 1/60 984
+    (exhaustive, the observed labelling the extreme) and a 95 % interval of 0.169–0.226.
+    Hand check, s1: 0.3277 − 0.0655 = 0.2622 = its per-session d;
+  * the scorer reproduces s1's 12 measures exactly and flags a gain read that differs from a pin.
+* **A bug, caught in the first smoke run:** `effect([])` raised a `TypeError`, since an empty list
+  gives a float array and `~` needs bools (reached through the per-session d of a session with no
+  pinned windows). Fixed with an explicit bool dtype; regression test
+  `test_empty_and_one_sided_inputs_give_no_effect`.
+* **Expected width:** J1's per-window SD was 0.024 (normal) and 0.056 (late). With 24 windows a
+  value, the 95 % half-width is 0.014–0.032, well inside the 0.10 margin either way.
+
+**6. Boards at 17:41 (read-only):** J1's boots on all four, every one `0x0`, nothing running. Blue 2
+did not answer; it is not part of J2.
+
+**Where it lives:** `predictions/J2.md`; `analysis/hw_gain_pin.py`; `tests/test_hw_gain_pin.py`;
+`experiments/channel24/plan_j2.txt`; node 4's runner.
+
+---
+
 # 2026-12-08 — J1 run and scored: no low join in 18; the registration's expected registers were the wrong cell's; post hoc, a late-start state at gain 59
 
 **WHAT.** Mohamed: "i confirm and go" (boards untouched since W1aa). J1 ran as registered. Outcome in

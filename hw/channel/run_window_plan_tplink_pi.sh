@@ -30,6 +30,18 @@
 #   * DRY=1 prints the schedule and changes nothing; windows must be 25 s (node 4 ignores the
 #     plan's seconds column, so a plan that sets another length is refused rather than desynced).
 #
+# J2 (predictions/J2.md) adds, and changes nothing the windows did before:
+#   * a plan line labelled P<v> (v decimal) holds the TP-Link's gain 0xC50 at v for that window. 3 s
+#     before it opens, if v differs from the pin held, DIG is paused at v through the driver's
+#     phydm console (odm/cmd "pause 0 1 1 <hex>", hal/phydm/phydm.c phydm_pause_func; while paused
+#     phydm_dig returns before touching the gain). A held pin is resumed first ("pause 0 3 1"): a
+#     pause at a level not above the current one fails. Never resumed without a pin held: a resume
+#     writes the stored pre-pin value, which is stale (possibly 0) if nothing was pinned. The next
+#     session's driver reload clears any pin, so the revert does not touch it;
+#   * the EDCCA thresholds 0xC4C are read with the other registers: phydm_adaptivity sets them from
+#     the gain (L2H = 70 - gain in all of J1's joins), so a pin moves them too;
+#   * odm/adaptivity in the per-join dump.
+#
 # Text from Blue 2's runner, kept as it was:
 #
 # Probe 3's script (results/hw/channel24/probe4c_2026-11-05/node4/blue_probe_iw.sh), whose join,
@@ -58,7 +70,8 @@ MEASURE=25
 SLOT=30
 REJOIN=J
 READ_REGS="500:4 504:4 508:4 50c:4 514:4 51b:1 63c:4 a0a:1 c50:1 a58:4 a5c:4"
-DUMPS="ap_info qos_option ht_option mlmext_state dis_turboedca rate_ctl all_sta_info mac_reg_dump bb_reg_dump"
+EXTRA_REGS="c4c:4"     # J2: the EDCCA thresholds phydm sets from the gain
+DUMPS="ap_info qos_option ht_option mlmext_state dis_turboedca rate_ctl all_sta_info mac_reg_dump bb_reg_dump odm/adaptivity"
 TPLINK_MAC=d0:37:45:2b:23:b0
 log() { echo "[$(date -Is)] $*" >>"$L"; }
 tplink() {   # the TP-Link's interface, found by its hardware address
@@ -109,6 +122,10 @@ for spec in "${WINDOWS[@]}"; do
 done
 SESSION_S=$(( ${#WINDOWS[@]} * SLOT + 120 ))
 
+pin_of() {   # $1 label: the gain a P<v> window holds, or nothing
+    [[ "$1" =~ ^P([0-9]+)$ ]] && echo "${BASH_REMATCH[1]}"
+}
+
 action() {   # what node 4 does in window $1: rx, rx+tx, rejoin or idle
     local label senders prev=""
     read -r label _ _ senders _ <<<"${WINDOWS[$1]}"
@@ -123,8 +140,9 @@ if [ "${DRY:-0}" = 1 ]; then
     echo "join 0 at $((START - 40))"
     for k in "${!WINDOWS[@]}"; do
         read -r label rate bytes senders _ <<<"${WINDOWS[$k]}"
+        pin=$(pin_of "$label")
         echo "window $k $label open $((START + k * SLOT)) seconds $MEASURE rate $rate bytes $bytes" \
-             "senders $senders action $(action "$k")"
+             "senders $senders${pin:+ pin $pin} action $(action "$k")"
     done
     echo "session_s $SESSION_S"
     exit 0
@@ -188,7 +206,7 @@ reg() {   # $1 hex address, $2 bytes: one register through the driver's read_reg
 
 drv_line() {   # $1 tag, $2 when: the named registers and the peer table, one JSON line
     local regs="" a v peers
-    for a in $READ_REGS; do
+    for a in $READ_REGS $EXTRA_REGS; do
         v=$(reg "${a%%:*}" "${a##*:}")
         regs+="\"0x${a%%:*}\":\"${v:-error}\","
     done
@@ -209,6 +227,17 @@ rssi_line() {   # $1 tag: each reached Pi's signal at the TP-Link, one JSON line
         >>"$O/rssi_node${NODE}.jsonl"
 }
 
+PIN_HELD=""
+pin_gain() {   # $1 = gain (decimal), $2 = tag: hold DIG at it; the result to the log, the reads to jsonl
+    local c="/proc/net/8188eu/$T/odm/cmd" out
+    if [ -n "$PIN_HELD" ]; then echo "pause 0 3 1" >"$c" 2>>"$L"; log "unpin $PIN_HELD: $(tr '\n' ' ' <"$c")"; fi
+    echo "pause 0 1 1 $(printf '%x' "$1")" >"$c" 2>>"$L"
+    out=$(tr '\n' ' ' <"$c")
+    if [[ "$out" == *"set_result = 1"* ]]; then PIN_HELD=$1; log "pin $1 for $2: $out"
+    else PIN_HELD=""; log "PIN FAILED $1 for $2: $out"; fi
+    drv_line "$2" pin
+}
+
 # Join 40 s before the first window: the Pis' cell exists by then, so this station joins it.
 wait_s=$((START - 40 - $(date +%s)))
 [ $wait_s -gt 0 ] && sleep $wait_s
@@ -221,6 +250,12 @@ nj=0
 for k in "${!WINDOWS[@]}"; do
     read -r label rate bytes senders _ <<<"${WINDOWS[$k]}"
     open=$((START + k * SLOT))
+    pin=$(pin_of "$label")
+    if [ -n "$pin" ] && [ "$pin" != "$PIN_HELD" ]; then
+        wait_s=$((open - 3 - $(date +%s)))
+        [ $wait_s -gt 0 ] && sleep $wait_s
+        pin_gain "$pin" "$(printf "%02d_%s_%sfps" "$k" "$label" "$rate")"
+    fi
     wait_s=$((open - $(date +%s)))
     [ $wait_s -gt 0 ] && sleep $wait_s
     tag=$(printf "%02d_%s_%sfps" "$k" "$label" "$rate")
