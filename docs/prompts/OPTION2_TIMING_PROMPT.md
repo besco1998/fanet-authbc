@@ -13,8 +13,9 @@ running one registered session.
 
 Work on the branch that holds J2's results (`5b6b29df`). Pull first. The remote is authoritative.
 
-**The plan:** `2026-12-08_option2_plan.md` (Mohamed will paste it below or put it in the repo
-as `docs/revision/2026-12-08_option2_plan.md`). Follow it. In short:
+**The plan:** fetch it with `git fetch origin claude/project-thread-4dn4s2 && git show
+FETCH_HEAD:docs/revision/2026-12-08_option2_plan.md`. Copy it into your branch at the same
+path and follow it. In short:
 
 **Why.** In the Pis' 11n cell the driver sets a **9 µs slot**. `mlmeext_joinbss_event_callback`
 → `update_capinfo(pmlmeinfo->capability)`, a field filled only in infrastructure mode, so the
