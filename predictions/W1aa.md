@@ -279,3 +279,10 @@ W1aa-1 to W1aa-6 are not scored.
 `results/hw/channel24/w1aa_2026-12-07_run_windows.csv`, `results/raw/w1aa_w1aa_2026-12-07_run.csv`.
 
 **Next is Mohamed's.**
+
+## Seen after — the desk study, 2026-12-08 (not a result of this registration)
+
+The TP-Link–pi-B difference was traced at the desk (F148, `analysis/hw_overlap.py`). At pi-B's
+immediate re-sends, the waiting TP-Link started in the same slot in 75–85 % of cases in the five
+short sessions, and in 19 % in the run. The state held for the whole run. Nothing above is changed
+by it.

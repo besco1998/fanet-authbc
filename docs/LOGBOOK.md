@@ -12,6 +12,118 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-08 — desk study after W1aa: what changed between the preflight and the run, and whether the balance margin can hold every time
+
+**Asked (Mohamed):** "Look into the TP-Link/pi-B overlap at the desk first", then "Also study if we
+can increase the balance margin to be always in the safe range". The plan was approved with these
+terms: desk only, after the fact, and every finding is a hypothesis for a registered test. No paper
+or thesis text changes.
+
+**Method.**
+* **Code:** `analysis/hw_overlap.py`, with 18 tests in `tests/test_hw_overlap.py`.
+* **Data:** the six sessions of 2026-12-07 at one layout:
+  * diagtp p1 and s2, with the Pi 3 at 11 dBm;
+  * t2, at 10 dBm;
+  * t3, W1aa pre1 and the W1aa run, at 9 dBm.
+* **Rows:**
+  * `results/raw/overlap_desk_2026-12-08.csv`, the 24 G31 windows;
+  * `results/raw/overlap_desk_2026-12-08_run_all.csv`, the run's 36 windows in which all four
+    boards sent.
+* **One clock.** The three Pis' receive times were mapped onto pi-A's clock by W1p's line, trimmed
+  at 5 robust SDs.
+  * The residual SD was 2.8–4.7 µs for pi-B and 7.3–9.8 µs for the Pi 3, well under the plan's
+    100 µs gate.
+  * Every frame some Pi received is placed. The shares placed were 99.3–99.8 % of pi-A's frames,
+    96.1–97.6 % of pi-B's, 92.5–94.7 % of the Pi 3's and 99.0–99.9 % of the TP-Link's.
+* **The TP-Link's schedule** was rebuilt from the kit's seed (`N·1000 + k`). Seed 2004 reproduces
+  pi-B's own send log within ±22 µs, and a wrong seed misses by milliseconds.
+* **Timing error at the frame boundary.** 7–9 % of the TP-Link's frames classed as half duplex at
+  pi-A were received there, which cannot happen. That share is timing error at the boundary. Same-slot
+  counts are not affected.
+
+**Part A — what changed.**
+* **The overlap separates the sessions completely.** TP-Link–pi-B overlaps per G31 window: 116–155
+  in the 20 short-session windows against 39–47 in the run's four. Same-slot overlaps: 99–132
+  against 27–36. The control pair, the TP-Link with pi-A, was unchanged.
+* **An independent recount agrees.** It uses two monitors, a piecewise-median clock and no module
+  code, and it gives the same same-slot counts in pre1 and the run (127 and 27). It is kept as a test.
+* **Where the collisions come from: pi-B's immediate re-sends.** An immediate re-send is pi-B's next
+  frame 40–60 µs after its own; there were 1 710–1 812 per session.
+  * The TP-Link had a frame waiting at 25–28 % of them in all six sessions, since the schedules are
+    identical.
+  * Waiting, it started in the same slot as pi-B in 75–85 % of cases in the five short sessions,
+    against 19 % in the run.
+  * In the run it deferred instead, and went just after pi-B's re-send in 74 % of cases.
+  * At pi-A's re-sends: 78–82 % against 71 %.
+* **The losses.** The class decomposition reproduces every monitor's loss exactly. From pre1 to the
+  run, almost all of each change is in this pair's class; what is left is within 0.4 points:
+  * pi-B at the Pi 3 fell 3.21 points, and its TP-Link-overlap class 3.33 (the TP-Link wins there);
+  * the TP-Link at pi-A fell 3.48, and its pi-B-overlap class 3.26 (pi-B wins there);
+  * the TP-Link at pi-B fell 3.70, and its half-duplex class 3.33.
+* **The state held for the whole 26-minute run.** In all 36 of its four-sender windows the
+  TP-Link–pi-B same-slot rate was 5–18 per 1 000 TP-Link frames, against 36–48 in every short
+  session's G31 windows. The TP-Link–pi-A rate was 18–60, rising with load.
+* **The noise, measured properly.** A bootstrap over each session's four windows (seeded, 4 000
+  draws) gives these 90 % intervals: pre1 1.087–1.191 and the run 1.669–1.924. Across the five short
+  sessions the intervals lie between 1.087 and 1.543, depending on the Pi 3's power. None reaches
+  the run's.
+* **Not resolved: why the TP-Link defers in one session and not in others.**
+  * A scratch measure (not kept) put its starts about 2 µs later in the run, after every Pi's frames.
+  * The per-event timing error is several µs, so a carrier-sense threshold cannot be tested with
+    these data.
+
+**Part B — the balance margin.**
+* **Every loss here is a collision decided by capture.**
+  * Collisions between two Pis are seen only where the third Pi captured one frame. The rest leave
+    both frames unplaced.
+  * The hidden-partner test brackets each unplaced frame by its own sender's queue. It found a
+    partner for 86–93 % of pi-B's and 97–99 % of the Pi 3's isolated unplaced frames, against a
+    null of 19–23 %.
+  * The partners are the ones the ≥ 4 dB rule predicts at the third Pi.
+  * At the three Pis, the eight sender pairs 4 dB or more apart (R-window readings) lost in signal
+    order. The ninth pair, 3 dB apart, is mixed.
+  * **At the TP-Link the driver reports −41 dBm for every peer, so its captures cannot be predicted.**
+* **Power moves losses only by moving a sender across another at some receiver** (W1z, F146).
+  * The Pi 3's 11 → 9 dBm moved essentially one loss: the Pi 3's at the TP-Link, 3.7 → 6.2 %.
+* **Step 7, the out-of-sample check: passed, but weak.**
+  * Interpolating each sender's loss between the 11 and 9 dBm sessions predicts t2's spread at
+    1.227. The measured value is 1.273, inside t2's interval of 1.191–1.353.
+  * Beyond that range the model needs the TP-Link's captures, which are not observed. So, by the
+    plan's gate, the grid of what-ifs over pi-A's and pi-B's powers was not run.
+* **The bound** (`common_level_bound`).
+  * The TP-Link read 6.68 % in pre1 and 4.12 % in the run; pi-B read 7.48 % and 5.31 %.
+  * Even if pi-A's and the Pi 3's losses could be put at any common level, the worst spread over the
+    two states cannot go below **√(7.48/4.12) = 1.347×**.
+  * **Inside 1.5× is possible in principle, with 0.15 to spare. ≤ 1.25× is not possible unless the
+    TP-Link's or pi-B's own losses move.**
+  * The flips that would move them at the Pis need 10–15 dB. pi-B's is beyond its range.
+  * Every other flip acts at the TP-Link's receiver, which is unobserved.
+* **"Always" cannot be promised.**
+  * One low-overlap session was seen in six, and other values may occur.
+  * If the TP-Link–pi-B coincidences vanished altogether (a state not seen), the same arithmetic
+    gives about 1.55×.
+
+**The levers, each with what it would take** (step 10):
+1. **Node 4's radio.** The TP-Link's response to pi-B changes between sessions, and no power setting
+   removes that.
+2. **The state.** It held a whole session, so it is set at the join or before. Its mechanism is
+   unknown. A test would read the TP-Link's settings at the join over several sessions. That needs
+   board time and a registration.
+3. **The session design** (W1h's attempt-until-GO). The gate's G31 windows come first in the run, so
+   a failed attempt costs minutes. The state also changes the A/P windows, so the registration would
+   have to say how selecting on it could bias the crossings.
+4. **Power.** At best the 1.347× bound, and only through captures at the unobserved receiver.
+
+**Slips, caught by the tests:**
+* A bootstrap test I wrote with a wrong premise (one sender's values did not average to the rest).
+  The case was corrected, not the code.
+* A relative `--out` path broke the CLI's last print, after the file had been written.
+
+**Records:** F148 in `audits/model_provenance.md`; the W1 row in `OPEN_ITEMS.md`. Next is
+Mohamed's.
+
+---
+
 # 2026-12-07/08 night — W1aa: the preflight GO at 1.120×, the same windows 1.763× in the long run
 
 **Asked:** Mohamed's registration rule (`predictions/W1aa.md`, `prereg-W1aa` at `828b7ac1`): a
