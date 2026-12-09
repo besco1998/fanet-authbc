@@ -1,0 +1,63 @@
+[2026-12-09T02:35:12+02:00] deadman armed: revert in 840 s | start=1796776631 windows=14 plan sha=35a2f43654cc | tplink=tplink0 driver=8188eu boot=9aca5c12 uptime=108932.53s
+[2026-12-09T02:36:41+02:00] driver reloaded: tplink=tplink0 srcversion=1252084F62C3D6D814611DA (join 0)
+[2026-12-09T02:36:56+02:00] peer 10.0.0.1 reachable, mac d8:3a:dd:16:a7:33
+[2026-12-09T02:36:58+02:00] peer 10.0.0.2 reachable, mac e4:5f:01:67:5f:43
+[2026-12-09T02:37:00+02:00] peer 10.0.0.3 reachable, mac b8:27:eb:7f:96:4b
+[2026-12-09T02:37:00+02:00] after join: {"bssid":"ce:aa:92:ae:b5:47","rate_ctl":"FIXED CCK_1M 0x00 0","boot":"9aca5c12","peers_reachable":[1,2,3],"join":0,"t_start":"1796776594.211545691","t_done":"1796776620.880979996"}
+[2026-12-09T02:37:08+02:00] timing T70 (slot 0x14 be 0x0000a43c) for 00_T70_125fps: read 0x508=0xa43c 0x51b=0x14 turbo=Disable
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7711, "senders": 3, "duplicates": 0}
+[2026-12-09T02:37:37+02:00] window 00_T70_125fps done (senders 1,2,3,4)
+[2026-12-09T02:37:38+02:00] timing T82 (slot 0x14 be 0x0000a448) for 01_T82_125fps: read 0x508=0xa448 0x51b=0x14 turbo=Disable
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7609, "senders": 3, "duplicates": 0}
+[2026-12-09T02:38:06+02:00] window 01_T82_125fps done (senders 1,2,3,4)
+[2026-12-09T02:38:08+02:00] timing T94 (slot 0x14 be 0x0000a454) for 02_T94_125fps: read 0x508=0xa454 0x51b=0x14 turbo=Disable
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7471, "senders": 3, "duplicates": 0}
+[2026-12-09T02:38:37+02:00] window 02_T94_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7428, "senders": 3, "duplicates": 0}
+[2026-12-09T02:39:06+02:00] window 03_T94_125fps done (senders 1,2,3,4)
+[2026-12-09T02:39:08+02:00] timing T70 (slot 0x14 be 0x0000a43c) for 04_T70_125fps: read 0x508=0xa43c 0x51b=0x14 turbo=Disable
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7655, "senders": 3, "duplicates": 0}
+[2026-12-09T02:39:38+02:00] window 04_T70_125fps done (senders 1,2,3,4)
+[2026-12-09T02:39:38+02:00] timing T82 (slot 0x14 be 0x0000a448) for 05_T82_125fps: read 0x508=0xa448 0x51b=0x14 turbo=Disable
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7611, "senders": 3, "duplicates": 0}
+[2026-12-09T02:40:06+02:00] window 05_T82_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7626, "senders": 3, "duplicates": 0}
+[2026-12-09T02:40:37+02:00] window 06_T82_125fps done (senders 1,2,3,4)
+[2026-12-09T02:40:38+02:00] timing T94 (slot 0x14 be 0x0000a454) for 07_T94_125fps: read 0x508=0xa454 0x51b=0x14 turbo=Disable
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7434, "senders": 3, "duplicates": 0}
+[2026-12-09T02:41:06+02:00] window 07_T94_125fps done (senders 1,2,3,4)
+[2026-12-09T02:41:08+02:00] timing T70 (slot 0x14 be 0x0000a43c) for 08_T70_125fps: read 0x508=0xa43c 0x51b=0x14 turbo=Disable
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7641, "senders": 3, "duplicates": 0}
+[2026-12-09T02:41:38+02:00] window 08_T70_125fps done (senders 1,2,3,4)
+[2026-12-09T02:41:41+02:00] rejoin 1 in window 09_J_0fps
+[2026-12-09T02:41:48+02:00] driver reloaded: tplink=tplink0 srcversion=1252084F62C3D6D814611DA (join 1)
+[2026-12-09T02:42:03+02:00] peer 10.0.0.1 reachable, mac d8:3a:dd:16:a7:33
+[2026-12-09T02:42:05+02:00] peer 10.0.0.2 reachable, mac e4:5f:01:67:5f:43
+[2026-12-09T02:42:07+02:00] peer 10.0.0.3 reachable, mac b8:27:eb:7f:96:4b
+[2026-12-09T02:42:07+02:00] after join: {"bssid":"ce:aa:92:ae:b5:47","rate_ctl":"FIXED CCK_1M 0x00 0","boot":"9aca5c12","peers_reachable":[1,2,3],"join":1,"t_start":"1796776901.455396796","t_done":"1796776927.653091829"}
+[2026-12-09T02:42:08+02:00] window 09_J_0fps done (rejoin)
+[2026-12-09T02:42:11+02:00] window 10_J_0fps done (idle)
+[2026-12-09T02:42:38+02:00] timing A70 (slot 0x14 be 0x0000a43c) for 11_A70_125fps: read 0x508=0xa43c 0x51b=0x14 turbo=Disable
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7650, "senders": 3, "duplicates": 0}
+[2026-12-09T02:43:07+02:00] window 11_A70_125fps done (senders 1,2,3,4)
+[2026-12-09T02:43:08+02:00] timing A82 (slot 0x14 be 0x0000a448) for 12_A82_125fps: read 0x508=0xa448 0x51b=0x14 turbo=Disable
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7578, "senders": 3, "duplicates": 0}
+[2026-12-09T02:43:36+02:00] window 12_A82_125fps done (senders 1,2,3,4)
+[2026-12-09T02:43:38+02:00] timing A94 (slot 0x14 be 0x0000a454) for 13_A94_125fps: read 0x508=0xa454 0x51b=0x14 turbo=Disable
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7444, "senders": 3, "duplicates": 0}
+[2026-12-09T02:44:07+02:00] window 13_A94_125fps done (senders 1,2,3,4)
+[2026-12-09T02:44:07+02:00] at end: bssid=ce:aa:92:ae:b5:47 rate_ctl=FIXED CCK_1M 0x00 0 boot=9aca5c12
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/30)
+[2026-12-09T02:44:23+02:00] reverted OK: back on the home Wi-Fi, deadman disarmed

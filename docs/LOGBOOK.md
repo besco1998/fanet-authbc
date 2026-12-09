@@ -12,6 +12,82 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-09 — Option 2 Stage B run 2 (calibration): the rule picked 94 µs on a tie, the worst target on every readout; the both-waiting measure was blind to the Pi 3 B's lost collisions
+
+**WHAT.**
+* **Go:** Mohamed: "Start run 2".
+* **Launch:** at 02:34, from the private `run_opt2.sh b2`, unit `authbc-opt2-b2`. 14 windows ran
+  02:37:11–02:44:11.
+* **The boards** before and after: unchanged boots, `0x0`.
+* **The hook:** 10 timings written, all read back (0 failed).
+* **The rejoin** landed in the same cell, and the hook re-applied the timing after it.
+* **Every one of the 12 scored windows was valid:** reads equal to the timing, ≥ 99 % sent, clock
+  maps ≤ 8.7 µs.
+* **Scored once:** `results/raw/opt2_bench_b2_2026-12-09.csv`. A re-score is byte-identical.
+
+**The pick, by the rule fixed before run 1** (`hw_timing.pick`, the nine Latin-square windows):
+
+| target (AIFS) | both / same vs pi-A | vs pi-B | vs Pi 3 B | worst share | pi-B re-send share |
+|---|---|---|---|---|---|
+| T70 (60 µs) | 4 421 / 129 | 4 447 / 167 | 3 584 / 0 | 0.0376 | 0.004 |
+| T82 (72 µs) | 4 702 / 131 | 4 831 / 177 | 3 464 / 0 | 0.0366 | 0 |
+| T94 (84 µs) | 4 329 / 164 | 4 308 / 214 | 2 276 / 0 | 0.0497 | 0 |
+
+* **All three are eligible**, and all three lie within the 0.02 tie band of the lowest (T82). A tie
+  goes to the target nearest 94, so **the rule picked 94 µs**.
+* **The rule is not changed and nothing is re-scored.**
+
+**Against the expectations written before run 2:**
+* **Reads: as expected.**
+* **pi-B's re-sends: solved at every target** (0–0.004, against 0.80 at B0). That is better than
+  expected at T70.
+* **The TP-Link's waited start:** its mode lands where intended: 60–70, 80–90 and 90–100 µs. Its p50
+  is 93 / 116 / 133 µs, above the T to T + 15 I wrote. The cause is a counter tail on a 20 µs
+  lattice (AIFS + about 8 + k × 20 µs).
+* **The same-slot share against the Pi 3 B stayed 0 at every target**, where I expected it to rise
+  toward T94. But its *unresolved* cases doubled:
+
+  | target | unresolved per window |
+  |---|---|
+  | T70 | 342–443 |
+  | T82 | 494–508 |
+  | T94 | 728–833 |
+
+  Over the same range its resolved cases fell from 1 248 to 728–790.
+
+**Readouts, reported and never used by the rule** (loss is W1g's: each sender averaged over the
+other three receivers; scratchpad `opt2/b2_inspect.py`):
+
+| window | pi-A | pi-B | Pi 3 B | TP-Link | spread |
+|---|---|---|---|---|---|
+| B0 G31 (run 1, defaults) | 6.97 % | 8.96 % | 6.39 % | 6.86 % | 1.40 |
+| B1G (run 1, slot 20, AIFS 43, TXOP 0x5e) | 7.62 % | 7.50 % | 6.88 % | 6.99 % | 1.11 |
+| T70 ×3, A70 | 5.2–5.9 % | 5.8–6.5 % | 6.4–8.4 % | 3.4–3.8 % | 1.90–2.35 |
+| T82 ×3, A82 | 5.3–5.8 % | 5.8–6.4 % | 9.5–11.6 % | 3.9–4.5 % | 2.15–2.58 |
+| T94 ×3, A94 | 4.6–4.9 % | 5.3–5.9 % | **15.2–17.8 %** | 7.4–7.6 % | **3.33–3.89** |
+
+**Reading.**
+* **The blind spot flagged before the run is what happened.** The T94 mode (90–100 µs) is the Pi 3
+  B's fixed start. Its losses climb from about 6 % to about 17 %, and its untimed frames from about
+  180 to about 470 per window.
+* The colliding Pi 3 B frames are lost at every other monitor, so the measure counts them as
+  unresolved, never as same-slot.
+* **The pick (94 µs) is therefore the worst target on every readout.**
+* **No target restores balance as it stands.**
+  * Every target spreads the losses more than the defaults (1.40). B1G's 1.11 is a single window
+    and post hoc.
+  * At T70 the TP-Link stops landing on pi-B's re-sends. Every sender's loss drops except the Pi 3
+    B's, which stays near its default (6.4–8.4 %). The spread rises because the TP-Link is now the
+    *strongest* sender (3.4–3.8 %).
+  * The plan's Part B (a power-tuning preflight at the new timing) is meant to handle exactly that
+    level difference. At T94 the Pi 3 B's losses are collisions, which power does not remove.
+* The rejoin windows (A70/A82/A94) reproduce their targets, so the per-target state carries across
+  a join.
+* **⚠️ Decision for Mohamed:** keep the rule's pick, or depart from it (post hoc, stated as such), or
+  stop option 2. Not decided by me.
+
+---
+
 # 2026-12-09 — Option 2 Stage B run 1 (calibration): the slot register sets the backoff; the TP-Link bursts under Turbo EDCA's TXOP; o = 10
 
 **WHAT.**

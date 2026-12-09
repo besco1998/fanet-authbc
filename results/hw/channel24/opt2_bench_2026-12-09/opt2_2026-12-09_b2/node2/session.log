@@ -1,0 +1,67 @@
+Running timer as unit: authbc-revert.timer
+Will run service as unit: authbc-revert.service
+Running timer as unit: authbc-reboot.timer
+Will run service as unit: authbc-reboot.service
+[2026-12-09T02:35:11+02:00] deadmen armed: revert 840 s, reboot 1140 s | node=2 nodes=1,2,3 freq=2462 windows=14 plan=plan_opt2_b2.txt sha=35a2f43654cc
+[2026-12-09T02:35:11+02:00] env: kernel 6.12.93+rpt-rpi-v8 | brcmfmac  | firmware brcmf_c_preinit_dcmds: Firmware: BCM4345/6 wl0: Aug 29 2023 01:47:08 version 7.45.265 (28bca26 CY) FWID 01-b677b91b
+[2026-12-09T02:35:11+02:00] governor: performance -> performance; throttled 0x0
+[2026-12-09T02:35:28+02:00] type:  	type IBSS 	channel 11 (2462 MHz), width: 20 MHz, center1: 2462 MHz 
+[2026-12-09T02:35:30+02:00] peer 10.0.0.1 reachable, mac d8:3a:dd:16:a7:33
+[2026-12-09T02:35:32+02:00] peer 10.0.0.3 reachable, mac b8:27:eb:7f:96:4b
+[2026-12-09T02:35:32+02:00] frameburst before the windows: 0 (asked: 0)
+[2026-12-09T02:35:32+02:00] txpower asked auto:  txpower 31.00 dBm
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7850, "senders": 3, "duplicates": 0}
+[2026-12-09T02:37:37+02:00] window 00_T70_125fps done (senders 1,2,3,4, 25 s)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7748, "senders": 3, "duplicates": 0}
+[2026-12-09T02:38:06+02:00] window 01_T82_125fps done (senders 1,2,3,4, 25 s)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7582, "senders": 3, "duplicates": 0}
+[2026-12-09T02:38:37+02:00] window 02_T94_125fps done (senders 1,2,3,4, 25 s)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7564, "senders": 3, "duplicates": 0}
+[2026-12-09T02:39:06+02:00] window 03_T94_125fps done (senders 1,2,3,4, 25 s)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7812, "senders": 3, "duplicates": 0}
+[2026-12-09T02:39:37+02:00] window 04_T70_125fps done (senders 1,2,3,4, 25 s)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7743, "senders": 3, "duplicates": 0}
+[2026-12-09T02:40:06+02:00] window 05_T82_125fps done (senders 1,2,3,4, 25 s)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7770, "senders": 3, "duplicates": 0}
+[2026-12-09T02:40:37+02:00] window 06_T82_125fps done (senders 1,2,3,4, 25 s)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7558, "senders": 3, "duplicates": 0}
+[2026-12-09T02:41:06+02:00] window 07_T94_125fps done (senders 1,2,3,4, 25 s)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7794, "senders": 3, "duplicates": 0}
+[2026-12-09T02:41:37+02:00] window 08_T70_125fps done (senders 1,2,3,4, 25 s)
+{"received_unique": 0, "senders": 0, "duplicates": 0}
+[2026-12-09T02:42:06+02:00] window 09_J_0fps done (senders 0, 25 s)
+{"received_unique": 0, "senders": 0, "duplicates": 0}
+[2026-12-09T02:42:36+02:00] window 10_J_0fps done (senders 0, 25 s)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7811, "senders": 3, "duplicates": 0}
+[2026-12-09T02:43:06+02:00] window 11_A70_125fps done (senders 1,2,3,4, 25 s)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7720, "senders": 3, "duplicates": 0}
+[2026-12-09T02:43:36+02:00] window 12_A82_125fps done (senders 1,2,3,4, 25 s)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7579, "senders": 3, "duplicates": 0}
+[2026-12-09T02:44:07+02:00] window 13_A94_125fps done (senders 1,2,3,4, 25 s)
+[2026-12-09T02:44:07+02:00] frameburst after the windows: 0
+[2026-12-09T02:44:07+02:00] revert: starting
+1
+[2026-12-09T02:44:07+02:00] revert: step frameburst_on rc=0 20 ms
+[2026-12-09T02:44:07+02:00] revert: step ibss_leave rc=0 5 ms
+[2026-12-09T02:44:07+02:00] revert: step addr_flush rc=0 8 ms
+[2026-12-09T02:44:07+02:00] revert: step link_down rc=0 509 ms
+[2026-12-09T02:44:07+02:00] revert: step type_managed rc=0 7 ms
+[2026-12-09T02:44:07+02:00] revert: step link_up rc=0 7 ms
+[2026-12-09T02:44:07+02:00] revert: step wpa_start rc=0 52 ms
+[2026-12-09T02:44:07+02:00] revert: step nm_managed rc=0 37 ms
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/56)
+[2026-12-09T02:44:15+02:00] revert: step con_up rc=0 4600 ms
+[2026-12-09T02:44:20+02:00] revert: finished, wlan0 = inet 192.168.1.20
+[2026-12-09T02:44:26+02:00] reverted OK, both deadmen disarmed
