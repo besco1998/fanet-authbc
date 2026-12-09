@@ -59,6 +59,15 @@
 #     a reload returns the driver to its defaults. The revert leaves the timing in place; the next
 #     session's reload clears it.
 #
+# W1ac (predictions/W1ac.md) adds, and changes nothing a plan without the header did before:
+#   * the live stop. With a plan line "# watch: 4", after each window's record node 4 checks the
+#     BSSID that record holds: empty, or the driver's own cell (02:11:87:), means it has left the
+#     Pis' cell (W1ab run 1: from window 27 on, never back, the EDCA words rewritten after). It then
+#     logs "LIVE STOP after window <tag>", runs no more windows and reverts; the Pis stop when they
+#     receive none of its frames (run_window_plan2.sh, chip_check.sh). The rule alone:
+#     <this> left-cell <bssid>  -> exit 1 and the reason if out of the cell, else exit 0, silent;
+#   * DRY prints "watch <node>" first when the header is set.
+#
 # Text from Blue 2's runner, kept as it was:
 #
 # Probe 3's script (results/hw/channel24/probe4c_2026-11-05/node4/blue_probe_iw.sh), whose join,
@@ -100,6 +109,13 @@ boot_id() { cut -c1-8 /proc/sys/kernel/random/boot_id; }
 bssid() { $IW dev "$1" link 2>/dev/null | awk '/Joined IBSS/ {print $3; exit}'; }
 ratectl() { tr '\n' ' ' <"/proc/net/8188eu/$1/rate_ctl" 2>/dev/null | sed 's/ *$//'; }
 thr() { vcgencmd get_throttled 2>/dev/null | cut -d= -f2; }
+OWN_CELL=02:11:87:   # the driver's own cell (core/rtw_mlme.c l. 518), as analysis/dsss_w1f.OWN_CELL
+left_cell() {   # $1 = node 4's BSSID after a window: exit 1 and the reason if not in the Pis' cell
+    local b=${1,,}
+    if [ -z "$b" ]; then echo "no BSSID: out of every cell"; return 1; fi
+    if [[ "$b" == "$OWN_CELL"* ]]; then echo "BSSID $b: the driver's own cell"; return 1; fi
+    return 0
+}
 
 tp_leave() {   # the TP-Link as the revert leaves it: auto rate, out of the cell, down, managed
     echo "0xff" >"/proc/net/8188eu/$1/rate_ctl" 2>/dev/null
@@ -128,10 +144,12 @@ revert() {
     sync
 }
 if [ "${1:-}" = revert ]; then revert; exit 0; fi
+if [ "${1:-}" = left-cell ]; then left_cell "${2:-}"; exit $?; fi
 
 START="$1"
 PLAN="$2"
 PIS=$(grep -m1 '^# nodes:' "$PLAN" | cut -d: -f2 | tr -d ' ')
+WATCH=$(grep -m1 '^# watch:' "$PLAN" | cut -d: -f2 | tr -d ' ')
 mapfile -t WINDOWS < <(grep -vE '^\s*(#|$)' "$PLAN")
 declare -A TIMING   # label -> "slot be", from the plan's "# timing" lines
 while read -r _ _ _label rest; do
@@ -170,6 +188,7 @@ action() {   # what node 4 does in window $1: rx, rx+tx, rejoin or idle
 }
 
 if [ "${DRY:-0}" = 1 ]; then
+    [ -n "$WATCH" ] && echo "watch $WATCH"
     echo "join 0 at $((START - 40))"
     for k in "${!WINDOWS[@]}"; do
         read -r label rate bytes senders _ <<<"${WINDOWS[$k]}"
@@ -289,6 +308,15 @@ set_timing() {   # $1 = "slot be", $2 = label, $3 = tag: stop Turbo EDCA, write 
     drv_line "$3" timing
 }
 
+live_stop() {   # $1 tag, $2 the BSSID its record holds: return 1, logged, if node 4 left the cell
+    [ "$WATCH" = "$NODE" ] || return 0
+    local why
+    why=$(left_cell "$2") && return 0
+    log "LIVE STOP after window $1: $why; node 4 runs no more windows"
+    sync
+    return 1
+}
+
 # Join 40 s before the first window: the Pis' cell exists by then, so this station joins it.
 wait_s=$((START - 40 - $(date +%s)))
 [ $wait_s -gt 0 ] && sleep $wait_s
@@ -326,11 +354,13 @@ for k in "${!WINDOWS[@]}"; do
             join_cell "$nj" || { revert; exit 1; }
             [ "$(date +%s)" -lt $((open + 2 * SLOT)) ] || log "REJOIN $nj OVERRAN: done after the next window's open"
         fi
+        bs=$(bssid "$T")
         printf '{"tag":"%s","node":%d,"senders":"%s","bytes":%s,"action":"%s","join":%d,"boot_before":"%s","boot_after":"%s","bssid":"%s","rate_ctl":"%s","throttled_before":"%s","throttled_after":"%s"}\n' \
-            "$tag" "$NODE" "$senders" "$bytes" "$act" "$nj" "$b0" "$(boot_id)" "$(bssid "$T")" \
-            "$(ratectl "$T")" "$th0" "$(thr)" >"$O/ctr_node${NODE}_$tag.json"
+            "$tag" "$NODE" "$senders" "$bytes" "$act" "$nj" "$b0" "$(boot_id)" \
+            "$bs" "$(ratectl "$T")" "$th0" "$(thr)" >"$O/ctr_node${NODE}_$tag.json"
         sync
         log "window $tag done ($act)"
+        live_stop "$tag" "$bs" || break
         continue
     fi
     tp0=$(cat "/sys/class/net/$T/statistics/tx_packets"); td0=$(cat "/sys/class/net/$T/statistics/tx_dropped")
@@ -346,14 +376,16 @@ for k in "${!WINDOWS[@]}"; do
             --seconds "$((MEASURE - 3))" --out "$O/tx_node${NODE}_$tag.json" >>"$L" 2>&1
     fi
     wait "$rx_pid" "$drv_pid"
+    bs=$(bssid "$T")
     printf '{"tag":"%s","node":%d,"senders":"%s","bytes":%s,"tx_packets":%d,"tx_dropped":%d,"rx_packets":%d,"boot_before":"%s","boot_after":"%s","bssid":"%s","rate_ctl":"%s","throttled_before":"%s","throttled_after":"%s"}\n' \
         "$tag" "$NODE" "$senders" "$bytes" \
         $(( $(cat "/sys/class/net/$T/statistics/tx_packets") - tp0 )) \
         $(( $(cat "/sys/class/net/$T/statistics/tx_dropped") - td0 )) \
         $(( $(cat "/sys/class/net/$T/statistics/rx_packets") - rp0 )) \
-        "$b0" "$(boot_id)" "$(bssid "$T")" "$(ratectl "$T")" "$th0" "$(thr)" >"$O/ctr_node${NODE}_$tag.json"
+        "$b0" "$(boot_id)" "$bs" "$(ratectl "$T")" "$th0" "$(thr)" >"$O/ctr_node${NODE}_$tag.json"
     sync
     log "window $tag done (senders $senders)"
+    live_stop "$tag" "$bs" || break
 done
 
 log "at end: bssid=$(bssid "$T") rate_ctl=$(ratectl "$T") boot=$(boot_id)"

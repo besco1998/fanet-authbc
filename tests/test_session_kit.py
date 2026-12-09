@@ -249,6 +249,7 @@ class TestAStoppedChipStopsItsBoard:
         rc, why = self._check(tmp_path, "command failed: No such device (-19)", "-")
         assert rc == 1 and why.startswith("not in the ad-hoc cell")
 
+
     def test_the_runner_checks_before_every_window_and_then_reverts(self) -> None:
         text = (CHANNEL / "run_window_plan2.sh").read_text()
         loop = text[text.index('for k in "${!WINDOWS[@]}"; do\n    read -r label'):
@@ -259,6 +260,68 @@ class TestAStoppedChipStopsItsBoard:
         # only a sender's own count is carried to the next check
         assert 'PREV_SENT=$(( $(ctr tx_packets) - tp0 )); else PREV_SENT=-' in loop
         assert text.index("frameburst after the windows") < text.rindex("\nrestore")
+
+
+class TestASilentWatchedNodeStopsTheBoard:
+    """W1ac (predictions/W1ac.md): the live stop. With a plan's `# watch: 4`, a Pi stops its
+    windows when node 4 was a sender in the previous window and this board received none of its
+    frames (W1ab run 1: node 4 left the cell in window 27). chip_check.sh's third argument."""
+
+    IBSS = TestAStoppedChipStopsItsBoard.IBSS
+
+    @staticmethod
+    def _check(tmp_path: Path, *args: str) -> tuple[int, str]:
+        fake = tmp_path / "iw"
+        fake.write_text(f"#!/bin/bash\nprintf '%s' '{TestASilentWatchedNodeStopsTheBoard.IBSS}'\n")
+        fake.chmod(0o755)
+        run = subprocess.run(["bash", str(CHANNEL / "chip_check.sh"), "2462", *args],
+                             env={"IW": str(fake), "PATH": "/usr/bin:/bin"},
+                             capture_output=True, text=True, check=False)
+        return run.returncode, run.stdout.strip()
+
+    def test_nothing_received_from_the_watched_sender_stops(self, tmp_path: Path) -> None:
+        rc, why = self._check(tmp_path, "-", "4:0")
+        assert rc == 1 and why.startswith("node 4 sent nothing this board received")
+
+    @pytest.mark.parametrize("watch", ["4:2382", "4:1", "-"])
+    def test_frames_received_or_no_watch_carries_on(self, tmp_path: Path, watch: str) -> None:
+        assert self._check(tmp_path, "10513", watch) == (0, "")
+
+    def test_the_two_argument_call_is_unchanged(self, tmp_path: Path) -> None:
+        assert self._check(tmp_path, "10513") == (0, "")
+        assert self._check(tmp_path, "0")[0] == 1
+
+    def test_a_malformed_watch_argument_stops_rather_than_passes(self, tmp_path: Path) -> None:
+        rc, why = self._check(tmp_path, "-", "4:")
+        assert rc == 1 and why.startswith("bad watch argument")
+
+    PLAN = "# nodes: 1,2,3\n# watch: 4\nG31 125 145 1,2,3,4 25\nR1 600 145 1 25\n"
+
+    def test_the_runner_reads_the_header_and_prints_it_dry(self, tmp_path: Path) -> None:
+        plan = tmp_path / "plan.txt"
+        plan.write_text(self.PLAN)
+        out = subprocess.run(["bash", str(CHANNEL / "run_window_plan2.sh"), "1", "1000",
+                              str(plan)], env={"DRY": "1", "PATH": "/usr/bin:/bin"},
+                             capture_output=True, text=True, check=True).stdout
+        assert out.splitlines()[0] == "watch 4"
+        plan.write_text(self.PLAN.replace("# watch: 4\n", ""))
+        out = subprocess.run(["bash", str(CHANNEL / "run_window_plan2.sh"), "1", "1000",
+                              str(plan)], env={"DRY": "1", "PATH": "/usr/bin:/bin"},
+                             capture_output=True, text=True, check=True).stdout
+        assert not any(ln.startswith("watch") for ln in out.splitlines())
+
+    def test_the_runner_passes_the_watched_count_only_for_a_watched_sender(self) -> None:
+        text = (CHANNEL / "run_window_plan2.sh").read_text()
+        loop = text[text.index('for k in "${!WINDOWS[@]}"; do\n    read -r label'):
+                    text.index("frameburst after the windows")]
+        assert 'chip_check.sh" "$FREQ" "$PREV_SENT" "$PREV_WATCH"' in loop
+        tail = loop[loop.index('log "window $tag done'):]
+        # counted from this board's own rx file, only when the watched node sent; else "-"
+        assert 'if [ -n "$WATCH" ] && [[ ",$senders," == *",$WATCH,"* ]]; then' in tail
+        assert '"$OUT/rx_node${NODE}_$tag.json"' in tail and 'PREV_WATCH="$WATCH:' in tail
+        assert "else PREV_WATCH=-; fi" in tail
+        head = text[:text.index('for k in "${!WINDOWS[@]}"; do\n    read -r label')]
+        assert "PREV_WATCH=-\n" in head
 
 
 class TestTheSniffer:

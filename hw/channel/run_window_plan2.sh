@@ -17,6 +17,14 @@
 #   * a per-frame sent log per window (bcast_tx.py --sendlog), and the board's kernel, driver
 #     and firmware at the start (the frame-level campaign, 2026-11-23).
 #
+# W1ac (predictions/W1ac.md) adds, and changes nothing a plan without the header did before:
+#   * the live stop. A plan line "# watch: <node>" (W1ac: 4, the TP-Link) makes this board pass,
+#     after each window the watched node sent in, the number of its frames this board received to
+#     chip_check.sh; none received stops this board's windows and reverts it, as a stopped chip
+#     does. W1ab's run 1 lost node 4 in window 27 and ran 12 more minutes with nothing to measure.
+#     A count that cannot be read (no rx file) is logged and not checked: one Pi's receiver fault
+#     must not stop the run. DRY prints "watch <node>" first when the header is set.
+#
 # ⚠️ SSH arrives over wlan0. Joining the cell drops it; run unattended under nohup/systemd-run.
 #
 #   run_window_plan2.sh <node> <start-epoch> <plan-file> [freq]
@@ -40,6 +48,7 @@ ctr() { cat "/sys/class/net/wlan0/statistics/$1" 2>/dev/null || echo 0; }
 thr() { vcgencmd get_throttled 2>/dev/null | cut -d= -f2; }
 
 NODES=$(grep -m1 '^# nodes:' "$PLAN" | cut -d: -f2 | tr -d ' ')
+WATCH=$(grep -m1 '^# watch:' "$PLAN" | cut -d: -f2 | tr -d ' ')
 mapfile -t WINDOWS < <(grep -vE '^\s*(#|$)' "$PLAN")
 
 # The schedule: window k opens at START + the sum of (seconds + GAP) over the windows before it.
@@ -62,6 +71,7 @@ my_power() {   # the setting this node takes before a window, or nothing
 }
 
 if [ "${DRY:-0}" = 1 ]; then
+    [ -n "$WATCH" ] && echo "watch $WATCH"
     for k in "${!WINDOWS[@]}"; do
         read -r label rate bytes senders _ <<<"${WINDOWS[$k]}"
         p=$(my_power "${POWERS[$k]}")
@@ -146,10 +156,11 @@ rssi_line() {   # $1 tag, $2 when: one JSON line with the zero-address and every
 # the previous window, whether frames left it. If not, this board runs no more windows and goes
 # straight to the revert (Mohamed, 2026-11-23); the other boards carry on.
 PREV_SENT=-
+PREV_WATCH=-
 for k in "${!WINDOWS[@]}"; do
     read -r label rate bytes senders _ <<<"${WINDOWS[$k]}"
     sec="${SECS[$k]}"
-    if ! why=$("$OUT/chip_check.sh" "$FREQ" "$PREV_SENT"); then
+    if ! why=$("$OUT/chip_check.sh" "$FREQ" "$PREV_SENT" "$PREV_WATCH"); then
         log "chip down before window $k: $why; this board runs no more windows"
         break
     fi
@@ -185,6 +196,12 @@ for k in "${!WINDOWS[@]}"; do
          "\"throttled_after\":\"$(thr)\"}" >"$OUT/ctr_node${NODE}_$tag.json"
     log "window $tag done (senders $senders, $sec s)"
     if [[ ",$senders," == *",$NODE,"* ]]; then PREV_SENT=$(( $(ctr tx_packets) - tp0 )); else PREV_SENT=-; fi
+    if [ -n "$WATCH" ] && [[ ",$senders," == *",$WATCH,"* ]]; then
+        got=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["by_source"].get(sys.argv[2], {}).get("received_unique", 0))' \
+            "$OUT/rx_node${NODE}_$tag.json" "10.0.0.$WATCH" 2>/dev/null)
+        if [[ "$got" =~ ^[0-9]+$ ]]; then PREV_WATCH="$WATCH:$got"
+        else PREV_WATCH=-; log "watch: no count of node $WATCH's frames in $tag; not checked"; fi
+    else PREV_WATCH=-; fi
 done
 
 log "frameburst after the windows: $(sudo -n "$OUT/frameburst.sh" get 2>&1)"

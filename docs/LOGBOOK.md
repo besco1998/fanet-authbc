@@ -12,6 +12,50 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-09 — W1ac drafted: W1ab's session again, with a live stop when node 4 leaves the cell
+
+**WHAT.** Mohamed: "Draft a new registration with the live stop". His answers to the three open
+choices:
+* a run in which node 4 leaves the cell is void and followed by a new run, counted in K = 3 with gate
+  ABORTs (in tuning, a RETRY);
+* the tuning starts from W1ab's tuned P;
+* no Part A.
+
+The draft is `predictions/W1ac.md`. It is not tagged; nothing runs before his approval.
+
+**The live stop.** It is on only with a plan's `# watch: 4`, so earlier plans run exactly as before.
+* **Node 4** checks, after each window, the BSSID its record holds. Empty, or its own cell, means
+  `LIVE STOP`, no more windows, and the revert.
+* **Each Pi** stops (`chip_check.sh`'s new third argument) when node 4 sent in the previous window
+  and the Pi received none of those frames.
+* **A new collector** polls from the start, so the early return is collected at once.
+
+**The check before choosing the triggers.** A trigger that fires on a good run would void it.
+* Across the 18 TP-Link sessions, node 4's BSSID read empty only in W1ab run 1, from window 27 on.
+  The other empty BSSIDs in the archive are B+ own-radio sessions, whose runner never records one.
+* Excluding run 1, the fewest frames a Pi received from node 4 in a window it sent in was **2 382**,
+  over 474 Pi-windows.
+* Replayed on run 1, node 4 stops after window 27 and each Pi before window 29 (0 frames in
+  window 28). About 11.5 of the 12 minutes are saved.
+* One choice made on purpose: a Pi whose own receive file cannot be read logs it and does not stop.
+  One receiver fault must not end the run.
+
+**Kept from W1ab:**
+* W1ab's step logic reproduces W1ab's own verdict on W1ab's step 6 (TUNED, 1.217×) through
+  `dsss_w1ac.step_verdict`;
+* the departure rule gives None on W1ab's Part A and t1–t6, J1, J2 and Stage B;
+* `dsss_w1ab` is unchanged.
+
+**A slip caught by the linter, not a test:** I inserted the new kit test class in the middle of
+`TestAStoppedChipStopsItsBoard`, so its last test moved into the new class. It still passed there,
+which is why no test caught it; ruff's line-length report showed the location. It has been moved
+back.
+
+**Durable record:** `predictions/W1ac.md`, `analysis/dsss_w1ac.py`, `tests/test_w1ac.py`, the kit
+diff (`hw/channel/`).
+
+---
+
 # 2026-12-09 — W1ab Part B: TUNED at step 6, gate GO (1.267×), the session VOID — node 4 left the Pis' cell in window 27; two Failure Reports
 
 **WHAT.**

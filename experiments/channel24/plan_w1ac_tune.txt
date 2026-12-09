@@ -1,0 +1,16 @@
+# nodes: 1,2,3
+# watch: 4
+# W1ac tuning step (predictions/W1ac.md): W1ab's tuning windows, every window at node 4's timing T70; node 4 watched (the live stop)
+# timing R1 slot=0x14 be=0x0000a43c
+# timing R2 slot=0x14 be=0x0000a43c
+# timing R3 slot=0x14 be=0x0000a43c
+# timing R4 slot=0x14 be=0x0000a43c
+# timing G31 slot=0x14 be=0x0000a43c
+R1 600 145 1 25 1:700,2:auto,3:1400,4:auto
+R2 600 145 2
+R3 600 145 3
+R4 600 145 4
+G31 125 145 1,2,3,4
+G31 125 145 1,2,3,4
+G31 125 145 1,2,3,4
+G31 125 145 1,2,3,4
