@@ -180,7 +180,14 @@ def window_rows(session: Path) -> list[dict]:
             got = [rx[r]["by_source"].get(f"10.0.0.{s}") for r in rx if r != s]
             got = [g for g in got if g]
             sent = tx[s]["sent"]
-            row |= {"sent": sent, "received_mean": st.mean(g["received_unique"] for g in got),
+            row["sent"] = sent
+            # No receiver heard the sender (W1ab run 1: the TP-Link had left the cell), so the
+            # window measured nothing; it carries no loss or cycle, and the scorers that read
+            # these rows ("loss" in w, "cycle_us" in w) leave it out rather than crash.
+            if not got:
+                rows.append(row)
+                continue
+            row |= {"received_mean": st.mean(g["received_unique"] for g in got),
                     "loss": round(1 - st.mean(g["received_unique"] for g in got) / sent, 6)}
             if RATE_CHECK.fullmatch(label):
                 cycles = [g["span_s"] / (g["max_seq"] - g["min_seq"]) for g in got
@@ -205,7 +212,8 @@ def window_rows(session: Path) -> list[dict]:
 
 def score(windows: list[dict]) -> list[dict]:
     out = []
-    controls = [w["loss"] for w in windows if CONTROL.fullmatch(w["label"]) and w["power_ok"]]
+    controls = [w["loss"] for w in windows if CONTROL.fullmatch(w["label"]) and w["power_ok"]
+                and "loss" in w]
     b = st.mean(controls) if controls else float("nan")
     out.append({"what": "background", "group": "controls", "measured": round(b, 6),
                 "predicted": "", "band_lo": "", "band_hi": BACKGROUND_STOP,

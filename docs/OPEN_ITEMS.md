@@ -56,7 +56,7 @@ Every document: [`README.md`](README.md).
   `docs/reports/2026-11-29_matched_model/`, from a logged survey (440 works, 38 included). Its
   registered test is U-M1; its development check (75 cells) is not validation. See U9.
 
-**The gate.** `make all` = lint + mypy + 3512 fast tests + the 43-test frozen gate. The paper has
+**The gate.** `make all` = lint + mypy + 3513 fast tests + the 43-test frozen gate. The paper has
 References **55** rendered (85 in the shared bibliography).
 
 **How to edit the paper.** Edit `paper/main.tex` directly. Every number is a macro from

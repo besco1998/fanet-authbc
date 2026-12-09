@@ -126,6 +126,28 @@ class TestTheReducer:
         ac = rows["contentionAC at 131/s"]
         assert ac["windows"] == "2/3" and str(ac["held"]).startswith("not scored")
 
+    def test_a_solo_window_nobody_heard_measures_nothing(self, session: Path) -> None:
+        # W1ab run 1: node 4 left the cell, so its solo windows reached no receiver. The reducer
+        # crashed on them (mean of nothing); they now carry `sent` and no loss or cycle.
+        for tag in ("05_R3_600fps", "06_B3_50fps"):
+            _write(session, "tx", 3, tag, {"sent": 1000, "achieved_fps": 50.0, "late": 0})
+            for r in (1, 2):
+                _write(session, "rx", r, tag, _rx({}))
+            for n in (1, 2, 3):
+                _write(session, "ctr", n, tag, {"senders": "3", "tx_dropped": 0,
+                                                "throttled_before": "0x0",
+                                                "throttled_after": "0x0"})
+        windows = w1d.window_rows(session)
+        w = {r["window"]: r for r in windows}
+        for tag in ("05_R3_600fps", "06_B3_50fps"):
+            assert w[tag]["sent"] == 1000
+            assert not {"received_mean", "loss", "cycle_us"} & set(w[tag])
+        # the windows that were heard are unchanged, and the score leaves the silent ones out
+        assert w["01_B2_50fps"]["loss"] == pytest.approx(1 - 996 / 1000)
+        rows = {r["what"] + r["group"]: r for r in w1d.score(windows)}
+        assert rows["backgroundcontrols"]["windows"] == 1
+        assert rows["backgroundcontrols"]["measured"] == pytest.approx(0.004)
+
 
 def test_a_bc_pair_is_never_taken_for_a_control() -> None:
     assert w1d.CONTROL.fullmatch("B2") and not w1d.CONTROL.fullmatch("BC")
