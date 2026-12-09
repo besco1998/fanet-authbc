@@ -12,6 +12,79 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-09 — W1ab Part B: TUNED at step 6, gate GO (1.267×), the session VOID — node 4 left the Pis' cell in window 27; two Failure Reports
+
+**WHAT.**
+* The tuning reached **TUNED at step 6 (1.217×)** at `1:700,2:auto,3:1400,4:auto`. I had expected
+  about one chance in five.
+* The long run (`w1ab_2026-12-09_run1`, 15:28:51–15:54:51) read **gate GO at 1.267×** on windows
+  4–7. So under the registration it is the session.
+* **In window 27 node 4 (the TP-Link) left the Pis' cell.** It went on sending, but from 10.3 s into
+  that window no Pi received its frames, and it received nothing either way through window 51.
+* **The session is VOID** on the bracket's closing rate checks, V5 (A31 2.932×, the TP-Link 100 %
+  lost) and the timing row (28/52).
+* "One session only": a void after GO is not an ABORT, so **W1ab ends with no valid session.**
+  Full record: `predictions/W1ab.md`, Outcome — Part B.
+
+**Failure Report 1: the registered scorer crashed on the run.**
+* **What.** At 15:55:36 `dsss_w1ab.py --score` raised `StatisticsError` (mean requires at least one
+  data point) in W1d's reducer, `dsss_three.window_rows`.
+* **Root cause.** A solo window's loss is the mean over the receivers that recorded its sender.
+  Node 4's solo windows 47_B4 and 51_R4 had none, because it had left the cell. No earlier session
+  had such a window, so the empty case was never handled.
+* **Fix** (`126e1e1d`).
+  * Such a window keeps only `sent`, with no loss and no cycle.
+  * The W1f-line scorers (W1t, W1aa, W1ab) already skip windows without `loss` / `cycle_us`. W1d's
+    own background now has the same guard.
+  * No committed output changes.
+* **Regression test** (`tests/test_dsss_three.py`): a rate check and a control that nobody heard.
+  It fails on the old code with the same error.
+* **Green:** the clean-worktree suite on `126e1e1d`, 3 511 passed, 2 skipped. On the first run of
+  that suite the documented count (3 512) failed; it was updated in the same unpushed commit.
+* **Then:** scored once. A re-score was byte-identical. The gate was recounted from raw counts
+  (1.2665).
+
+**Failure Report 2: node 4's timing did not read T70 in windows 28–51.** The registration says "A
+drift voids the session and is a Failure Report".
+* **What.** From window 28's first read:
+  * BE `0x0000a43c` → `0x0000a432` (AIFS 60 → 50 µs);
+  * VO, VI, BK, 0x514 and 0x63c also changed;
+  * the slot (`0x14`) and Turbo EDCA off held.
+* **Root cause, from the order in the logs.**
+  1. Window 27's three reads still show T70 while its peers drop 3 → 1 → 1.
+  2. Window 28's first read shows 0 peers and the new words.
+  * So the driver rewrote its EDCA **after** losing the cell. AIFS 50 µs = SIFS 10 + 2 × 20 µs, the
+    driver's WMM-off setup at a join or a cell creation (source read at Stage B). Which path ran is
+    not logged.
+  * The drift is a consequence of the departure, not its cause. The hook did what was registered: it
+    wrote the timing at the join, once.
+* **Fix: none in the kit.** Re-applying the timing after a drift would not have saved the session,
+  because node 4 was already out of the cell. The scorer's timing row caught the drift as designed.
+* **For Mohamed (not done).** A live watch of node 4's peer count, stopping a long run as soon as
+  node 4 leaves, would have saved about 12 minutes of board time. That would change the kit, so it
+  needs a registration.
+
+**A correction to my own first reading.**
+* When the run stopped, I read node 4's state at the end of the run and window 27's reads. I said
+  its registers had held T70 through the departure.
+* **That was wrong for every window after 27.** The registered scorer's timing row showed it; the
+  per-window reads confirm it.
+* This is the "diagnosis from one read, never checked against every window's logged state" pattern.
+  The rule I keep: before stating what a register did over a run, read it in every window.
+
+**The cause of the departure is unknown.**
+* In 17 earlier TP-Link sessions it ended in the Pis' cell every time, including W1aa's 52 windows at
+  default timing.
+* This was the first time T70 held in one join for longer than 8 windows (about 4 minutes). The
+  departure came about 14 minutes after the join.
+* One event cannot separate the timing from chance.
+
+**Durable record:** `predictions/W1ab.md` (Outcome — Part B);
+`results/hw/channel24/w1ab_2026-12-09/` (t1–t6, run1, the series log);
+`results/raw/w1ab_w1ab_2026-12-09_run1.csv`; `results/hw/channel24/w1ab_2026-12-09_run1_windows.csv`.
+
+---
+
 # 2026-12-09 — W1ab, Failure Report: my chain stopped at TUNED on one ssh timeout to pi-A; fixed, tested, resumed 1.6 min later
 
 **WHAT.**

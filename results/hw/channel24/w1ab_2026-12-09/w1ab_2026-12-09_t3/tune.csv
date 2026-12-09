@@ -1,0 +1,36 @@
+# python=3.12.3
+# platform=Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
+# cpu=Intel(R) Core(TM) i5-14400F
+# governor=WSL, governor uncontrolled
+# cryptography=45.0.7
+# blspy=2.0.3
+# cbor2=5.8.0
+# msgpack=1.2.1
+# run=w1ab_tune
+# config_hash=7c5ffa3ab8feb47e
+check,what,group,measured,held,note,predicted,band_lo,band_hi,windows
+1,rate check,pi-A (BCM4345/6),2020.7,True,,,,,
+1,rate check,pi-B (BCM4345/6),2052.4,True,,,,,
+1,rate check,Pi 3 (BCM43430/1),2215.7,True,,,,,
+2,rate check,TP-Link on the Pi 3 B+ (RTL8188EUS),2114.5,True,,,,,
+3,no throttle bit on any board (V1),"every window, all four",0x0,True,,,,,
+3,node 4 joined the Pis' cell,4e:ff:88:00:40:01,"reached [1, 2, 3]",True,,,,,
+3,node 4 rate fixed at join,FIXED CCK_1M 0x00 0,,True,,FIXED CCK_1M,,,
+3,every peer reached at join (V3),pi-A (BCM4345/6),"[2, 3]",True,,,,,
+3,every peer reached at join (V3),pi-B (BCM4345/6),"[1, 3]",True,,,,,
+3,every peer reached at join (V3),Pi 3 (BCM43430/1),"[1, 2]",True,,,,,
+3,frame burst 0 before and after (V4),the three Pis,1:0/0 2:0/0 3:0/0,True,,,,,
+3,"power 4 dBm, then the restore (V6)",pi-A (BCM4345/6),400->4,True,,,,,
+3,"power 13 dBm, then the restore (V6)",pi-B (BCM4345/6),1300->13,True,,,,,
+3,"power 11 dBm, then the restore (V6)",Pi 3 (BCM43430/1),1100->11,True,,,,,
+4,every window complete,all four,8/8,True,,,,,
+4,node 4's rules in every window,"one boot, the Pis' cell, 1 Mb/s fixed",8/8,True,,,,,
+4,four G31 windows usable,G31,4/4,True,,,,,
+5,no window under-voltage,all windows,0,True,,,,,
+6,senders within 1.25x,G31,1.557,False,,,,1.25,pi-A=5.72% pi-B=6.41% Pi 3=6.54% TP-Link=4.20%
+7,"alone, every receiver >= 97 %",pi-A (BCM4345/6),0.995,True,,,,,
+7,"alone, every receiver >= 97 %",pi-B (BCM4345/6),0.9963,True,,,,,
+7,"alone, every receiver >= 97 %",Pi 3 (BCM43430/1),0.9973,True,,,,,
+7,"alone, every receiver >= 97 %",TP-Link on the Pi 3 B+ (RTL8188EUS),0.9975,True,,,,,
+3,node 4's timing read back in every window (A1),"slot 0x14, BE 0x0000a43c, Turbo EDCA off",8/8,True,,,,,
+tune,ADJUST: node1 up to 500; node2 up to 1400; node3 up to 1200,"1:500,2:1400,3:1200,4:auto",,True,,,,,

@@ -1,0 +1,37 @@
+  what=gate (decides whether this run is the session)  group=GO  measured=1.267  band_hi=1.5  held=True  windows=pi-A=5.52% pi-B=6.44% Pi 3=5.75% TP-Link=5.08%; usable 4/4
+  what=session  group=VOID  held=False  windows=52
+  what=no throttle bit on any board (V1)  group=every window, all four  measured=0x0  held=True
+  what=node 4 joined the Pis' cell  group=9e:48:f2:40:6d:fb  measured=reached [1, 2, 3]  held=True
+  what=node 4 rate fixed at join  group=FIXED CCK_1M 0x00 0  predicted=FIXED CCK_1M  held=True
+  what=every peer reached at join (V3)  group=pi-A (BCM4345/6)  measured=[2, 3]  held=True
+  what=every peer reached at join (V3)  group=pi-B (BCM4345/6)  measured=[1, 3]  held=True
+  what=every peer reached at join (V3)  group=Pi 3 (BCM43430/1)  measured=[1, 2]  held=True
+  what=frame burst 0 before and after (V4)  group=the three Pis  measured=1:0/0 2:0/0 3:0/0  held=True
+  what=power 7 dBm, then the restore (V6)  group=pi-A (BCM4345/6)  measured=700->7  held=True
+  what=power auto, then the restore (V6)  group=pi-B (BCM4345/6)  measured=auto->31  held=True
+  what=power 14 dBm, then the restore (V6)  group=Pi 3 (BCM43430/1)  measured=1400->14  held=True
+  what=node 4's timing read back in every window (A1)  group=slot 0x14, BE 0x0000a43c, Turbo EDCA off  measured=28/52 not: 28_A31_125fps 29_A31_125fps 30_A31_125fps 31_A31_125fps 32_B1_50fps 33_P9.5_141.667fps 34_P9.5_141.667fps 35_P9.5_141.667fps 36_P9.5_141.667fps 37_B2_50fps 38_A32_129.167fps 39_A32_129.167fps 40_A32_129.167fps 41_A32_129.167fps 42_B3_50fps 43_P9.75_145.833fps 44_P9.75_145.833fps 45_P9.75_145.833fps 46_P9.75_145.833fps 47_B4_50fps 48_R1_600fps 49_R2_600fps 50_R3_600fps 51_R4_600fps  held=False
+  what=senders within 1.5x (V5)  group=A31  measured=2.932  band_hi=1.5  held=False  windows=pi-A=34.10% pi-B=34.31% Pi 3=34.82% TP-Link=100.00%
+  what=rate check before  group=pi-A (BCM4345/6)  measured=2021.5  predicted=2224.0  band_lo=1900.0  band_hi=2600.0  held=True  windows=1
+  what=rate check before  group=pi-B (BCM4345/6)  measured=2057.5  predicted=2224.0  band_lo=1900.0  band_hi=2600.0  held=True  windows=1
+  what=rate check before  group=Pi 3 (BCM43430/1)  measured=2238.8  predicted=2224.0  band_lo=1900.0  band_hi=2600.0  held=True  windows=1
+  what=rate check before  group=TP-Link on the Pi 3 B+ (RTL8188EUS)  measured=2114.5  predicted=2224.0  band_lo=1900.0  band_hi=2600.0  held=True  windows=1
+  what=rate check after  group=pi-A (BCM4345/6)  measured=2026.2  predicted=2224.0  band_lo=1900.0  band_hi=2600.0  held=False  windows=1
+  what=rate check after  group=pi-B (BCM4345/6)  measured=2058.8  predicted=2224.0  band_lo=1900.0  band_hi=2600.0  held=False  windows=1
+  what=rate check after  group=Pi 3 (BCM43430/1)  measured=2255.7  predicted=2224.0  band_lo=1900.0  band_hi=2600.0  held=False  windows=1
+  what=rate check after  group=TP-Link on the Pi 3 B+ (RTL8188EUS)  predicted=2224.0  band_lo=1900.0  band_hi=2600.0  held=False  windows=1
+  what=background (V2)  group=controls  measured=0.000606  band_hi=0.01  held=True  windows=3
+  what=capacity-equivalent  group=A29  measured=0.9662  held=void (session): scored  windows=4/4
+  what=capacity-equivalent  group=A30  measured=0.95681  held=void (session): scored  windows=4/4
+  what=capacity-equivalent  group=A31  held=void (session): not scored (fewer than 3 usable windows)  windows=0/4
+  what=capacity-equivalent  group=A32  held=void (session): not scored (fewer than 3 usable windows)  windows=0/4
+  what=crossing  group=AUTHBC  predicted=29.502  band_lo=26.552  band_hi=32.452  held=void (session): not determined (the curve does not cross 0.95 inside the grid)
+  what=capacity-equivalent  group=P9  measured=0.96238  held=void (session): scored  windows=4/4
+  what=capacity-equivalent  group=P9.25  measured=0.94936  held=void (session): scored  windows=4/4
+  what=capacity-equivalent  group=P9.5  held=void (session): not scored (fewer than 3 usable windows)  windows=0/4
+  what=capacity-equivalent  group=P9.75  held=void (session): not scored (fewer than 3 usable windows)  windows=0/4
+  what=crossing  group=per-record  measured=9.238  predicted=8.929  band_lo=8.036  band_hi=9.822  held=void (session): True  windows=95% CI 9.19-9.25 (69% bracketed)
+  what=ratio  group=AUTHBC/per-record  predicted=3.3041  band_lo=2.9737  band_hi=3.6345  held=void (session): not determined
+  what=repeatability (W1ab-6)  group=ratio vs W1j's 3.280  predicted=3.28  band_lo=3.116  band_hi=3.444  held=void (session): not determined
+  what=TP-Link rate checks (reading c)  group=not within 2097-2137 us  measured=2114.5  band_lo=2097  band_hi=2137  held=False
+  what=capture pair TP-Link vs Pi 3 at pi-B (reading b)  group=no prediction (under 4 dB)  measured=-55.5 vs -57 dBm  held=reported  tplink_dbm=-55.5  pi3_dbm=-57.0  tplink_loss_pct=6.0  pi3_loss_pct=6.95

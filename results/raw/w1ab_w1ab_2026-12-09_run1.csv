@@ -1,0 +1,48 @@
+# python=3.12.3
+# platform=Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
+# cpu=Intel(R) Core(TM) i5-14400F
+# governor=WSL, governor uncontrolled
+# cryptography=45.0.7
+# blspy=2.0.3
+# cbor2=5.8.0
+# msgpack=1.2.1
+# run=w1ab
+# config_hash=7c5ffa3ab8feb47e
+what,group,measured,predicted,band_lo,band_hi,held,windows,tplink_dbm,pi3_dbm,tplink_loss_pct,pi3_loss_pct
+gate (decides whether this run is the session),GO,1.267,,,1.5,True,pi-A=5.52% pi-B=6.44% Pi 3=5.75% TP-Link=5.08%; usable 4/4,,,,
+session,VOID,,,,,False,52,,,,
+no throttle bit on any board (V1),"every window, all four",0x0,,,,True,,,,,
+node 4 joined the Pis' cell,9e:48:f2:40:6d:fb,"reached [1, 2, 3]",,,,True,,,,,
+node 4 rate fixed at join,FIXED CCK_1M 0x00 0,,FIXED CCK_1M,,,True,,,,,
+every peer reached at join (V3),pi-A (BCM4345/6),"[2, 3]",,,,True,,,,,
+every peer reached at join (V3),pi-B (BCM4345/6),"[1, 3]",,,,True,,,,,
+every peer reached at join (V3),Pi 3 (BCM43430/1),"[1, 2]",,,,True,,,,,
+frame burst 0 before and after (V4),the three Pis,1:0/0 2:0/0 3:0/0,,,,True,,,,,
+"power 7 dBm, then the restore (V6)",pi-A (BCM4345/6),700->7,,,,True,,,,,
+"power auto, then the restore (V6)",pi-B (BCM4345/6),auto->31,,,,True,,,,,
+"power 14 dBm, then the restore (V6)",Pi 3 (BCM43430/1),1400->14,,,,True,,,,,
+node 4's timing read back in every window (A1),"slot 0x14, BE 0x0000a43c, Turbo EDCA off",28/52 not: 28_A31_125fps 29_A31_125fps 30_A31_125fps 31_A31_125fps 32_B1_50fps 33_P9.5_141.667fps 34_P9.5_141.667fps 35_P9.5_141.667fps 36_P9.5_141.667fps 37_B2_50fps 38_A32_129.167fps 39_A32_129.167fps 40_A32_129.167fps 41_A32_129.167fps 42_B3_50fps 43_P9.75_145.833fps 44_P9.75_145.833fps 45_P9.75_145.833fps 46_P9.75_145.833fps 47_B4_50fps 48_R1_600fps 49_R2_600fps 50_R3_600fps 51_R4_600fps,,,,False,,,,,
+senders within 1.5x (V5),A31,2.932,,,1.5,False,pi-A=34.10% pi-B=34.31% Pi 3=34.82% TP-Link=100.00%,,,,
+rate check before,pi-A (BCM4345/6),2021.5,2224.0,1900.0,2600.0,True,1,,,,
+rate check before,pi-B (BCM4345/6),2057.5,2224.0,1900.0,2600.0,True,1,,,,
+rate check before,Pi 3 (BCM43430/1),2238.8,2224.0,1900.0,2600.0,True,1,,,,
+rate check before,TP-Link on the Pi 3 B+ (RTL8188EUS),2114.5,2224.0,1900.0,2600.0,True,1,,,,
+rate check after,pi-A (BCM4345/6),2026.2,2224.0,1900.0,2600.0,False,1,,,,
+rate check after,pi-B (BCM4345/6),2058.8,2224.0,1900.0,2600.0,False,1,,,,
+rate check after,Pi 3 (BCM43430/1),2255.7,2224.0,1900.0,2600.0,False,1,,,,
+rate check after,TP-Link on the Pi 3 B+ (RTL8188EUS),,2224.0,1900.0,2600.0,False,1,,,,
+background (V2),controls,0.000606,,,0.01,True,3,,,,
+capacity-equivalent,A29,0.9662,,,,void (session): scored,4/4,,,,
+capacity-equivalent,A30,0.95681,,,,void (session): scored,4/4,,,,
+capacity-equivalent,A31,,,,,void (session): not scored (fewer than 3 usable windows),0/4,,,,
+capacity-equivalent,A32,,,,,void (session): not scored (fewer than 3 usable windows),0/4,,,,
+crossing,AUTHBC,,29.502,26.552,32.452,void (session): not determined (the curve does not cross 0.95 inside the grid),,,,,
+capacity-equivalent,P9,0.96238,,,,void (session): scored,4/4,,,,
+capacity-equivalent,P9.25,0.94936,,,,void (session): scored,4/4,,,,
+capacity-equivalent,P9.5,,,,,void (session): not scored (fewer than 3 usable windows),0/4,,,,
+capacity-equivalent,P9.75,,,,,void (session): not scored (fewer than 3 usable windows),0/4,,,,
+crossing,per-record,9.238,8.929,8.036,9.822,void (session): True,95% CI 9.19-9.25 (69% bracketed),,,,
+ratio,AUTHBC/per-record,,3.3041,2.9737,3.6345,void (session): not determined,,,,,
+repeatability (W1ab-6),ratio vs W1j's 3.280,,3.28,3.116,3.444,void (session): not determined,,,,,
+TP-Link rate checks (reading c),not within 2097-2137 us,2114.5,,2097,2137,False,,,,,
+capture pair TP-Link vs Pi 3 at pi-B (reading b),no prediction (under 4 dB),-55.5 vs -57 dBm,,,,reported,,-55.5,-57.0,6.0,6.95

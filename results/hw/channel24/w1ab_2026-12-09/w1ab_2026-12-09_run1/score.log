@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "/home/besco1998/projects/fanet-authbc/analysis/dsss_w1ab.py", line 365, in <module>
+    main()
+  File "/home/besco1998/projects/fanet-authbc/analysis/dsss_w1ab.py", line 333, in main
+    sys.exit(_run_score(args.score, powers))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/besco1998/projects/fanet-authbc/analysis/dsss_w1ab.py", line 357, in _run_score
+    windows, rows = score(session, powers)
+                    ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/besco1998/projects/fanet-authbc/analysis/dsss_w1ab.py", line 273, in score
+    windows, rows = w1aa.score(session, powers, extra_setup=(timing_row(session, lines),),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/besco1998/projects/fanet-authbc/analysis/dsss_w1aa.py", line 253, in score
+    windows = window_rows(session)
+              ^^^^^^^^^^^^^^^^^^^^
+  File "/home/besco1998/projects/fanet-authbc/analysis/dsss_w1aa.py", line 116, in window_rows
+    return w1f.apply_node4_rules(w1f.window_rows(session))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/besco1998/projects/fanet-authbc/analysis/dsss_w1f.py", line 247, in window_rows
+    rows = w1d.window_rows(Path(tmp)) if complete else []
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/besco1998/projects/fanet-authbc/analysis/dsss_three.py", line 183, in window_rows
+    row |= {"sent": sent, "received_mean": st.mean(g["received_unique"] for g in got),
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/statistics.py", line 486, in mean
+    raise StatisticsError('mean requires at least one data point')
+statistics.StatisticsError: mean requires at least one data point

@@ -353,3 +353,118 @@ One session only.
 * **Unresolved against the Pi 3 B: 409–499 per window** (Stage B 342–443). The TP-Link's untimed
   frames: 8–18 per window. The Pi 3 B's same-slot cases stay untimed (the blind spot).
 * **The per-join start-after p50: 88.9 / 87.8 / 91.1 / 87.1 / 87.0 / 90.8 µs,** span 4.1 µs.
+
+---
+
+## Outcome — Part B (appended 2026-12-09, after the long run was scored)
+
+**Verdict: W1ab has no valid session.** The tuning reached TUNED at step 6, and the long run's gate
+read GO. Under the registration that run is the session, scored once, and it is **VOID**. In window
+27 node 4 (the TP-Link) left the Pis' cell and did not come back. "One session only": K = 3 covers a
+gate ABORT, not a void after GO. So W1ab ends here. Another run would need a new registration, and
+that is Mohamed's call.
+
+**The tuning** (W1m's rule at 1.25×, eight timed windows per step, each step a fresh join). Each
+sender's G31 loss is averaged over the other three receivers. The timing read back as T70 in 8/8
+windows at every step.
+
+| step | start | P (pi-A, pi-B, Pi 3 B; TP-Link `auto`) | pi-A | pi-B | Pi 3 B | TP-Link | spread | verdict |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 14:47:44 | 6, auto, 9 dBm | 6.15 % | 5.91 % | 8.33 % | 3.55 % | 2.348 | ADJUST |
+| 2 | 14:54:22 | 5, 14, 10 | 5.80 % | 6.14 % | 7.83 % | 3.61 % | 2.169 | ADJUST |
+| 3 | 15:01:00 | 4, 13, 11 | 5.72 % | 6.41 % | 6.54 % | 4.20 % | 1.557 | ADJUST |
+| 4 | 15:07:36 | 5, 14, 12 | 5.65 % | 6.37 % | 6.46 % | 4.61 % | 1.401 | ADJUST |
+| 5 | 15:14:13 | 6, auto, 13 | 5.88 % | 6.08 % | 5.87 % | 4.51 % | 1.350 | ADJUST |
+| 6 | 15:20:50 | 7, auto, 14 | 5.47 % | 6.40 % | 5.67 % | 5.26 % | **1.217** | **TUNED** |
+
+* **The long run started 1.6 minutes after TUNED, not at once.** My chain stopped on one ssh timeout
+  to pi-A. That was fixed, tested and resumed (Failure Report, LOGBOOK 2026-12-09). No board was
+  touched in between. This is a deviation, for Mohamed to judge.
+
+**The long run** `w1ab_2026-12-09_run1`:
+* P = `1:700,2:auto,3:1400,4:auto`; plan sha256 `a3d00d275c0b`; windows 15:28:51–15:54:51.
+* **One join** at 15:28:40. Node 4 joined the Pis' cell (`9e:48:f2:40:6d:fb`), reached all three
+  Pis, and ran at 1 Mb/s fixed.
+* **The timing was written once** and read back as T70.
+* Boots as registered; `0x0` on every board; no gain pin.
+* **Scored once** (`results/raw/w1ab_w1ab_2026-12-09_run1.csv`; per window
+  `results/hw/channel24/w1ab_2026-12-09_run1_windows.csv`).
+  * The registered scorer first crashed on this run (`score.log` in the run folder). The fix is
+    below. A re-score after it is byte-identical.
+
+**The gate: GO, 1.267×.** Windows 4–7 (G31), all four usable: pi-A 5.52 %, pi-B 6.44 %, Pi 3 B
+5.75 %, TP-Link 5.08 %. An independent recount from the raw counts gives 1.2665. These four windows
+all ran before node 4 left the cell.
+
+**The session: VOID.**
+
+| validity row | measured | verdict |
+|---|---|---|
+| bracket, before (R1–R4, windows 0–3) | 2 021.5 / 2 057.5 / 2 238.8 / 2 114.5 µs | held |
+| bracket, after (windows 48–51) | node 4's rules failed in all four; the TP-Link's cycle not measured | **failed** |
+| background (V2), the controls with node 4's rules held | 0.061 % (B1–B3; B4 excluded) | held |
+| no throttle bit (V1) | `0x0` | held |
+| one cell at join (V3), node 4 in the Pis' cell at 1 Mb/s | reached [1, 2, 3] | held |
+| frame burst 0 (V4), each Pi's power at P (V6) | as set | held |
+| V5: the A31 spread (windows 28–31) | 2.932× (the TP-Link 100 % lost) | **failed** |
+| **node 4's timing as T70 in all 52 windows** | **28/52** (windows 28–51: BE `0x0000a432`) | **failed** |
+
+* **The scored rows (W1ab-3 to W1ab-6) are void.**
+  * The AUTHBC crossing, the ratio and the repeatability are not determined: A31 and A32 were
+    unusable.
+  * The CSV keeps a per-record row computed from P9 and P9.25 alone, marked void. **It is not a
+    measurement and is not quoted.**
+
+**What happened to node 4** (per-window logs in the run folder):
+1. **Window 26 (P9.25, all four sending):** normal. Node 4 received 2 820 / 2 822 / 2 923 frames
+   from the three Pis. It held three peers at −39 / −43 / −39 dBm.
+2. **Window 27 (B4, node 4 alone, 50 fps):** node 4 sent all 1 100 frames.
+   * pi-B received seq 0–516, the last at 10.32 s into the window, and none after.
+   * Node 4's peer reads went 3 → 1 → 1. Its mid-window signal read kept pi-A (−39 dBm) and had no
+     reading for pi-B or the Pi 3.
+   * **Its registers still read T70** at all three reads.
+3. **Window 28 onward:** 0 peers, and nothing received either way.
+   * The BSSID read is empty from window 27's end read on; at the end of the run it was still empty.
+   * **From window 28's first read, the EDCA words had been rewritten:**
+     * BE `0x0000a43c` → `0x0000a432`. AIFS went from 60 to 50 µs, that is SIFS 10 + 2 × the 20 µs
+       slot.
+     * VO, VI, BK, 0x514 and 0x63c also changed.
+     * The slot (`0x14`) and Turbo EDCA off held.
+   * So the reset came **after** the peers were lost, not before. AIFS 50 µs is what the driver's
+     WMM-off setup writes when it joins or creates a cell (source read at Stage B). Which path ran is
+     not logged.
+4. **No kernel or USB message.** The dongle stayed enumerated, the boot was unchanged, and every
+   board reverted normally after the run.
+
+* **The cause of the departure is not known.**
+  * In all **17 earlier sessions with the TP-Link** (J1, J2, Stage B, W1aa, Part A, the six tuning
+    steps) it was in the Pis' cell at the end of the run. That includes W1aa's 52-window run at the
+    default timing.
+  * This was **the first time T70 stayed in one join longer than a tuning step's 8 windows.** The
+    departure came about 14 minutes after the join.
+  * One event cannot tell whether the timing had a part in it.
+* **The timing-row failure is a consequence of the departure, not a kit fault.** The hook writes at
+  each join, as registered. Rewriting the timing after the departure would not have saved the
+  session, because node 4 was already out of the cell. (Failure Report, LOGBOOK 2026-12-09.)
+
+**The scorer crash and its fix** (`126e1e1d`):
+* W1d's reducer (`dsss_three.window_rows`) took the mean over a solo window's receivers. Node 4's
+  solo windows 47_B4 and 51_R4 reached no receiver, so the mean was over nothing
+  (`StatisticsError`).
+* Such a window now keeps only `sent`. The W1f-line scorers already skip windows without a loss or
+  cycle, and W1d's own background gets the same guard.
+* **No committed output changed.** Every earlier session had a receiver for every solo window.
+* The regression test fails on the old code with the same error.
+* The clean-worktree suite on `126e1e1d`: 3 511 passed, 2 skipped.
+
+**Readings (reported, never scored).**
+* **(c) The TP-Link's rate checks:** before, **2 114.5 µs**, inside 2 097–2 137. After: not measured.
+  The row reads "not within" because it needs both.
+* **(b) The capture pair at pi-B:** TP-Link −55.5 dBm against Pi 3 −57.0 dBm, under 4 dB, so no
+  prediction. G31 loss at pi-B: TP-Link 6.0 %, Pi 3 B 6.95 %.
+
+**Registered expectations against the result:**
+* **TUNED within six steps (about one in five): tuned, at step 6.** I had called "no session, ended
+  in tuning" the most likely outcome. It was not.
+* If tuned, the gate GO within three runs (about 75 %): GO at run 1.
+* If valid, the ratio inside 2.974–3.635 (about 70 %): not reached.
