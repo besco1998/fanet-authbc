@@ -113,6 +113,10 @@ the driver's timing); W1ac is W1ab's setup.
   first long run starts.
 * **A run with no departure and gate GO is the session,** scored once. A void there ends W1ac, as in
   W1ab.
+* **Not a departure:** the Pis stopping on node 4's silence while node 4's records still hold the
+  Pis' cell (node 4 crashed, or sent nothing). That run is read by W1ab's rules: its gate, then its
+  validity, which its missing windows fail. A single empty BSSID read is a departure, because the
+  record holds it; W1f's node-4 rule already makes such a window unusable.
 * **The selection is stated.**
   * A session after a departure or an ABORT is one of several joins. It was selected on node 4
     staying in the cell and on its G31 spread, never on its crossings.
