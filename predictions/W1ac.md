@@ -339,7 +339,7 @@ missed W1aa's two sessions.
 
 **Checks on the result (Validate-Results).**
 * **Expected before scoring:** a ratio near the earlier valid sessions' 3.27–3.30 if node 4's
-  timing does not move it, and crossings 3–6 % above the model in both designs (W1j–W1n).
+  timing does not move it, and crossings 3–6 % above the model in both designs (W1j, W1k, W1n-s2).
 * **An independent recount** from the raw per-window counts (a separate script, not the scorer)
   gave the same background, crossings and ratio to every printed digit.
 * **A re-score** of the run folder gave byte-identical CSVs (sha256 checked).
@@ -349,18 +349,24 @@ missed W1aa's two sessions.
   |---|---|---|---|---|---|
   | W1j | 30.484 | +3.3 % | 9.294 | +4.1 % | 3.2799 |
   | W1k | 30.665 | +3.9 % | 9.373 | +5.0 % | 3.2716 |
-  | W1n s1 | 30.879 | +4.7 % | 9.397 | +5.2 % | 3.2862 |
+  | ~~W1n s1~~ | ~~30.879~~ | | ~~9.397~~ | | ~~3.2862~~ (VOID, V5 1.643×; not measured) |
   | W1n s2 | 31.108 | +5.4 % | 9.434 | +5.7 % | 3.2973 |
   | **W1ac** | **30.661** | **+3.9 %** | **9.346** | **+4.7 %** | **3.2806** |
 
-  W1ac's crossings and ratio lie inside the earlier sessions' ranges. The ratio is 0.71 % under the
-  model's 3.304. **Both crossings sit 4–5 % above the model, as in every earlier session; the
+  W1ac's crossings and ratio lie inside the earlier valid sessions' ranges (AUTHBC 30.48–31.11,
+  per-record 9.29–9.43, ratio 3.272–3.297). The ratio is 0.71 % under the model's 3.304. **Both
+  crossings sit 4–5 % above the model, as in every earlier valid session; the
   shift is common to both designs and cancels in the ratio.** Its cause was attributed to capture
   (F132).
 
+  ⚠️ **Corrected 2026-12-10:** this table first listed **W1n s1** among the valid sessions. W1n
+  s1 is **VOID** (V5 1.643×, `predictions/W1n.md`), so its numbers are not measurements, and it
+  is struck out above. The valid-only ranges still contain W1ac, so no statement here changes.
+  Found when checking a later plan's list of valid sessions (W1j, W1k, W1n-s2).
+
 **What W1ac shows, and its limits.**
 * With node 4 on the Pi 4s' start timing (T70), the four-radio ratio is **3.2806**. With the
-  TP-Link at the driver's timing (W1j, W1k, W1n) it was 3.272–3.297. **In this layout, node 4's
+  TP-Link at the driver's timing (W1j, W1k, W1n-s2) it was 3.272–3.297. **In this layout, node 4's
   timing did not move the ratio.**
 * **One session.** T70 was chosen after Stage B's losses were seen, and P₀ after W1ab's tuning
   (Disclosure). **The paper must say both if W1ac is used.**

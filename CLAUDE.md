@@ -100,7 +100,7 @@ type hints; no dead code; comments explain WHY, not what.
     boots, `0x0`).**
   * **W1ac DONE 2026-12-09: VALID at run 1, all six held.** TUNED at step 4 (1.22×); gate GO
     1.268×; no departure (node 4 in the cell 52/52, 25.7 min). AUTHBC 30.661, per-record 9.346,
-    **ratio 3.2806** (model 3.304, W1j 3.280; W1j–W1n 3.272–3.297). Node 4's timing (T70) did not
+    **ratio 3.2806** (model 3.304, W1j 3.280; valid W1j/W1k/W1n-s2 3.272–3.297). Node 4's timing (T70) did not
     move the ratio in this layout. One session; T70 and P₀ post hoc (the paper must say so).
     Recount exact, re-score identical. Next is Mohamed's.
 - **2026-12-08 — desk study after W1aa (F148, `analysis/hw_overlap.py`), no board time.** The void was the TP-Link's response to **pi-B's immediate re-sends**. In five sessions it started in the same slot with them (75–85 % of its waiting cases); in the run it deferred (19 % same slot). The state held all 26 minutes of the run, so it is set per session; its cause is unknown. In this layout every loss is a collision decided by capture. Collisions between two Pis that no one sees were found by bracketing each frame no Pi received (partners for 86–99 %, null about 20 %). **The balance bound:** with the TP-Link and pi-B as measured in the two states, no common level for pi-A and the Pi 3 does better than **1.347×**: 1.5× is possible at best with 0.15 to spare, and 1.25× is not. The TP-Link's receiver reports −41 dBm for every peer, so captures there cannot be predicted. The levers (node 4's radio, the state, attempt-until-GO, power) are Mohamed's.

@@ -29,8 +29,8 @@ where the durable record lives. If you want the conclusion only, follow the poin
 * Full record: `predictions/W1ac.md`, Outcome.
 
 **What it shows.** With node 4 on the Pi 4s' start timing the ratio is 3.2806. At the driver's
-timing it was 3.272–3.297 (W1j, W1k, W1n). In this layout node 4's timing did not move the ratio.
-Both crossings sit 4–5 % above the model, like every earlier session, and the shift cancels in the
+timing it was 3.272–3.297 (W1j, W1k, W1n-s2). In this layout node 4's timing did not move the ratio.
+Both crossings sit 4–5 % above the model, like every earlier valid session, and the shift cancels in the
 ratio. One session; T70 and P₀ were chosen post hoc, and the paper must say so.
 
 **Checks.**
@@ -38,6 +38,9 @@ ratio. One session; T70 and P₀ were chosen post hoc, and the paper must say so
 * An independent recount from the raw counts matched to every printed digit.
 * The re-score was byte-identical.
 * The crossings and ratio lie inside the earlier valid sessions' ranges.
+* ⚠️ **Corrected 2026-12-10:** the outcome's comparison table first listed W1n s1, which is VOID
+  (V5 1.643×), among the valid sessions. Struck out there with a note; the valid-only ranges
+  still contain W1ac, so no conclusion changes.
 
 **The same powers gave different spreads in different joins.**
 * At `8, auto, auto`: 1.397× (step 2), 1.22× (step 4), 1.268× (the run's gate).
