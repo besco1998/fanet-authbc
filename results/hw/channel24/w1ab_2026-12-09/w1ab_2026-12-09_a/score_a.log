@@ -1,0 +1,16 @@
+  join=0  windows=04_G31_125fps 05_G31_125fps  usable=True  tp_p50=88.9
+  join=1  windows=08_G31_125fps 09_G31_125fps  usable=True  tp_p50=87.8
+  join=2  windows=12_G31_125fps 13_G31_125fps  usable=True  tp_p50=91.1
+  join=3  windows=16_G31_125fps 17_G31_125fps  usable=True  tp_p50=87.1
+  join=4  windows=20_G31_125fps 21_G31_125fps  usable=True  tp_p50=87.0
+  join=5  windows=24_G31_125fps 25_G31_125fps  usable=True  tp_p50=90.8
+  what=Part A  group=valid  measured=6/6 joins  band_lo=5  held=True  windows=12
+  what=node 4's timing in every window (A1)  group=all windows  measured=16/16  held=True
+  what=TP-Link start-after p50 within 93 ± 6 µs (A2)  group=usable G31 windows  measured=10/12 not: 16_G31_125fps 21_G31_125fps  band_lo=87.0  band_hi=99.0  held=False
+  what=pi-B's re-send share <= 0.15, same slot vs pi-A and pi-B <= 0.10 (A3)  group=every usable G31 window  measured=12/12  held=True
+  what=per-join deferral share 1 - share_b, max/min <= 1.05 (A4)  group=usable joins  measured=1.0000 0.9973 1.0000 1.0000 1.0000 1.0000 ratio 1.0027  band_hi=1.05  held=True
+  what=TP-Link rate check (reading c, first look)  group=R4  measured=2115.2  band_lo=2097  band_hi=2137  held=reported
+  what=G31 loss per sender, all twelve windows pooled (reported)  group=G31  measured=1:5.84% 2:5.78% 3:8.20% 4:3.48% spread 2.356  held=reported
+  what=TP-Link start-after p50 per join, its span (reported)  group=usable joins  measured=88.9 87.8 91.1 87.1 87.0 90.8 span 4.1  held=reported
+  what=verdict  group=PROCEED  held=True
+PROCEED

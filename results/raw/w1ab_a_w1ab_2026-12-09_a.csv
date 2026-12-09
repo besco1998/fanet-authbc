@@ -1,0 +1,26 @@
+# python=3.12.3
+# platform=Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
+# cpu=Intel(R) Core(TM) i5-14400F
+# governor=WSL, governor uncontrolled
+# cryptography=45.0.7
+# blspy=2.0.3
+# cbor2=5.8.0
+# msgpack=1.2.1
+# run=w1ab_a
+# config_hash=7c5ffa3ab8feb47e
+join,windows,usable,problems,tp_p50,what,group,measured,predicted,band_lo,band_hi,held
+0,04_G31_125fps 05_G31_125fps,True,,88.9,,,,,,,
+1,08_G31_125fps 09_G31_125fps,True,,87.8,,,,,,,
+2,12_G31_125fps 13_G31_125fps,True,,91.1,,,,,,,
+3,16_G31_125fps 17_G31_125fps,True,,87.1,,,,,,,
+4,20_G31_125fps 21_G31_125fps,True,,87.0,,,,,,,
+5,24_G31_125fps 25_G31_125fps,True,,90.8,,,,,,,
+,12,,,,Part A,valid,6/6 joins,,5,,True
+,,,,,node 4's timing in every window (A1),all windows,16/16,,,,True
+,,,,,TP-Link start-after p50 within 93 ± 6 µs (A2),usable G31 windows,10/12 not: 16_G31_125fps 21_G31_125fps,,87.0,99.0,False
+,,,,,"pi-B's re-send share <= 0.15, same slot vs pi-A and pi-B <= 0.10 (A3)",every usable G31 window,12/12,,,,True
+,,,,,"per-join deferral share 1 - share_b, max/min <= 1.05 (A4)",usable joins,1.0000 0.9973 1.0000 1.0000 1.0000 1.0000 ratio 1.0027,,,1.05,True
+,,,,,"TP-Link rate check (reading c, first look)",R4,2115.2,,2097,2137,reported
+,,,,,"G31 loss per sender, all twelve windows pooled (reported)",G31,1:5.84% 2:5.78% 3:8.20% 4:3.48% spread 2.356,,,,reported
+,,,,,"TP-Link start-after p50 per join, its span (reported)",usable joins,88.9 87.8 91.1 87.1 87.0 90.8 span 4.1,,,,reported
+,,,,,verdict,PROCEED,,,,,True

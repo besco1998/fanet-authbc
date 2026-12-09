@@ -285,3 +285,71 @@ One session only.
   * It holds no credentials; the tools it calls do, and those are not in the repo.
 
 ---
+
+## Outcome — Part A (appended 2026-12-09, after Part A was scored; Part B was running)
+
+**Approval and timeline.**
+* The draft was committed at 03:45 (`ac93d307`). Mohamed answered the approval question at 14:29:
+  **"First start the session"**. It was taken as approval of the draft as written, tuning at 1.25×.
+* `prereg-W1ab` was tagged at `ac93d307` at 14:29, before the launch. Commit and tag were pushed
+  while Part A was setting up.
+* The clean-worktree suite on `ac93d307`: 3 510 passed, 2 skipped (the paper's `.bbl`).
+
+**The session** `w1ab_2026-12-09_a`, windows 14:31:51–14:44:51.
+* **The boards:** the registered boots, `0x0` before and after, no window runner active before
+  launch.
+* **Node 4:** ran the registered runner (`5c54710841c6`).
+* **The timing:** written six times (once per join) and read back every time. 0 failures, 0 gain
+  pins.
+* **Scored once** (`results/raw/w1ab_a_w1ab_2026-12-09_a.csv`; per window
+  `results/hw/channel24/w1ab_2026-12-09_a_windows.csv`). A re-score is byte-identical.
+
+| claim | measured | verdict |
+|---|---|---|
+| Part A valid (≥ 5 of 6 joins usable) | 6/6 | **valid** |
+| A1: the timing in every window | 16/16 | **held** |
+| A2: TP-Link start-after p50 within 93 ± 6 µs, all usable windows but one | 10/12 (16_G31 86.3, 21_G31 85.7) | **MISSED** |
+| A3: `share_b` ≤ 0.15 and same slot vs pi-A / pi-B ≤ 0.10, every window | 12/12 (`share_b` 0–0.006; same slot 0.022–0.048) | **held** |
+| A4: per-join deferral share max/min ≤ 1.05 | 1.0027 (0.9973–1) | **held** |
+
+**Verdict: PROCEED** (A1, validity and A3 held). A2 does not gate Part B.
+
+**A2, the miss.**
+* The TP-Link's start sat about 4 µs earlier than in Stage B:
+
+  | | Stage B's T70 (4 windows, 02:37–02:44) | Part A (12 windows) |
+  |---|---|---|
+  | p50, per window | 91.7–93.7 µs | 85.7–92.5 µs |
+  | p50, per join | — | 87.0–91.1 µs |
+  | p5 | 61.4–63.1 µs | 61.0–65.5 µs |
+  | share under 100 µs | 0.51–0.53 | 0.55–0.62 |
+
+* The early edge did not move. Fewer starts fell in the counter tail, which pulls the median down.
+* **Recount:** an independent recount of 21_G31 (plain loops and `bisect`, written separately from
+  `hw_timing`) gives p50 85.718 µs over 939 starts and every both-waiting count unchanged. So the
+  miss is in the data, not the scorer.
+  * The same recount reproduces J2's known window exactly (10 395 idle instants).
+* **Why the band was too narrow:** it was centred on four windows from one bench session.
+  Session-to-session movement was larger than its lower edge allowed. This is the project's
+  small-sample pattern again: a band set on one session's mean, not on its distribution across
+  sessions. The cause of the shift is not known.
+
+**Registered expectations against the result:**
+* A1 (about 95 %): held.
+* Part A valid (about 90 %): held.
+* **A2 (about 85 %): missed.**
+* A3 (about 90 %): held.
+* A4 (about 80 %): held.
+
+**Readings (reported, never scored).**
+* **R4's solo cycle: 2 115.2 µs,** inside reading (c)'s 2 097–2 137 (predicted 2 117).
+* **G31 loss, the twelve windows pooled:**
+
+  | pi-A | pi-B | Pi 3 B | TP-Link | spread |
+  |---|---|---|---|---|
+  | 5.84 % | 5.78 % | 8.20 % | 3.48 % | 2.356× |
+
+  That is Stage B's T70 pattern: the TP-Link loses least.
+* **Unresolved against the Pi 3 B: 409–499 per window** (Stage B 342–443). The TP-Link's untimed
+  frames: 8–18 per window. The Pi 3 B's same-slot cases stay untimed (the blind spot).
+* **The per-join start-after p50: 88.9 / 87.8 / 91.1 / 87.1 / 87.0 / 90.8 µs,** span 4.1 µs.

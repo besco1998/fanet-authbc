@@ -12,6 +12,49 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-09 — W1ab, Failure Report: my chain stopped at TUNED on one ssh timeout to pi-A; fixed, tested, resumed 1.6 min later
+
+**WHAT.**
+* At 15:25:16 tuning step 6 read **TUNED (1.217×)** at `1:700,2:auto,3:1400,4:auto`. The
+  registration says: "TUNED … the long run starts at once at P".
+* At 15:25:23 the chain's own pre-launch board check (private `run_w1ab.sh`, `boards_ok`) got
+  `ssh: connect to host 192.168.1.25 port 22: Connection timed out` from pi-A.
+  * It treated that as "a board is not as registered", returned 9, and the chain ended
+    (15:25:27).
+  * **No window had been launched.** The run1 folder held only its plan.
+
+**Root cause.**
+* Step 6's collection had finished at 15:25:02. Every board reported "reverted OK", and pi-A's
+  files were fetched.
+* At 15:25:41 pi-A answered normally: the same boot `898acebf`, `0x0`, `wlan0` up, nothing running.
+  Ping 3/3.
+* So the timeout was transient, during pi-A's return to the home Wi-Fi after the revert. **The bug
+  is mine:** the check did not retry a failed connection and treated it like a wrong board.
+
+**Fix.**
+* `boards_ok` now retries a failed connection up to 3 times, 10 s apart. A board that answers
+  wrongly (boot, throttle, a runner active) is never retried.
+* A `RESUME_RUN_P` mode starts the chain at the long run with the tuned P, skipping Part A and the
+  tuning. TUNED was already read; there is no re-tuning.
+
+**Regression test** (private `~/.authbc_hw_tools/test_run_w1ab_retry.sh`, stubbed board reads):
+
+| case | result | calls |
+|---|---|---|
+| two timeouts, then an answer | passes | 3 |
+| a wrong boot | fails | 1 |
+| never answers | fails | 3 |
+
+**Resumed:**
+* 15:26:40, unit `authbc-w1ab-run`, same P, same generated plan (sha256 `a3d00d275c0b`). Launched
+  15:26:52, windows 15:28:51–15:54:51.
+* **The deviation: the long run started 1.6 minutes after TUNED rather than at once.** No board was
+  touched in between. The decision to resume depended on no outcome.
+* Not asked first: waiting for an answer would have let the tuned state age, and resuming carries
+  out the registered rule. It is stated in the outcome for Mohamed to judge.
+
+---
+
 # 2026-12-09 — W1ab registered at T70 (Mohamed: "Go for 1"); a kit bug found on the way; A4 redrafted after it failed a negative control
 
 **WHAT.**
