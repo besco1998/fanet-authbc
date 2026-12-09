@@ -140,9 +140,9 @@ def setup_checks(session: Path, powers: Powers) -> list[dict]:
     return rows
 
 
-def spread_row(means: Mapping[int, float]) -> dict:
-    """The G31 spread against the long run's gate, 1.5x inclusive."""
-    return _named(w1t.balance_check(means, GATE_LABEL, SPREAD_MAX))
+def spread_row(means: Mapping[int, float], spread_max: float = SPREAD_MAX) -> dict:
+    """The G31 spread against the long run's gate, 1.5x inclusive (W1ab's tuning reads 1.25x)."""
+    return _named(w1t.balance_check(means, GATE_LABEL, spread_max))
 
 
 def spread_of(rows: list[dict]) -> object:
@@ -163,8 +163,10 @@ def decide(rows: list[dict]) -> str:
     return "ABORT" if all(r["check"] == 6 for r in failed) else "NO-GO"
 
 
-def preflight(folder: Path, powers: Powers) -> tuple[list[dict], str]:
-    """The confirming preflight's rows (W1t's check numbers), then its verdict."""
+def preflight(folder: Path, powers: Powers,
+              spread_max: float = SPREAD_MAX) -> tuple[list[dict], str]:
+    """The confirming preflight's rows (W1t's check numbers), then its verdict. W1ab reuses it at
+    its tuning target; its timed plan has the same eight windows."""
     check_powers(powers)
     windows = window_rows(folder)
     rows = [_named(r) for r in pf._rate_rows(windows, pf._achieved(folder))]
@@ -184,7 +186,7 @@ def preflight(folder: Path, powers: Powers) -> tuple[list[dict], str]:
              w1t._row("no window under-voltage", "all windows",
                       sum(1 for w in windows if not w["power_ok"]),
                       bool(windows) and all(w["power_ok"] for w in windows), check=5),
-             spread_row(w1g.sender_means(folder, GATE_LABEL)) | {"check": 6}]
+             spread_row(w1g.sender_means(folder, GATE_LABEL), spread_max) | {"check": 6}]
     rows += [_named(r) for r in w1t.link_rows(folder)]
     return rows, decide(rows)
 
@@ -232,9 +234,9 @@ def capture_pair(session: Path) -> dict:
                     tplink_loss_pct=round(100 * l_tp, 2), pi3_loss_pct=round(100 * l_pi3, 2))
 
 
-def tplink_cycles(marks: list[dict]) -> dict:
+def tplink_cycles(marks: list[dict], band: tuple[int, int] = TPLINK_CYCLE_US) -> dict:
     """Reading (c), reported: the TP-Link's two rate-check cycles, predicted within 1960-1980 us."""
-    lo, hi = TPLINK_CYCLE_US
+    lo, hi = band
     got = [m["measured"] for m in marks if m["group"] == BOARDS[TPLINK] and m["measured"] != ""]
     inside = len(got) == 2 and all(lo <= c <= hi for c in got)
     return w1t._row("TP-Link rate checks (reading c)",
@@ -243,8 +245,10 @@ def tplink_cycles(marks: list[dict]) -> dict:
 
 
 # --------------------------------------------------------------------------------- the score
-def score(session: Path, powers: Powers) -> tuple[list[dict], list[dict]]:
-    """The windows, then the rows: gate, validity, bracket, background, crossings, readings."""
+def score(session: Path, powers: Powers, extra_setup: tuple[dict, ...] = (),
+          cycle_band: tuple[int, int] = TPLINK_CYCLE_US) -> tuple[list[dict], list[dict]]:
+    """The windows, then the rows: gate, validity, bracket, background, crossings, readings. W1ab
+    adds its timing row to the validity (`extra_setup`) and moves reading (c)'s band."""
     check_powers(powers)
     windows = window_rows(session)
     marks = [_named(m) for m in w1t.sentinels(windows)]
@@ -253,7 +257,7 @@ def score(session: Path, powers: Powers) -> tuple[list[dict], list[dict]]:
     b = st.mean(controls) if controls else float("nan")
     background = w1t._row("background (V2)", "controls", round(b, 6), b <= w1d.BACKGROUND_STOP,
                           band_hi=w1d.BACKGROUND_STOP, windows=len(controls))
-    setup = [_named(r) for r in setup_checks(session, powers)]
+    setup = [_named(r) for r in setup_checks(session, powers)] + list(extra_setup)
     balance = _named(w1t.balance_check(w1g.sender_means(session, SPREAD_LABEL), SPREAD_LABEL,
                                        SPREAD_MAX))
     balance["what"] += " (V5)"
@@ -266,7 +270,8 @@ def score(session: Path, powers: Powers) -> tuple[list[dict], list[dict]]:
         scored = [r | {"held": f"void (session): {r['held']}"} for r in scored]
     head = w1t._row("session", "valid" if valid else "VOID", "", valid, windows=len(windows))
     return windows, ([_named(w1t.gate(session, windows)), head] + setup + [balance] + marks
-                     + [background] + scored + [tplink_cycles(marks), capture_pair(session)])
+                     + [background] + scored + [tplink_cycles(marks, cycle_band),
+                                                    capture_pair(session)])
 
 
 # ----------------------------------------------------------------------------------- output

@@ -68,26 +68,21 @@ type hints; no dead code; comments explain WHY, not what.
 - **2026-12-04/05 — C2, V1b and HS1 (branch `claude/project-thread-a2hb0x`).** C2 valid, none fits → used as calibration (d_rx: Pi 4 94 µs, Pi 3 91 µs). **V1b held 3/3, HS1 held 9 of 13** (every sweep error positive, the simulation pessimistic; `predictions/V1b.md`). ⚠️ **F144: both are two errors of opposite sign** — the radios capture (the third board receives about half of collided frames) and the simulation counts 11–45 % too few collisions (δ = 4 µs short for DSSS; a knife edge at d_rx − d = 2 slots + δ). Diagnosis `docs/revision/2026-12-05_v1b_sweep_diagnosis.md`; the fixes wait on Mohamed. Never read V1b's pass as the simulation being right at those loads.
 - **2026-12-08 — J1 DONE (F149; `predictions/J1.md` Outcome).** Valid: 3 sessions, 18/18 joins usable, all 36 G31 windows high (0.561–0.938). **The low state (W1aa's run) was not seen: level "not separated", low rate ≤ 0.153 per join (one-sided 95 %); tracking not testable.** Registration slip: its expected registers came from the TP-Link's own cell; in the Pis' WMM/HT cell the slot is 9 µs, OFDM SIFS 0x0e, and VO reads `0x97` from a driver misparse of its own WMM element (source-traced; broadcasts stay on BE). Post hoc, hypothesis only: 4 joins started ~3 µs later and deferred 26.5 % (vs 6.8 %) with high-state collisions; gain 0xC50 = 59 in exactly those, = the weakest peer's signal % in 36/36 windows (every peer −41; W1aa's run also −41, pi-B 2–5 dB up). Next (pinned-gain test, more joins, or neither) is Mohamed's.
 - **2026-12-08 — J2 DONE (F150; `predictions/J2.md` Outcome).** Mohamed: "A pinned-gain test", then "go". 3 sessions, 54/54 windows valid, every pin held (0xC50 = pin in all reads; 0xC4C moved with it as predicted). **Registered verdict "the gain does not set it": d = 0.050 (95 % 0.031–0.069) < 0.10.** ⚠️ Not zero: positive in all 3 sessions, p = 1/20 001 — a quarter of J1's 0.199. **Reported: the start gap followed the pin entirely** (every 59-window p50 52.8–54.3 µs vs every 56-window 49.7–51.1), so J1's late start is the gain setting's (with its EDCCA threshold); the spread unchanged. Post hoc, hypothesis: J1's large deferral needed gain 59 and pi-B at −41 together. Limit: driver RSSI constant within a join (maybe join-time). Next is Mohamed's.
-- **2026-12-09 — Option 2 IN PREPARATION, no board touched (LOGBOOK 2026-12-09).**
+- **2026-12-09 — Option 2: Stage B DONE (calibration), W1ab registered at T70 (LOGBOOK 2026-12-09).**
   * **The step.** Mohamed chose option 2: node 4 on the Pi 4s' timing
-    (`docs/revision/2026-12-08_option2_plan.md`).
-  * **Source checked on the B+.** The slot and BE are written only at join time. `dis_turboedca`
-    stops every rewrite of 0x508.
-  * **Desk check on J2: the plan's 94 µs target was wrong.**
-    * The TP-Link draws **no backoff after waiting** (a fixed start, p50 50.7 µs).
-    * 94 µs is the Pi 4s' *earliest* start, not their median.
-    * The Pi 3 B starts at a fixed ~91 µs.
-    * Mohamed: **"Sweep 3 targets"**, at 70/82/94 µs, chosen by a rule fixed in advance (lowest
-      worst same-slot share against any Pi), never by loss.
-  * **Written:**
-    * node 4's timing hook (`# timing` plan lines: Turbo EDCA off, then 0x508 and 0x51B written
-      and read back, dropped at every join);
-    * `analysis/hw_timing.py`, with 27 tests, J2 known answers and a brute-force recount;
-    * `plan_opt2_b01.txt`.
-  * **Next:**
-    * Stage B run 1 (B0/B1/B1b) needs his go. Predictions are in the LOGBOOK.
-    * The both-waiting population was changed before any data, to J1's "offered by the idle
-      instant"; this needs his approval.
+    (`docs/revision/2026-12-08_option2_plan.md`), swept at 70/82/94 µs ("Sweep 3 targets").
+  * **Stage B.** The slot register sets the backoff. Under Turbo EDCA's TXOP the TP-Link bursts,
+    and TXOP 0 stops it. o = 10 µs. **pi-B's re-sends were solved at every target** (share
+    0–0.004), but **the spread rose at every target** (T70 1.90–2.35×, the TP-Link the strongest;
+    defaults 1.40×). The rule picked 94 µs on a tie, the worst target on every readout: the Pi 3 B's
+    lost collisions are invisible to the measure.
+  * **W1ab (`predictions/W1ab.md`): Mohamed "Go for 1", T70, chosen after its loss was seen, stated
+    as such** (the balance note's §3 caveat applies). Part A: the mechanism in 6 fresh joins
+    (A1–A4). Part B: W1m's tuning at 1.25× from W1aa's powers, then W1h's long run, up to 3 runs.
+    My expectation: TUNED about one chance in five.
+  * **Kit bug found at registration and fixed:** J2's gain-pin hook read W1h's P9 windows as a gain
+    of 9. Two-digit labels only now; no data affected.
+  * **Next:** Mohamed's approval of the W1ab draft, then the tag, then the session.
 - **2026-12-08 — desk study after W1aa (F148, `analysis/hw_overlap.py`), no board time.** The void was the TP-Link's response to **pi-B's immediate re-sends**. In five sessions it started in the same slot with them (75–85 % of its waiting cases); in the run it deferred (19 % same slot). The state held all 26 minutes of the run, so it is set per session; its cause is unknown. In this layout every loss is a collision decided by capture. Collisions between two Pis that no one sees were found by bracketing each frame no Pi received (partners for 86–99 %, null about 20 %). **The balance bound:** with the TP-Link and pi-B as measured in the two states, no common level for pi-A and the Pi 3 does better than **1.347×**: 1.5× is possible at best with 0.15 to spare, and 1.25× is not. The TP-Link's receiver reports −41 dBm for every peer, so captures there cannot be predicted. The levers (node 4's radio, the state, attempt-until-GO, power) are Mohamed's.
 - **2026-12-07/08 — W1aa: the TP-Link as node 4 on the B+, no valid session.** `prereg-W1aa` at `828b7ac1`. The preflight read GO at 1.120×. The long run's gate read **ABORT at 1.763×** on the same seeded windows (V5 1.710×). Reported, not scored: ratio 3.2797. ⚠️ My ±0.08× noise estimate came from one pair of sessions.
 - **2026-12-07 — W1z: the layout of six unregistered balance checks (best 1.420×), no session.** `prereg-W1z` at `9d79df64`; the Pi 3 B on its third original cable, soft-rebooted by Mohamed, **held `0x0` in all 48 windows**. **Not TUNED in six steps: 1.340–1.544×** (step 6 1.340×, the closest registered four-Pi step). The rule's moves (pi-A to its floor, pi-B 14 → 10 dBm) crossed no sender at any receiver, so the losses did not change; the B+ loses 9.08–9.75 % at pi-A (14–25 dB below the others there). **(b) ≥ 4 dB rule held 70/70 (139/139 pooled).** Next four-Pi step is Mohamed's.

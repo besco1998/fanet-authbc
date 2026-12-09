@@ -31,7 +31,9 @@
 #     plan's seconds column, so a plan that sets another length is refused rather than desynced).
 #
 # J2 (predictions/J2.md) adds, and changes nothing the windows did before:
-#   * a plan line labelled P<v> (v decimal) holds the TP-Link's gain 0xC50 at v for that window. 3 s
+#   * a plan line labelled P<v> (v two decimal digits, as J2's P56 and P59) holds the TP-Link's
+#     gain 0xC50 at v for that window. One digit is never a gain: W1h's long run labels windows P9
+#     (records per frame), and those must not pin (found at W1ab's registration, 2026-12-09). 3 s
 #     before it opens, if v differs from the pin held, DIG is paused at v through the driver's
 #     phydm console (odm/cmd "pause 0 1 1 <hex>", hal/phydm/phydm.c phydm_pause_func; while paused
 #     phydm_dig returns before touching the gain). A held pin is resumed first ("pause 0 3 1"): a
@@ -154,7 +156,7 @@ done
 SESSION_S=$(( ${#WINDOWS[@]} * SLOT + 120 ))
 
 pin_of() {   # $1 label: the gain a P<v> window holds, or nothing
-    [[ "$1" =~ ^P([0-9]+)$ ]] && echo "${BASH_REMATCH[1]}"
+    [[ "$1" =~ ^P([0-9]{2})$ ]] && echo "${BASH_REMATCH[1]}"
 }
 
 action() {   # what node 4 does in window $1: rx, rx+tx, rejoin or idle

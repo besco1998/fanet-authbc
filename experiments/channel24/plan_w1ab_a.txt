@@ -1,0 +1,33 @@
+# nodes: 1,2,3
+# W1ab Part A (predictions/W1ab.md): J1's plan, every window at node 4's timing T70 (run_window_plan_tplink_pi.sh); each rejoin is J J, node 4 rejoining in the first
+# timing R1 slot=0x14 be=0x0000a43c
+# timing R2 slot=0x14 be=0x0000a43c
+# timing R3 slot=0x14 be=0x0000a43c
+# timing R4 slot=0x14 be=0x0000a43c
+# timing G31 slot=0x14 be=0x0000a43c
+R1 600 145 1 25 1:600,2:auto,3:900,4:auto
+R2 600 145 2
+R3 600 145 3
+R4 600 145 4
+G31 125 145 1,2,3,4
+G31 125 145 1,2,3,4
+J 50 145 0
+J 50 145 0
+G31 125 145 1,2,3,4
+G31 125 145 1,2,3,4
+J 50 145 0
+J 50 145 0
+G31 125 145 1,2,3,4
+G31 125 145 1,2,3,4
+J 50 145 0
+J 50 145 0
+G31 125 145 1,2,3,4
+G31 125 145 1,2,3,4
+J 50 145 0
+J 50 145 0
+G31 125 145 1,2,3,4
+G31 125 145 1,2,3,4
+J 50 145 0
+J 50 145 0
+G31 125 145 1,2,3,4
+G31 125 145 1,2,3,4

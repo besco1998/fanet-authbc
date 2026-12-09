@@ -593,7 +593,9 @@ NOT_YET_IN_THE_THESIS: frozenset[str] = frozenset(
      # Mohamed, 2026-12-08: test what sets the TP-Link's same-slot state at each join (F148)
      "prereg-J1",
      # Mohamed, 2026-12-08: a pinned-gain test of F149's late-start state
-     "prereg-J2"})
+     "prereg-J2",
+     # Mohamed, 2026-12-09: option 2, the TP-Link at the start timing T70 (chosen post hoc)
+     "prereg-W1ab"})
 
 
 class TestTheRegistrationsOfAppendixB:

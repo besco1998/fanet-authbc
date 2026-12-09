@@ -12,6 +12,60 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-09 — W1ab registered at T70 (Mohamed: "Go for 1"); a kit bug found on the way; A4 redrafted after it failed a negative control
+
+**WHAT.**
+* **Decision:** Mohamed chose option 1 of "How should option 2 go on?": register W1ab at 70 µs,
+  departing from the rule's pick (94 µs), stated as chosen after seeing loss.
+* **Written:** `analysis/dsss_w1ab.py`, `tests/test_w1ab.py` (30 tests), the three plans,
+  `predictions/W1ab.md`, and the private chain `~/.authbc_hw_tools/run_w1ab.sh`.
+  * `dsss_w1aa` gained three keyword parameters (spread limit, extra validity rows, reading (c)'s
+    band). Their defaults keep W1aa unchanged: W1aa's long run re-scored to byte-identical files.
+* **The boards, read-only at 03:40 (the four Pis only, not Blue 2):** W1aa's boots, all `0x0`, no
+  window runner active.
+
+**A kit bug, found while listing the long run's labels.**
+* J2's gain-pin hook (`pin_of`, since `06f5eb6c`) read any label `P<digits>` as "hold the TP-Link's
+  gain at <digits>".
+* W1h's long run labels four windows P9 (nine records per frame). A dry run of `plan_w1aa.txt`
+  showed `pin 9` on all four, so W1ab's long run would have tried to pin the gain at 9.
+* **No data was affected:** only J2 and Stage B ran since the hook went in, and neither has a P9
+  label.
+* **Fix:** two-digit labels only (J2's P56 / P59). J2's dry run still pins its 16 windows.
+  Regression tests are in `tests/test_w1ab.py`.
+
+**A4 failed its negative control in the first draft, so it was redrafted before registration.**
+* First draft: the span of the per-join TP-Link start-after p50, ≤ 10 µs.
+* Scored on J1's three untimed sessions it read 2.9 / 3.7 / 1.1 µs, so it **held in the very state
+  it should reject**. The join state that matters (F148) is in pi-B's re-send share, not in the
+  start time.
+* Redraft: the plan's own form, the per-join deferral share 1 − `share_b`, max/min ≤ 1.05.
+  * J1 reads 3.87 / 3.22 / 1.94× (fails, as it should).
+  * Stage B's two T70 joins read 0.9958 / 1.0 (passes).
+  * The span is kept as a reported reading.
+* A correction to my own message: I first said J1 would read "~7×"; the computed values are
+  1.94–3.87×.
+
+**The positive and negative controls, kept as tests.**
+* **Untimed data:**
+  * J1's sessions STOP on A1, with A2–A4 failing;
+  * W1aa's tuning rounds t3 / p1 are NO-GO on the timing row (and with that row stubbed held, t3
+    is TUNED and p1 is ADJUSTed exactly as `dsss_w1m.next_powers`);
+  * W1aa's long run is VOID on the timing row (0/52). Every other row equals W1aa's.
+* **Timed data (Stage B run 2):** every T70 / A70 window passes A2 and A3. A2 rejects every T82 /
+  T94 window.
+
+**The chain's loop** was exercised with stubbed launches: tune at step 6; no TUNED in six; RETRY
+then ADJUST then RETRY RETRY (NO-GO); three gate ABORTs; RETRY then TUNED then ABORT, GO; ADJUST
+then NO-GO. Each ended as the registration states.
+
+**What I expect, before any W1ab window** (also in the registration): TUNED within six steps
+about one chance in five. At T70 the TP-Link is the strongest sender (3.4–3.8 %), its power cannot
+move, and the rule's first move (from Stage B's losses) lowers pi-A to 5 dBm and raises the Pi 3 to
+10 dBm. The most likely outcome is no session, ended in tuning.
+
+---
+
 # 2026-12-09 — Option 2 Stage B run 2 (calibration): the rule picked 94 µs on a tie, the worst target on every readout; the both-waiting measure was blind to the Pi 3 B's lost collisions
 
 **WHAT.**
