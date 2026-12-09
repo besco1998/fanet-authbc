@@ -1,0 +1,31 @@
+[2026-12-09T22:38:51+02:00] deadman armed: revert in 660 s | start=1796848849 windows=8 plan sha=8da1301c194e | tplink=tplink0 driver=8188eu boot=9aca5c12 uptime=181151.27s
+[2026-12-09T22:40:19+02:00] driver reloaded: tplink=tplink0 srcversion=1252084F62C3D6D814611DA (join 0)
+[2026-12-09T22:40:34+02:00] peer 10.0.0.1 reachable, mac d8:3a:dd:16:a7:33
+[2026-12-09T22:40:36+02:00] peer 10.0.0.2 reachable, mac e4:5f:01:67:5f:43
+[2026-12-09T22:40:38+02:00] peer 10.0.0.3 reachable, mac b8:27:eb:7f:96:4b
+[2026-12-09T22:40:38+02:00] after join: {"bssid":"26:5f:9d:7f:75:fd","rate_ctl":"FIXED CCK_1M 0x00 0","boot":"9aca5c12","peers_reachable":[1,2,3],"join":0,"t_start":"1796848811.982292529","t_done":"1796848838.639699185"}
+[2026-12-09T22:40:46+02:00] timing R1 (slot 0x14 be 0x0000a43c) for 00_R1_600fps: read 0x508=0xa43c 0x51b=0x14 turbo=Disable
+{"received_unique": 11096, "senders": 1, "duplicates": 0}
+[2026-12-09T22:41:15+02:00] window 00_R1_600fps done (senders 1)
+{"received_unique": 10972, "senders": 1, "duplicates": 0}
+[2026-12-09T22:41:45+02:00] window 01_R2_600fps done (senders 2)
+{"received_unique": 9537, "senders": 1, "duplicates": 0}
+[2026-12-09T22:42:15+02:00] window 02_R3_600fps done (senders 3)
+{"sent": 10654, "achieved_fps": 481.6, "late": 9236}
+{"received_unique": 0, "senders": 0, "duplicates": 0}
+[2026-12-09T22:42:44+02:00] window 03_R4_600fps done (senders 4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7774, "senders": 3, "duplicates": 0}
+[2026-12-09T22:43:16+02:00] window 04_G31_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7697, "senders": 3, "duplicates": 0}
+[2026-12-09T22:43:44+02:00] window 05_G31_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7708, "senders": 3, "duplicates": 0}
+[2026-12-09T22:44:16+02:00] window 06_G31_125fps done (senders 1,2,3,4)
+{"sent": 2750, "achieved_fps": 125.0, "late": 0}
+{"received_unique": 7692, "senders": 3, "duplicates": 0}
+[2026-12-09T22:44:44+02:00] window 07_G31_125fps done (senders 1,2,3,4)
+[2026-12-09T22:44:44+02:00] at end: bssid=26:5f:9d:7f:75:fd rate_ctl=FIXED CCK_1M 0x00 0 boot=9aca5c12
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/48)
+[2026-12-09T22:45:01+02:00] reverted OK: back on the home Wi-Fi, deadman disarmed

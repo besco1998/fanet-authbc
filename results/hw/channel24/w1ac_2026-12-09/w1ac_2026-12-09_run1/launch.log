@@ -1,0 +1,6 @@
+node 1: kit=[19bf94ef7277 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 e0da9063cc2b ] plan=826b87373805 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-50 frameburst=1
+node 2: kit=[19bf94ef7277 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 e0da9063cc2b ] plan=826b87373805 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-40 frameburst=1
+node 3: kit=[19bf94ef7277 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 e0da9063cc2b ] plan=826b87373805 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-42 frameburst=1
+node 4: kit=[385a06ae46bd 68aa968517a6 ced63513d935 ] plan=826b87373805 throttled=0x0 ntp=yes running=0 sudo=yes driver=8188eu rate_ctl=[RA ]
+Running as unit: authbc-w1f.service
+START=1796850460 (23:07:40); windows 26 min; last ends about 23:33:40; boards back on the LAN about 23:34:40

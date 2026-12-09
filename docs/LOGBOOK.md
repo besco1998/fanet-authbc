@@ -12,6 +12,63 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-09 — W1ac ran: a VALID session at run 1, ratio 3.2806, all six scored rows held
+
+**WHAT.** `prereg-W1ac` at `dc9918d2` (Mohamed: "Yes, start the run"). The chain started at
+22:38:38 and ended at 23:34:47.
+* **The tuning** from P₀ = W1ab's tuned powers: 1.571 → 1.397 → 1.445 → **1.22× (TUNED at step 4)**,
+  at `1:800,2:auto,3:auto,4:auto`.
+* **The long run** (23:07:40–23:33:40): gate **GO at 1.268×**, node 4 in the Pis' cell in all 52
+  windows, and **every validity row held** (timing 52/52, V5 1.352×, background 0.0909 %, both
+  brackets in band).
+* **Scored once:** AUTHBC **30.661** (29.50 predicted), per-record **9.346** (8.93), **ratio 3.2806**
+  (3.304; W1j 3.280). All six rows held.
+* **Readings:** (b) −57 vs −56 dBm, no prediction; (c) 2 115.8 | 2 113.8 µs, inside; (d) **no
+  departure**, in the steps or the run. Node 4 held the cell through window 51, 25.7 minutes after
+  the join; W1ab's departure came at 13.7.
+* Full record: `predictions/W1ac.md`, Outcome.
+
+**What it shows.** With node 4 on the Pi 4s' start timing the ratio is 3.2806. At the driver's
+timing it was 3.272–3.297 (W1j, W1k, W1n). In this layout node 4's timing did not move the ratio.
+Both crossings sit 4–5 % above the model, like every earlier session, and the shift cancels in the
+ratio. One session; T70 and P₀ were chosen post hoc, and the paper must say so.
+
+**Checks.**
+* The expected values were stated before scoring.
+* An independent recount from the raw counts matched to every printed digit.
+* The re-score was byte-identical.
+* The crossings and ratio lie inside the earlier valid sessions' ranges.
+
+**The same powers gave different spreads in different joins.**
+* At `8, auto, auto`: 1.397× (step 2), 1.22× (step 4), 1.268× (the run's gate).
+* At P₀: 1.217× and 1.267× in W1ab, 1.571× in W1ac's step 1.
+
+So the tuning selects a join as well as a P. The gate in the run's own join is what decides; this
+is stated as selection.
+
+**A wrong number found in my own registration.** Writing the live stop's margins, the run's fewest
+node-4 count (1 098, a 50 fps solo window) was below the registration's "fewest 2 382 over 474
+Pi-windows". The sum of 474 showed why:
+* the scan picked sessions by a node-4 driver file that W1aa's folders predate, so it covered 15 of
+  the 17 earlier sessions;
+* over all 17 the fewest is **1 096** (W1aa's window 47_B4);
+* the trigger is 0 frames, so the conclusion stands, and the departure rule gives None on W1aa too.
+
+The registration is not edited. The correction is in its outcome and in the draft entry below.
+**Lesson:** a scan's session list is checked against the sessions it claims to cover, by count,
+before its number is quoted.
+
+**The live stop was armed and never fired.**
+* The plan copies carry `# watch: 4`, and the boards ran the registered kit (hashes in the
+  preflight).
+* Both runners print `watch 4` in a dry run of the run's own plan copy.
+* A passing check logs nothing, so there is no per-window record that it ran; that is a limit.
+
+**Durable record:** `predictions/W1ac.md` (Outcome), `results/hw/channel24/w1ac_2026-12-09/`,
+`results/raw/w1ac_w1ac_2026-12-09_run1.csv`, `results/hw/channel24/w1ac_2026-12-09_run1_windows.csv`.
+
+---
+
 # 2026-12-09 — W1ac drafted: W1ab's session again, with a live stop when node 4 leaves the cell
 
 **WHAT.** Mohamed: "Draft a new registration with the live stop". His answers to the three open
@@ -33,8 +90,10 @@ The draft is `predictions/W1ac.md`. It is not tagged; nothing runs before his ap
 **The check before choosing the triggers.** A trigger that fires on a good run would void it.
 * Across the 18 TP-Link sessions, node 4's BSSID read empty only in W1ab run 1, from window 27 on.
   The other empty BSSIDs in the archive are B+ own-radio sessions, whose runner never records one.
-* Excluding run 1, the fewest frames a Pi received from node 4 in a window it sent in was **2 382**,
-  over 474 Pi-windows.
+* ~~Excluding run 1, the fewest frames a Pi received from node 4 in a window it sent in was **2 382**,
+  over 474 Pi-windows.~~ **Corrected after the run (see the W1ac outcome entry):** that scan missed
+  W1aa's two sessions. Over all 17 the fewest is **1 096** (609 Pi-windows, W1aa's 50 fps solo
+  window 47_B4). The trigger is 0 frames, so the conclusion stands.
 * Replayed on run 1, node 4 stops after window 27 and each Pi before window 29 (0 frames in
   window 28). About 11.5 of the 12 minutes are saved.
 * One choice made on purpose: a Pi whose own receive file cannot be read logs it and does not stop.

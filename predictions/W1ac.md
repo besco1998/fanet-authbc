@@ -217,3 +217,154 @@ One session only.
   * the boards' read retries a failed connection (W1ab's Failure Report);
   * its stub test covers the exits and K counting, and the early collect.
   * It holds no credentials; the tools it calls do, and those are not in the repo.
+
+---
+
+## Outcome (appended 2026-12-09, after run 1 was scored)
+
+**Verdict: W1ac has a valid session, at run 1. All six scored rows held.** The tuning reached
+TUNED at step 4. The long run's gate read GO, node 4 stayed in the Pis' cell for all 52 windows,
+and every validity row held. That run is the session, scored once. No rerun was needed, so K was
+not used.
+
+| row | measured | registered band | verdict |
+|---|---|---|---|
+| W1ac-1, the bracket | 8/8 rate checks in 1 900–2 600 µs | | held |
+| W1ac-2, the background | 0.0909 % (8 controls) | ≤ 1 % | held |
+| W1ac-3, AUTHBC's crossing | **30.661** (95 % CI 30.56–30.78) | 26.55–32.45 (29.50) | held |
+| W1ac-4, per-record's crossing | **9.346** (95 % CI 9.33–9.37) | 8.04–9.82 (8.93) | held |
+| W1ac-5, the ratio | **3.2806** | 2.974–3.635 (3.304), and > 2.5 | held |
+| W1ac-6, repeatability | 3.2806 against W1j's 3.280 (+0.02 %) | 3.116–3.444 | held |
+
+**The tuning** (W1m's rule at 1.25×, eight timed windows per step, each step a fresh join). Each
+sender's G31 loss is averaged over the other three receivers. In every step the timing read back
+as T70 in 8/8 windows, every check held, and reading (d) is "none".
+
+| step | start | P (pi-A, pi-B, Pi 3 B; TP-Link `auto`) | plan sha256 | pi-A | pi-B | Pi 3 B | TP-Link | spread | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 22:40:49 | 7, auto, 14 dBm (P₀) | `8da1301c194e` | 5.70 % | 6.77 % | 5.96 % | 4.31 % | 1.571 | ADJUST |
+| 2 | 22:47:25 | 8, auto, auto | `77c6b1debf47` | 5.38 % | 6.58 % | 5.08 % | 4.71 % | 1.397 | ADJUST |
+| 3 | 22:54:00 | 9, auto, 14 | `bbff053c9c96` | 5.15 % | 6.07 % | 6.94 % | 4.81 % | 1.445 | ADJUST |
+| 4 | 23:00:47 | 8, auto, auto | `77c6b1debf47` | 5.24 % | 6.12 % | 5.05 % | 5.01 % | **1.22** | **TUNED** |
+
+* **The same powers gave different spreads in different joins.** That was seen before (W1aa); here
+  it is seen at two powers. The rule moved P back and forth between two settings, and TUNED came on
+  the second join at a P that had read ADJUST before.
+  * At `8, auto, auto`: step 2 read 1.397×, step 4 1.22×, and the long run's gate 1.268×.
+  * At P₀ (`7, auto, 14`): W1ab's step 6 read 1.217× and W1ab's gate 1.267×; W1ac's step 1 read
+    1.571×.
+* So the tuning selects a join as well as a P. This is part of the selection the registration
+  states. The gate, read in the run's own fresh join, is what decides.
+
+**The long run** `w1ac_2026-12-09_run1`:
+* P = `1:800,2:auto,3:auto,4:auto`; plan sha256 `826b87373805`, the plan generated for that P (the
+  scorer checks the copy).
+* Launched 12 s after TUNED (23:05:43); after the join, windows 23:07:40–23:33:40.
+* **One join.** Node 4 joined the Pis' cell `da:53:35:64:d5:93`, reached all three Pis, and ran at
+  1 Mb/s fixed.
+* Boots as registered (`898acebf`, `2f98c26c`, `bcf298c2`, `9aca5c12`); `0x0` on every board in
+  every window.
+* **Scored once:** `results/raw/w1ac_w1ac_2026-12-09_run1.csv`; per window
+  `results/hw/channel24/w1ac_2026-12-09_run1_windows.csv`.
+
+**The gate: GO, 1.268×.** Windows 4–7 (G31), all four usable: pi-A 5.44 %, pi-B 6.09 %, Pi 3 B
+5.07 %, TP-Link 4.81 %.
+
+**The session: VALID.**
+
+| validity row | measured | verdict |
+|---|---|---|
+| bracket, before (R1–R4, windows 0–3) | 2 020.9 / 2 020.8 / 2 289.2 / 2 115.8 µs | held |
+| bracket, after (windows 48–51) | 2 020.3 / 2 024.4 / 2 244.8 / 2 113.8 µs | held |
+| background (V2) | 0.0909 % over 8 controls | held |
+| no throttle bit (V1) | `0x0`, every window, all four | held |
+| one cell at join (V3) | each Pi reached the other two; node 4 reached [1, 2, 3] at `FIXED CCK_1M` | held |
+| frame burst 0 (V4) | 0 before and 0 after on each Pi | held |
+| each Pi's power at P, then the restore (V6) | pi-A 800 → 8; pi-B auto → 31; Pi 3 B auto → 31 | held |
+| V5: the A31 spread | 1.352× (pi-A 5.38 %, pi-B 6.62 %, Pi 3 B 5.16 %, TP-Link 4.90 %) | held |
+| node 4's timing as T70 in every window | 52/52 | held |
+
+**The points** (capacity-equivalent: the mean over usable windows of delivered / (1 − b); every
+window usable, 4/4 at each point):
+
+| AUTHBC | A29 | A30 | A31 | A32 |
+|---|---|---|---|---|
+| | 0.96740 | 0.95835 | 0.94572 | 0.92607 |
+
+| per-record | P9 | P9.25 | P9.5 | P9.75 |
+|---|---|---|---|---|
+| | 0.96376 | 0.95601 | 0.94037 | 0.92035 |
+
+Each crossing is bracketed by its grid (A30–A31 and P9.25–P9.5), and 100 % of the bootstrap
+replicates were bracketed.
+
+**Readings (reported, never scored).**
+* **(b) The capture pair at pi-B:** TP-Link −57 dBm against Pi 3 B −56 dBm, under 4 dB, so no
+  prediction. G31 loss at pi-B: TP-Link 5.75 %, Pi 3 B 6.22 %.
+* **(c) The TP-Link's rate checks:** 2 115.8 µs before and 2 113.8 µs after, both inside
+  2 097–2 137.
+* **(d) Node 4's departures: none,** in all four tuning steps and in the long run. In the run, node
+  4's record held the Pis' cell in all 52 windows, through window 51. That window opened **25.7
+  minutes** after the join (W1ab's departure came at 13.7 minutes).
+
+**The live stop: armed, never fired.**
+* Every step's and the run's plan copy carries `# watch: 4`.
+* The boards ran the registered kit: the preflight hashes are `19bf94ef7277`, `e0da9063cc2b` and
+  `385a06ae46bd`.
+* Both runners, given the run's own plan copy in a dry run, print `watch 4`. The kit and
+  `dsss_w1ac.py` are unchanged since `prereg-W1ac`.
+* A passing check logs nothing, so the logs hold no per-window line that it ran. **This is a limit
+  of the record.** No "no count" line was logged, so every count the Pis read was readable.
+* **How close each trigger came:**
+  * node 4's BSSID was one non-empty value per join in every step and in the run;
+  * the fewest frames a Pi received from node 4 in a window it sent in was 2 556 in the steps, and
+    1 098 in the run (pi-A, window 27_B4, node 4 alone at 50 fps).
+
+**A correction to the registration's history check.** The registration says that, excluding W1ab
+run 1, the fewest frames a Pi received from node 4 was **2 382 over 474 Pi-windows**. That count
+missed W1aa's two sessions.
+* The scan picked sessions by a node-4 driver file that W1aa's folders predate. J1 117 + J2 171 +
+  Stage B 57 + W1ab Part A 39 + W1ab t1–t6 90 = 474 Pi-windows, from 15 of the 17 earlier sessions.
+* **Over all 17 the fewest is 1 096,** over 609 Pi-windows: W1aa's run, window 47_B4, a 50 fps solo
+  window. In none of the 15 scanned sessions did node 4 send at 50 fps.
+* **The conclusion stands.** The trigger is 0 frames, so neither trigger would have stopped any
+  other session. The departure rule also gives None on W1aa's preflight and run.
+* The registration is not edited; this note is the correction.
+
+**Registered expectations against the result:**
+* **TUNED at step 1 (about 60 %): no, at step 4.** Step 1 read 1.571× at the P that W1ab tuned at.
+* **A departure in a given long run (about 35 %): none,** in the one run.
+* **A valid session within K = 3 (about 45 %): valid at run 1.**
+* **If valid, the ratio inside 2.974–3.635 (about 70 %): inside, at 3.2806.**
+
+**Checks on the result (Validate-Results).**
+* **Expected before scoring:** a ratio near the earlier valid sessions' 3.27–3.30 if node 4's
+  timing does not move it, and crossings 3–6 % above the model in both designs (W1j–W1n).
+* **An independent recount** from the raw per-window counts (a separate script, not the scorer)
+  gave the same background, crossings and ratio to every printed digit.
+* **A re-score** of the run folder gave byte-identical CSVs (sha256 checked).
+* **Against the earlier valid sessions** (the TP-Link at the driver's timing):
+
+  | session | AUTHBC | vs 29.50 | per-record | vs 8.93 | ratio |
+  |---|---|---|---|---|---|
+  | W1j | 30.484 | +3.3 % | 9.294 | +4.1 % | 3.2799 |
+  | W1k | 30.665 | +3.9 % | 9.373 | +5.0 % | 3.2716 |
+  | W1n s1 | 30.879 | +4.7 % | 9.397 | +5.2 % | 3.2862 |
+  | W1n s2 | 31.108 | +5.4 % | 9.434 | +5.7 % | 3.2973 |
+  | **W1ac** | **30.661** | **+3.9 %** | **9.346** | **+4.7 %** | **3.2806** |
+
+  W1ac's crossings and ratio lie inside the earlier sessions' ranges. The ratio is 0.71 % under the
+  model's 3.304. **Both crossings sit 4–5 % above the model, as in every earlier session; the
+  shift is common to both designs and cancels in the ratio.** Its cause was attributed to capture
+  (F132).
+
+**What W1ac shows, and its limits.**
+* With node 4 on the Pi 4s' start timing (T70), the four-radio ratio is **3.2806**. With the
+  TP-Link at the driver's timing (W1j, W1k, W1n) it was 3.272–3.297. **In this layout, node 4's
+  timing did not move the ratio.**
+* **One session.** T70 was chosen after Stage B's losses were seen, and P₀ after W1ab's tuning
+  (Disclosure). **The paper must say both if W1ac is used.**
+* The session is the first long run after TUNED, with no rerun, so the only selection is the
+  tuning's (above).
+* 802.11b at 1 Mb/s, four boards, one layout. Why W1ab's node 4 left the cell is still unknown:
+  this run held 25.7 minutes without a departure, and one run cannot say how often it happens.
