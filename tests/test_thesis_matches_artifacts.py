@@ -595,7 +595,9 @@ NOT_YET_IN_THE_THESIS: frozenset[str] = frozenset(
      # Mohamed, 2026-12-08: a pinned-gain test of F149's late-start state
      "prereg-J2",
      # Mohamed, 2026-12-09: option 2, the TP-Link at the start timing T70 (chosen post hoc)
-     "prereg-W1ab"})
+     "prereg-W1ab",
+     # Mohamed, 2026-12-09: W1ab's session again at T70, with the live stop
+     "prereg-W1ac"})
 
 
 class TestTheRegistrationsOfAppendixB:

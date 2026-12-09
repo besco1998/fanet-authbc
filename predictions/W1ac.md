@@ -1,7 +1,8 @@
 # W1ac — W1ab's session again at the start timing T70, with a live stop when node 4 leaves the cell
 
-*Drafted 2026-12-09, after W1ab's outcome, for Mohamed's approval. Registered when tagged
-`prereg-W1ac`, before any W1ac window. Main open item W1; option 2.*
+*Drafted 2026-12-09, after W1ab's outcome (`303befaa`, `1949a674`). Approved by Mohamed at about
+22:30 ("Yes, start the run") and registered with the tag `prereg-W1ac`, before any W1ac window.
+Main open item W1; option 2.*
 
 * **What happened before.**
   * **W1ab** (`predictions/W1ab.md`) ran the TP-Link on the Pi 3 B+ as node 4 at the start timing
@@ -62,14 +63,18 @@ the driver's timing); W1ac is W1ab's setup.
   * applied by the hook 3 s before the first window after the join, then read back;
   * channel 11, 802.11b at 1 Mb/s, frame burst 0 on the Pis;
   * launch order 2, 1, 3, 4; no sniffer.
-* **The layout is W1ab's.** No board has been moved since W1ab. Mohamed confirms this before the
-  tag.
+* **The layout is W1ab's.** Mohamed, 2026-12-09: "no board has moved since W1ab".
 * **The boards:**
-  * read just before the tag (read-only, the four Pis only, never Blue 2), and the read goes into
-    the tagging commit;
-  * expected: W1ab's boots `898acebf` / `2f98c26c` / `bcf298c2` / `9aca5c12`, `0x0`, no window
-    runner active;
-  * a different boot or a throttle bit stops the registration, for Mohamed.
+  * read at 22:28, just before the tag (read-only, the four Pis only, never Blue 2):
+
+    | board | boot | up since | `get_throttled` | window runner |
+    |---|---|---|---|---|
+    | pi-A | `898acebf` | 2026-12-06 14:57 | `0x0` | none |
+    | pi-B | `2f98c26c` | 2026-12-07 11:25 | `0x0` | none |
+    | Pi 3 B | `bcf298c2` | 2026-12-07 16:03 | `0x0` | none |
+    | Pi 3 B+ | `9aca5c12` | 2026-12-07 20:19 | `0x0` | none |
+
+  * These are W1ab's boots. No board has rebooted since W1aa.
 * **F129:** every Pi has run sessions since its boot, so a RETRY is not expected.
 * **No board is rebooted or moved** from the tag to the end of W1ac.
 
