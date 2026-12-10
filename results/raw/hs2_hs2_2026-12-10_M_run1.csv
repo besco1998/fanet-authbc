@@ -1,0 +1,53 @@
+# python=3.12.3
+# platform=Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
+# cpu=Intel(R) Core(TM) i5-14400F
+# governor=WSL, governor uncontrolled
+# cryptography=45.0.7
+# blspy=2.0.3
+# cbor2=5.8.0
+# msgpack=1.2.1
+# run=hs2
+# config_hash=0978f86bdcffb544
+what,group,measured,predicted,band_lo,band_hi,held,windows,note
+gate (decides whether this run is the session),GO,1.299,,,1.5,True,pi-A=5.14% pi-B=6.29% Pi 3=5.15% TP-Link=4.85%; usable 4/4,
+session,valid,,,,,True,47,
+no throttle bit on any board (V1),"every window, all four",0x0,,,,True,,
+node 4 joined the Pis' cell,4e:27:71:3b:89:db,"reached [1, 2, 3]",,,,True,,
+node 4 rate fixed at join,FIXED CCK_1M 0x00 0,,FIXED CCK_1M,,,True,,
+every peer reached at join (V3),pi-A (BCM4345/6),"[2, 3]",,,,True,,
+every peer reached at join (V3),pi-B (BCM4345/6),"[1, 3]",,,,True,,
+every peer reached at join (V3),Pi 3 (BCM43430/1),"[1, 2]",,,,True,,
+frame burst 0 before and after (V4),the three Pis,1:0/0 2:0/0 3:0/0,,,,True,,
+"power 8 dBm, then the restore (V6)",pi-A (BCM4345/6),800->8,,,,True,,
+"power auto, then the restore (V6)",pi-B (BCM4345/6),auto->31,,,,True,,
+"power auto, then the restore (V6)",Pi 3 (BCM43430/1),auto->31,,,,True,,
+node 4's timing read back in every window (A1),"slot 0x14, BE 0x0000a43c, Turbo EDCA off",47/47,,,,True,,
+rate check before,pi-A (BCM4345/6),2019.5,2224.0,1900.0,2600.0,True,1,
+rate check before,pi-B (BCM4345/6),2031.3,2224.0,1900.0,2600.0,True,1,
+rate check before,Pi 3 (BCM43430/1),2235.5,2224.0,1900.0,2600.0,True,1,
+rate check before,TP-Link on the Pi 3 B+ (RTL8188EUS),2115.8,2224.0,1900.0,2600.0,True,1,
+rate check after,pi-A (BCM4345/6),2017.2,2224.0,1900.0,2600.0,True,1,
+rate check after,pi-B (BCM4345/6),2025.9,2224.0,1900.0,2600.0,True,1,
+rate check after,Pi 3 (BCM43430/1),2212.8,2224.0,1900.0,2600.0,True,1,
+rate check after,TP-Link on the Pi 3 B+ (RTL8188EUS),2116.3,2224.0,1900.0,2600.0,True,1,
+background,controls,0.000736,,,0.01,True,7,
+HS2-1,A19,0.00814,0.009046,0.002714,0.012664,True,4/4,measured/model 0.900; 95 % t interval 0.007053-0.009227
+HS2-1,P6,0.008288,0.008598,0.002579,0.012037,True,4/4,measured/model 0.964; 95 % t interval 0.006845-0.009732
+HS2-1,A22,0.011472,0.013498,0.004049,0.018897,True,4/4,measured/model 0.850; 95 % t interval 0.010776-0.012168
+HS2-1,P7,0.012058,0.014363,0.004309,0.020108,True,4/4,measured/model 0.839; 95 % t interval 0.011373-0.012742
+HS2-1,A25,0.016669,0.020626,0.006188,0.028876,True,4/4,measured/model 0.808; 95 % t interval 0.014188-0.019151
+HS2-1,P8,0.020284,0.023986,0.007196,0.03358,True,4/4,measured/model 0.846; 95 % t interval 0.017249-0.023320
+HS2-1,A28,0.025123,0.034487,0.010346,0.048282,True,4/4,measured/model 0.728; 95 % t interval 0.022790-0.027455
+per-sender spread (reported),A19,2.208,,,,reported,,pi-A=0.94% pi-B=1.18% Pi 3=0.89% TP-Link on the Pi 3 B+=0.54%
+per-sender spread (reported),P6,2.097,,,,reported,,pi-A=0.95% pi-B=1.18% Pi 3=0.92% TP-Link on the Pi 3 B+=0.56%
+per-sender spread (reported),A22,2.123,,,,reported,,pi-A=1.22% pi-B=1.65% Pi 3=1.25% TP-Link on the Pi 3 B+=0.77%
+per-sender spread (reported),P7,1.982,,,,reported,,pi-A=1.38% pi-B=1.65% Pi 3=1.25% TP-Link on the Pi 3 B+=0.83%
+per-sender spread (reported),A25,2.177,,,,reported,,pi-A=1.75% pi-B=2.42% Pi 3=1.67% TP-Link on the Pi 3 B+=1.11%
+per-sender spread (reported),P8,1.723,,,,reported,,pi-A=2.25% pi-B=2.59% Pi 3=2.08% TP-Link on the Pi 3 B+=1.50%
+per-sender spread (reported),A28,1.574,,,,reported,,pi-A=2.74% pi-B=3.21% Pi 3=2.35% TP-Link on the Pi 3 B+=2.04%
+signal at each Pi (reported),pi-A (BCM4345/6),,,,,reported,,rx2=-48.5 dBm rx3=-54.0 dBm
+signal at each Pi (reported),pi-B (BCM4345/6),,,,,reported,,rx1=-43.0 dBm rx3=-57.5 dBm
+signal at each Pi (reported),Pi 3 (BCM43430/1),,,,,reported,,rx1=-47.0 dBm rx2=-58.0 dBm
+signal at each Pi (reported),TP-Link on the Pi 3 B+ (RTL8188EUS),,,,,reported,,rx1=-52.5 dBm rx2=-58.0 dBm rx3=-52.5 dBm
+TP-Link rate checks (reading c),within 2097-2137 us,2115.8 | 2116.3,,2097,2137,True,,
+node 4 left the cell (reading d),none,,,,,reported,,

@@ -246,3 +246,138 @@ measured.
     `prereg-HS2`;
   * its stub test covers the refusals, the preflight's exits and K counting per part;
   * it holds no credentials.
+
+---
+
+## Outcome (appended 2026-12-10, after both runs and the summary were scored)
+
+**Verdict: HS2-2 held, 13 of 13.**
+* HS2 ran the same morning as W1ad's valid session, at its powers `1:800,2:auto,3:auto,4:auto`,
+  with no preflight, as registered.
+* **HS2-L and HS2-M were each valid at their first run:** gate GO, no departure, every validity row
+  held. K was not used.
+* HS2-1 held at all 13 scored points.
+
+| run | launched | windows | join (BSSID) | gate | background | node 4 in the cell | verdict |
+|---|---|---|---|---|---|---|---|
+| HS2-L `hs2_2026-12-10_L_run1` | 09:20:37 | 09:22:35–09:43:35 | 09:22:24 (`06:50:dd:7d:eb:ea`) | **GO 1.347×** | 0.101 % (6 controls) | 42/42, 20.7 min | **valid** |
+| HS2-M `hs2_2026-12-10_M_run1` | 09:44:40 | 09:46:37–10:10:07 | 09:46:26 (`4e:27:71:3b:89:db`) | **GO 1.299×** | 0.0736 % (7 controls) | 47/47, 23.2 min | **valid** |
+
+* **Plans:** `5ad5b9370a02` and `c5f9f2d7bed2`, the tracked plans, since P = P₀.
+* **Gate losses** (G31, pi-A / pi-B / Pi 3 B / TP-Link):
+  * L: 5.25 / 6.64 / 4.93 / 5.00 %;
+  * M: 5.14 / 6.29 / 5.15 / 4.85 %.
+* **Validity, both runs:**
+  * every rate check in band. L before 2 019.7 / 2 024.8 / 2 226.6 / 2 115.1 µs, after
+    2 021.7 / 2 031.0 / 2 230.5 / 2 113.8. M before 2 019.5 / 2 031.3 / 2 235.5 / 2 115.8, after
+    2 017.2 / 2 025.9 / 2 212.8 / 2 116.3;
+  * `0x0` in every window;
+  * one cell at 1 Mb/s fixed, with each Pi reaching the other two;
+  * frame burst 0;
+  * powers at P, then the restore;
+  * **T70 read back 42/42 and 47/47.**
+* **Boots:** as registered, with node 4 on `9aca5c12` in every window.
+* **Scored once:**
+  * `results/raw/hs2_hs2_2026-12-10_{L,M}_run1.csv`;
+  * per window, `results/hw/channel24/hs2_2026-12-10_{L,M}_run1_windows.csv`;
+  * the summary, `results/raw/hs2_summary_w1ad_2026-12-10_run1.csv`.
+
+**HS2-1 at the 13 scored points** (contention loss = mean loss of the usable windows − that
+session's b; 4/4 windows usable everywhere):
+
+| point | run | u | measured loss | model loss | measured/model | 95 % t interval | band | HS2-1 |
+|---|---|---|---|---|---|---|---|---|
+| P5 | L | 0.4528 | 0.4959 % | 0.5534 % | 0.896 | 0.199–0.793 % | 0.166–0.775 % | held |
+| A16 | L | 0.4785 | 0.5748 % | 0.5754 % | 0.999 | 0.441–0.709 % | 0.173–0.806 % | held |
+| P6 | M | 0.5660 | 0.8288 % | 0.8598 % | 0.964 | 0.685–0.973 % | 0.258–1.204 % | held |
+| A19 | M | 0.5742 | 0.8140 % | 0.9046 % | 0.900 | 0.705–0.923 % | 0.271–1.266 % | held |
+| A22 | M | 0.6699 | 1.1472 % | 1.3498 % | 0.850 | 1.078–1.217 % | 0.405–1.890 % | held |
+| P7 | M | 0.6792 | 1.2058 % | 1.4363 % | 0.839 | 1.137–1.274 % | 0.431–2.011 % | held |
+| A25 | M | 0.7656 | 1.6669 % | 2.0626 % | 0.808 | 1.419–1.915 % | 0.619–2.888 % | held |
+| P8 | M | 0.7924 | 2.0284 % | 2.3986 % | 0.846 | 1.725–2.332 % | 0.720–3.358 % | held |
+| A28 | M | 0.8613 | 2.5123 % | 3.4487 % | 0.728 | 2.279–2.746 % | 1.035–4.828 % | held |
+| A29 | W1ad | 0.8932 | 3.2105 % | 4.3068 % | 0.745 | 2.950–3.471 % | 1.292–6.030 % | held |
+| P9 | W1ad | 0.9056 | 3.7239 % | 5.2626 % | 0.708 | 3.218–4.230 % | 1.579–7.368 % | held |
+| A30 | W1ad | 0.9251 | 4.1998 % | 5.6871 % | 0.738 | 3.750–4.649 % | 1.706–7.962 % | held |
+| P9.25 | W1ad | 0.9339 | 4.7035 % | 6.6912 % | 0.703 | 4.386–5.021 % | 2.007–9.368 % | held |
+
+**HS2-2: 13 of 13, held** (≥ 11 needed; all three sessions valid, so it is determined).
+
+**Reported, never scored.**
+* **The four low points (HS2-L):**
+
+  | point | u | measured loss | model loss | measured/model | 95 % t interval |
+  |---|---|---|---|---|---|
+  | P3 | 0.2264 | 0.1662 % | 0.1502 % | 1.106 | 0.096–0.236 % |
+  | A10 | 0.2871 | 0.2601 % | 0.2316 % | 1.123 | 0.081–0.439 % |
+  | P4 | 0.3396 | 0.2418 % | 0.2912 % | 0.830 | 0.043–0.441 % |
+  | A13 | 0.3828 | 0.4407 % | 0.3298 % | **1.336** | 0.332–0.549 % |
+
+  At these points the signal is two to four times the background (about 0.1 %). Three of the four
+  lie above the model. A13's interval only just reaches down to the model's value. **A mild
+  low-load excess, like W1e's three-radio one, may be present.** W1f-3 had not seen it with four
+  radios. It is not scored, and four points with intervals this wide cannot settle it.
+* **The shape of the curve** (a fit made after the fact, over the 13 scored points): measured/model
+  = 1.209 − 0.526·u.
+  * At u 0.45 it gives 0.97, against the registered trend's 0.85.
+  * At u 0.93 it gives 0.72, the same as the trend.
+  * So the hardware loses about what the model says at light load, and progressively less as
+    collisions become frequent.
+  * That is consistent with capture, to which the crossings' shift was attributed (F132). **HS2
+    does not test that cause.**
+* **The per-sender spread at each of HS2's 13 points:** 1.30–3.00× at the four low points, and
+  1.57–2.81× at the nine scored ones. The TP-Link loses least at all 13. pi-B loses most at 11; at
+  P4 it is the Pi 3 B, and at P5 the two tie at the printed precision.
+* **Signal at each Pi** (from the rate checks; L | M):
+
+  | receiver | from pi-A | from pi-B | from Pi 3 B |
+  |---|---|---|---|
+  | pi-A | | −49.5 / −48.5 | −53.5 / −54.0 |
+  | pi-B | −42.5 / −43.0 | | −57.0 / −57.5 |
+  | Pi 3 B | −46.5 / −47.0 | −56.5 / −58.0 | |
+
+  The TP-Link's reads are not signal levels (F148).
+* **Reading (c), the TP-Link's rate checks:** L 2 115.1 / 2 113.8 µs, M 2 115.8 / 2 116.3 µs, all
+  inside 2 097–2 137.
+* **Reading (d), departures: none.** The live stop was armed (`# watch: 4` in both plan copies)
+  and never fired, and no "no count" line was logged. The fewest frames a Pi received from node 4
+  in a window it sent in were:
+  * L: 730, at pi-A in window 13_P3, where node 4 sends 33 frames/s;
+  * M: 1 098, at pi-B in window 27_B4.
+
+  The trigger is 0.
+
+**Registered expectations against the result:**
+
+| expectation | stated | result |
+|---|---|---|
+| HS2-2 holds | about 90 % | held, 13/13 |
+| the ratio below 1 at ≥ 11 of 13 scored points | about 70 % | 13/13 (A16 at 0.999, effectively 1) |
+| the ratio falls with load, about 0.85× → 0.72× | expected | it falls, from 0.90–1.00 to 0.70–0.75; it starts higher than expected |
+| low-load excess not expected; if any, at P5/A16 | expected | none at P5/A16 (0.90, 1.00); possibly at the unscored A13 (1.34) |
+| a departure in a given HS2 run | about 25 % | none, in 2 runs |
+| both parts valid within K = 2 | about 65 % | both at run 1 |
+
+**Checks on the result (Validate-Results).**
+* **Stated before each score** (to Mohamed, during the runs):
+  * HS2-L: A16 about 0.84× and P5 about 0.85×. **Measured 0.999 and 0.896:** inside the bands,
+    but A16 above my estimate.
+  * HS2-M: 0.8–0.95× at its seven points. **Measured 0.73–0.96:** P6 (0.964) was above that
+    range and A28 (0.728) below it. Both were inside their bands.
+* **An independent recount** from the raw `tx_`/`rx_` files (a separate script that imports no
+  project code) gave every scored and reported point and all three backgrounds to the printed
+  digit. A16 and A30 differ by 1e-6, because the scorer reads the windows CSV's six-digit fractions.
+* **Re-scores** of both runs and a re-run of the summary gave byte-identical files.
+* **Coverage:** the count is 13 = 4 (W1ad) + 2 (L) + 7 (M), plus 4 reported points. Each run's
+  validity was read from its own score.
+* Code, kit and plans are unchanged since `prereg-HS2`.
+
+**What HS2 shows, and its limits.**
+* **The four-radio hardware follows the model within W1f-3's band at every scored point** from
+  u 0.45 to the crossing. That is 13 of 13, in three valid sessions on one morning.
+* **What HS2-2 cannot tell** (registered): a hardware loss of 0.7× the model's from one equal to
+  it. The measured/model ratios, 0.70–1.00, show where in the band the hardware sits.
+* **Past the crossing, the curve cannot be measured** (u ≥ 0.95, registered). Below u 0.45 the
+  signal is too close to the background to be scored.
+* **One layout, one morning, four boards emulating N nodes:** 802.11b at 1 Mb/s. The curve is drawn
+  through the four-radio diamonds and never joined to the curves of N real stations.

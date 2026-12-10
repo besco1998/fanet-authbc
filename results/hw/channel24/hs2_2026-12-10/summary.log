@@ -1,0 +1,18 @@
+  what=HS2-1  group=A29  measured=0.032105  predicted=0.043068  band_lo=0.01292  band_hi=0.060295  held=True  windows=4/4  note=measured/model 0.745; 95 % t interval 0.029499-0.034712  note_run=w1ad_2026-12-10_run1
+  what=HS2-1  group=A30  measured=0.041998  predicted=0.056871  band_lo=0.017061  band_hi=0.079619  held=True  windows=4/4  note=measured/model 0.738; 95 % t interval 0.037504-0.046492  note_run=w1ad_2026-12-10_run1
+  what=HS2-1  group=P9  measured=0.037239  predicted=0.052626  band_lo=0.015788  band_hi=0.073676  held=True  windows=4/4  note=measured/model 0.708; 95 % t interval 0.032180-0.042298  note_run=w1ad_2026-12-10_run1
+  what=HS2-1  group=P9.25  measured=0.047035  predicted=0.066912  band_lo=0.020074  band_hi=0.093677  held=True  windows=4/4  note=measured/model 0.703; 95 % t interval 0.043856-0.050214  note_run=w1ad_2026-12-10_run1
+  what=point (reported)  group=A10  measured=0.002601  predicted=0.002316  held=reported  windows=4/4  note=measured/model 1.123; 95 % t interval 0.000814-0.004388  note_run=hs2_2026-12-10_L_run1
+  what=point (reported)  group=P3  measured=0.001662  predicted=0.001502  held=reported  windows=4/4  note=measured/model 1.106; 95 % t interval 0.000961-0.002362  note_run=hs2_2026-12-10_L_run1
+  what=point (reported)  group=A13  measured=0.004407  predicted=0.003298  held=reported  windows=4/4  note=measured/model 1.336; 95 % t interval 0.003322-0.005491  note_run=hs2_2026-12-10_L_run1
+  what=point (reported)  group=P4  measured=0.002418  predicted=0.002912  held=reported  windows=4/4  note=measured/model 0.830; 95 % t interval 0.000429-0.004407  note_run=hs2_2026-12-10_L_run1
+  what=HS2-1  group=A16  measured=0.005748  predicted=0.005754  band_lo=0.001726  band_hi=0.008056  held=True  windows=4/4  note=measured/model 0.999; 95 % t interval 0.004406-0.007090  note_run=hs2_2026-12-10_L_run1
+  what=HS2-1  group=P5  measured=0.004959  predicted=0.005534  band_lo=0.00166  band_hi=0.007748  held=True  windows=4/4  note=measured/model 0.896; 95 % t interval 0.001989-0.007928  note_run=hs2_2026-12-10_L_run1
+  what=HS2-1  group=A19  measured=0.00814  predicted=0.009046  band_lo=0.002714  band_hi=0.012664  held=True  windows=4/4  note=measured/model 0.900; 95 % t interval 0.007053-0.009227  note_run=hs2_2026-12-10_M_run1
+  what=HS2-1  group=P6  measured=0.008288  predicted=0.008598  band_lo=0.002579  band_hi=0.012037  held=True  windows=4/4  note=measured/model 0.964; 95 % t interval 0.006845-0.009732  note_run=hs2_2026-12-10_M_run1
+  what=HS2-1  group=A22  measured=0.011472  predicted=0.013498  band_lo=0.004049  band_hi=0.018897  held=True  windows=4/4  note=measured/model 0.850; 95 % t interval 0.010776-0.012168  note_run=hs2_2026-12-10_M_run1
+  what=HS2-1  group=P7  measured=0.012058  predicted=0.014363  band_lo=0.004309  band_hi=0.020108  held=True  windows=4/4  note=measured/model 0.839; 95 % t interval 0.011373-0.012742  note_run=hs2_2026-12-10_M_run1
+  what=HS2-1  group=A25  measured=0.016669  predicted=0.020626  band_lo=0.006188  band_hi=0.028876  held=True  windows=4/4  note=measured/model 0.808; 95 % t interval 0.014188-0.019151  note_run=hs2_2026-12-10_M_run1
+  what=HS2-1  group=P8  measured=0.020284  predicted=0.023986  band_lo=0.007196  band_hi=0.03358  held=True  windows=4/4  note=measured/model 0.846; 95 % t interval 0.017249-0.023320  note_run=hs2_2026-12-10_M_run1
+  what=HS2-1  group=A28  measured=0.025123  predicted=0.034487  band_lo=0.010346  band_hi=0.048282  held=True  windows=4/4  note=measured/model 0.728; 95 % t interval 0.022790-0.027455  note_run=hs2_2026-12-10_M_run1
+  what=HS2-2  group=HS2-1 held at >= 11 of 13  measured=13/13  band_lo=11  held=True

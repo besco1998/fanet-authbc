@@ -12,6 +12,47 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-10 — HS2 ran: HS2-2 held, 13 of 13; the four-radio curve below the crossing
+
+**WHAT.** HS2 started at 09:20:25, at once after W1ad's valid session and at its powers, with no
+preflight. The chain ended at 10:10:56.
+* **HS2-L** (09:22–09:43): gate **GO 1.347×**, valid, no departure. Both scored points held: A16
+  0.999× the model, P5 0.896×.
+* **HS2-M** (09:46–10:10): gate **GO 1.299×**, valid, no departure. All seven scored points held:
+  0.73–0.96×.
+* **The summary:** with W1ad's A29, A30, P9 and P9.25 (0.70–0.75×), **HS2-2 holds at 13 of 13.**
+
+**What it shows.** The four-radio hardware follows the model within W1f-3's band at every scored
+point, from u 0.45 to the crossing. The ratio measured/model falls with load: about 0.9–1.0 at u
+0.45–0.57 and 0.70–0.75 at the crossing.
+* A fit made after the fact, 1.209 − 0.526·u, is steeper than the registered trend
+  (0.967 − 0.261·u). The two agree at the crossing.
+* So the model is close at light load, and the hardware loses progressively less as collisions
+  become frequent. That is consistent with capture (F132), which this run does not test.
+* At the four unscored low points the ratio is 0.83–1.34×. A13's 1.34× may be a low-load excess like
+  W1e's three-radio one, but the intervals there are wide.
+
+**Where my expectations missed** (stated before each score):
+* A16 at 0.999 against my 0.84;
+* P6 above my 0.8–0.95 range, and A28 below it.
+
+All were inside the registered bands. HS2-2 was registered as unable to separate 0.7× from 1.0×,
+and the measured ratios span exactly that range.
+
+**Checks.**
+* An independent recount from the raw files matched every point and background.
+* Re-scores of both runs and a re-run of the summary were byte-identical.
+* **Two slips in my first Outcome draft, fixed before the commit:**
+  * A16's u was rounded to three digits from the CSV's four-digit 0.4785. The Outcome now shows the
+    CSV's digits.
+  * "pi-B most at 11 of 13" counted HS2's 13 points, not the 13 scored ones. It is now stated, with
+    P4 and P5's exceptions.
+
+**Durable record:** `predictions/HS2.md` (Outcome), `results/hw/channel24/hs2_2026-12-10/`, the
+windows, run and summary CSVs.
+
+---
+
 # 2026-12-10 — W1ad ran: a VALID session at run 1, ratio 3.2885; W1ac's result repeats out of sample
 
 **WHAT.** Mohamed: "I approve and start now". Read just before the tag, the four Pis were on

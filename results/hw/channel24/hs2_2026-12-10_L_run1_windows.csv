@@ -1,0 +1,53 @@
+# python=3.12.3
+# platform=Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
+# cpu=Intel(R) Core(TM) i5-14400F
+# governor=WSL, governor uncontrolled
+# cryptography=45.0.7
+# blspy=2.0.3
+# cbor2=5.8.0
+# msgpack=1.2.1
+# run=hs2_windows
+# config_hash=0978f86bdcffb544
+window,label,senders,rate_fps,power_ok,sent,received_mean,loss,cycle_us,complete,boot_before,boot_after,bssid,rate_ctl,node4_ok,delivered_frac,achieved_fps_min,late_frames,tx_dropped,usable
+00_R1_600fps,R1,1,600.0,True,11152,11118.666666666666,0.002989,2019.7,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,,,,,
+01_R2_600fps,R2,2,600.0,True,11118,11083.333333333334,0.003118,2024.8,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,,,,,
+02_R3_600fps,R3,3,600.0,True,10080,10062,0.001786,2226.6,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,,,,,
+03_R4_600fps,R4,4,600.0,True,10695,10675.333333333334,0.001839,2115.1,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,,,,,
+04_G31_125fps,G31,"1,2,3,4",125.0,True,11000,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.946667,125.0,0,0,True
+05_G31_125fps,G31,"1,2,3,4",125.0,True,11000,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.947121,125.02,0,0,True
+06_G31_125fps,G31,"1,2,3,4",125.0,True,11000,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.942242,125.0,0,0,True
+07_G31_125fps,G31,"1,2,3,4",125.0,True,11000,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.945788,125.03,0,0,True
+08_A10_37.5fps,A10,"1,2,3,4",37.5,True,3300,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.997172,37.5,0,0,True
+09_A10_37.5fps,A10,"1,2,3,4",37.5,True,3300,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.994848,37.5,0,0,True
+10_A10_37.5fps,A10,"1,2,3,4",37.5,True,3300,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.996263,37.52,0,0,True
+11_A10_37.5fps,A10,"1,2,3,4",37.5,True,3300,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.997273,37.5,0,0,True
+12_B1_50fps,B1,1,50.0,True,1100,1098.3333333333333,0.001515,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,,,,,
+13_P3_33.333fps,P3,"1,2,3,4",33.333,True,2932,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.996817,33.34,0,0,True
+14_P3_33.333fps,P3,"1,2,3,4",33.333,True,2932,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.997158,33.35,0,0,True
+15_P3_33.333fps,P3,"1,2,3,4",33.333,True,2932,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.99784,33.34,0,0,True
+16_P3_33.333fps,P3,"1,2,3,4",33.333,True,2932,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.997499,33.34,0,0,True
+17_B2_50fps,B2,2,50.0,True,1100,1099,0.000909,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,,,,,
+18_A13_50fps,A13,"1,2,3,4",50.0,True,4400,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.994015,50.01,0,0,True
+19_A13_50fps,A13,"1,2,3,4",50.0,True,4400,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.99553,50.02,0,0,True
+20_A13_50fps,A13,"1,2,3,4",50.0,True,4400,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.994167,50.01,0,0,True
+21_A13_50fps,A13,"1,2,3,4",50.0,True,4400,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.994621,50.0,0,0,True
+22_B3_50fps,B3,3,50.0,True,1100,1098.3333333333333,0.001515,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,,,,,
+23_P4_50fps,P4,"1,2,3,4",50.0,True,4400,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.994773,50.01,0,0,True
+24_P4_50fps,P4,"1,2,3,4",50.0,True,4400,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.996818,50.01,0,0,True
+25_P4_50fps,P4,"1,2,3,4",50.0,True,4400,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.997045,50.01,0,0,True
+26_P4_50fps,P4,"1,2,3,4",50.0,True,4400,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.997652,50.0,0,0,True
+27_B4_50fps,B4,4,50.0,True,1100,1099.3333333333333,0.000606,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,,,,,
+28_A16_62.5fps,A16,"1,2,3,4",62.5,True,5500,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.993091,62.51,0,0,True
+29_A16_62.5fps,A16,"1,2,3,4",62.5,True,5500,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.994424,62.51,0,0,True
+30_A16_62.5fps,A16,"1,2,3,4",62.5,True,5500,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.99303,62.5,0,0,True
+31_A16_62.5fps,A16,"1,2,3,4",62.5,True,5500,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.992424,62.5,0,0,True
+32_B1_50fps,B1,1,50.0,True,1100,1098.6666666666667,0.001212,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,,,,,
+33_P5_66.667fps,P5,"1,2,3,4",66.667,True,5864,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.991758,66.68,0,0,True
+34_P5_66.667fps,P5,"1,2,3,4",66.667,True,5864,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.993292,66.67,0,0,True
+35_P5_66.667fps,P5,"1,2,3,4",66.667,True,5864,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.995225,66.68,0,0,True
+36_P5_66.667fps,P5,"1,2,3,4",66.667,True,5864,,,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,0.99585,66.67,0,0,True
+37_B2_50fps,B2,2,50.0,True,1100,1099.6666666666667,0.000303,,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,,,,,
+38_R1_600fps,R1,1,600.0,True,11066,11039,0.00244,2021.7,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,,,,,
+39_R2_600fps,R2,2,600.0,True,11003,10973.666666666666,0.002666,2031.0,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,,,,,
+40_R3_600fps,R3,3,600.0,True,10073,10047.333333333334,0.002548,2230.5,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,,,,,
+41_R4_600fps,R4,4,600.0,True,10634,10616,0.001693,2113.8,True,9aca5c12,9aca5c12,06:50:dd:7d:eb:ea,FIXED CCK_1M 0x00 0,True,,,,,

@@ -1,0 +1,42 @@
+  what=gate (decides whether this run is the session)  group=GO  measured=1.299  band_hi=1.5  held=True  windows=pi-A=5.14% pi-B=6.29% Pi 3=5.15% TP-Link=4.85%; usable 4/4
+  what=session  group=valid  held=True  windows=47
+  what=no throttle bit on any board (V1)  group=every window, all four  measured=0x0  held=True
+  what=node 4 joined the Pis' cell  group=4e:27:71:3b:89:db  measured=reached [1, 2, 3]  held=True
+  what=node 4 rate fixed at join  group=FIXED CCK_1M 0x00 0  predicted=FIXED CCK_1M  held=True
+  what=every peer reached at join (V3)  group=pi-A (BCM4345/6)  measured=[2, 3]  held=True
+  what=every peer reached at join (V3)  group=pi-B (BCM4345/6)  measured=[1, 3]  held=True
+  what=every peer reached at join (V3)  group=Pi 3 (BCM43430/1)  measured=[1, 2]  held=True
+  what=frame burst 0 before and after (V4)  group=the three Pis  measured=1:0/0 2:0/0 3:0/0  held=True
+  what=power 8 dBm, then the restore (V6)  group=pi-A (BCM4345/6)  measured=800->8  held=True
+  what=power auto, then the restore (V6)  group=pi-B (BCM4345/6)  measured=auto->31  held=True
+  what=power auto, then the restore (V6)  group=Pi 3 (BCM43430/1)  measured=auto->31  held=True
+  what=node 4's timing read back in every window (A1)  group=slot 0x14, BE 0x0000a43c, Turbo EDCA off  measured=47/47  held=True
+  what=rate check before  group=pi-A (BCM4345/6)  measured=2019.5  predicted=2224.0  band_lo=1900.0  band_hi=2600.0  held=True  windows=1
+  what=rate check before  group=pi-B (BCM4345/6)  measured=2031.3  predicted=2224.0  band_lo=1900.0  band_hi=2600.0  held=True  windows=1
+  what=rate check before  group=Pi 3 (BCM43430/1)  measured=2235.5  predicted=2224.0  band_lo=1900.0  band_hi=2600.0  held=True  windows=1
+  what=rate check before  group=TP-Link on the Pi 3 B+ (RTL8188EUS)  measured=2115.8  predicted=2224.0  band_lo=1900.0  band_hi=2600.0  held=True  windows=1
+  what=rate check after  group=pi-A (BCM4345/6)  measured=2017.2  predicted=2224.0  band_lo=1900.0  band_hi=2600.0  held=True  windows=1
+  what=rate check after  group=pi-B (BCM4345/6)  measured=2025.9  predicted=2224.0  band_lo=1900.0  band_hi=2600.0  held=True  windows=1
+  what=rate check after  group=Pi 3 (BCM43430/1)  measured=2212.8  predicted=2224.0  band_lo=1900.0  band_hi=2600.0  held=True  windows=1
+  what=rate check after  group=TP-Link on the Pi 3 B+ (RTL8188EUS)  measured=2116.3  predicted=2224.0  band_lo=1900.0  band_hi=2600.0  held=True  windows=1
+  what=background  group=controls  measured=0.000736  band_hi=0.01  held=True  windows=7
+  what=HS2-1  group=A19  measured=0.00814  predicted=0.009046  band_lo=0.002714  band_hi=0.012664  held=True  windows=4/4  note=measured/model 0.900; 95 % t interval 0.007053-0.009227
+  what=HS2-1  group=P6  measured=0.008288  predicted=0.008598  band_lo=0.002579  band_hi=0.012037  held=True  windows=4/4  note=measured/model 0.964; 95 % t interval 0.006845-0.009732
+  what=HS2-1  group=A22  measured=0.011472  predicted=0.013498  band_lo=0.004049  band_hi=0.018897  held=True  windows=4/4  note=measured/model 0.850; 95 % t interval 0.010776-0.012168
+  what=HS2-1  group=P7  measured=0.012058  predicted=0.014363  band_lo=0.004309  band_hi=0.020108  held=True  windows=4/4  note=measured/model 0.839; 95 % t interval 0.011373-0.012742
+  what=HS2-1  group=A25  measured=0.016669  predicted=0.020626  band_lo=0.006188  band_hi=0.028876  held=True  windows=4/4  note=measured/model 0.808; 95 % t interval 0.014188-0.019151
+  what=HS2-1  group=P8  measured=0.020284  predicted=0.023986  band_lo=0.007196  band_hi=0.03358  held=True  windows=4/4  note=measured/model 0.846; 95 % t interval 0.017249-0.023320
+  what=HS2-1  group=A28  measured=0.025123  predicted=0.034487  band_lo=0.010346  band_hi=0.048282  held=True  windows=4/4  note=measured/model 0.728; 95 % t interval 0.022790-0.027455
+  what=per-sender spread (reported)  group=A19  measured=2.208  held=reported  note=pi-A=0.94% pi-B=1.18% Pi 3=0.89% TP-Link on the Pi 3 B+=0.54%
+  what=per-sender spread (reported)  group=P6  measured=2.097  held=reported  note=pi-A=0.95% pi-B=1.18% Pi 3=0.92% TP-Link on the Pi 3 B+=0.56%
+  what=per-sender spread (reported)  group=A22  measured=2.123  held=reported  note=pi-A=1.22% pi-B=1.65% Pi 3=1.25% TP-Link on the Pi 3 B+=0.77%
+  what=per-sender spread (reported)  group=P7  measured=1.982  held=reported  note=pi-A=1.38% pi-B=1.65% Pi 3=1.25% TP-Link on the Pi 3 B+=0.83%
+  what=per-sender spread (reported)  group=A25  measured=2.177  held=reported  note=pi-A=1.75% pi-B=2.42% Pi 3=1.67% TP-Link on the Pi 3 B+=1.11%
+  what=per-sender spread (reported)  group=P8  measured=1.723  held=reported  note=pi-A=2.25% pi-B=2.59% Pi 3=2.08% TP-Link on the Pi 3 B+=1.50%
+  what=per-sender spread (reported)  group=A28  measured=1.574  held=reported  note=pi-A=2.74% pi-B=3.21% Pi 3=2.35% TP-Link on the Pi 3 B+=2.04%
+  what=signal at each Pi (reported)  group=pi-A (BCM4345/6)  held=reported  note=rx2=-48.5 dBm rx3=-54.0 dBm
+  what=signal at each Pi (reported)  group=pi-B (BCM4345/6)  held=reported  note=rx1=-43.0 dBm rx3=-57.5 dBm
+  what=signal at each Pi (reported)  group=Pi 3 (BCM43430/1)  held=reported  note=rx1=-47.0 dBm rx2=-58.0 dBm
+  what=signal at each Pi (reported)  group=TP-Link on the Pi 3 B+ (RTL8188EUS)  held=reported  note=rx1=-52.5 dBm rx2=-58.0 dBm rx3=-52.5 dBm
+  what=TP-Link rate checks (reading c)  group=within 2097-2137 us  measured=2115.8 | 2116.3  band_lo=2097  band_hi=2137  held=True
+  what=node 4 left the cell (reading d)  group=none  held=reported

@@ -1,0 +1,29 @@
+# python=3.12.3
+# platform=Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
+# cpu=Intel(R) Core(TM) i5-14400F
+# governor=WSL, governor uncontrolled
+# cryptography=45.0.7
+# blspy=2.0.3
+# cbor2=5.8.0
+# msgpack=1.2.1
+# run=hs2_summary
+# config_hash=0978f86bdcffb544
+what,group,measured,predicted,band_lo,band_hi,held,windows,note,note_run
+HS2-1,A29,0.032105,0.043068,0.01292,0.060295,True,4/4,measured/model 0.745; 95 % t interval 0.029499-0.034712,w1ad_2026-12-10_run1
+HS2-1,A30,0.041998,0.056871,0.017061,0.079619,True,4/4,measured/model 0.738; 95 % t interval 0.037504-0.046492,w1ad_2026-12-10_run1
+HS2-1,P9,0.037239,0.052626,0.015788,0.073676,True,4/4,measured/model 0.708; 95 % t interval 0.032180-0.042298,w1ad_2026-12-10_run1
+HS2-1,P9.25,0.047035,0.066912,0.020074,0.093677,True,4/4,measured/model 0.703; 95 % t interval 0.043856-0.050214,w1ad_2026-12-10_run1
+point (reported),A10,0.002601,0.002316,,,reported,4/4,measured/model 1.123; 95 % t interval 0.000814-0.004388,hs2_2026-12-10_L_run1
+point (reported),P3,0.001662,0.001502,,,reported,4/4,measured/model 1.106; 95 % t interval 0.000961-0.002362,hs2_2026-12-10_L_run1
+point (reported),A13,0.004407,0.003298,,,reported,4/4,measured/model 1.336; 95 % t interval 0.003322-0.005491,hs2_2026-12-10_L_run1
+point (reported),P4,0.002418,0.002912,,,reported,4/4,measured/model 0.830; 95 % t interval 0.000429-0.004407,hs2_2026-12-10_L_run1
+HS2-1,A16,0.005748,0.005754,0.001726,0.008056,True,4/4,measured/model 0.999; 95 % t interval 0.004406-0.007090,hs2_2026-12-10_L_run1
+HS2-1,P5,0.004959,0.005534,0.00166,0.007748,True,4/4,measured/model 0.896; 95 % t interval 0.001989-0.007928,hs2_2026-12-10_L_run1
+HS2-1,A19,0.00814,0.009046,0.002714,0.012664,True,4/4,measured/model 0.900; 95 % t interval 0.007053-0.009227,hs2_2026-12-10_M_run1
+HS2-1,P6,0.008288,0.008598,0.002579,0.012037,True,4/4,measured/model 0.964; 95 % t interval 0.006845-0.009732,hs2_2026-12-10_M_run1
+HS2-1,A22,0.011472,0.013498,0.004049,0.018897,True,4/4,measured/model 0.850; 95 % t interval 0.010776-0.012168,hs2_2026-12-10_M_run1
+HS2-1,P7,0.012058,0.014363,0.004309,0.020108,True,4/4,measured/model 0.839; 95 % t interval 0.011373-0.012742,hs2_2026-12-10_M_run1
+HS2-1,A25,0.016669,0.020626,0.006188,0.028876,True,4/4,measured/model 0.808; 95 % t interval 0.014188-0.019151,hs2_2026-12-10_M_run1
+HS2-1,P8,0.020284,0.023986,0.007196,0.03358,True,4/4,measured/model 0.846; 95 % t interval 0.017249-0.023320,hs2_2026-12-10_M_run1
+HS2-1,A28,0.025123,0.034487,0.010346,0.048282,True,4/4,measured/model 0.728; 95 % t interval 0.022790-0.027455,hs2_2026-12-10_M_run1
+HS2-2,HS2-1 held at >= 11 of 13,13/13,,11,,True,,,

@@ -1,0 +1,39 @@
+09:20:25 HS2 starts at W1ad's session powers 1:800,2:auto,3:auto,4:auto (W1ad run folder w1ad_2026-12-10_run1)
+09:20:26 L run1: at 1:800,2:auto,3:auto,4:auto, plan sha256 5ad5b9370a02
+  node 1: boot=898acebf throttled=0x0 plan2=0 tp=0
+  node 2: boot=2f98c26c throttled=0x0 plan2=0 tp=0
+  node 3: boot=bcf298c2 throttled=0x0 plan2=0 tp=0
+  node 4: boot=9aca5c12 throttled=0x0 plan2=0 tp=0
+  hs2_2026-12-10_L_run1 | node 1: kit=[19bf94ef7277 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 e0da9063cc2b ] plan=5ad5b9370a02 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-50 frameburst=1
+  hs2_2026-12-10_L_run1 | node 2: kit=[19bf94ef7277 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 e0da9063cc2b ] plan=5ad5b9370a02 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-40 frameburst=1
+  hs2_2026-12-10_L_run1 | node 3: kit=[19bf94ef7277 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 e0da9063cc2b ] plan=5ad5b9370a02 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-44 frameburst=1
+  hs2_2026-12-10_L_run1 | node 4: kit=[385a06ae46bd 68aa968517a6 ced63513d935 ] plan=5ad5b9370a02 throttled=0x0 ntp=yes running=0 sudo=yes driver=8188eu rate_ctl=[RA ]
+09:20:37 hs2_2026-12-10_L_run1: launched at 1:800,2:auto,3:auto,4:auto, board folder authbc_hs2_L_run1_1796887226, START=1796887355 (09:22:35), windows 1260s, last ends about 09:43:35
+  hs2_2026-12-10_L_run1 | boards finished: 4/4 at 09:44:03
+  hs2_2026-12-10_L_run1 | node1: 193 files; windows done 42; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-10T09:43:49+02:00] reverted OK, both deadmen disarmed
+  hs2_2026-12-10_L_run1 | node2: 193 files; windows done 42; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-10T09:43:47+02:00] reverted OK, both deadmen disarmed
+  hs2_2026-12-10_L_run1 | node3: 191 files; windows done 42; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-10T09:43:47+02:00] reverted OK, both deadmen disarmed
+  hs2_2026-12-10_L_run1 | node4: 120 files; windows done 42;  [2026-12-10T09:43:51+02:00] reverted OK: back on the home Wi-Fi, deadman disarme
+09:44:25 L run1: scored once (exit 0);   what=gate (decides whether this run is the session)  group=GO  measured=1.347  band_hi=1.5  held=True  windows=pi-A=5.25% pi-B=6.64% Pi 3=4.93% TP-Link=5.00%; usable 4/4
+09:44:25 L run1:   what=session  group=valid  held=True  windows=42
+09:44:25 HS2-L: gate GO on run 1, scored once; this part ends
+09:44:26 M run1: at 1:800,2:auto,3:auto,4:auto, plan sha256 c5f9f2d7bed2
+  node 1: boot=898acebf throttled=0x0 plan2=0 tp=0
+  node 2: boot=2f98c26c throttled=0x0 plan2=0 tp=0
+  node 3: boot=bcf298c2 throttled=0x0 plan2=0 tp=0
+  node 4: boot=9aca5c12 throttled=0x0 plan2=0 tp=0
+  hs2_2026-12-10_M_run1 | node 1: kit=[19bf94ef7277 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 e0da9063cc2b ] plan=c5f9f2d7bed2 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-49 frameburst=1
+  hs2_2026-12-10_M_run1 | node 2: kit=[19bf94ef7277 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 e0da9063cc2b ] plan=c5f9f2d7bed2 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-40 frameburst=1
+  hs2_2026-12-10_M_run1 | node 3: kit=[19bf94ef7277 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 e0da9063cc2b ] plan=c5f9f2d7bed2 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-43 frameburst=1
+  hs2_2026-12-10_M_run1 | node 4: kit=[385a06ae46bd 68aa968517a6 ced63513d935 ] plan=c5f9f2d7bed2 throttled=0x0 ntp=yes running=0 sudo=yes driver=8188eu rate_ctl=[RA ]
+09:44:40 hs2_2026-12-10_M_run1: launched at 1:800,2:auto,3:auto,4:auto, board folder authbc_hs2_M_run1_1796888666, START=1796888797 (09:46:37), windows 1410s, last ends about 10:10:07
+  hs2_2026-12-10_M_run1 | boards finished: 4/4 at 10:10:30
+  hs2_2026-12-10_M_run1 | node1: 216 files; windows done 47; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-10T10:10:17+02:00] reverted OK, both deadmen disarmed
+  hs2_2026-12-10_M_run1 | node2: 216 files; windows done 47; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-10T10:10:18+02:00] reverted OK, both deadmen disarmed
+  hs2_2026-12-10_M_run1 | node3: 216 files; windows done 47; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-10T10:10:18+02:00] reverted OK, both deadmen disarmed
+  hs2_2026-12-10_M_run1 | node4: 134 files; windows done 47;  [2026-12-10T10:10:19+02:00] reverted OK: back on the home Wi-Fi, deadman disarme
+10:10:53 M run1: scored once (exit 0);   what=gate (decides whether this run is the session)  group=GO  measured=1.299  band_hi=1.5  held=True  windows=pi-A=5.14% pi-B=6.29% Pi 3=5.15% TP-Link=4.85%; usable 4/4
+10:10:53 M run1:   what=session  group=valid  held=True  windows=47
+10:10:53 HS2-M: gate GO on run 1, scored once; this part ends
+10:10:56 summary (exit 0): what=HS2-2  group=HS2-1 held at >= 11 of 13  measured=13/13  band_lo=11  held=True
+10:10:56 HS2 ended
