@@ -1,0 +1,61 @@
+08:44:11 W1ad starts at 1:800,2:auto,3:auto,4:auto
+  node 1: boot=898acebf throttled=0x0 plan2=0 tp=0
+  node 2: boot=2f98c26c throttled=0x0 plan2=0 tp=0
+  node 3: boot=bcf298c2 throttled=0x0 plan2=0 tp=0
+  node 4: boot=9aca5c12 throttled=0x0 plan2=0 tp=0
+  w1ad_2026-12-10_t1 | node 1: kit=[19bf94ef7277 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 e0da9063cc2b ] plan=1d841ecd70d4 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-50 frameburst=1
+  w1ad_2026-12-10_t1 | node 2: kit=[19bf94ef7277 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 e0da9063cc2b ] plan=1d841ecd70d4 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-40 frameburst=1
+  w1ad_2026-12-10_t1 | node 3: kit=[19bf94ef7277 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 e0da9063cc2b ] plan=1d841ecd70d4 throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-42 frameburst=1
+  w1ad_2026-12-10_t1 | node 4: kit=[385a06ae46bd 68aa968517a6 ced63513d935 ] plan=1d841ecd70d4 throttled=0x0 ntp=yes running=0 sudo=yes driver=8188eu rate_ctl=[RA ]
+08:44:27 w1ad_2026-12-10_t1: launched at 1:800,2:auto,3:auto,4:auto, board folder authbc_w1ad_w1ad_2026-12-10_t1_1796885053, START=1796885184 (08:46:24), windows 240s, last ends about 08:50:24
+  w1ad_2026-12-10_t1 | boards finished: 4/4 at 08:50:42
+  w1ad_2026-12-10_t1 | node1: 37 files; windows done 8; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-10T08:50:37+02:00] reverted OK, both deadmen disarmed
+  w1ad_2026-12-10_t1 | node2: 37 files; windows done 8; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-10T08:50:40+02:00] reverted OK, both deadmen disarmed
+  w1ad_2026-12-10_t1 | node3: 37 files; windows done 8; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-10T08:50:35+02:00] reverted OK, both deadmen disarmed
+  w1ad_2026-12-10_t1 | node4: 26 files; windows done 8;  [2026-12-10T08:50:36+02:00] reverted OK: back on the home Wi-Fi, deadman disarme
+  w1ad_2026-12-10_t1 |   [1] ok  rate check | pi-A (BCM4345/6) | 2019.1 
+  w1ad_2026-12-10_t1 |   [1] ok  rate check | pi-B (BCM4345/6) | 2050.7 
+  w1ad_2026-12-10_t1 |   [1] ok  rate check | Pi 3 (BCM43430/1) | 2178.9 
+  w1ad_2026-12-10_t1 |   [2] ok  rate check | TP-Link on the Pi 3 B+ (RTL8188EUS) | 2116.5 
+  w1ad_2026-12-10_t1 |   [3] ok  no throttle bit on any board (V1) | every window, all four | 0x0 
+  w1ad_2026-12-10_t1 |   [3] ok  node 4 joined the Pis' cell | e6:00:c7:fc:1f:f1 | reached [1, 2, 3] 
+  w1ad_2026-12-10_t1 |   [3] ok  node 4 rate fixed at join | FIXED CCK_1M 0x00 0 |  
+  w1ad_2026-12-10_t1 |   [3] ok  every peer reached at join (V3) | pi-A (BCM4345/6) | [2, 3] 
+  w1ad_2026-12-10_t1 |   [3] ok  every peer reached at join (V3) | pi-B (BCM4345/6) | [1, 3] 
+  w1ad_2026-12-10_t1 |   [3] ok  every peer reached at join (V3) | Pi 3 (BCM43430/1) | [1, 2] 
+  w1ad_2026-12-10_t1 |   [3] ok  frame burst 0 before and after (V4) | the three Pis | 1:0/0 2:0/0 3:0/0 
+  w1ad_2026-12-10_t1 |   [3] ok  power 8 dBm, then the restore (V6) | pi-A (BCM4345/6) | 800->8 
+  w1ad_2026-12-10_t1 |   [3] ok  power auto, then the restore (V6) | pi-B (BCM4345/6) | auto->31 
+  w1ad_2026-12-10_t1 |   [3] ok  power auto, then the restore (V6) | Pi 3 (BCM43430/1) | auto->31 
+  w1ad_2026-12-10_t1 |   [4] ok  every window complete | all four | 8/8 
+  w1ad_2026-12-10_t1 |   [4] ok  node 4's rules in every window | one boot, the Pis' cell, 1 Mb/s fixed | 8/8 
+  w1ad_2026-12-10_t1 |   [4] ok  four G31 windows usable | G31 | 4/4 
+  w1ad_2026-12-10_t1 |   [5] ok  no window under-voltage | all windows | 0 
+  w1ad_2026-12-10_t1 |   [6] ok  senders within 1.25x | G31 | 1.237 
+  w1ad_2026-12-10_t1 |   [7] ok  alone, every receiver >= 97 % | pi-A (BCM4345/6) | 0.9955 
+  w1ad_2026-12-10_t1 |   [7] ok  alone, every receiver >= 97 % | pi-B (BCM4345/6) | 0.996 
+  w1ad_2026-12-10_t1 |   [7] ok  alone, every receiver >= 97 % | Pi 3 (BCM43430/1) | 0.9979 
+  w1ad_2026-12-10_t1 |   [7] ok  alone, every receiver >= 97 % | TP-Link on the Pi 3 B+ (RTL8188EUS) | 0.9977 
+  w1ad_2026-12-10_t1 |   [3] ok  node 4's timing read back in every window (A1) | slot 0x14, BE 0x0000a43c, Turbo EDCA off | 8/8 
+  w1ad_2026-12-10_t1 |   [d] ok  node 4 left the cell (reading d) | none |  
+08:50:49 w1ad_2026-12-10_t1: TUNED POWERS=1:800,2:auto,3:auto,4:auto SPREAD=1.237 (exit 0)
+08:50:49 TUNED at 1:800,2:auto,3:auto,4:auto (step 1): the long run starts at once
+08:50:50 run1: the long run at 1:800,2:auto,3:auto,4:auto, plan sha256 a404e01bef1e
+  node 1: boot=898acebf throttled=0x0 plan2=0 tp=0
+  node 2: boot=2f98c26c throttled=0x0 plan2=0 tp=0
+  node 3: boot=bcf298c2 throttled=0x0 plan2=0 tp=0
+  node 4: boot=9aca5c12 throttled=0x0 plan2=0 tp=0
+  w1ad_2026-12-10_run1 | node 1: kit=[19bf94ef7277 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 e0da9063cc2b ] plan=a404e01bef1e throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-50 frameburst=1
+  w1ad_2026-12-10_run1 | node 2: kit=[19bf94ef7277 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 e0da9063cc2b ] plan=a404e01bef1e throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-40 frameburst=1
+  w1ad_2026-12-10_run1 | node 3: kit=[19bf94ef7277 f58885d5686d 6cd8cd883184 55f2a851215d 68aa968517a6 ced63513d935 e0da9063cc2b ] plan=a404e01bef1e throttled=0x0 ntp=yes running=0 sudo=yes rssi(LAN)=-42 frameburst=1
+  w1ad_2026-12-10_run1 | node 4: kit=[385a06ae46bd 68aa968517a6 ced63513d935 ] plan=a404e01bef1e throttled=0x0 ntp=yes running=0 sudo=yes driver=8188eu rate_ctl=[RA ]
+08:51:03 w1ad_2026-12-10_run1: launched at 1:800,2:auto,3:auto,4:auto, board folder authbc_w1ad_run1_1796885450, START=1796885580 (08:53:00), windows 1560s, last ends about 09:19:00
+  w1ad_2026-12-10_run1 | boards finished: 4/4 at 09:19:33
+  w1ad_2026-12-10_run1 | node1: 239 files; windows done 52; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-10T09:19:10+02:00] reverted OK, both deadmen disarmed
+  w1ad_2026-12-10_run1 | node2: 239 files; windows done 52; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-10T09:19:17+02:00] reverted OK, both deadmen disarmed
+  w1ad_2026-12-10_run1 | node3: 239 files; windows done 52; frameburst before the windows: 0 (asked: 0) frameburst after the windows: 0  [2026-12-10T09:19:12+02:00] reverted OK, both deadmen disarmed
+  w1ad_2026-12-10_run1 | node4: 149 files; windows done 52;  [2026-12-10T09:19:15+02:00] reverted OK: back on the home Wi-Fi, deadman disarme
+09:20:04 run1: scored once (exit 0);   what=gate (decides whether this run is the session)  group=GO  measured=1.313  band_hi=1.5  held=True  windows=pi-A=5.37% pi-B=6.66% Pi 3=5.08% TP-Link=5.17%; usable 4/4
+09:20:04 run1:   what=session  group=valid  held=True  windows=52
+09:20:04 gate GO on run 1 with node 4 in the cell: this run is the session
+09:20:04 W1ad ended

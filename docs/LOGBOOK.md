@@ -12,6 +12,41 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-10 — W1ad ran: a VALID session at run 1, ratio 3.2885; W1ac's result repeats out of sample
+
+**WHAT.** Mohamed: "I approve and start now". Read just before the tag, the four Pis were on
+W1ac's boots, `0x0`, with no runner active. `prereg-W1ad` and `prereg-HS2` were tagged at
+`ff2fc358`. The chain started at 08:44:11 and ended at 09:20:04.
+* **The tuning:** step 1, the preflight, read **TUNED at 1.237×** at P₀. Every check held, and
+  there was no departure.
+* **The long run** (windows 08:53:00–09:19:00): gate **GO at 1.313×**, node 4 in the Pis' cell in
+  all 52 windows, every validity row held (V5 1.334×, background 0.0947 %, T70 52/52).
+* **Scored once:** AUTHBC **30.601** (29.50 predicted), per-record **9.306** (8.93), **ratio 3.2885**
+  (3.304; W1ac 3.2806, +0.24 %). All six rows held.
+* The pooled ratio over the five valid four-radio sessions is **3.2836** (SD 0.0097).
+
+**What it settles.** W1ac's ratio was measured after two choices made post hoc: node 4's timing T70
+and the start powers. With both fixed in advance, the ratio is back within 0.24 %. The first step
+tuned and the first run was the session, so the selection was the smallest it can be in this
+protocol.
+
+**Checks.**
+* Expected values were stated before the score, and every value landed inside them except the
+  gate (1.313× against 1.2–1.3×).
+* An independent recount from the raw files matched to six digits.
+* **My recount first used 1 − (loss − b),** which differed by 3.5e-5. The scorer's
+  delivered / (1 − b) is W1f's registered form, and it matched.
+* A re-score was byte-identical.
+* Two claims in my first Outcome draft were wrong and were corrected before the commit:
+  * "both crossings 4–5 % above": they are +3.7 % and +4.2 %; across the valid sessions the range
+    is 3–6 %;
+  * "two T70 runs": there are three, and W1ab's departed.
+
+**Durable record:** `predictions/W1ad.md` (Outcome), `results/hw/channel24/w1ad_2026-12-10/`, the
+two CSVs. HS2 started at once at the session's powers (09:20:25).
+
+---
+
 # 2026-12-10 — W1ad and HS2 drafted: W1ac repeated with its settings fixed, and the four-radio curve below the crossing
 
 **WHAT.** Mohamed's plan (`docs/revision/2026-12-09_W1ad_HS2_plan.md`, copied unchanged from branch

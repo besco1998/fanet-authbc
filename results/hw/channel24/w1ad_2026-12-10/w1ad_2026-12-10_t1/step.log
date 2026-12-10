@@ -1,0 +1,26 @@
+  [1] ok  rate check | pi-A (BCM4345/6) | 2019.1 
+  [1] ok  rate check | pi-B (BCM4345/6) | 2050.7 
+  [1] ok  rate check | Pi 3 (BCM43430/1) | 2178.9 
+  [2] ok  rate check | TP-Link on the Pi 3 B+ (RTL8188EUS) | 2116.5 
+  [3] ok  no throttle bit on any board (V1) | every window, all four | 0x0 
+  [3] ok  node 4 joined the Pis' cell | e6:00:c7:fc:1f:f1 | reached [1, 2, 3] 
+  [3] ok  node 4 rate fixed at join | FIXED CCK_1M 0x00 0 |  
+  [3] ok  every peer reached at join (V3) | pi-A (BCM4345/6) | [2, 3] 
+  [3] ok  every peer reached at join (V3) | pi-B (BCM4345/6) | [1, 3] 
+  [3] ok  every peer reached at join (V3) | Pi 3 (BCM43430/1) | [1, 2] 
+  [3] ok  frame burst 0 before and after (V4) | the three Pis | 1:0/0 2:0/0 3:0/0 
+  [3] ok  power 8 dBm, then the restore (V6) | pi-A (BCM4345/6) | 800->8 
+  [3] ok  power auto, then the restore (V6) | pi-B (BCM4345/6) | auto->31 
+  [3] ok  power auto, then the restore (V6) | Pi 3 (BCM43430/1) | auto->31 
+  [4] ok  every window complete | all four | 8/8 
+  [4] ok  node 4's rules in every window | one boot, the Pis' cell, 1 Mb/s fixed | 8/8 
+  [4] ok  four G31 windows usable | G31 | 4/4 
+  [5] ok  no window under-voltage | all windows | 0 
+  [6] ok  senders within 1.25x | G31 | 1.237 
+  [7] ok  alone, every receiver >= 97 % | pi-A (BCM4345/6) | 0.9955 
+  [7] ok  alone, every receiver >= 97 % | pi-B (BCM4345/6) | 0.996 
+  [7] ok  alone, every receiver >= 97 % | Pi 3 (BCM43430/1) | 0.9979 
+  [7] ok  alone, every receiver >= 97 % | TP-Link on the Pi 3 B+ (RTL8188EUS) | 0.9977 
+  [3] ok  node 4's timing read back in every window (A1) | slot 0x14, BE 0x0000a43c, Turbo EDCA off | 8/8 
+  [d] ok  node 4 left the cell (reading d) | none |  
+TUNED POWERS=1:800,2:auto,3:auto,4:auto SPREAD=1.237

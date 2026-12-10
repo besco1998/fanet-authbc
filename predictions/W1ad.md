@@ -187,3 +187,160 @@ One session only.
   * plans are generated per step and checked for `# watch: 4`;
   * its stub test covers the exits, K counting and the early collect;
   * it holds no credentials.
+
+---
+
+## Outcome (appended 2026-12-10, after run 1 was scored)
+
+**Verdict: W1ad has a valid session, at run 1. All six scored rows held.** The tuning read TUNED at
+step 1, the preflight, at P₀. The long run's gate read GO, node 4 stayed in the Pis' cell for all
+52 windows, and every validity row held. That run is the session, scored once. K was not used.
+
+| row | measured | registered band | verdict |
+|---|---|---|---|
+| W1ad-1, the bracket | 8/8 rate checks in 1 900–2 600 µs | | held |
+| W1ad-2, the background | 0.0947 % (8 controls) | ≤ 1 % | held |
+| W1ad-3, AUTHBC's crossing | **30.601** (95 % CI 30.50–30.68) | 26.55–32.45 (29.50) | held |
+| W1ad-4, per-record's crossing | **9.306** (95 % CI 9.28–9.33) | 8.04–9.82 (8.93) | held |
+| W1ad-5, the ratio | **3.2885** | 2.974–3.635 (3.304), and > 2.5 | held |
+| W1ad-6, repeatability | 3.2885 against W1ac's 3.2806 (+0.24 %) | 3.117–3.445 | held |
+
+**The tuning: one step.**
+
+| step | launched | P (pi-A, pi-B, Pi 3 B; TP-Link `auto`) | plan sha256 | pi-A | pi-B | Pi 3 B | TP-Link | spread | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 (preflight) | 08:44:27 | 8, auto, auto (P₀) | `1d841ecd70d4` | 5.36 % | 6.36 % | 5.14 % | 5.25 % | **1.237** | **TUNED** |
+
+* Every check of the preflight held:
+  * the rate checks;
+  * node 4 in the Pis' cell at 1 Mb/s fixed;
+  * every peer reached; frame burst 0; the powers and their restore; `0x0`;
+  * each sender alone ≥ 99.55 %;
+  * T70 read back 8/8.
+* No departure.
+* The tracked plan ran, because P = P₀.
+
+**The long run** `w1ad_2026-12-10_run1`:
+* P = `1:800,2:auto,3:auto,4:auto`; plan sha256 `a404e01bef1e`, the tracked plan.
+* Launched 14 s after TUNED (08:51:03); after the join, the windows ran 08:53:00–09:19:00.
+* **One join:** node 4 joined the Pis' cell `2a:4c:5a:63:2c:e4` at 08:52:49. It reached all three
+  Pis, ran at 1 Mb/s fixed, and the same BSSID was recorded in all 52 windows.
+* Boots as registered (`898acebf`, `2f98c26c`, `bcf298c2`, `9aca5c12`); `0x0` on every board in
+  every window.
+* **Scored once:**
+  * `results/raw/w1ad_w1ad_2026-12-10_run1.csv`;
+  * per window, `results/hw/channel24/w1ad_2026-12-10_run1_windows.csv`.
+
+**The gate: GO, 1.313×.** Windows 4–7 (G31), all four usable: pi-A 5.37 %, pi-B 6.66 %, Pi 3 B
+5.08 %, TP-Link 5.17 %.
+
+**The session: VALID.**
+
+| validity row | measured | verdict |
+|---|---|---|
+| bracket, before (R1–R4) | 2 020.9 / 2 052.6 / 2 198.4 / 2 115.3 µs | held |
+| bracket, after | 2 016.2 / 2 038.3 / 2 226.6 / 2 114.1 µs | held |
+| background (V2) | 0.0947 % over 8 controls | held |
+| no throttle bit (V1) | `0x0`, every window, all four | held |
+| one cell at join (V3) | each Pi reached the other two; node 4 reached [1, 2, 3] at `FIXED CCK_1M` | held |
+| frame burst 0 (V4) | 0 before and 0 after on each Pi | held |
+| each Pi's power at P, then the restore (V6) | pi-A 800 → 8; pi-B auto → 31; Pi 3 B auto → 31 | held |
+| V5: the A31 spread | 1.334× (pi-A 5.34 %, pi-B 6.67 %, Pi 3 B 5.45 %, TP-Link 5.00 %) | held |
+| node 4's timing as T70 in every window | 52/52 | held |
+
+**The points** (capacity-equivalent: the mean over usable windows of delivered / (1 − b); 4/4
+windows usable at each point):
+
+| AUTHBC | A29 | A30 | A31 | A32 |
+|---|---|---|---|---|
+| | 0.96786 | 0.95796 | 0.94471 | 0.92550 |
+
+| per-record | P9 | P9.25 | P9.5 | P9.75 |
+|---|---|---|---|---|
+| | 0.96273 | 0.95292 | 0.93977 | 0.92027 |
+
+Each crossing is bracketed by its grid (A30–A31 and P9.25–P9.5), and 100 % of the bootstrap
+replicates were bracketed.
+
+**Readings (reported, never scored).**
+* **(b) The capture pair at pi-B:** TP-Link −57 dBm against Pi 3 B −56.5 dBm. That is under 4 dB,
+  so there is no prediction. G31 loss at pi-B: TP-Link 6.09 %, Pi 3 B 6.14 %.
+* **(c) The TP-Link's rate checks:** 2 115.3 µs before and 2 114.1 µs after, both inside
+  2 097–2 137.
+* **(d) Node 4's departures: none,** in the step or the run. In the run, node 4 held the Pis' cell
+  through window 51, which opened **25.7 minutes** after the join, as in W1ac.
+* **The pooled ratio over the five valid four-radio sessions** (W1j, W1k, W1n-s2, W1ac, W1ad):
+  **3.2836**, SD 0.0097, range 3.2716–3.2973. The scorer read each earlier session's validity from
+  its own file.
+
+**The live stop: armed, never fired.**
+* Both plan copies carry `# watch: 4`.
+* The boards ran the registered kit: the preflight hashes are `19bf94ef7277`, `e0da9063cc2b` and
+  `385a06ae46bd`.
+* No `LIVE STOP` and no "no count" line was logged on any board.
+* The fewest frames a Pi received from node 4 in a window it sent in were:
+  * 2 566 in the step;
+  * 1 098 in the run (pi-B, window 47_B4, node 4 alone at 50 fps).
+
+  The trigger is 0.
+
+**Registered expectations against the result:**
+
+| expectation | stated | result |
+|---|---|---|
+| TUNED within six steps | about 75 % | yes, at step 1 |
+| TUNED at step 1 | about 25 % | yes |
+| a departure in a given long run | about 40 % | none |
+| the gate GO, given no departure | about 75 % | GO, 1.313× |
+| V5 holding, given GO | about 70 % | held, 1.334× |
+| a valid session within K = 3 | about 45 % | valid at run 1 |
+| if valid, the ratio inside 3.117–3.445 | about 95 % | inside, 3.2885 |
+| if valid, both crossings inside their bands | about 90 % | both inside |
+
+**Checks on the result (Validate-Results).**
+* **Stated before the score** (to Mohamed, 2026-12-10, during the run):
+  * the gate at about 1.2–1.3×;
+  * the background about 0.09 %;
+  * if valid, AUTHBC 30.4–31.3, per-record 9.2–9.5, the ratio 3.27–3.30.
+
+  Everything landed inside these ranges except the gate, at 1.313×, just above them and well
+  within its 1.5× rule.
+* **An independent recount** from the raw `tx_`/`rx_` files (a separate script that imports no
+  project code) matched:
+  * every A29 and P9 window's delivered fraction, to six digits;
+  * the background, 0.000947;
+  * A29 and P9 through delivered / (1 − b), and both crossings interpolated by hand.
+
+  The recount first used 1 − (loss − b), which is not the registered form. It differed by 3.5e-5;
+  the scorer's division, which is W1f's form, matched.
+* **A re-score** of the run folder gave byte-identical files: the windows CSV, the raw CSV and the
+  printed rows.
+* **Against the earlier valid sessions:**
+
+  | session | AUTHBC | vs 29.50 | per-record | vs 8.93 | ratio |
+  |---|---|---|---|---|---|
+  | W1j | 30.484 | +3.3 % | 9.294 | +4.1 % | 3.2799 |
+  | W1k | 30.665 | +3.9 % | 9.373 | +5.0 % | 3.2716 |
+  | W1n s2 | 31.108 | +5.4 % | 9.434 | +5.7 % | 3.2973 |
+  | W1ac | 30.661 | +3.9 % | 9.346 | +4.7 % | 3.2806 |
+  | **W1ad** | **30.601** | **+3.7 %** | **9.306** | **+4.2 %** | **3.2885** |
+
+  W1ad lies inside the earlier valid sessions' ranges (AUTHBC 30.48–31.11, per-record 9.29–9.43,
+  ratio 3.272–3.297). Its crossings sit 3.7 % and 4.2 % above the model; every valid session lies
+  3–6 % above in both designs, a shift common to both that cancels in the ratio. The ratio is 0.47 % under the
+  model's 3.304.
+
+**What W1ad shows, and its limits.**
+* **W1ac's result repeats out of sample.** With T70 and the start powers fixed before any window,
+  the four-radio ratio is **3.2885**, 0.24 % from W1ac's 3.2806. W1ac's two post hoc choices did
+  not produce its ratio.
+* **The selection here is small.**
+  * The first step tuned, at P₀, so the tuning chose no P.
+  * The first long run was the session, with no rerun.
+  * The join is still part of the selection: the gate, read in the run's own join, decided.
+* **One session**, in the same layout as W1ac, one day later: 802.11b at 1 Mb/s, four boards.
+* Why W1ab's node 4 left the cell is still unknown. Of the three T70 long runs, W1ab's departed
+  at 13.7 minutes, and W1ac's and W1ad's held 25.7 minutes each. Three runs cannot say how often a
+  departure happens.
+* **HS2 follows** at this session's powers (`predictions/HS2.md`). This session's A29, A30, P9 and
+  P9.25 are HS2's crossing-region points, read by HS2's own estimator.
