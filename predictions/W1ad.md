@@ -60,6 +60,9 @@ no capture; F144). **New:** W1ad-6 asks for W1ac's ratio again.
 * **The layout is W1ac's.** Mohamed confirms before the tag that no board has moved.
 * **The boards** are read just before the tag (read-only, the four Pis only, never Blue 2):
   their boot, `get_throttled` and window runner, entered here at registration.
+  * **Read at the tag (2026-12-10 08:43):** pi-A `898acebf`, pi-B `2f98c26c`, Pi 3 B `bcf298c2`,
+    B+ `9aca5c12`: W1ac's boots, so no Pi has rebooted since W1ac. All four `0x0`, no window runner
+    active. Mohamed approved both registrations and confirmed that no board has moved.
   * F129: a Pi rebooted since W1ac broadcasts at 6 Mb/s in its first session; the step's rate
     check reads that as a RETRY.
 * **No board is rebooted or moved** from the tag to the end of W1ad (and of HS2, if it follows).
