@@ -2,6 +2,10 @@
 % Results: the capacity model against ns-3, the hardware and published models.
 % Written 2026-12-04. Every number is taken from a scored artifact in results/raw/ or a
 % registration outcome in predictions/; the source of each table is named in its caption.
+% Updated 2026-12-10 for the four-radio hardware only: W1ac, W1ad (predictions/W1ac.md, W1ad.md) and
+% HS2 (predictions/HS2.md) in Fig. 5 and the four-radio numbers, and the board mapping corrected
+% from N/4 to (N-1)/3 (what the sessions ran, analysis/dsss_w1f.py board_rate). Everything else is
+% as of 2026-12-04; C2 and V1b have since run (predictions/C2.md, predictions/V1b.md).
 % Every reference is in refs.bib (copied verbatim from the repository's bibliographies).
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -41,8 +45,9 @@ simulated IEEE~802.11a channel at 5\,\% frame loss (35 to 124 nodes). A closed-f
 model with no fitted constant predicts this. On 40 single-design ns-3 scenarios it lies within
 5\,\% of the simulated capacity on all 40 (between $-3.4$ and $+0.3\,\%$), and on 8 more in which
 both designs share the channel it lies within 5\,\% on all 8. A published model of broadcast below
-saturation~\cite{hassan2011dsrc} does so on 12 of the same 40. On four 802.11b radios three
-sessions measured the capacity ratio at 3.27, 3.28 and 3.30, against 3.30 predicted. One
+saturation~\cite{hassan2011dsrc} does so on 12 of the same 40. On four 802.11b radios five
+sessions measured the capacity ratio at 3.27--3.30, against 3.30 predicted, and below the
+crossing all 13 scored points of the delivery curve lay within their registered bands. One
 hardware test failed: three radios lost 1.74--1.84 times the loss the model predicts with the
 standard's access rule, because the radios do not follow it. Two hardware tests of a model matched
 to the radios' measured rule are pending.
@@ -120,11 +125,13 @@ Registered prediction & 8.93 & 29.50 & 3.30 \\
 Hardware, session 1 & 9.29 & 30.5 & 3.28 \\
 Hardware, session 2 & 9.37 & 30.7 & 3.27 \\
 Hardware, session 3 & 9.43 & 31.1 & 3.30 \\
+Hardware, session 4 (W1ac) & 9.35 & 30.7 & 3.28 \\
+Hardware, session 5 (W1ad) & 9.31 & 30.6 & 3.29 \\
 \bottomrule
 \multicolumn{4}{@{}p{0.86\textwidth}@{}}{\footnotesize $^{a}$ Computed for this document; the
 802.11b crossings of these two frames were not among the model's registered tests.}\\
-\multicolumn{4}{@{}p{0.86\textwidth}@{}}{\footnotesize $^{b}$ Each board sends the load of $N/4$
-nodes; the prediction is an event simulation of the standard's access rule for four such boards
+\multicolumn{4}{@{}p{0.86\textwidth}@{}}{\footnotesize $^{b}$ Each board sends the frames of
+$(N-1)/3$ nodes, so that it contends with the load of the other $N-1$; the prediction is an event simulation of the standard's access rule for four such boards
 (\cref{sec:hwratio}).}
 \end{tabular}
 \end{table}
@@ -133,7 +140,7 @@ nodes; the prediction is an event simulation of the standard's access rule for f
 \begin{enumerate}
 \item \textbf{The ratio is the robust quantity.} The model, the simulation and the hardware give
 3.1 to 3.5 for the ratio at both PHYs, and on the radios it lies within 1\,\% of its prediction
-in all three sessions.
+in all five sessions.
 \item \textbf{The model errs on the safe side at 802.11a.} Both capacities lie 2.5\,\% below
 ns-3, so their ratio is almost exact.
 \item \textbf{Most of the gain comes from sending fewer frames.} Sharing a frame among four
@@ -330,24 +337,32 @@ IEEE~802.11b, 2.4\,GHz, in one ad hoc cell. Each session's predictions and valid
 registered before it ran; a session that failed a validity condition was void and is not scored.
 
 \subsection{The capacity ratio}\label{sec:hwratio}
-Four radios cannot hold 30 nodes, so each board sends the offered load of $N/4$ nodes of one
-design, a method used by Kumar et al.\ for 802.11p~\cite{kumar2019hidden}. The crossing of 95\,\%
+Four radios cannot hold 30 nodes, so each board sends the frames of $(N-1)/3$ nodes of one
+design: it then contends with the load of the other $N-1$ nodes, as one station among $N$ would.
+Letting one transmitter send for many nodes is the method of Kumar et al.\ for
+802.11p~\cite{kumar2019hidden}. The crossing of 95\,\%
 delivery is then read from the measured curve. The registered prediction is an event simulation
 of the standard's access rule for four such boards. The model of the companion document describes
 $N$ real stations; for those, ns-3 gives 9.72 and 31.05 nodes (\cref{tab:headline}).
 
-Three valid sessions, the third two days after the first two with the boards set out again,
-gave ratios of \textbf{3.28, 3.27 and 3.30 against 3.30 predicted} (registered band 2.97--3.63).
+Five valid sessions gave ratios of \textbf{3.28, 3.27, 3.30, 3.28 and 3.29 against 3.30
+predicted} (registered band 2.97--3.63). The third ran two days after the first two, with the
+boards set out again. The fourth and fifth (W1ac, W1ad) ran a month later in another layout,
+with the fourth station on the Pi~4s' start timing; W1ad fixed that timing and the powers before
+any window, and repeated W1ac's ratio within 0.24\,\%.
 Every measured crossing lies 3--6\,\% above the prediction, because the radios capture the
 stronger of two colliding frames (\cref{sec:hwdiff}); capture raises both capacities alike and
-leaves the ratio within 1\,\%. One further session failed its balance condition and is not scored.
+leaves the ratio within 1\,\%. Two further sessions in November failed their balance condition
+(W1h, and W1n's first; the original text said one), and two runs in December were void (a failed
+balance gate; the fourth station leaving the cell); none is scored.
 
 \subsection{Contention on two, three and four radios}
 \begin{itemize}
 \item \textbf{Two radios, saturated:} 12.4\,\% of frames lost on air; the standard's rule gives
 11.8\,\% (registered, held within 6\,\%).
 \item \textbf{Three radios:} 11 of 12 registered contention points within their bands.
-\item \textbf{Four radios:} 3 of 3 within their bands.
+\item \textbf{Four radios:} 3 of 3 within their bands; below the crossing, 13 of 13 points of
+the delivery curve within theirs (HS2, \cref{fig:oppoint}).
 \end{itemize}
 
 \subsection{The loss test on three radios}\label{sec:v1a}
@@ -447,12 +462,16 @@ designs, so the ratio is unchanged.
 the gap is its Poisson senders, which wait together more often than periodic ones when stations
 are few and the channel busy; the rest of its forms also differ from ours, and the two causes were
 not separated.
-\item \textbf{Hardware (panels c, d).} The diamonds are the three valid sessions on four radios,
-each board sending the load of $N/4$ nodes, at the equivalent $N$ of each test point (mean and
-range of the sessions). They lie on a different curve from $N$ real stations, so they are compared
+\item \textbf{Hardware (panels c, d).} The diamonds are the five valid sessions on four radios,
+each board sending the frames of $(N-1)/3$ nodes, at the equivalent $N$ of each test point (mean
+and range of the sessions). The squares and triangles are the two runs of HS2, which measured the
+same curve below the crossing; the thin line joins the hardware points only. They lie on a different curve from $N$ real stations, so they are compared
 with their own registered prediction (open triangle: 8.93 and 29.50 nodes), not with the lines.
 The measured crossings, 9.29--9.43 and 30.48--31.11, lie 3--6\,\% above it, as
-\cref{sec:hwratio} explains; both sets of points fall more steeply than ns-3's curve. That
+\cref{sec:hwratio} explains; both sets of points fall more steeply than ns-3's curve. Against
+the registered four-board prediction (open circles), the hardware loses 0.70 to 1.00 times the
+predicted loss at the 13 scored points: about as predicted at light load, and progressively less
+towards the crossing. That
 some of them come close to the model's line is not a test of the model.
 \end{itemize}
 
@@ -463,8 +482,10 @@ some of them come close to the model's line is not a test of the model.
 802.11a, 6\,Mb/s. Bottom: 802.11b, 1\,Mb/s. Left: per-record signing; right: AUTHBC. Lines: this
 model with periodic senders, and the HVS model. Circles: ns-3, mean of 30 seeds with 95\,\%
 interval (send instant redrawn in each period). Diamonds: four radios at the equivalent $N$, mean
-and range of three sessions. Open triangles: the registered four-radio prediction of the 95\,\%
-crossing. Note the different vertical scales of the two rows.}
+and range of five sessions. Squares and triangles: HS2's two runs, mean and range of four windows;
+the thin line joins the hardware points only, never the curves of $N$ real stations. Open circles
+(dotted): the registered four-board prediction at HS2's points. Open triangles: the registered
+four-radio prediction of the 95\,\% crossing. Note the different vertical scales of the two rows.}
 \label{fig:oppoint}
 \end{figure}
 
@@ -487,7 +508,8 @@ Model vs ns-3, back-to-back fragments & failed & $+35$, $+62\,\%$; outside the m
 HVS vs ns-3, same 40 scenarios & 12/40 & close at 802.11a short frames; low elsewhere \\
 Ma and Chen vs ns-3, saturated & $\pm0.51\,\%$ & simulator check; no capacity \\
 MCR, Sepulcre et al. & not reproduced & not compared \\
-Capacity ratio on 4 radios & 3.27--3.30 vs 3.30 & three valid sessions \\
+Capacity ratio on 4 radios & 3.27--3.30 vs 3.30 & five valid sessions \\
+Delivery curve on 4 radios, below the crossing & 13/13 within band & HS2; 0.70--1.00 of the predicted loss \\
 Absolute crossings on 4 radios & $+3$ to $+6\,\%$ & capture on the radios \\
 Few-station loss on 3 radios, standard rule & \textbf{failed} & radios lose 1.74--1.84$\times$; their rule differs \\
 Hardware-matched model vs its simulation & 64/64 & within $\pm10\,\%$ \\

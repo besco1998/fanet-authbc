@@ -51,6 +51,28 @@ and the measured ratios span exactly that range.
 **Durable record:** `predictions/HS2.md` (Outcome), `results/hw/channel24/hs2_2026-12-10/`, the
 windows, run and summary CSVs.
 
+**Fig. 5 (the plan's Stage S).** `docs/reports/2026-12-04_model_and_results/` was copied from
+`claude/project-thread-voac32` (`449891ff9`) in its own commit.
+* **Before changing it:** the unchanged script, run here, reproduced every number the document
+  prints.
+* **The update:**
+  * the diamonds are now the five valid sessions;
+  * HS2's runs are drawn as their own markers, with a thin line that joins hardware points only;
+  * open circles mark the registered four-board prediction at HS2's points;
+  * the 802.11b panels extend down to P3 and A10.
+* **Each HS2 point is plotted the way the diamonds are,** as delivered / (1 − b). The script
+  asserts that its b matches each run's scored background.
+* **Two errors in the 2026-12-04 text, found while updating it:**
+  * the board mapping was written N/4; the sessions ran (N − 1)/3, per `dsss_w1f.board_rate`;
+  * "one further session failed its balance condition" was two (W1h, and W1n's first).
+
+  Both are corrected with dated notes, and Mohamed is told.
+* **What was not updated:** C2 and V1b are still "pending" in that document, which says so in its
+  header.
+* **The script fails this repository's pre-commit lint as written on `voac32`.** It was left out of
+  the verbatim-copy commit and restyled, rather than committed with the hook skipped. Its numbers
+  are identical, and its PNG is byte-identical to the unrestyled update's.
+
 ---
 
 # 2026-12-10 — W1ad ran: a VALID session at run 1, ratio 3.2885; W1ac's result repeats out of sample

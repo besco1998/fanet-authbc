@@ -123,7 +123,14 @@ type hints; no dead code; comments explain WHY, not what.
     valid at run 1, no departure. Every scored point inside W1f-3's 0.3–1.4×; measured/model 0.70–1.00,
     falling with load (post hoc fit 1.209 − 0.526·u vs the registered trend 0.967 − 0.261·u; they
     meet at the crossing). Low points (reported) 0.83–1.34×: A13 1.34× may be a low-load excess.
-    Recount and re-scores exact. **Fig. 5's four-radio curve is next.**
+    Recount and re-scores exact.
+  * **Fig. 5 updated** (`docs/reports/2026-12-04_model_and_results/`, copied from `voac32`):
+    * five-session diamonds plus HS2's curve, joined to hardware points only;
+    * the registered four-board prediction at HS2's points.
+
+    **Two errors in the 2026-12-04 text, corrected and flagged for Mohamed:**
+    * the board mapping was written N/4; the sessions ran (N − 1)/3;
+    * "one further" void November session was two (W1h, W1n s1).
 - **2026-12-08 — desk study after W1aa (F148, `analysis/hw_overlap.py`), no board time.** The void was the TP-Link's response to **pi-B's immediate re-sends**. In five sessions it started in the same slot with them (75–85 % of its waiting cases); in the run it deferred (19 % same slot). The state held all 26 minutes of the run, so it is set per session; its cause is unknown. In this layout every loss is a collision decided by capture. Collisions between two Pis that no one sees were found by bracketing each frame no Pi received (partners for 86–99 %, null about 20 %). **The balance bound:** with the TP-Link and pi-B as measured in the two states, no common level for pi-A and the Pi 3 does better than **1.347×**: 1.5× is possible at best with 0.15 to spare, and 1.25× is not. The TP-Link's receiver reports −41 dBm for every peer, so captures there cannot be predicted. The levers (node 4's radio, the state, attempt-until-GO, power) are Mohamed's.
 - **2026-12-07/08 — W1aa: the TP-Link as node 4 on the B+, no valid session.** `prereg-W1aa` at `828b7ac1`. The preflight read GO at 1.120×. The long run's gate read **ABORT at 1.763×** on the same seeded windows (V5 1.710×). Reported, not scored: ratio 3.2797. ⚠️ My ±0.08× noise estimate came from one pair of sessions.
 - **2026-12-07 — W1z: the layout of six unregistered balance checks (best 1.420×), no session.** `prereg-W1z` at `9d79df64`; the Pi 3 B on its third original cable, soft-rebooted by Mohamed, **held `0x0` in all 48 windows**. **Not TUNED in six steps: 1.340–1.544×** (step 6 1.340×, the closest registered four-Pi step). The rule's moves (pi-A to its floor, pi-B 14 → 10 dBm) crossed no sender at any receiver, so the losses did not change; the B+ loses 9.08–9.75 % at pi-A (14–25 dB below the others there). **(b) ≥ 4 dB rule held 70/70 (139/139 pooled).** Next four-Pi step is Mohamed's.
