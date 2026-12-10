@@ -597,7 +597,9 @@ NOT_YET_IN_THE_THESIS: frozenset[str] = frozenset(
      # Mohamed, 2026-12-09: option 2, the TP-Link at the start timing T70 (chosen post hoc)
      "prereg-W1ab",
      # Mohamed, 2026-12-09: W1ab's session again at T70, with the live stop
-     "prereg-W1ac"})
+     "prereg-W1ac",
+     # W1ad and HS2 (2026-12-10): registered after W1ac, not yet in the thesis
+     "prereg-W1ad", "prereg-HS2"})
 
 
 class TestTheRegistrationsOfAppendixB:

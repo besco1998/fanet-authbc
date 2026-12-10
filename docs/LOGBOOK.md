@@ -12,6 +12,69 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-10 — W1ad and HS2 drafted: W1ac repeated with its settings fixed, and the four-radio curve below the crossing
+
+**WHAT.** Mohamed's plan (`docs/revision/2026-12-09_W1ad_HS2_plan.md`, copied unchanged from branch
+`claude/project-thread-2x5te0`) asks for two registered measurements at W1ac's setup:
+* **W1ad:** W1ac again, with T70 and P₀ = `1:800,2:auto,3:auto,4:auto` fixed before any window.
+  W1ad-6 asks for W1ac's ratio within ±5 %: 3.117–3.445.
+* **HS2:** the four-radio curve below the crossing, under W1f's mapping, at 13 scored points, in
+  two runs (L 42 windows, M 47). HS2-1 is W1f-3's band (0.3–1.4×); HS2-2 needs ≥ 11 of 13.
+
+Both are drafts (`predictions/W1ad.md`, `predictions/HS2.md`), not tagged. Nothing touches the
+boards before his approval.
+
+**His decisions (2026-12-10):** the first tuning step is W1ad's preflight; HS2 on another evening
+first runs one W1ac-style step at W1ad's session powers (GO at 1.5×, no power change); one evening
+if time allows.
+
+**Four errors found in the plan at Stage 0,** reported to him and not copied:
+1. §2 puts u = 1 at AUTHBC N ≈ 30.5; `dsss_w1f` gives **32.35** (u = 0.95 at 30.78; per-record 9.83).
+2. §3 names `analysis/hw_preflight.py`, which has no T70 lines, no `# watch: 4`, and reads Blue 2.
+3. §5.3's run lengths: **42 and 47** windows, not 44–48.
+4. §5.5 takes the low-load risk from W1e's **three** radios; W1f-3 with four found it did not recur.
+
+**My own error, found while checking the plan:** W1ac's outcome listed W1n s1 (VOID, V5 1.643×) among
+the valid sessions. Struck with a dated note (`5202f82b`). The valid four are W1j, W1k, W1n-s2 and
+W1ac; no conclusion changed.
+
+**The power check before the count was written (Law 6).** HS2-2's count of 11 was simulated, seeded,
+from W1j's and W1ac's 16 point-sessions (overdispersion φ 4.5 pooled, 15.2 the largest), with session
+and point effects. P(≥ 11 of 13):
+* 1.000 under the expected trend and under the model being right;
+* 0.989 / 0.951 under W1e's three-radio excess;
+* ≤ 0.003 when the hardware loses 0.25× or 1.6× of the model.
+
+So the count is resolvable and kept. **What it cannot do, written into HS2.md:** tell a hardware loss
+0.7× of the model's from 1.0×. The shape is reported, not scored.
+
+**Known answers before any board time.** The model column was recomputed through the module and
+agrees with the plan at 13/13 points within 0.02 SE.
+* W1ac run 1 read as an HS2 run: GO 1.268×, valid without V5, A29 at 0.756×.
+* W1ac step 4 is preflight GO; step 1 is NO-GO at 1.571×.
+* W1ab run 1 is STOPPED.
+* Re-scored through `dsss_w1ad`, W1ac run 1 gives W1ac's rows, with W1ad-6 held.
+
+**Slips caught on the way:**
+* `signal_rows` first read the TP-Link's RSSI as a receiver (a KeyError). Its reads are not
+  signal levels (F148), so it reads the Pis only.
+* HS2.md's hand table was double-rounded (A29's upper band 6.030 vs 6.0295). It is regenerated
+  from the CSV.
+* One claim was rounded the wrong way. "Fails with probability ≥ 0.997" at 0.25× was 0.9968; it
+  now reads ≥ 0.996.
+* **The private HS2 chain's stub test first passed two cases for the wrong reason.** A command
+  substitution ate the newline after `# watch: 4`, so every stub plan failed the live-stop check.
+  The "scorer failure" case was therefore stopping at the plan. Fixed; that case now asserts that
+  the launch happened.
+* **A trace I tried with only the guard stubbed was refused by the permission check.** It could
+  have reached the boards. The chains are run only with every board call stubbed.
+
+**Durable record:** `predictions/W1ad.md`, `predictions/HS2.md`, `analysis/dsss_w1ad.py`,
+`analysis/dsss_hs2.py`, `tests/test_w1ad.py`, `tests/test_hs2.py`, the five plans in
+`experiments/channel24/`, `results/raw/hs2_predictions.csv`, `results/raw/hs2_power.csv`.
+
+---
+
 # 2026-12-09 — W1ac ran: a VALID session at run 1, ratio 3.2806, all six scored rows held
 
 **WHAT.** `prereg-W1ac` at `dc9918d2` (Mohamed: "Yes, start the run"). The chain started at

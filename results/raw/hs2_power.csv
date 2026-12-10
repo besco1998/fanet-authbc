@@ -1,0 +1,25 @@
+# python=3.12.3
+# platform=Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
+# cpu=Intel(R) Core(TM) i5-14400F
+# governor=WSL, governor uncontrolled
+# cryptography=45.0.7
+# blspy=2.0.3
+# cbor2=5.8.0
+# msgpack=1.2.1
+# run=hs2_power
+# config_hash=0978f86bdcffb544
+scenario,phi,mean_count,p_ge_10,p_ge_11,p_ge_12,p_ge_13
+expected (W1f-3 and W1j/W1ac trend),pooled 4.5,13.0,1.0,1.0,1.0,0.9999
+model right (1.0x),pooled 4.5,12.99,1.0,1.0,0.9999,0.9903
+"W1e's three-radio excess (1.3x low, 0.75x at the crossing)",pooled 4.5,12.36,0.9993,0.9889,0.876,0.4908
+near the lower edge (0.4x),pooled 4.5,11.43,0.8921,0.7762,0.5688,0.2742
+near the upper edge (1.25x),pooled 4.5,12.1,0.9759,0.924,0.7792,0.4331
+hardware loses far less (0.25x),pooled 4.5,3.5,0.0106,0.0032,0.0006,0.0001
+hardware loses far more (1.6x),pooled 4.5,0.47,0.0,0.0,0.0,0.0
+expected (W1f-3 and W1j/W1ac trend),largest seen 15.2,12.98,1.0,1.0,1.0,0.9822
+model right (1.0x),largest seen 15.2,12.9,1.0,0.9999,0.9958,0.9056
+"W1e's three-radio excess (1.3x low, 0.75x at the crossing)",largest seen 15.2,12.0,0.9951,0.9506,0.7376,0.3135
+near the lower edge (0.4x),largest seen 15.2,10.97,0.8315,0.6728,0.4355,0.162
+near the upper edge (1.25x),largest seen 15.2,11.37,0.9148,0.7758,0.5171,0.1959
+hardware loses far less (0.25x),largest seen 15.2,3.69,0.0072,0.0018,0.0006,0.0001
+hardware loses far more (1.6x),largest seen 15.2,1.14,0.0,0.0,0.0,0.0
