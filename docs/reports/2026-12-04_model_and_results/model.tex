@@ -1,0 +1,757 @@
+\documentclass[11pt,a4paper]{article}
+% The AUTHBC capacity model: problem, method and the model in full.
+% Written 2026-12-04. Every reference is in refs.bib, which is copied verbatim from
+% paper/refs.bib and docs/reports/2026-11-27_model_report/refs.bib.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,capitalise]{cleveref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlist{itemsep=0.15em,topsep=0.3em}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem*{why}{Why}
+
+% Symbols, defined once so that they are the same everywhere.
+\newcommand{\us}{\,\ensuremath{\mu}s}
+\newcommand{\difs}{T_{\mathrm{D}}}
+\newcommand{\Kb}{\bar K}
+\newcommand{\Nmax}{N_{\max}}
+\newcommand{\Rp}{R_{\mathrm{phy}}}
+\newcommand{\lo}{\ell_{o}}
+
+\title{\textbf{Authenticated UAV Telemetry on a Shared Broadcast Channel}\\[0.3em]
+\large The Problem, the Method and the Capacity Model}
+\author{Mohamed A. Farouk}
+\date{4 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent A swarm of drones broadcasts signed telemetry on one shared radio channel. Signing every
+record makes each record cost far more on air than its data. This document states the problem
+and the method in brief, then gives the mathematical model in full: what it models, which
+parameters it takes and why, which published work it builds on, and every derivation step. The
+model has two parts. A frame model gives the length and airtime of a self-verifying frame of
+$b$ records. A loss model gives the probability that a broadcast frame is lost to contention
+among $N$ stations; its root is the capacity $\Nmax$, the largest swarm that meets a loss
+target. Nothing in it is fitted to a simulation. The results are in the companion document.
+\end{abstract}
+
+\tableofcontents
+
+% ==================================================================================================
+\section{The problem and the method}\label{sec:problem}
+% ==================================================================================================
+
+\paragraph{The problem.} Each drone in a swarm reports its position, velocity and status to its
+neighbours many times per second. When these reports must later serve as evidence, each one must
+be attributable to its sender and the sequence must be tamper-evident. The usual construction
+signs every record and links it to the previous one by a hash. A compactly coded record is about
+24\,B, while an Ed25519 signature~\cite{ed25519} is 64\,B and a SHA-256 chain link 32\,B, so the
+protection is several times larger than the data. On a shared channel bytes become airtime, and
+airtime decides how many drones can be heard. Current practice authenticates each message on its
+own~\cite{mavlink2signing,etsi_ts103097}; stream-signing schemes reduce the signer's
+work~\cite{gennaro1997streams,wong1999flows,perrig2000emss}, but none of them reduces the number
+of frames a sender puts on the channel.
+
+\paragraph{The question.} If $b$ records share one frame, one signature and one chain link, and
+every frame can still be verified without any other frame, how many drones can share one channel
+at a given loss target, and how does that number depend on the frame?
+
+\paragraph{The method.} Four steps, each checked against the next.
+\begin{enumerate}
+\item \textbf{Design.} A frame format (AUTHBC), a sender and a receiver were built; frame lengths
+are those of frames the implementation produced.
+\item \textbf{Model.} A closed-form model (this document) turns a frame length and a sending rate
+into a loss probability and a capacity, from the constants of the IEEE~802.11
+standard~\cite{ieee80211std2020} alone.
+\item \textbf{Simulation.} The model is compared with ns-3~\cite{nsnam}, 30 seeds per point. Most
+comparisons were registered (the prediction committed) before the simulation ran.
+\item \textbf{Hardware.} Three Raspberry~Pi radios and a USB adapter measured the capacity ratio
+and the loss at 802.11b, 1\,Mb/s.
+\end{enumerate}
+The model is then set beside published models of 802.11
+broadcast~\cite{machen2008,hassan2011dsrc,ma2009dsrc,sepulcre2022analytical}.
+
+\paragraph{Operating point.} Each drone produces $\Lambda = 50$ records/s, the companion-computer
+stream rate of PX4~\cite{px4_mavlink_streams}, and each record must be verified within
+$D_{\max} = 100$\,ms, the latency bound of 3GPP for direct UAV-to-UAV
+messages~\cite{3gpp_ts22125}. The loss target is $\varepsilon = 0.05$. The two designs compared
+are \emph{per-record signing} (one record, one signature, one frame) and \emph{AUTHBC} (four
+records, one signature, one chain link, one frame).
+
+% ==================================================================================================
+\section{What the model describes, and its inputs}\label{sec:inputs}
+% ==================================================================================================
+
+\paragraph{The system modelled.} $N$ drones in one \emph{collision domain}: every station hears
+every other. Each drone sends one frame every $1/f$ seconds by 802.11 broadcast, which has no
+acknowledgement, no retransmission and a contention window that never grows. Every drone is also
+a receiver. A frame is useful only if it arrives, decodes and verifies.
+
+\paragraph{The outputs.} (i) The length $\ell$ and airtime $T_f$ of a frame; (ii) the probability
+$p$ that a frame is lost; (iii) the capacity $\Nmax$, the largest $N$ at which $p \le
+\varepsilon$; (iv) the capacity ratio of the two designs.
+
+\Cref{tab:inputs} lists every input, its value and why that value is used.
+
+\begin{table}[H]
+\centering\small
+\caption{Inputs of the model. ``Standard'' means IEEE Std 802.11-2020~\cite{ieee80211std2020}.}
+\label{tab:inputs}
+\begin{tabularx}{\textwidth}{@{}l l l L@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Value} & \textbf{Why this value} \\
+\midrule
+$\Lambda$ & records per second per drone & 50 & PX4 companion stream rate~\cite{px4_mavlink_streams} \\
+$D_{\max}$ & freshness deadline & 100\,ms & 3GPP UAV-to-UAV latency bound~\cite{3gpp_ts22125} \\
+$\varepsilon$ & loss target per frame & 0.05 & a record must be verified with probability $\ge 0.95$ \\
+$b$ & records per frame & 1 or 4 & per-record signing; the largest batch the deadline allows (\cref{sec:fresh}) \\
+$f = \Lambda/b$ & frames per second per drone & 50 or 12.5 & follows from $\Lambda$ and $b$ \\
+$H$, $L_c$, $g$ & header, chain-link field, signature & 23, 35, 64\,B & measured on emitted frames; Ed25519~\cite{ed25519} \\
+$s_k$, $s_\delta$ & key record, delta record & 24, 9\,B & measured on emitted frames \\
+$\lo$ & LLC + MAC header + FCS & 36\,B & raw broadcast frames, no IP/UDP \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{802.11a, OFDM, 6\,Mb/s (the simulated channel)}} \\
+$\sigma$, $\difs$ & slot, DIFS & 9\us, 34\us & standard: DIFS $=$ SIFS $+ 2\sigma$ $= 16 + 18$ \\
+$W$ & contention window (slots $0\ldots W-1$) & 16 & standard CW$_{\min} = 15$ \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{802.11b, DSSS, 1\,Mb/s (the hardware channel)}} \\
+$\sigma$, $\difs$ & slot, DIFS & 20\us, 50\us & standard \\
+$W$ & contention window & 32 & standard CW$_{\min} = 31$ \\
+\midrule
+$\delta$ & preamble-detection time & 4\us & ns-3's value: a start cannot be sensed during it~\cite{nsnam} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Assumptions.} The model rests on six assumptions. Published analyses of 802.11
+broadcast make the first four as well~\cite{bazzi2016beaconing,sepulcre2022analytical}.
+\begin{enumerate}[label=A\arabic*]
+\item One collision domain: no hidden stations.
+\item Two overlapping frames are both lost at every receiver: equal received power, no capture.
+\item No bit errors: a frame is lost only by collision.
+\item Broadcast access with a constant window $W$ (no doubling, no retry).
+\item Each drone sends periodically, one frame per period $1/f$, at a random phase.
+\item A start cannot be sensed during its first $\delta$.
+\end{enumerate}
+A2 is relaxed in \cref{app:capture}; A1 and A2 do not hold exactly on real radios, which the
+results document discusses.
+
+% ==================================================================================================
+\section{Prior work the model uses or is compared with}\label{sec:prior}
+% ==================================================================================================
+
+The model joins two bodies of work that have not been joined before. Stream-authentication work
+takes the loss as given~\cite{gennaro1997streams,wong1999flows,perrig2000emss}; contention models
+take the frame as given~\cite{bianchi2000,machen2008,hassan2011dsrc}. Here the authentication
+design sets the frame, and the frame sets the loss. \Cref{tab:prior} lists each source and how it
+is used.
+
+\begin{table}[H]
+\centering\small
+\caption{Published work used to build the model, or compared with it.}
+\label{tab:prior}
+\begin{tabularx}{\textwidth}{@{}p{3.7cm} p{5.6cm} L@{}}
+\toprule
+\textbf{Work} & \textbf{What it provides} & \textbf{Role here} \\
+\midrule
+Bianchi 2000~\cite{bianchi2000} & saturated \emph{unicast} DCF with backoff stages & not applicable to broadcast (\cref{sec:why-not-bianchi}); used as a simulator check \\
+Ma and Chen 2007, 2008~\cite{machen2007,machen2008} & saturated \emph{broadcast} DCF & compared; no frame-rate input \\
+Ma, Chen and Refai 2009~\cite{ma2009dsrc} & broadcast below saturation; two frames that wait together tie in one slot & tie mechanism credited; model compared \\
+Hassan, Vu and Sakurai 2011~\cite{hassan2011dsrc} & broadcast below saturation, Poisson arrivals; busy share $(N-1)\lambda T(1-p/2)$ & form of $a$ in Eq.~\eqref{eq:loads}; model compared \\
+Tinnirello, Bianchi and Xiao 2010~\cite{tinnirello2010} & a tie counted once per backoff cycle; a frozen counter is never zero & Lemma~\ref{lem:tie} \\
+Kleinrock and Tobagi 1975~\cite{kleinrock1975csma} & vulnerable period of carrier sensing & detection-window term \\
+Bazzi et al.\ 2016~\cite{bazzi2016beaconing}; Cao et al.\ 2021~\cite{cao2021dsrc} & highest beacon rate at a collision target; ties among periodic beacons & same question, solved numerically there \\
+Sepulcre et al.\ 2022~\cite{sepulcre2022analytical} & analytical 802.11p model built on the channel busy ratio & assumptions shared; model compared \\
+Malone, Duffy and Leith 2007~\cite{malone2007nonsat} & non-saturated DCF with few stations & tested at $N=2$; rejected (\cref{app:few}) \\
+Roberts and Virtamo 1991~\cite{roberts1991superposition} & the queue of $n$ periodic streams and its Brownian-bridge approximation & periodic correction, \cref{sec:periodic} \\
+Arnbak and van Blitterswijk 1987~\cite{arnbak1987capture} & capture under Rayleigh fading & capture extension, \cref{app:capture} \\
+Bianchi et al.\ 2007~\cite{bianchi2007cards} & commercial cards depart from the standard's backoff & why hardware may differ \\
+Skordoulis et al.\ 2008~\cite{skordoulis2008aggregation} & 802.11n aggregation shares one frame; not for broadcast & the batching principle \\
+Yates et al.\ 2021~\cite{yates2021aoi} & age of information & the freshness bound is the peak age \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Why a unicast model cannot be used}\label{sec:why-not-bianchi}
+Bianchi's model~\cite{bianchi2000} describes acknowledged unicast: a collided frame is
+retransmitted and its contention window doubles, so the station moves through backoff stages. A
+broadcast frame is never acknowledged or retransmitted, and its window never doubles. Removing the
+acknowledgement from Bianchi's chain does not give broadcast, because the stage structure is what
+the chain models. Ma and Chen model saturated broadcast directly~\cite{machen2007,machen2008}, but
+a saturated station always has a frame ready, while a telemetry station sends a few frames per
+second. The capacity question is therefore one of broadcast \emph{below} saturation, the regime
+of~\cite{ma2009dsrc,hassan2011dsrc}.
+
+% ==================================================================================================
+\section{The frame model}\label{sec:frame}
+% ==================================================================================================
+
+\subsection{Frame length}
+An AUTHBC frame carries a header of $H$ bytes, one chain-link field of $L_c$ bytes, one signature
+of $g$ bytes, one \emph{key record} of $s_k$ bytes (absolute values, so the frame decodes alone)
+and $b-1$ \emph{delta records} of $s_\delta$ bytes (differences from the record before):
+\begin{equation}
+\ell(b) = H + L_c + g + s_k + (b-1)\,s_\delta .
+\label{eq:len}
+\end{equation}
+With the measured sizes of \cref{tab:inputs}, $\ell(1) = 23+35+64+24 = 146$\,B and $\ell(4) = 146
++ 3 \times 9 = 173$\,B. Per record,
+\begin{equation}
+B(b) = \frac{\ell(b)}{b}, \qquad B(1) \approx 146\,\mathrm{B}, \qquad B(4) \approx 43\,\mathrm{B}.
+\label{eq:bpr}
+\end{equation}
+Equation~\eqref{eq:len} splits every cost into a part paid once per frame and a part paid once
+per record: $\ell(b) = \Phi_B + \Psi_B\, b$ with $\Phi_B = H + L_c + g + s_k - s_\delta$ and
+$\Psi_B = s_\delta$. One signature per frame moves $g$ from the per-record part to the per-frame
+part; delta coding moves $s_k - s_\delta$ the same way. The batch size $b$ then decides how much
+each per-frame byte costs per record. Signing each record of a shared frame instead would replace
+$g$ by $b\,g$.
+
+\subsection{Freshness: the largest batch}\label{sec:fresh}
+The oldest record of a frame waits for the frame to fill, $b/\Lambda$, then for channel access
+and airtime, $T_{ch}$, and for verification, $t_v$:
+\begin{equation}
+D(b) = \frac{b}{\Lambda} + T_{ch} + t_v \;\le\; D_{\max}
+\quad\Longrightarrow\quad
+b \;\le\; b^{*} = \bigl\lfloor \Lambda\,(D_{\max} - T_{ch} - t_v) \bigr\rfloor .
+\label{eq:fresh}
+\end{equation}
+\begin{why}
+$b/\Lambda$ counts the whole sampling interval, so $D(b)$ bounds the peak age of
+information~\cite{yates2021aoi} at a receiver that loses no frame. At $\Lambda D_{\max} = 5$ five
+records fill the whole 100\,ms and leave nothing for $T_{ch} + t_v > 0$, so $b^{*} = 4$ whatever
+the encoding or signature. A batch of two or more needs $\Lambda D_{\max} > 2$.
+\end{why}
+
+\subsection{Verifiability: every frame must verify alone}\label{sec:verif}
+Delta coding usually sends a key record only once every $r$ frames. Frame $j$ of a group
+($j = 1,\dots,r$) then decodes only if it and the $j-1$ frames before it arrive. With independent
+frame loss $p$, the fraction of records verified is
+\begin{equation}
+V(r,p) = \frac{1}{r}\sum_{j=1}^{r}(1-p)^{j} = \frac{1-p}{r}\cdot\frac{1-(1-p)^{r}}{p}.
+\label{eq:v}
+\end{equation}
+The closed form is the geometric sum. $V(1,p) = 1-p$, and $V(r,p) < 1-p$ for every $r > 1$
+because each added term is smaller than the first. At $p = \varepsilon = 0.05$: $V(4, 0.05) =
+0.881$, below the target 0.95. Hence $r = 1$: \textbf{every frame starts with a key record}. By
+the same argument a signature spread over $n$ frames verifies with probability $(1-p)^{n} < 1-p$,
+so a signed unit is never split. With $r = 1$, a lost frame loses only its own records and
+$V = 1 - p$; the target $V \ge 1-\varepsilon$ becomes $p \le \varepsilon$.
+
+\subsection{Payload: where a frame fits at all}
+A self-verifying frame needs a header, a link, a signature and one key record, so a link of
+maximum payload $M$ can carry one only if
+\begin{equation}
+M \;\ge\; H + L_c + g + s_k .
+\label{eq:excl}
+\end{equation}
+This decides the low-rate links (LoRaWAN) in the results document; on 802.11 ($M = 1500$\,B) it
+never binds.
+
+\subsection{Airtime}\label{sec:airtime}
+A frame of $\ell$ payload bytes occupies the medium for its airtime $T_f$. With the $\lo = 36$\,B of
+LLC, MAC header and frame check sequence, the standard's PHY clauses~\cite{ieee80211std2020} give
+\begin{align}
+T_f^{\mathrm{OFDM}} &= 20\us + 4\us\cdot\left\lceil \frac{16 + 8(\ell+\lo) + 6}{N_{\mathrm{DBPS}}}\right\rceil,
+\label{eq:ofdm}\\
+T_f^{\mathrm{DSSS}} &= 192\us + \frac{8(\ell+\lo)}{\Rp}.
+\label{eq:dsss}
+\end{align}
+In Eq.~\eqref{eq:ofdm}, 20\us{} is the preamble and signal field, 16 and 6 are the service and
+tail bits, and $N_{\mathrm{DBPS}} = 24$ data bits per 4\us{} symbol at 6\,Mb/s; the ceiling rounds
+up to whole symbols. In Eq.~\eqref{eq:dsss}, 192\us{} is the long preamble and header and
+$\Rp = 1$\,Mb/s. \Cref{tab:airtime} gives the four airtimes used throughout.
+
+\begin{table}[H]
+\centering\small
+\caption{Frame length and airtime of the two designs.}
+\label{tab:airtime}
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+\textbf{Design} & $b$ & $\ell$ (B) & $f$ (frames/s) & $T_f$, 802.11a & $T_f$, 802.11b \\
+\midrule
+per-record signing & 1 & 146 & 50 & 268\us & 1\,648\us \\
+AUTHBC & 4 & 173 & 12.5 & 304\us & 1\,864\us \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Check.} At 802.11a, $16 + 8 \cdot 209 + 6 = 1694$ bits fill $\lceil 1694/24 \rceil = 71$
+symbols, so $T_f = 20 + 284 = 304\us$. At 802.11b, $192 + 8 \cdot 209 = 1864\us$.
+
+The key point of \cref{tab:airtime}: AUTHBC's frame is only 13\,\% longer on air at 802.11a, but
+it is sent a quarter as often. Each frame also pays a preamble, a DIFS and a backoff whatever its
+length, which is why removing frames is worth more than removing bytes.
+
+% ==================================================================================================
+\section{The loss model}\label{sec:loss}
+% ==================================================================================================
+
+\subsection{The access rules}
+Under broadcast DCF~\cite{ieee80211std2020}, with A1--A6:
+\begin{enumerate}[label=R\arabic*]
+\item A frame that finds the medium idle for a DIFS is sent at once.
+\item A frame that arrives during the DIFS that follows a busy period is sent at the end of that
+DIFS, without backoff.
+\item A frame that arrives while the medium is busy draws a counter uniformly from
+$\{0,\dots,W-1\}$ and counts down idle slots of length $\sigma$; the counter freezes while the
+medium is busy.
+\item A start cannot be sensed during its first $\delta$.
+\end{enumerate}
+Under these rules a frame is lost in exactly three ways (\cref{fig:mech}): (1) a \emph{tie}: it
+waited and drew the same slot as another waiting frame; (2) a \emph{DIFS-gap start}: it arrived in
+the DIFS after a busy period and started at its end together with another; (3) a
+\emph{detection-window start}: another station started within $\delta$ of it, before either could
+sense the other.
+
+\begin{figure}[H]
+\centering\small
+\setlength{\fboxsep}{6pt}
+\fbox{\begin{minipage}{0.92\textwidth}
+\textbf{Busy period} (another frame on air, $T_f$) $\;\rightarrow\;$ \textbf{DIFS} ($\difs$)
+$\;\rightarrow\;$ \textbf{backoff slots} ($\sigma$ each) $\;\rightarrow\;$ next start.\\[0.3em]
+(1) \emph{Tie}: two frames that arrived during the busy period draw the same slot.\\
+(2) \emph{DIFS gap}: a frame arriving inside the DIFS starts at its end, with another gap frame
+or with a waiting frame that drew slot 0.\\
+(3) \emph{Detection window}: two starts less than $\delta = 4\us$ apart.
+\end{minipage}}
+\caption{The three ways a broadcast frame is lost (A1--A6).}
+\label{fig:mech}
+\end{figure}
+
+\subsection{Three loads}
+Let $\nu = (N-1)f$ be the rate at which the \emph{other} $N-1$ stations start frames. Three
+dimensionless loads follow:
+\begin{equation}
+a = \nu\,(T_f - \delta)\Bigl(1 - \frac{p}{2}\Bigr), \qquad
+\gamma = \nu\,\difs, \qquad
+\eta = \nu\,\sigma\,\frac{W-1}{2}.
+\label{eq:loads}
+\end{equation}
+\begin{itemize}
+\item $a$, the \emph{busy share}: the probability that a frame arrives while the medium is
+busy. Each other start holds the medium for $T_f - \delta$ of sensed time; two collided frames
+share one busy period, so a fraction $p/2$ of starts adds no new busy time. This is the form of
+Hassan, Vu and Sakurai~\cite{hassan2011dsrc}, with the undetectable $\delta$ removed.
+\item $\gamma$, the \emph{gap share}: the probability of arriving inside a DIFS that follows a
+busy period.
+\item $\eta$: the mean number of frames sent at once (rule R1) while a waiting frame counts down
+its mean backoff $\sigma(W-1)/2$.
+\end{itemize}
+Since $a$ contains $p$, the loss is a fixed point (\cref{sec:fixedpoint}).
+
+\subsection{How many frames wait together}\label{sec:K}
+Let $\Kb$ be the mean number of other frames that a waiting (deferred) frame shares its
+contention with. Let $J$ be the number of busy periods between the tagged frame's arrival and its
+own start, counting the one it arrived in. Each busy period brings $a$ new deferred frames on
+average. By symmetry the tagged frame meets as many deferred frames that arrived before it as
+after it, so
+\begin{equation}
+\Kb = a\,\bigl(2\,\mathbb{E}[J] - 1\bigr).
+\label{eq:KJ}
+\end{equation}
+The tagged frame is pushed back by one more busy period for each frame sent at once during its
+countdown ($\eta$ on average), for each gap frame ($\gamma$ per busy period) and for each of the
+half of its co-waiting frames that hold a smaller counter ($\Kb/2$):
+\begin{equation}
+\mathbb{E}[J] = 1 + \eta + \gamma\,\mathbb{E}[J] + \tfrac12\Kb .
+\label{eq:J}
+\end{equation}
+Substituting Eq.~\eqref{eq:KJ} into Eq.~\eqref{eq:J},
+$\mathbb{E}[J] = 1 + \eta + \gamma\,\mathbb{E}[J] + a\,\mathbb{E}[J] - a/2$, so
+\begin{equation}
+\mathbb{E}[J] = \frac{1 + \eta - a/2}{1 - \gamma - a},
+\qquad
+\Kb = a\Bigl(\frac{2 + 2\eta - a}{1-\gamma-a} - 1\Bigr) = \frac{a\,(1 + \gamma + 2\eta)}{1 - \gamma - a}.
+\label{eq:K}
+\end{equation}
+\emph{Check.} With $\gamma = \eta = 0$, $\Kb = a/(1-a)$, the mean number in an M/D/1 queue at load
+$a$: the queue of deferred frames. Equation~\eqref{eq:K} requires $a + \gamma < 1$; beyond it the
+medium never empties.
+
+\subsection{The tie term}
+\begin{lemma}[Tie]\label{lem:tie}
+If a waiting frame and $k$ co-waiting frames each hold a counter uniform on $\{0,\dots,W-1\}$,
+independently, the tagged frame ties with at least one of them with probability
+$1-(1-1/W)^{k}$.
+\end{lemma}
+\begin{proof}
+The tagged frame escapes a tie with one other frame if their counters differ, with probability
+$1 - 1/W$; for $k$ independent frames these multiply. A frame holding a counter frozen from an
+earlier round is also uniform relative to a fresh draw, and a frozen counter is never 0 (at 0 it
+would have been sent), which is the per-cycle tie rule of~\cite{tinnirello2010}.
+\end{proof}
+The number $k$ of co-waiting frames is random. A backlog behind a busy period is geometric, not
+Poisson. For $k$ geometric on $\{0,1,2,\dots\}$ with mean $\Kb$, write $q = \Kb/(1+\Kb)$ and $x = 1
+- 1/W$; then $\mathbb{E}[x^{k}] = (1-q)/(1-qx)$ and
+\begin{equation}
+\mathbb{E}\bigl[1 - x^{k}\bigr] = 1 - \frac{1-q}{1-q+q/W} = \frac{\Kb/W}{1+\Kb/W} = \frac{\Kb}{W + \Kb}
+\label{eq:tieavg}
+\end{equation}
+exactly. A frame waits with probability $a$, so the tie term is $a\,\Kb/(W+\Kb)$.
+
+\subsection{The DIFS-gap and detection-window terms}
+\begin{itemize}
+\item \textbf{DIFS gap.} A gap frame starts exactly at the end of the DIFS. It collides with
+another gap frame (probability $\gamma$) or with a newly deferred frame that drew counter 0
+(probability $a/W$). Counting the same pairs from the deferred frame's side doubles the second, so
+the term is $\gamma\,(2a/W + \gamma)$.
+\item \textbf{Detection window.} Any other start within $\delta$ before or after the tagged start
+is not sensed, so both frames are sent and both are lost: $2\delta\nu$. This is Kleinrock and
+Tobagi's vulnerable period~\cite{kleinrock1975csma} with the detection time in place of the
+propagation delay. An immediate start that falls within $\delta$ before a backoff expiry is also
+not sensed by the expiring station; that adds $2\delta\nu\,a$.
+\end{itemize}
+
+\subsection{The loss equation}\label{sec:fixedpoint}
+Adding the three terms,
+\begin{equation}
+\boxed{\;
+p \;=\; \underbrace{\frac{a\,\Kb}{W+\Kb}}_{\text{tie}}
+\;+\; \underbrace{\gamma\Bigl(\frac{2a}{W}+\gamma\Bigr)}_{\text{DIFS gap}}
+\;+\; \underbrace{2\,\delta\,\nu\,(1+a)}_{\text{detection window}}\;}
+\label{eq:loss}
+\end{equation}
+with $a$, $\gamma$, $\eta$ from Eq.~\eqref{eq:loads} and $\Kb$ from Eq.~\eqref{eq:K}. Because $a$
+depends on $p$, Eq.~\eqref{eq:loss} is solved by iteration: start from $p^{(0)} = 0$ and set
+$p^{(k+1)}$ to the right-hand side evaluated at $p^{(k)}$; two or three steps suffice. The gap and
+window terms are first order in their small quantities and overestimate the loss above about 15\,\%,
+far outside any useful target.
+
+% ==================================================================================================
+\section{The correction for periodic senders}\label{sec:periodic}
+% ==================================================================================================
+
+Equation~\eqref{eq:K} treats the other stations' starts as a Poisson process (the M/D/1 check).
+A telemetry timer is periodic: each station sends once per period, at a random phase. Periodic
+starts cluster less than Poisson starts, so fewer frames wait together and fewer tie. The
+correction scales $\Kb$ by the ratio $\Theta$ of the two queues' mean backlogs; nothing else in
+Eq.~\eqref{eq:loss} changes.
+
+\paragraph{Step 1, the queue.} $n$ stations, each sending once per period at a random phase and
+served at a constant rate, form the $n\!\cdot\!D/D/1$ queue~\cite{roberts1991superposition}.
+
+\paragraph{Step 2, its tail.} At load $\rho$, the Brownian-bridge approximation of that queue
+gives~\cite{roberts1991superposition}
+\begin{equation}
+P(Q > x) \approx \exp\!\Bigl(-2x\Bigl(\frac{x}{n} + 1 - \rho\Bigr)\Bigr).
+\label{eq:tail}
+\end{equation}
+
+\paragraph{Step 3, its mean.} Integrating the tail with the Gaussian integral
+\[
+\int_0^\infty e^{-\alpha x^2 - \beta x}\,dx = \tfrac12\sqrt{\pi/\alpha}\;e^{\beta^2/4\alpha}
+\operatorname{erfc}\!\bigl(\beta/(2\sqrt\alpha)\bigr),
+\]
+with $\alpha = 2/n$ and $\beta = 2(1-\rho)$,
+\begin{equation}
+\mathbb{E}[Q] = \int_0^\infty P(Q>x)\,dx = \sqrt{\frac{\pi n}{8}}\;e^{c^2}\operatorname{erfc}(c),
+\qquad c = (1-\rho)\sqrt{\frac{n}{2}} .
+\end{equation}
+
+\paragraph{Step 4, divide by the Poisson limit.} As $n \to \infty$ the tail becomes
+$e^{-2(1-\rho)x}$, whose mean is $1/(2(1-\rho))$. Dividing,
+\begin{equation}
+\boxed{\;\Theta(n,\rho) = 2(1-\rho)\sqrt{\frac{\pi n}{8}}\;e^{c^2}\operatorname{erfc}(c),
+\qquad \Kb \;\leftarrow\; \Theta\bigl(N-1,\; a+\gamma\bigr)\,\Kb\;}
+\label{eq:periodic}
+\end{equation}
+The load is $a + \gamma$ because both busy periods and DIFS gaps hold frames back. $\Theta \to 1$
+for many stations, where the Poisson form is recovered, and falls as the stations become fewer or
+the load rises. Test values: $\Theta(8, 0.678) = 0.626$, $\Theta(28, 0.743) = 0.747$.
+
+\paragraph{Why only $\Kb$.} An event simulation of rules R1--R4 shows that periodic sending
+changes mainly the tie term, through $\Kb$, and leaves the other two terms nearly as they are.
+
+\paragraph{Range.} Against a queue simulation, $\Theta$ is accurate for 8 or more other stations
+and wrong for 1--4. Swarms of three to five stations use the finite-station form
+(\cref{app:few}).
+
+% ==================================================================================================
+\section{Capacity}\label{sec:capacity}
+% ==================================================================================================
+
+\paragraph{Definition.} The capacity $\Nmax$ is the largest number of stations at which a frame is
+lost with probability at most $\varepsilon$. With $r = 1$ (\cref{sec:verif}) this is also the
+largest swarm in which every record is verified with probability at least $1 - \varepsilon$.
+
+\paragraph{Computation.} Set $p = \varepsilon$ inside $a$, and find the root in $N$ of
+\begin{equation}
+p\bigl(N;\, f,\, T_f\bigr) = \varepsilon ,
+\label{eq:root}
+\end{equation}
+where $p(N; f, T_f)$ is Eq.~\eqref{eq:loss} with the correction~\eqref{eq:periodic} and
+$\nu = (N-1)f$. The loss increases with $N$, so the root is found by bisection on a real $N \ge 2$.
+$\Theta$ depends on $N$ itself, not only on $\nu$, so the bisection runs on $N$.
+
+\paragraph{The capacity ratio.} The quantity this work is about is
+\begin{equation}
+\text{ratio} = \frac{\Nmax\bigl(f = \Lambda/4,\; T_f(\ell(4))\bigr)}{\Nmax\bigl(f = \Lambda,\; T_f(\ell(1))\bigr)} .
+\label{eq:ratio}
+\end{equation}
+
+\paragraph{What the model needs.} Eight numbers: $N$ (or the target $\varepsilon$), $f$, $T_f$,
+$W$, $\sigma$, $\difs$, $\delta$. All come from the design (\cref{sec:frame}) or the standard.
+\textbf{No constant is fitted to a simulation or a measurement.}
+
+% ==================================================================================================
+\section{A worked example}\label{sec:example}
+% ==================================================================================================
+
+\Cref{tab:example} solves Eq.~\eqref{eq:root} for both designs on both PHYs and shows every
+intermediate quantity at the root, so that each step can be checked by hand. In every row the
+three terms add to 0.050.
+
+\begin{table}[H]
+\centering\small
+\caption{The model at its root, $\varepsilon = 0.05$. $\Kb$ before and after the periodic
+correction. Values from \texttt{src/authbc/models/periodic\_capacity.py}.}
+\label{tab:example}
+\setlength{\tabcolsep}{2.6pt}\footnotesize
+\begin{tabular}{@{}l l r r r r r r r r r r r r@{}}
+\toprule
+PHY & design & $T_f$ (\us) & $f$ & $\Nmax$ & $\nu$ (1/s) & $a$ & $\gamma$ & $\eta$ & $\Kb$ & $\Theta$ & $\Theta\Kb$ & tie & gap+win. \\
+\midrule
+11a & per-record & 268 & 50 & 34.35 & 1667 & 0.429 & 0.057 & 0.113 & 1.07 & 0.912 & 0.98 & 0.025 & 0.006 + 0.019 \\
+11a & AUTHBC & 304 & 12.5 & 121.43 & 1505 & 0.440 & 0.051 & 0.102 & 1.09 & 0.971 & 1.05 & 0.027 & 0.005 + 0.017 \\
+11b & per-record & 1648 & 50 & 9.89 & 445 & 0.712 & 0.022 & 0.138 & 3.49 & 0.582 & 2.03 & 0.042 & 0.002 + 0.006 \\
+11b & AUTHBC & 1864 & 12.5 & 30.84 & 373 & 0.676 & 0.019 & 0.116 & 2.77 & 0.801 & 2.22 & 0.044 & 0.001 + 0.005 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reading the example.}
+\begin{itemize}
+\item At 802.11a the model gives $\Nmax = 34.35$ and $121.43$, a ratio of 3.54. At 802.11b it gives
+9.89 and 30.84, a ratio of 3.12.
+\item At 802.11a the detection window costs about a third of the loss: frames are short, and many
+starts per second each carry an 8\us{} vulnerable interval. At 802.11b frames are six times
+longer, the medium is busy two thirds of the time, and the tie term dominates.
+\item The periodic correction matters most where few stations each carry a large share of the
+load: at 802.11b per-record signing it removes 42\,\% of the co-waiting frames.
+\end{itemize}
+
+% ==================================================================================================
+\section{Scope of the model}\label{sec:scope}
+% ==================================================================================================
+\begin{itemize}
+\item One collision domain (A1). A share of hidden stations would add an ALOHA-type
+term~\cite{abramson1970aloha}; it is not modelled or tested.
+\item No capture (A2). With capture the capacity is higher; \cref{app:capture} gives the extension.
+\item Periodic senders with 8 or more other stations; 3--5 stations use \cref{app:few}; no closed
+form holds at $N = 2$.
+\item The correction~\eqref{eq:periodic} is checked up to an occupancy of about 0.78; above 0.82
+it turns optimistic by 1--2\,\%.
+\item The access rule is the standard's. Real radios may use another (\cref{app:matched}).
+\item Fragments of one unit sent back to back are outside the model: each later fragment always
+waits behind its own station's previous one.
+\end{itemize}
+
+% ==================================================================================================
+\appendix
+\renewcommand{\theequation}{\thesection\arabic{equation}}
+\section{The explicit capacity law and the gain of batching}\label{app:law}
+\setcounter{equation}{0}
+% ==================================================================================================
+
+The root of Eq.~\eqref{eq:root} needs a computer. Expanding Eq.~\eqref{eq:loss} (without the
+periodic correction) to first order around its long-frame limit gives the capacity explicitly. It
+is a tangent of the root, so it is less accurate, but it shows how capacity depends on the frame.
+
+\paragraph{The long-frame limit.} For frames long beside the protocol times, $\gamma$ and $\eta$
+vanish beside $a$, $\Kb = a/(1-a)$, and only the tie term remains:
+\begin{equation}
+p_0(a) = \frac{a\,\frac{a}{1-a}}{W + \frac{a}{1-a}} = \frac{a^2}{W - (W-1)\,a}.
+\end{equation}
+Setting $p_0(a) = \varepsilon$ gives $a^2 + \varepsilon(W-1)a - \varepsilon W = 0$, whose positive
+root is the \emph{occupancy ceiling}
+\begin{equation}
+\rho^{*} = \frac{-\varepsilon(W-1) + \sqrt{\varepsilon^2(W-1)^2 + 4\varepsilon W}}{2}.
+\label{eq:rhostar}
+\end{equation}
+
+\paragraph{The first-order correction.} The remaining terms of Eq.~\eqref{eq:loss} are linear in
+$\nu$ to first order, $p \approx p_0(a) + c_{\mathrm{eff}}\,\nu$. With $D_0 = W - (W-1)\rho^{*}$,
+taking each derivative at $\gamma = \eta = 0$, $a = \rho^{*}$:
+\begin{equation}
+c_{\mathrm{eff}} = \frac{\rho^{*2}\,W\bigl[(\difs + \sigma(W-1))(1-\rho^{*}) + \difs\bigr]}{D_0^{2}}
++ \frac{2\rho^{*}\difs}{W} + 2\delta(1+\rho^{*}).
+\end{equation}
+The first fraction is the tie term moved through $\gamma$ and $\eta$; the second is the gap term;
+the third the detection window. At the target, $p_0(a) + c_{\mathrm{eff}}\nu = \varepsilon =
+p_0(\rho^{*})$; expanding $p_0$ to first order, $a = \rho^{*} - \tau_0\nu$ with
+\begin{equation}
+\tau_0 = \frac{c_{\mathrm{eff}}}{p_0'(\rho^{*})}, \qquad
+p_0'(\rho^{*}) = \frac{2\rho^{*}D_0 + (W-1)\rho^{*2}}{D_0^{2}}.
+\end{equation}
+
+\paragraph{The explicit capacity.} At the target, $a = \nu\kappa(T_f - \delta)$ with
+$\kappa = 1 - \varepsilon/2$. Equating the two expressions for $a$:
+\begin{equation}
+\Nmax - 1 = \frac{\rho^{*}}{f\,\bigl[\kappa\,(T_f - \delta) + \tau_0\bigr]} .
+\label{eq:law}
+\end{equation}
+$\rho^{*}$ and $\tau_0$ depend only on $W$, $\sigma$, $\difs$, $\delta$ and $\varepsilon$
+(\cref{tab:const}). $\tau_0$ is the time each frame effectively costs the channel beyond its own
+airtime. Eq.~\eqref{eq:law} holds when $T_f$ exceeds about $2\tau_0$; below that, use the root.
+
+\begin{table}[H]
+\centering\small
+\caption{The two constants of Eq.~\eqref{eq:law}.}
+\label{tab:const}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+PHY & $\varepsilon$ & $\rho^{*}$ & $\tau_0$ (\us) \\
+\midrule
+802.11a, $W = 16$ & 0.02 & 0.4352 & 143.27 \\
+ & 0.05 & 0.5949 & 98.04 \\
+ & 0.10 & 0.7205 & 73.89 \\
+802.11b, $W = 32$ & 0.02 & 0.5480 & 254.94 \\
+ & 0.05 & 0.7085 & 186.04 \\
+ & 0.10 & 0.8170 & 140.79 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The gain of batching.} Write the airtime as affine in the batch,
+$T_f(b) = \Phi_T + \Psi_T\,b$, from Eqs.~\eqref{eq:len}--\eqref{eq:dsss} without the rounding:
+$\Phi_T$ is the airtime of the per-frame bytes and preamble, $\Psi_T = 8 s_\delta/\Rp$. Put
+$f = \Lambda/b$ into Eq.~\eqref{eq:law} and divide by $\Psi_T$:
+\begin{equation}
+\Nmax(b) - 1 = N_\infty\,\frac{b}{b + \beta}, \qquad
+N_\infty = \frac{\rho^{*}}{\kappa\,\Lambda\,\Psi_T}, \qquad
+\beta = \frac{\Phi_T + \tau_0/\kappa - \delta}{\Psi_T}.
+\end{equation}
+$\beta$ is the fixed cost of a frame measured in records. The gain over $b = 1$ is
+\begin{equation}
+\Gamma(b) = \frac{\Nmax(b)-1}{\Nmax(1)-1} = \frac{b\,(1+\beta)}{b+\beta}, \qquad
+1 \le \Gamma(b) < \min\{b,\; 1+\beta\}.
+\label{eq:gain}
+\end{equation}
+Batching helps quickly while $b \ll \beta$ and saturates at $1 + \beta$: fixed costs are
+amortised, collision exposure is not.
+
+% ==================================================================================================
+\section{Capture}\label{app:capture}
+\setcounter{equation}{0}
+% ==================================================================================================
+
+On a real channel a receiver often decodes the stronger of two colliding frames. Let $q$ be the
+probability that a collided frame is still received, and $\bar\ell$ the loss a link has with no
+other sender. A frame is lost if it collided and was not captured, or if the link lost it alone:
+\begin{equation}
+p_{\mathrm{rx}} = p_c\,(1 - q) + \bar\ell,
+\end{equation}
+where $p_c$ is Eq.~\eqref{eq:loss}. A transmitting station cannot receive: in a collision of two
+frames, one of the tagged frame's $N-1$ receivers is itself sending, so only $N-2$ can capture and
+$q_{\mathrm{eff}} = q\,(N-2)/(N-1)$. Setting $p_{\mathrm{rx}} = \varepsilon$, the capacity is the
+root of Eq.~\eqref{eq:root} with $\varepsilon$ replaced by
+\begin{equation}
+\varepsilon' = \frac{\varepsilon - \bar\ell}{1 - q_{\mathrm{eff}}}.
+\end{equation}
+Under Rayleigh fading with equal mean power, signal and interference are exponential with the same
+mean, so a frame is captured at threshold $\theta$ with probability
+$q = 1/(1+\theta)$~\cite{arnbak1987capture}: 0.285 at 4\,dB. With $q = 0$ the model of the main
+text is recovered; it is therefore a lower bound on capacity whenever capture occurs.
+
+% ==================================================================================================
+\section{Few stations, and swarms of two designs}\label{app:few}
+\setcounter{equation}{0}
+% ==================================================================================================
+
+\paragraph{Three to five stations.} With few stations two things change: the station that made the
+busy period cannot also be waiting, and no station holds more than one frame. With $n = N-1$ other
+stations and $m = N-2$ bystanders, give the bystanders their share of the load,
+$a' = (m/n)a$, $\gamma' = (m/n)\gamma$, $\eta' = (m/n)\eta$, compute $K_N$ from Eq.~\eqref{eq:K}
+with these, and let each bystander wait independently with probability $\pi = K_N/m$. The count
+$M_w$ of co-waiting frames is then binomial and
+\begin{equation}
+p_{\mathrm{FS}} = a\,\mathbb{E}\Bigl[\frac{M_w}{W + M_w}\Bigr] + \gamma\Bigl(\frac{2a'}{W}+\gamma'\Bigr)
++ 2\delta\nu(1+a), \qquad M_w \sim \mathrm{Binomial}(m, \pi).
+\end{equation}
+At $N = 2$ only the window term remains. The model of Malone, Duffy and
+Leith~\cite{malone2007nonsat}, adapted to broadcast, was tested first at $N = 2$ and did not hold.
+
+\paragraph{Two designs in one swarm.} With classes $k$ of $n_k$ stations, each with rate $f_k$ and
+airtime $T_k$, the three mechanisms are events among the \emph{other} stations, so every sum runs
+over them: $\nu_i = \sum_k n'_k f_k$ and $a_i = \sum_k n'_k f_k (T_k - \delta)(1 - p/2)$, with
+$n'_k = n_k - [k = i]$. The periodic correction uses the participation number
+$n_{\mathrm{eff}} = (\sum_j u_j)^2/\sum_j u_j^2$ of the other stations' loads $u_j = f_j T_j$ in
+place of $N-1$. A frame's loss does not depend on its own length, so the class whose own load is
+smallest sees the most load from others and binds.
+
+% ==================================================================================================
+\section{The hardware-matched model}\label{app:matched}
+\setcounter{equation}{0}
+% ==================================================================================================
+
+The radios' contention window cannot be set and their backoff runs in closed firmware. Commercial
+cards are known to depart from the standard's backoff~\cite{bianchi2007cards}. A frame sniffer
+showed that the two Raspberry~Pi~4 radios send 45--49\,\% of their frames at DIFS with no backoff
+and spread the rest over 13 slots, while the Pi~3 waits a fixed 43\us{} longer than DIFS. The
+hardware-matched model keeps the structure of Eqs.~\eqref{eq:loads}--\eqref{eq:loss} but takes
+each radio's \emph{measured} waiting rule as input instead of rules R2--R3: the distribution of the
+counter a radio draws, and when a held counter resumes. Two readings of the draw (only after the
+radio's own frame, or every time) and two of the countdown (from the next idle slot, or one slot
+earlier at the DIFS boundary) are carried until a measurement decides between them. This model is
+a variant for the hardware; the model of the main text is the standard's.
+
+% ==================================================================================================
+\section{Notation}\label{app:notation}
+% ==================================================================================================
+\begin{center}\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} \\
+\midrule
+$N$, $\Nmax$ & stations in one collision domain; capacity \\
+$\Lambda$, $b$, $f = \Lambda/b$ & records/s per station; records per frame; frames/s per station \\
+$D_{\max}$, $D(b)$, $b^{*}$ & deadline; age of the oldest record; largest admitted batch \\
+$T_{ch}$, $t_v$ & channel-access-and-airtime delay; verification time \\
+$r$, $V$ & key-record interval; fraction of records verified \\
+$\varepsilon$, $p$ & loss target; loss probability of a frame \\
+$H$, $L_c$, $g$, $s_k$, $s_\delta$ & header, chain-link field, signature, key record, delta record (B) \\
+$\ell(b)$, $B(b)$, $M$ & frame length; bytes per record; maximum link payload (B) \\
+$\Phi_B$, $\Psi_B$; $\Phi_T$, $\Psi_T$ & per-frame and per-record bytes; the same in airtime \\
+$\lo$, $\Rp$, $N_{\mathrm{DBPS}}$ & MAC/LLC overhead (36\,B); PHY bit rate; data bits per OFDM symbol \\
+$T_f$ & airtime of a frame, without DIFS \\
+$\sigma$, $\difs$, $W$, $\delta$ & slot; DIFS; contention window; preamble-detection time \\
+$\nu = (N-1)f$ & start rate of the other stations \\
+$a$, $\gamma$, $\eta$ & busy share; DIFS-gap share; immediate starts per countdown \\
+$\Kb$, $J$ & mean co-waiting frames; busy periods before a frame's start \\
+$\Theta(n,\rho)$ & periodic-to-Poisson backlog ratio \\
+$\rho^{*}$, $\tau_0$, $\kappa$ & occupancy ceiling; protocol time per frame; $1-\varepsilon/2$ \\
+$N_\infty$, $\beta$, $\Gamma(b)$ & saturation capacity; frame cost in records; gain of batching \\
+$q$, $q_{\mathrm{eff}}$, $\bar\ell$, $\theta$ & capture probability; with half-duplex; link loss alone; capture threshold \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Implementation.} In \texttt{src/authbc/models/}:
+\begin{itemize}
+\item \texttt{unified\_capacity.py}: Eqs.~\eqref{eq:loads}--\eqref{eq:loss} and \cref{app:law};
+\item \texttt{periodic\_capacity.py}: Eq.~\eqref{eq:periodic} and the root, Eq.~\eqref{eq:root};
+\item \texttt{finite\_station.py}, \texttt{mixed\_capacity.py}, \texttt{capture.py},
+\texttt{matched\_station.py}: the appendices.
+\end{itemize}
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+\end{document}
