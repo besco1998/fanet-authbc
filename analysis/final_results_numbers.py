@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import argparse
 import re
-import statistics as st
 import sys
 from pathlib import Path
 
@@ -202,13 +201,9 @@ def report_only() -> dict[str, str]:
     if len(low) != 4:
         raise ValueError("the text says HS2 reported four low points")
     rows = index_rows()
-    # The paper gives this model's mean absolute error and HVS's median; the report prints one
-    # statistic for both.
-    cmp = pn.rows(RAW / "ucmp_scored.csv")
-    ours = [abs(float(r["ours_root_g25_err_pct"])) for r in cmp]
     return {"vaTimesLo": pn.f(min(times), 2), "vaTimesHi": pn.f(max(times), 2),
             "hsTwoLowLo": pn.f(min(low), 2), "hsTwoLowHi": pn.f(max(low), 2),
-            "frIndexRows": str(len(rows)), "umMedianAbs": pn.f(st.median(ours), 1)}
+            "frIndexRows": str(len(rows))}
 
 
 def macros() -> tuple[dict[str, str], dict[str, str], str]:

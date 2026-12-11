@@ -196,7 +196,7 @@ Window and target changed & \umTWinN & \umTWinHeld & \umTWinLo{} to \umTWinHi
 Registered first, 802.11a and b & \umTRegN & \umTRegHeld & \umTRegLo{} to \umTRegHi
  & \umTRegHvsHeld & \umTRegHvsLo{} to \umTRegHvsHi \\
 \midrule
-All & \umCells & \umCells & median $|e|$ \umMedianAbs & \umHvsHeld & median $|e|$ \umHvsMedian \\
+All & \umCells & \umCells & mean $|e|$ \umMeanAbs & \umHvsHeld & mean $|e|$ \umHvsMeanAbs \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -295,7 +295,8 @@ AUTHBC's crossing only. Of the \hwLongRuns{} long runs after it, \hwValidRuns{} 
 \hwVoidRuns{} void by a condition fixed before they ran. The other \frAttemptNone{} attempts ended
 before a long run: most because the four senders could not be balanced, the rest on a board's
 supply voltage, and W1o was never run. A void run's ratio is not used
-anywhere. In December the fourth station ran on the Pi~4s' start timing (``T70''). Two of W1ac's
+anywhere. In December the fourth station's driver was set to the Pi~4s' slot and contention
+window, with a shorter wait after another station's frame (``T70''). Two of W1ac's
 settings were chosen after losses had been seen: T70 after a timing sweep's, and the starting
 transmit powers after W1ab's tuning. W1ad fixed both before any window and repeated W1ac's ratio
 on unseen data.
@@ -380,8 +381,9 @@ simulation's (V1b, HS1). (b) Per-record signing's frame size: the calibrated sim
 The attempts that ended before a long run taught three things, which the paper states as limits,
 not results (findings F145--F150 in the audit register):
 \begin{itemize}
-\item In four-radio contention each receiver's losses follow the order of the signals arriving
-there; a receiver kept the stronger frame whenever the two differed by 4\,dB or more, in every
+\item In four-radio contention each receiver's losses mostly follow the order of the signals
+arriving there, the exceptions where two signals lay within 1--3\,dB; a receiver kept the
+stronger frame whenever the two differed by 4\,dB or more, in every
 registered case.
 \item The Raspberry~Pi~3~B+ was received far below the others, in both directions; no setting of
 the transmit powers could balance four Pis.

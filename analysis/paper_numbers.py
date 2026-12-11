@@ -2304,7 +2304,9 @@ def unified_model() -> dict[str, str]:
         "umNewCells": str(len(ug25) + len(mix)),
         "umKnownCells": str(len(cmp) - len(ug25)),
         "umHvsHeld": str(sum(abs(e) <= 5 for e in hvs)),
-        "umHvsMedian": f(st.median(abs(e) for e in hvs), 1),
+        # the mean, as for this model (umMeanAbs): until 2026-12-11 the text set this model's
+        # mean against HVS's median
+        "umHvsMeanAbs": f(st.mean(abs(e) for e in hvs), 1),
         "umHvsWorst": signed(min(hvs, key=lambda e: -abs(e))),
         "umHvsNearer": str(nearer),
         "umLawHeld": str(sum(abs(e) <= 5 for e in law)),
@@ -2348,7 +2350,8 @@ SECTIONS = (frames, ladder, loss, stream, freshness, phy, energy, timings, fligh
             spread_swarm, design_map, loss_trace, adaptive, replay_window, flooding, compiled,
             compiled_energy, airframes, stream_deadline, phy_simulated, post_quantum,
             ledger_audit, other_links, intervals, receiver_costs, airframe_table, phy_table,
-            links_table, margin_rule, capacity_with_margin, unified_model)
+            links_table, margin_rule, capacity_with_margin, unified_model, hardware_sessions,
+            hardware_models)
 
 
 def macros() -> dict[str, str]:
