@@ -11,7 +11,19 @@ writing [`PROJECT_GUIDE.md`](PROJECT_GUIDE.md).*
 
 ## 1. Where the work is, and what to do next (state on 2026-11-01)
 
-**What is next (2026-11-06, after the four-radio ratio was measured and written in):**
+**What is next (2026-12-11, after the final results were written up, the paper simplified and
+the thesis brought up to date):**
+1. **Mohamed reads**, corrections first:
+   * `paper/CHANGES_2026-12-11.md` (the paper's main text is now pp. 2-27; nothing deleted);
+   * `docs/reports/2026-12-11_final_results/results.pdf` (15 pp, for him and the supervisor);
+   * `thesis/STATUS.md`, the 2026-12-11 block: the new ch. 8 and ch. 9 sections, and appendix B's
+     fourth table, whose row wording is a draft for his approval.
+2. **Mohamed decides:** tag UCMP and UMIX (committed untagged) or leave them out of appendix B;
+   S0b's outcome (none is recorded); F-numbers for W1ad and HS2; how far to cut beyond 25 pp
+   (the journal's limit, I1).
+3. Then as below: the journal (I1), author details (I2, I3), submission.
+
+**What was next on 2026-11-06, after the four-radio ratio was measured and written in:**
 1. **Mohamed, to unblock submission:**
    * read the new passages (`thesis/STATUS.md`, the 2026-11-06 block);
    * choose the journal (I1). The condition set on 2026-10-08, "after contention has been
@@ -56,7 +68,7 @@ Every document: [`README.md`](README.md).
   `docs/reports/2026-11-29_matched_model/`, from a logged survey (440 works, 38 included). Its
   registered test is U-M1; its development check (75 cells) is not validation. See U9.
 
-**The gate.** `make all` = lint + mypy + 3672 fast tests + the 45-test frozen gate. The paper has
+**The gate.** `make all` = lint + mypy + 3673 fast tests + the 45-test frozen gate. The paper has
 References **56** rendered (85 in the shared bibliography).
 
 **How to edit the paper.** Edit `paper/main.tex` directly. Every number is a macro from

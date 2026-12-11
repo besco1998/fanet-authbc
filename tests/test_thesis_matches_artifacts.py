@@ -551,55 +551,11 @@ class TestTheWorkedFrame:
 # 2026-11-07 (Mohamed: "Do it"): W3a written in as the thirteenth row; the list is empty again.
 # W1l-W1o (2026-11-08): each goes into Appendix B, with the chapter counts, when Mohamed has the
 # wording; W1o is still running
-NOT_YET_IN_THE_THESIS: frozenset[str] = frozenset(
-    {"prereg-W1l", "prereg-W1m", "prereg-W1n", "prereg-W1o",
-     # the unified-model task (2026-11-17): ns-3 and analysis only, not yet in the thesis
-     "prereg-UC1", "prereg-UC2", "prereg-UD", "prereg-UC3", "prereg-UC4",
-     "prereg-UC5D1", "prereg-UC4S", "prereg-UC4B",
-     # the next phase (2026-11-19, docs/prompts/NEXT_PHASE_PROMPT.md): not yet in the thesis
-     "prereg-UG25", "prereg-UCAP", "prereg-UC7", "prereg-UCAP2",
-     "prereg-UC7B", "prereg-UFS", "prereg-UF",
-     "prereg-UH",
-     # Mohamed's decisions of 2026-11-21: F (c) and the three hardware sessions
-     "prereg-UG25H", "prereg-W1p", "prereg-W1r", "prereg-UF2", "prereg-W1q",
-     # Mohamed's decisions of 2026-11-23: the last board session, then the frame-level campaign
-     "prereg-W1s", "prereg-S0", "prereg-P1", "prereg-C1", "prereg-S0b",
-     # Mohamed's decisions of 2026-11-28: fixing the model report's three open issues
-     "prereg-UJ", "prereg-UD2", "prereg-V1a",
-     # Mohamed's decisions of 2026-11-30: the matched model's fixed form, on new cells
-     "prereg-UM1",
-     # the model improvements brief (2026-11-30): comparators and the mixed swarm
-     "prereg-UCMP", "prereg-UMIX",
-     # Mohamed's approval of 2026-12-04: the C2 hardware session
-     "prereg-C2",
-     # and of the same day: V1b and the three-radio delivery sweep (HS1)
-     "prereg-V1b",
-     # Mohamed's choice of 2026-12-06: W1j repeated on four Pis, the TP-Link sniffing
-     "prereg-W1t",
-     # Mohamed's move of 2026-12-06: the B+ to 25 cm from the centre
-     "prereg-W1u",
-     # Mohamed's couch setup of 2026-12-06: the four Pis 45 cm up
-     "prereg-W1v",
-     # Mohamed's couch setup with the B+ rotated 90 degrees, 2026-12-06
-     "prereg-W1w",
-     # Mohamed's couch setup with pi-B raised and moved out, 2026-12-07
-     "prereg-W1x",
-     # W1x's layout again, the Pi 3 B on a different charger, 2026-12-07
-     "prereg-W1y",
-     # the layout of the 15:13 balance check, registered before its tuning series, 2026-12-07
-     "prereg-W1z",
-     # the TP-Link as node 4 on the Pi 3 B+, a confirming preflight at the tuned powers, 2026-12-07
-     "prereg-W1aa",
-     # Mohamed, 2026-12-08: test what sets the TP-Link's same-slot state at each join (F148)
-     "prereg-J1",
-     # Mohamed, 2026-12-08: a pinned-gain test of F149's late-start state
-     "prereg-J2",
-     # Mohamed, 2026-12-09: option 2, the TP-Link at the start timing T70 (chosen post hoc)
-     "prereg-W1ab",
-     # Mohamed, 2026-12-09: W1ab's session again at T70, with the live stop
-     "prereg-W1ac",
-     # W1ad and HS2 (2026-12-10): registered after W1ac, not yet in the thesis
-     "prereg-W1ad", "prereg-HS2"})
+# 2026-12-11 (Mohamed: the thesis "in this round too"; plan approved the same day): the fifty
+# tagged registrations of 8 November to 10 December are the fourth table, and the list is empty
+# again. UCMP and UMIX (30 November) were committed without their tags and are not in the table;
+# whether to tag them is Mohamed's (asked 2026-12-11).
+NOT_YET_IN_THE_THESIS: frozenset[str] = frozenset()
 
 
 class TestTheRegistrationsOfAppendixB:
@@ -613,8 +569,9 @@ class TestTheRegistrationsOfAppendixB:
         import subprocess
 
         named = sorted(set(re.findall(r"\\texttt\{([0-9a-f]{7})\}", self.WHOLE)))
-        # S01 added 2026-10-27; November's twelve 2026-11-06; W3a 2026-11-07
-        assert len(named) == 22 + 20 + 13
+        # S01 added 2026-10-27; November's twelve 2026-11-06; W3a 2026-11-07; the fourth table's
+        # fifty registrations, 41 commits, 2026-12-11
+        assert len(named) == 22 + 20 + 13 + 41
         shallow = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=REPO,
                                  capture_output=True, text=True).stdout.strip()
         assert shallow == "false", (
@@ -669,6 +626,33 @@ class TestTheRegistrationsOfAppendixB:
         methods = " ".join(_text("ch06_methodology.tex").split())
         assert "The thirteen of November 2026 are in a third" in methods
         assert "Two of them ended void, one stopped at its first session" in methods
+
+    def test_the_fourth_table_holds_the_fifty_later_registrations(self) -> None:
+        fourth = self.REVISION.split(
+            "\\section*{The registrations from 8 November to 10 December 2026}", 1)[1]
+        body = fourth.split("\\endfoot", 1)[1].split("\\end{longtable}", 1)[0]
+        rows = [r for r in body.split("\\\\") if r.strip()]
+        assert len(rows) == 50
+        verdicts = []
+        for row in rows:
+            outcome = " ".join(row.split()).rsplit(" & ", 1)[1]
+            verdict = re.match(r"\\textbf\{([^}]*)\}( in part)?", outcome)
+            assert verdict, outcome                       # every outcome opens with its verdict
+            verdicts.append(" ".join(verdict[1].split()))
+        count = {v: verdicts.count(v) for v in set(verdicts)}
+        alternatives = ("neither family", "none fits", "not separated", "the gain does not set it")
+        assert count["held"] == 15 and count["failed"] == 13 and count["reported"] == 4
+        assert sum(count[v] for v in alternatives) == 4
+        assert count["no session"] == 9 and count["void"] == 2 and count["not run"] == 2
+        assert count["no outcome"] == 1 and sum(count.values()) == 50
+        methods = " ".join(_text("ch06_methodology.tex").split())
+        for sentence in ("The fifty registered after them, to 10 December 2026, are in a fourth",
+                         "Fifteen held in every scored statement and thirteen failed in whole or "
+                         "in part; four were reported without a score, and four ended in one of "
+                         "the alternatives they named.",
+                         "Fourteen gave no score: nine stopped before their long run, two ended "
+                         "void, two were not run as registered and one has no outcome recorded."):
+            assert sentence in methods, sentence
 
 
 # --------------------------------------------------------------------------- 2026-10-09

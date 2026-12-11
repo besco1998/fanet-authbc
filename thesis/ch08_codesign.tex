@@ -692,11 +692,85 @@ does not say a radio behaves so: hidden terminals and a real preamble detector a
 both, and capture was outside both until \Cref{sec:spread}. The question was put to two radios
 (\Cref{sec:hardware}): they keep the rule where contention can be isolated, and depart from the
 model below saturation. On four radios the ratio of the two capacities was measured, at
-\hwRatioLo--\hwRatioHi{} in three sessions against \hwModelRatio{} (\Cref{sec:ratio-hw}). Nor is the standard's contention window what
+\hwAllRatioLo--\hwAllRatioHi{} in \hwValidRuns{} sessions against \hwModelRatio{}
+(\Cref{sec:ratio-hw}). Nor is the standard's contention window what
 commercial cards use: with a half and a quarter of it, as measured on such cards, the capacities
 fall by up to \winFall\% and the ratio stays at \winRatioQuarter--\winRatioHalf{} against
 \winRatioStd{} (registration W1a).
 \end{remark}
+
+\subsection{The closed form completed, and tested}\label{sec:closed-form}
+
+\Cref{eq:why} keeps the tie and the detection window to first order, and its error is ordered by
+frame length. Two things are missing from it: the frame that arrives in the inter-frame space
+after a busy period, and the regularity of a telemetry timer. This subsection adds both, as the
+paper does, and reports how the result fared on cells it had not seen and on radios.
+
+\paragraph{The loss equation.} Let $\nu = (N-1)f$ be the rate at which the other stations start
+frames, $T_f$ a frame's airtime, $\sigma$ the slot time and $\delta$ the detection time of A7.
+Three loads follow:
+\begin{equation*}
+a = \nu\,(T_f-\delta)\left(1-\tfrac{L}{2}\right), \qquad \gamma = \nu\,\mathrm{DIFS}, \qquad
+\eta = \nu\,\sigma\,\tfrac{W-1}{2}.
+\end{equation*}
+$a$ is the probability that a frame finds the medium busy (colliding frames share a busy period,
+hence $1-L/2$, as in~\cite{hassan2011dsrc}), $\gamma$ that it arrives in the inter-frame space
+after one, and $\eta$ the mean number of frames sent while a deferred frame counts down. A frame
+is lost with probability
+\begin{equation}
+L = \frac{a\,\bar K}{W+\bar K} + \gamma\left(\frac{2a}{W}+\gamma\right) + 2\,\delta\,\nu\,(1+a),
+\qquad \bar K = \frac{a\,(1+\gamma+2\eta)}{1-\gamma-a}.
+\label{eq:loss-full}
+\end{equation}
+The first term is the tie of Lemma~1, with $\bar K$ the mean number of frames a deferred frame
+waits with; averaged over a geometric number of co-waiting frames, $1-(1-1/W)^k$ becomes
+$\bar K/(W+\bar K)$ exactly. The second is a frame sent as soon as the inter-frame space ends,
+colliding with another such frame or with one that drew slot zero. The third is the detection
+window of Lemma~3. $\bar K$ follows from counting busy periods: if $M$ of them pass between a
+deferred frame's arrival and its own transmission, each brings $a$ new deferred frames, the frame
+meets as many that arrived before it as after, so $\bar K = a\,(2\,\mathbb{E}[M]-1)$; and
+$\mathbb{E}[M] = 1+\eta+\gamma\,\mathbb{E}[M]+\bar K/2$. Since $a$ contains $L$,
+\Cref{eq:loss-full} is solved as a fixed point.
+
+\paragraph{Senders on a regular clock.} \Cref{eq:loss-full} treats the other stations' starts as
+a Poisson process. Periodic senders with random phases wait together less often. For $n$ such
+senders at load $\rho$ the Brownian-bridge approximation of their queue gives the ratio of its
+mean backlog to the Poisson one, and $\bar K$ is scaled by it:
+\begin{equation}
+\bar K \leftarrow R(N-1,\,a+\gamma)\,\bar K, \qquad
+R(n,\rho) = 2(1-\rho)\sqrt{\frac{\pi n}{8}}\;e^{c^2}\operatorname{erfc}(c), \qquad
+c = (1-\rho)\sqrt{\frac{n}{2}}.
+\label{eq:periodic-full}
+\end{equation}
+$R$ tends to one for many senders. The capacity is the root of $L(N) = \epsilon$; nothing in it
+is fitted. Without the correction the root lies \umPoisLo{} to \umPoisHi\% from ns-3, always
+below it. The correction is a many-sender approximation, checked for eight or more other
+senders; for two to five stations an exact finite-station form replaces it.
+
+\paragraph{Against ns-3.} On \umCells{} single-class cells, \umUgCells{} of them registered before
+they were simulated at 802.11a and 802.11b, the root lies within \umErrLo{} to \umErrHi\% of
+ns-3, mean absolute error \umMeanAbs\%, and below it on all but \umOptimistic: it errs on the
+side of fewer nodes. In a swarm that mixes both designs it held on all \umMixCells{} registered
+cells (\umMixLo{} to \umMixHi\%). The published model of Hassan, Vu and
+Sakurai~\cite{hassan2011dsrc}, adapted to one collision domain and evaluated on the same cells,
+lies within $5\%$ on \umHvsHeld{} of \umCells{} (mean absolute error \umHvsMeanAbs\%).
+
+\paragraph{Where it failed.} The registrations of \Cref{tab:prereg-late} found four limits, each
+reported as it came out.
+\begin{itemize}
+\item The three terms do not hold one by one in ns-3, only as a total: ns-3 counts each
+      station's backoff slots from its own start, so some ties appear as detection-window
+      collisions (UC1).
+\item A signed unit whose frames are handed to the radio together loses far more than the
+      expression says, because those frames contend together (UC4); spread over the period, they
+      agree with it (UC4S).
+\item Above an occupancy of \umHighOcc{} the correction turns optimistic, by \umHighLo{} to
+      \umHighHi\% (UG25H).
+\item On three radios the finite-station form failed at all \vaPoints{} registered points, on
+      the optimistic side: its loss lay \vaBelowLo--\vaBelowHi\% below the measured loss (V1a).
+      ns-3 with the standard's rule missed alike, so the cause is the radios' own access rule,
+      not the expression. \Cref{sec:closed-hw} follows it.
+\end{itemize}
 
 \subsection{Nodes spread out, and capture}\label{sec:spread}
 

@@ -247,6 +247,137 @@ dependence no stronger than the bit-error model & valid, all three held: \airVde
 \end{longtable}
 }
 
+\section*{The registrations from 8 November to 10 December 2026}
+
+The registrations that followed take up three things: the closed-form capacity model of
+\Cref{sec:closed-form} against ns-3, the radios' own access rule read with a frame sniffer, and the
+four-radio sessions that measured the ratio of \Cref{sec:ratio-hw}. Each was registered and tagged
+as above, before it ran. Several share one commit, which registered them together.
+\Cref{tab:prereg-late} lists them in the order they were registered. The outcome begins with its
+verdict: \textbf{held} (every scored statement held), \textbf{failed} (at least one failed or
+missed), one of the alternatives the registration named (as \textbf{none fits}),
+\textbf{reported} (registered without a score), or the reason there is no score.
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{5.8cm}
+  >{\raggedright\arraybackslash}p{6.0cm}@{}}
+\caption{Registrations of November and December 2026 and their outcomes.}\label{tab:prereg-late}\\
+\toprule
+commit, date & what was registered & outcome \\
+\midrule
+\endfirsthead
+\toprule
+commit, date & what was registered & outcome \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{ca5108f} 8~Nov & W1l: W1j's session repeated, unchanged, a preflight before each, no
+re-tuning & \textbf{no session}: the preflight failed on balance alone ($1.769$) \\
+\texttt{d71a668} 8~Nov & W1m: W1j's powers, re-tuned by W1i's rule after a balance failure &
+\textbf{no session}: not tuned in six steps \\
+\texttt{402864a} 8~Nov & W1n: W1m's rules on W1j's layout re-measured with a tape & \textbf{held}
+at the second session: \hwThirdRatio; the first \textbf{void} on balance ($1.643$), the third ended
+in tuning \\
+\texttt{961d40a} 8~Nov & W1o: W1n's series with floors on the tuning & \textbf{not run}: the
+adapter's board was off the network after a power cut \\
+\texttt{b979164} 17~Nov & UC1: the loss expression's three terms, one by one, in ns-3 &
+\textbf{failed}: $17$ of $48$; the three terms and $K$ outside their bands \\
+\texttt{b979164} 17~Nov & UC2: capacity at 16, 32 and 64 records per frame, within $\pm5\%$ of
+ns-3 & \textbf{held}, $6$ of $6$ \\
+\texttt{77125cd} 17~Nov & UD: the 802.11b arm at the standard's window & \textbf{failed} in part:
+$10$ of $10$ and $12$ of $12$ in two parts, $1$ of $18$ and $18$ of $48$ in the others; the model
+below ns-3 at all $24$ crossings \\
+\texttt{63f0394} 18~Nov & UC3: a key record once in $r$ frames, $r = 2, 4$ & \textbf{held}, $4$ of
+$4$ \\
+\texttt{63f0394} 18~Nov & UC4: a signed unit over $n$ frames sent together & \textbf{failed} at
+both $n$: $+35$ and $+62\%$ above ns-3 \\
+\texttt{eac0a7d} 18~Nov & UC5D1: the best batch under bit errors, $b = 8$ predicted &
+\textbf{held}: $b = 8$ measured \\
+\texttt{19b6e8b} 18~Nov & UC4S: UC4's units with their frames spread over the period &
+\textbf{held}, $2$ of $2$ \\
+\texttt{19b6e8b} 18~Nov & UC4B: a correction for frames sent in a burst & \textbf{failed} where
+scored: $+8.8$ and $+8.9\%$ \\
+\texttt{3dd9494} 20~Nov & UG25: the periodic-source loss (G25) on eight new cells, $\pm5\%$ &
+\textbf{held}, $16$ of $16$ \\
+\texttt{3dd9494} 20~Nov & UCAP: ns-3's receiver rule for two overlapping frames &
+\textbf{failed}: $430$ of $460$; the author's reading of the source missed a condition \\
+\texttt{5b2491e} 20~Nov & UC7: duty-cycled ALOHA over $C$ channels in ns-3's LoRaWAN module &
+\textbf{failed} in part: $12$ of $18$; the $10\%$ duty cells not run at the limit \\
+\texttt{93dcf78} 20~Nov & UCAP2: the corrected reading of UCAP, on new offsets & \textbf{held},
+$552$ of $552$ \\
+\texttt{92e264e} 20~Nov & UC7B: one $10\%$ LoRa cell; the loss per node reported & \textbf{held};
+reported: loss bimodal at one and three channels \\
+\texttt{6fd1844} 20~Nov & UFS: the finite-station form against ns-3 at three to five stations &
+\textbf{held}, $12$ of $12$ \\
+\texttt{3e44c17} 20~Nov & UF: capacity with capture and geometry, two roots and an outage measure &
+\textbf{failed} in part: $12$ of $16$, $2$ of $16$, the outage measure failed \\
+\texttt{cb49599} 20~Nov & UH: ns-3 at the configurations of the hardware sessions &
+\textbf{reported}: a comparison \\
+\texttt{fd92c7e} 21~Nov & UG25H: (G25) at 802.11b past occupancy $0.78$; the error stated &
+\textbf{reported}: optimistic by $1.2$--$2.4\%$; the stated expectation missed at all four \\
+\texttt{fd92c7e} 21~Nov & W1p: the contention window of two saturated radios, two families &
+\textbf{neither family}: the window not identified \\
+\texttt{fd92c7e} 21~Nov & W1r: W1e's windows with frame burst off & \textbf{reported}: W1p chose
+no family to score \\
+\texttt{f50c63e} 21~Nov & UF2: the fresh checks after UF, eight new configurations &
+\textbf{held}, $24$ of $24$ \\
+\texttt{79b85c7} 22~Nov & W1q: capture against power difference on two radios & \textbf{failed}
+in part: $5$ of $6$; the stronger frame kept $93.7\%$ at $1.5$\,dB \\
+\texttt{d0fc72d} 23~Nov & W1s: W1q's curve on new steps; the window; the sending pattern &
+\textbf{failed} in part: the curve not used ($2$ of $3$), neither window family, one part
+unresolved \\
+\texttt{c7696bd} 23~Nov & S0: the frame sniffer's gate, capture $\ge 99\%$ & \textbf{failed}:
+capture $0.890$ \\
+\texttt{88d66ea} 23~Nov & P1: the sniffer moved to about 3 and 5\,m & \textbf{not run} as
+registered; an extra placement: $0.945$--$0.974$ \\
+\texttt{f2dad52} 27~Nov & C1: each sender alone, its timing read by the sniffer &
+\textbf{reported}: a calibration \\
+\texttt{30107fa} 27~Nov & S0b: a second sniffer's gate, beside the first & \textbf{no outcome}
+recorded \\
+\texttt{669ffb6} 28~Nov & UJ: does (G5)'s root stay on the safe side for any sending pattern &
+\textbf{failed} in part: $3$ of $5$; on the safe side at all five, the two misses conservative \\
+\texttt{669ffb6} 28~Nov & UD2: (G25) where UD's model failed, six new cells & \textbf{held}, $18$
+of $18$ \\
+\texttt{669ffb6} 28~Nov & V1a: the closed form against three radios & \textbf{failed} at all three
+points, optimistic \\
+\texttt{9770826} 30~Nov & UM1: the hardware-matched model's fixed form on new cells &
+\textbf{held}, $64$ of $64$ \\
+\texttt{1d253aa} 4~Dec & C2: the radios' wait after a busy medium, four readings &
+\textbf{none fits} \\
+\texttt{d03d02c} 4~Dec & V1b and HS1: the calibrated simulation against three radios &
+\textbf{failed} in part: V1b \vbHeld{} of \vbHeld, HS1 \hsOneHeld{} of \hsOnePoints \\
+\texttt{deb72ca} 6~Dec & W1t: W1j on four Raspberry Pis & \textbf{no session}: not tuned in six
+steps \\
+\texttt{5628046} 6~Dec & W1u: W1t with the fourth board moved in & \textbf{no session}: not tuned
+in six steps \\
+\texttt{70c5ec0} 6~Dec & W1v: W1t raised from the floor & \textbf{no session}: one board's supply
+dipped \\
+\texttt{1306293} 6~Dec & W1w: W1v with the fourth board rotated & \textbf{no session}: not tuned in
+six steps \\
+\texttt{7b73c01} 7~Dec & W1x: W1v with one board raised and moved out & \textbf{no session}: one
+board's supply dipped \\
+\texttt{adb00e2} 7~Dec & W1y: W1x on another supply & \textbf{no session}: one board's supply
+dipped \\
+\texttt{9d79df6} 7~Dec & W1z: the layout of a balance check, before its tuning & \textbf{no
+session}: not tuned in six steps \\
+\texttt{828b7ac} 7~Dec & W1aa: the adapter as the fourth Pi's radio & \textbf{void}: the gate
+failed on balance ($1.763$) \\
+\texttt{7eeff6a} 8~Dec & J1: what sets the adapter's state at each join & \textbf{not separated}: the
+state was not seen in $18$ joins \\
+\texttt{06f5eb6} 8~Dec & J2: the adapter's receive gain held at two values & \textbf{the gain does not
+set it}; a smaller shift remains \\
+\texttt{ac93d30} 9~Dec & W1ab: the adapter at the start timing T70 & \textbf{void}: the adapter
+left the cell \\
+\texttt{dc9918d} 9~Dec & W1ac: W1ab again, with a live stop & \textbf{held}, all six:
+\hwFourthRatio \\
+\texttt{ff2fc35} 10~Dec & W1ad: W1ac again, T70 and the powers fixed in advance & \textbf{held},
+all six: \hwFifthRatio \\
+\texttt{ff2fc35} 10~Dec & HS2: the four-radio curve below the crossing & \textbf{held},
+\hsTwoHeld{} of \hsTwoHeld \\
+\end{longtable}
+}
+
 \noindent All dates are 2026. Two entries of the project's history are absent on purpose. A
 prediction for the first hardware loss measurement was stated before the measurement and is
 what exposed the basic-rate artifact of \Cref{ch:validation}, but it was not a commit of its

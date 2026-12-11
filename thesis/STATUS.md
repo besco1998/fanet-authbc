@@ -8,6 +8,42 @@ references and no overfull boxes. **Read this before showing the PDF to anyone.*
 
 ## In one paragraph
 
+⚠️ **2026-12-11: the thesis brought up to date with the work of 8 November – 10 December. You have
+not read it.** You chose "In this round too" for the thesis, and approved the plan the same day.
+What changed:
+
+* **Ch. 8, new §"The closed form completed, and tested" (`sec:closed-form`)**, after "Why the crossing
+  is where it is". It adds the paper's loss equation (the inter-frame-space term and $\bar K$), the
+  periodic-sender correction, the checks against ns-3 (40 cells, the mixed swarm, HVS) and the four
+  registered limits (UC1, UC4, UG25H, V1a). *Placed in ch. 8, not ch. 4 as the plan said:* the
+  assumptions A1–A7, the lemmas and Proposition 1 it builds on are in ch. 8's `sec:why`, so the
+  section sits beside them.
+* **Ch. 9, the hardware section after "The ratio on four radios":**
+  * Table 9.5 now holds five sessions, with the board the adapter was on, and a pooled row;
+  * new subsections: the setup would not repeat (W1l–W1o); capture and the window on two radios
+    (W1p–W1s); the frame sniffer and the radios' access rule (S0, P1, C1, S0b, C2); the closed form
+    on radios (V1a, V1b, HS1, F144, with the three-radio figure); four Pis and the adapter as the
+    fourth radio (W1t–W1aa, J1, J2, W1ab); sessions four and five and the curve below the crossing
+    (W1ac, W1ad, HS2, with the four-radio figure);
+  * "What the hardware supports" gains HS2, V1a and the post-hoc settings of session 4.
+* **Appendix B, a fourth table (`tab:prereg-late`)**: the fifty tagged registrations of 8 November
+  to 10 December, one row each, every outcome opening with its verdict. **The wording of every row
+  is a draft for your approval.** `NOT_YET_IN_THE_THESIS` is empty.
+* **Ch. 6** counts the fourth table (a test counts the verdicts and checks the sentence).
+* **Ch. 1 and ch. 12**: the hardware sentences now give five sessions and the pooled ratio; a
+  closed-form item is added, with its failure on three radios; the validation scope adds the
+  post-hoc settings, the capture gap near the crossing and F144.
+
+**Three things for you:**
+1. **UCMP and UMIX** (30 November) were committed without their `prereg-*` tags, so they are not in
+   the table (its test matches the table to the tags). Create the two tags at their registration
+   commits (`7ef6a02f`, `38df3bbe`) and add the rows, or leave them out?
+2. **S0b** (27 November, the AR9271 sniffer's gate) has no outcome anywhere in the record. Its row
+   says "no outcome recorded". If you know what happened (it needed the adapter plugged into
+   Blue 2 while you were away from the boards), say so and the row and its file get an outcome.
+3. **F-numbers for W1ad and HS2**: still unassigned.
+
+
 Every chapter is written and was read end to end in the built PDF on 2026-10-08. The red
 "STATUS" boxes are gone because what they listed is done. **Two red markers remain, and both
 are yours:** the declaration and the acknowledgements — with the degree and the department on the

@@ -277,35 +277,150 @@ balance, and it stopped three long runs before they started.
 
 \subsection{The ratio on four radios}\label{sec:ratio-hw}
 
-Three sessions, each registered before it ran, met every condition of validity: the eight rate
+Five sessions, each registered before it ran, met every condition of validity: the eight rate
 checks, background loss under $1\%$, every board in one cell at 1\,Mb/s, both powers read back,
-and the balance. In the first, the balance was \hwRatioGate{} before the capacity points and
-\hwRatioSpread{} at one of them; in the second, $1.17$ and $1.15$. The third ran two days later,
-after the square had been taken down, set out again and measured with a tape, and with pi-A at
-5\,dBm, one decibel lower. Its balance was \hwThirdGate{} and \hwThirdSpread, inside the limit of
-$1.5$ by little. A session run just before it on the same setup did not meet that limit, at $1.64$,
-and is not scored. \Cref{tab:ratio-hw} gives the crossings.
+and the balance. The first three ran in November with the adapter on a BeagleBone. In the first,
+the balance was \hwRatioGate{} before the capacity points and \hwRatioSpread{} at one of them; in
+the second, $1.17$ and $1.15$. The third ran two days later, after the square had been taken down,
+set out again and measured with a tape, and with pi-A at 5\,dBm, one decibel lower. Its balance
+was \hwThirdGate{} and \hwThirdSpread, inside the limit of $1.5$ by little. A session run just
+before it on the same setup did not meet that limit, at $1.64$, and is not scored. The fourth and
+fifth ran in December with the adapter on a Raspberry~Pi~3~B+ (\Cref{sec:pis-hw}).
+\Cref{tab:ratio-hw} gives the crossings.
 
 \begin{table}[ht]
 \centering
 \caption{Capacity on four 802.11b radios: the crossing of $V=0.95$ in nodes, for each design, and
 their ratio. Each session is registered separately.}\label{tab:ratio-hw}
-\begin{tabular}{lccc}
+\begin{tabular}{llccc}
 \toprule
- & AUTHBC & per-record signing & ratio \\
+ & fourth station & AUTHBC & per-record signing & ratio \\
 \midrule
-session 1 & \hwRatioCrossA & \hwRatioCrossP & \hwRatio \\
-session 2 & \hwRepeatCrossA & \hwRepeatCrossP & \hwRepeatRatio \\
-session 3 & \hwThirdCrossA & \hwThirdCrossP & \hwThirdRatio \\
-contention model & \hwModelCrossA & \hwModelCrossP & \hwModelRatio \\
+session 1 & adapter on Blue~2 & \hwRatioCrossA & \hwRatioCrossP & \hwRatio \\
+session 2 & adapter on Blue~2 & \hwRepeatCrossA & \hwRepeatCrossP & \hwRepeatRatio \\
+session 3 & adapter on Blue~2 & \hwThirdCrossA & \hwThirdCrossP & \hwThirdRatio \\
+session 4 & adapter on the B+ & \hwFourthCrossA & \hwFourthCrossP & \hwFourthRatio \\
+session 5 & adapter on the B+ & \hwFifthCrossA & \hwFifthCrossP & \hwFifthRatio \\
+\midrule
+pooled & & & & \hwPooledRatio \\
+contention model & & \hwModelCrossA & \hwModelCrossP & \hwModelRatio \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Both crossings lie above the model's, by \hwAboveLo--\hwAboveHi\%. Capture lowers loss on real
-radios and so raises each design's capacity; the simulated capacities are, in that respect,
-conservative. Capture raises both alike: in all three sessions the ratio, which is the claim of
-this thesis, lies within $1\%$ of the model's.
+Every crossing lies above the model's, by \hwAllAboveLo--\hwAllAboveHi\%. Capture lowers loss on
+real radios and so raises each design's capacity; the simulated capacities are, in that respect,
+conservative. Capture raises both alike: every session's ratio lies below the model's by only
+\hwAllShortLo--\hwAllShortHi\%, and the five pool to \hwPooledRatio{} (standard deviation
+\hwPooledSD). Ten long runs aimed at this ratio after W1f; \hwValidRuns{} were valid and
+\hwVoidRuns{} void by a condition fixed before they ran; the other attempts ended before a long
+run (\Cref{tab:prereg-nov,tab:prereg-late}). The rest of this section tells how.
+
+\subsection{After the third session: the setup would not repeat}\label{sec:repeat-hw}
+
+The square was set out again on 8 November for repeated sessions of W1j, unchanged (W1l). The
+first preflight was stopped by a board broadcasting at 6\,Mb/s after its boot; the second failed
+on balance alone, at $1.769$. W1m added re-tuning by W1i's rule after such a failure and was not
+tuned in six steps. W1n, the same rules on the layout re-measured with a tape, gave session 3. A
+fourth series with floors on the tuning (W1o) was never run: the adapter's board was off the
+network after a power cut, and the work turned to the reasons the balance kept failing.
+
+\subsection{Capture and the contention window, on two radios}\label{sec:capture-hw}
+
+Three registered sessions asked what the radios do that ns-3 does not.
+\begin{itemize}
+\item \textbf{The window (W1p).} Two saturated radios lost $10.3\%$ of their frames. Neither of
+      the two families of slot and inter-frame times ns-3 was run with fell inside the interval,
+      so the window was not identified. The two-radio sweep of W1e repeated with frame burst off
+      (W1r) was therefore reported, not scored: the radios lay between the families.
+\item \textbf{Capture (W1q).} With one sender stepped down in power, a third Pi kept the stronger
+      of two colliding frames $93.7\%$ of the time at a difference of $1.5$\,dB, where ns-3's rule
+      keeps none below 4\,dB; five of six registered statements held.
+\item \textbf{The same, on new steps (W1s).} The capture curve was not used: with the same 1\,m
+      legs the signal difference at equal power came out reversed, so a taped distance does not fix
+      the radio geometry. The window was again not identified.
+\end{itemize}
+
+\subsection{A frame sniffer, and the radios' own access rule}\label{sec:sniffer-hw}
+
+What separates the window from capture is the timing of each frame, which a receiver does not
+log. The adapter was put in monitor mode as a sniffer. Its gate failed (S0): it captured $89\%$ of
+one sender's frames where $99\%$ was required, and moving it did not reach $99\%$ either (P1, run
+only at an extra placement). A second sniffer's gate was registered beside it (S0b); no outcome
+of it is recorded. Reading the senders one at a time, where completeness matters less, the sniffer
+calibrated their timing (C1): the Pi~4s wait $50$\,\si{\micro\second} after the medium falls idle
+and count slots of $20$\,\si{\micro\second}, and send about half their frames with no backoff at
+all; the Pi~3 waits longer and almost always backs off. Under contention (C2), none of the four
+registered readings of the busy-medium rule fitted: the Pi~4s wait about
+$94$\,\si{\micro\second} after another station's frame and $50$ after their own, and the Pi~3 sends
+at its first opportunity most of the time.
+
+\subsection{The closed form on radios}\label{sec:closed-hw}
+
+The closed form of \Cref{sec:closed-form} had its first direct hardware test on three radios
+(V1a). It failed at all \vaPoints{} points, on the optimistic side: its loss lay
+\vaBelowLo--\vaBelowHi\% below the measured loss. ns-3 with the standard's rule missed alike, so
+the access rule is the cause. A simulation calibrated with C1 and C2's timing then held at
+\vbHeld{} of \vbHeld{} new points (V1b) and at \hsOneHeld{} of the \hsOnePoints{} scored points
+of a three-radio delivery sweep (HS1), every miss on the pessimistic side. Diagnosing the misses
+showed that the agreement is two errors of opposite sign: a third radio still receives many
+collided frames, the stronger sender's, where the simulation has no capture, and the simulation
+counts too few collisions. \Cref{fig:hw3} shows both. The registered outcomes stand; neither the
+closed form nor the calibrated simulation is claimed as a model of these radios.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.75\textwidth]{fig_hw_three_radios.png}
+\caption{Frame loss on three 802.11b radios against the offered load ($95\%$ intervals). (a)
+AUTHBC's frame size: the closed form's registered prediction (V1a) and the calibrated simulation's
+(V1b, HS1). (b) Per-record signing's frame size: the calibrated simulation (HS1).}
+\label{fig:hw3}
+\end{figure}
+
+\subsection{Four Raspberry Pis, and the adapter as the fourth radio}\label{sec:pis-hw}
+
+In December the BeagleBone was replaced by a fourth Pi, a Raspberry~Pi~3~B+ whose radio is the
+Pi~4s'. Seven registered attempts (W1t--W1z) moved it, rotated it, raised the square, moved another
+board out and changed the Pi~3's supply. None reached a session: four were not tuned in six steps, and three stopped
+when the Pi~3's supply voltage dipped. Two things were learned. Each receiver's losses mostly
+followed the order of the signals arriving there, the exceptions where two signals lay within
+$1$--$3$\,dB; at a difference of 4\,dB or more a receiver kept the stronger frame in every
+registered case. And the B+ was received $14$--$30$\,dB below
+the others in both directions, so that no setting of the powers could balance it.
+
+The adapter then became the B+'s radio. Its first session was void (W1aa): the preflight read a
+balance of $1.120$ and the same windows read $1.763$ in the long run, all of the change in one
+pair. How the adapter defers after it joins a cell turned out to be a state of the session. Two
+registered tests followed (J1, J2): the low state was not seen again in $18$ fresh joins, and
+holding the adapter's receive gain reproduced its late start in full but only part of its extra
+deferral. The adapter's driver was then set to the Pi~4s' slot and contention window, with a wait
+after another station's frame of about $70$\,\si{\micro\second} where theirs is about $94$ (T70), a
+choice made after a sweep's losses had been seen; the session it entered
+was void when the adapter left the cell in window 27 (W1ab).
+
+\subsection{Sessions four and five, and the curve below the crossing}\label{sec:hs2-hw}
+
+W1ac repeated W1ab's session with a stop when the adapter leaves the cell, and was valid in every
+statement: ratio \hwFourthRatio. Two of its settings had been chosen after losses were seen, T70
+and the starting powers, so W1ad fixed both before any window and repeated the session on unseen
+data: ratio \hwFifthRatio, inside the band registered from W1ac.
+
+At W1ad's settings, HS2 then measured the four-radio delivery curve below the crossing, at
+\hsTwoHeld{} scored points in two fresh sessions. All held (registered band: $0.3$ to $1.4$ times
+the model's loss). The measured loss is \hsTwoRatioLo--\hsTwoRatioHi{} of the model's, falling
+with load (\Cref{fig:hw4}): the radios lose about what the model says at light load and less as
+collisions become frequent. This is consistent with capture, which the model leaves out; HS2 did
+not test the cause.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.75\textwidth]{fig_hw_four_radios.png}
+\caption{Delivered fraction on four 802.11b radios against the equivalent number of nodes. Grey:
+the contention model's registered predictions. Green: HS2's points below the crossing (range of
+four windows) and the five sessions' points at the crossing (range over sessions). Hardware
+points are joined to one another only.}
+\label{fig:hw4}
+\end{figure}
 
 \subsection{What the hardware supports, and what it does not}
 
@@ -322,19 +437,25 @@ this thesis, lies within $1\%$ of the model's.
       saturation. The cause is not established. Why the loss is \emph{above} the model at the
       lowest load is not explained.
 \item \textbf{On three and four radios the contention model held}, at \hwThreeHeld{} of
-      \hwThreePoints{} points and at all \hwFourPoints.
-\item \textbf{The ratio of the two capacities was measured on four radios}: \hwRatio,
-      \hwRepeatRatio{} and \hwThirdRatio{} in three sessions, against \hwModelRatio{} predicted.
-      Capture puts both crossings \hwAboveLo--\hwAboveHi\% above the model's and leaves their ratio
-      within $1\%$.
+      \hwThreePoints{} points and at all \hwFourPoints, and below the crossing on four radios at
+      all \hsTwoHeld{} points of HS2, the radios losing \hsTwoRatioLo--\hsTwoRatioHi{} of the
+      model's loss.
+\item \textbf{The closed form did not hold on three radios}: it failed at all \vaPoints{} points,
+      on the optimistic side, because the radios do not follow the standard's access rule. A
+      simulation calibrated with their measured timing held, but by two errors of opposite sign.
+\item \textbf{The ratio of the two capacities was measured on four radios} in \hwValidRuns{}
+      sessions, \hwAllRatioLo--\hwAllRatioHi{} against \hwModelRatio{} predicted, pooled
+      \hwPooledRatio. Capture puts both crossings \hwAllAboveLo--\hwAllAboveHi\% above the model's
+      and leaves their ratio \hwAllShortLo--\hwAllShortHi\% below it.
 \item \textbf{Loss was measured on air}, on three links through walls, from one sender
       (\Cref{sec:loss-air}). The design lost only its own frames, and its frame's length penalty
       matched the bit-error model within its interval.
 \item \textbf{What it does not show.} The link is 802.11b at 1\,Mb/s, not the 802.11a of the
       capacities in \Cref{ch:codesign}; four boards stand for a larger swarm through their
-      offered load; it is one setup in one room, set out twice, in three sessions; and the
-      balance that made the ratio readable was reached by tuning the setup, on windows that
-      were never scored.
+      offered load; it is one room, with two fourth stations, in five sessions; the balance that
+      made the ratio readable was reached by tuning the setup, on windows that were never scored;
+      and two settings of session 4 were chosen after losses had been seen, which session 5
+      fixed in advance.
 \end{itemize}
 
 \section{The utilisation ceiling, and a flaw in the author's own pre-registration}
