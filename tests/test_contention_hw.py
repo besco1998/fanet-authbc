@@ -203,7 +203,61 @@ class TestTheSenderAndReceiverScripts:
         phases = [t / 0.008 % 1 for t in a]
         assert 0.45 < sum(phases) / len(phases) < 0.55
 
+    def test_the_sender_keeps_its_schedule_on_a_simulated_clock(
+            self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        # The rate is checked here, on a clock the test owns, and not on the loopback below: on
+        # 2026-12-11 the gate's loopback sender sent 1 frame in its 1 s run, because the loaded
+        # host did not run the sleeping process for about a second (time.monotonic; the gate's
+        # memory peak was 2.2 GB of 8). The script then stops at its deadline, as it should on a
+        # board. On this clock every frame must leave exactly at its drawn instant.
+        tx = self._load("bcast_tx")
+        now = [100.0]
+        sends: list[tuple[float, bytes, tuple[str, int]]] = []
+
+        class Clock:
+            @staticmethod
+            def monotonic() -> float:
+                return now[0]
+
+            @staticmethod
+            def sleep(seconds: float) -> None:
+                now[0] += seconds
+
+            @staticmethod
+            def time_ns() -> int:
+                return int(now[0] * 1e9)
+
+        class Socket:
+            def __init__(self, *_args: object) -> None:
+                pass
+
+            def setsockopt(self, *_args: object) -> None:
+                pass
+
+            def sendto(self, data: bytes, dest: tuple[str, int]) -> None:
+                sends.append((now[0], data, dest))
+
+            def close(self) -> None:
+                pass
+
+        monkeypatch.setattr(tx, "time", Clock)
+        monkeypatch.setattr(tx.socket, "socket", Socket)
+        monkeypatch.setattr(sys, "argv", [
+            "bcast_tx.py", "--dest", "127.0.0.1", "--port", "19997", "--rate", "100",
+            "--seconds", "1", "--bytes", "200", "--redraw", "--out", str(tmp_path / "tx.json")])
+        tx.main()
+        offsets = tx.send_offsets(100, 0.01, redraw=True, seed=1)
+        report = json.loads((tmp_path / "tx.json").read_text())
+        assert report["sent"] == len(sends) == 100 and report["late"] == 0
+        assert [t - 100.0 for t, _d, _a in sends] == pytest.approx(offsets, abs=1e-9)
+        assert [int(d[:10]) for _t, d, _a in sends] == list(range(100))
+        assert {len(d) for _t, d, _a in sends} == {200}
+        assert {a for _t, _d, a in sends} == {("127.0.0.1", 19997)}
+
     def test_a_sender_and_a_receiver_on_the_loopback(self, tmp_path: Path) -> None:
+        # What the loopback adds is the path: every frame sent is received once, in order. How
+        # many the sender gets out in its second depends on the host's scheduler; the schedule
+        # itself is checked on a simulated clock above.
         import subprocess
         import time
 
@@ -218,7 +272,7 @@ class TestTheSenderAndReceiverScripts:
         assert rx.wait(timeout=10) == 0
         sent = json.loads((tmp_path / "tx.json").read_text())
         got = json.loads((tmp_path / "rx.json").read_text())
-        assert sent["redraw"] is True and 95 <= sent["sent"] <= 100
+        assert sent["redraw"] is True and 1 <= sent["sent"] <= 100
         assert got["by_source"]["127.0.0.1"]["received_unique"] == sent["sent"]
         assert got["received_unique"] == sent["sent"] and got["duplicates"] == 0
         # W3a (2026-11-06): every received sequence number is kept, so loss can be traced

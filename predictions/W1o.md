@@ -103,3 +103,14 @@ W1j's and W1k's, their mean, spread and range; how many fall inside W1o-6.
 * **The launch and tuning tools hold credentials** and are not in the repo. They do only what this
   file states.
 * **No preflight or window of W1o has been run.**
+
+---
+
+## Outcome — added 2026-12-11; nothing above this line was changed
+
+**Not run.** No preflight, window or long run of W1o exists: there is no W1o file under
+`results/raw/` or `results/hw/`. After the power cut of 2026-11-08 (about 13:39), Blue 2 was off
+the LAN, and the status board recorded W1o as "not started" (`CLAUDE.md`, 2026-11-08). The next
+four-radio sessions were the ones Mohamed chose on 2026-11-21 (W1p–W1s), and the ratio was next
+measured in W1ac. The registrations index said "(running)" until this date; that was stale, not a
+result.

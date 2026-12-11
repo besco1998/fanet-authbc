@@ -37,6 +37,10 @@ GENERATORS = [
     "figures_nmax.py",
     "figures_frames.py",
     "figures_revision.py",
+    # 2026-12-11: the simplified paper's figures (2026-12-03) and the hardware figures; until
+    # now no gate ran figures_simplified.py, though the paper cites four of its figures
+    "figures_simplified.py",
+    "figures_hardware.py",
 ]
 
 

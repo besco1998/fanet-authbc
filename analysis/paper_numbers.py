@@ -683,6 +683,92 @@ def four_radios() -> dict[str, str]:
     }
 
 
+# Every long run of the four-radio ratio (registrations W1g-W1ad), as its score file decided it.
+# The valid five are the ones the figures and tables print; a void run's ratio is never printed.
+VALID_RUNS = (("W1j", "w1i_w1j_2026-11-06_run.csv"), ("W1k", "w1i_w1k_2026-11-06_run.csv"),
+              ("W1n-s2", "w1i_w1n_2026-11-08_s2_run.csv"),
+              ("W1ac", "w1ac_w1ac_2026-12-09_run1.csv"), ("W1ad", "w1ad_w1ad_2026-12-10_run1.csv"))
+VOID_RUNS = (("W1g", "w1g_w1g_2026-11-06.csv"), ("W1h", "w1h_w1h_2026-11-06_a2.csv"),
+             ("W1n-s1", "w1i_w1n_2026-11-08_s1_run.csv"), ("W1aa", "w1aa_w1aa_2026-12-07_run.csv"),
+             ("W1ab", "w1ab_w1ab_2026-12-09_run1.csv"))
+
+
+def hardware_sessions() -> dict[str, str]:
+    """The four-radio ratio over all five valid sessions (F132, F133, W1n, W1ac, W1ad), and the
+    count of long runs behind them.
+
+    The text says: ten long runs aimed at the ratio, five valid and five void by a condition fixed
+    before they ran; the five valid ratios pooled; every ratio a little below the model's. A run
+    whose score file says otherwise stops the build. The pooled value must equal the one W1ad's
+    outcome reported (predictions/W1ad.md).
+    """
+    valid = [rows(RAW / name) for _, name in VALID_RUNS]
+    void = [rows(RAW / name) for _, name in VOID_RUNS]
+    for (run, _), table in zip(VALID_RUNS, valid, strict=True):
+        if one(table, what="session")["group"] != "valid":
+            raise ValueError(f"the text reports {run} as a valid session")
+    for (run, _), table in zip(VOID_RUNS, void, strict=True):
+        if one(table, what="session")["group"] != "VOID":
+            raise ValueError(f"the text reports {run} as a void long run")
+    ratio = [float(one(t, what="ratio", group="AUTHBC/per-record")["measured"]) for t in valid]
+    pooled, sd = st.mean(ratio), st.stdev(ratio)
+    # how far each session's ratio lies below the contention model's, in %
+    short = [100 * (1 - r / float(one(t, what="ratio", group="AUTHBC/per-record")["predicted"]))
+             for r, t in zip(ratio, valid, strict=True)]
+    if min(short) <= 0:
+        raise ValueError("the text says every session's ratio lies below the model's")
+    reported = one(valid[-1], what="pooled ratio (reported)")
+    if f(reported["measured"], 4) != f(pooled, 4):
+        raise ValueError(f"W1ad reported the pooled ratio {reported['measured']}, not {pooled}")
+    cross = [(one(t, what="crossing", group="AUTHBC"), one(t, what="crossing", group="per-record"))
+             for t in valid]
+    above = [100 * (float(r["measured"]) / float(r["predicted"]) - 1) for pair in cross
+             for r in pair]
+    out = {"hwValidRuns": str(len(valid)), "hwVoidRuns": str(len(void)),
+           "hwLongRuns": str(len(valid) + len(void)),
+           "hwPooledRatio": f(pooled, 2), "hwPooledSD": f(sd, 3),
+           "hwAllRatioLo": f(min(ratio), 2), "hwAllRatioHi": f(max(ratio), 2),
+           "hwAllAboveLo": f(min(above), 0), "hwAllAboveHi": f(max(above), 0),
+           "hwAllShortLo": f(min(short), 1), "hwAllShortHi": f(max(short), 1)}
+    for word, (a, p), r in zip(("Fourth", "Fifth"), cross[3:], ratio[3:], strict=True):
+        out |= {f"hw{word}CrossA": f(a["measured"], 1), f"hw{word}CrossP": f(p["measured"], 2),
+                f"hw{word}Ratio": f(r, 2)}
+    return out
+
+
+def hardware_models() -> dict[str, str]:
+    """The radios against the models below the crossing (predictions/V1a.md, V1b.md, HS2.md).
+
+    The text says: the closed form failed at all three V1a points, below the measured loss; the
+    calibrated simulation held at three of three V1b points and nine of HS1's thirteen scored
+    points; HS2 held at all thirteen, measured/model falling with load. F144: V1b's agreement is two
+    errors of opposite sign. Any of those no longer true stops the build.
+    """
+    v1a = [r for r in rows(RAW / "v1a_v1a_2026-11-28.csv") if r["what"] == "point"]
+    if len(v1a) != 3 or any(r["held"] != "False" for r in v1a):
+        raise ValueError("the text says the closed form failed at all three V1a points")
+    below = [100 * (1 - float(r["finite"]) / float(r["loss"])) for r in v1a]
+    if min(below) <= 0:
+        raise ValueError("the text says the closed form lies below the radios' loss (optimistic)")
+    v1b = rows(RAW / "v1b_v1b_2026-12-04.csv")
+    vb = [r for r in v1b if r["what"] == "V1b"]
+    if len(vb) != 3 or any(r["held"] != "True" for r in vb):
+        raise ValueError("the text says V1b held at three of three points")
+    hs1 = [r for r in v1b if r["what"] == "HS1" and r["held"] in ("True", "False")]
+    hs2 = rows(RAW / "hs2_summary_w1ad_2026-12-10_run1.csv")
+    scored = [r for r in hs2 if r["what"] == "HS2-1"]
+    if len(scored) != 13 or any(r["held"] != "True" for r in scored):
+        raise ValueError("the text says HS2-1 held at all thirteen scored points")
+    if one(hs2, what="HS2-2")["held"] != "True":
+        raise ValueError("the text says HS2-2 held")
+    share = [float(r["measured"]) / float(r["predicted"]) for r in scored]
+    return {"vaPoints": str(len(v1a)), "vaBelowLo": f(min(below), 0),
+            "vaBelowHi": f(max(below), 0), "vbHeld": str(len(vb)),
+            "hsOneHeld": str(sum(r["held"] == "True" for r in hs1)), "hsOnePoints": str(len(hs1)),
+            "hsTwoHeld": str(len(scored)), "hsTwoRatioLo": f(min(share), 2),
+            "hsTwoRatioHi": f(max(share), 2)}
+
+
 def on_air() -> dict[str, str]:
     """Loss measured on air, W3a (F134): pi-A alone through walls at three powers, three
     receivers, one-record (S), AUTHBC (A) and 1000 B (L) frames, replayed through the receiver.

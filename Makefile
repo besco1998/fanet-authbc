@@ -99,6 +99,8 @@ paper:  ## build the paper -> paper/main.pdf (numbers.tex and its figures are ge
 	$(BIN)/python analysis/figures_nmax.py >/dev/null
 	$(BIN)/python analysis/figures_frames.py >/dev/null
 	$(BIN)/python analysis/figures_revision.py >/dev/null
+	$(BIN)/python analysis/figures_simplified.py >/dev/null
+	$(BIN)/python analysis/figures_hardware.py >/dev/null
 	cd paper && pdflatex -interaction=nonstopmode main.tex >/dev/null \
 	  && bibtex main >/dev/null \
 	  && pdflatex -interaction=nonstopmode main.tex >/dev/null \
@@ -179,3 +181,5 @@ figures:  ## regenerate figures from frozen results/raw and presentation dataset
 	$(BIN)/python analysis/figures_frames.py
 	$(BIN)/python analysis/figures_revision.py
 	$(BIN)/python analysis/figures_hw_simulation.py
+	$(BIN)/python analysis/figures_simplified.py
+	$(BIN)/python analysis/figures_hardware.py

@@ -43,9 +43,12 @@ TICKS_IN = {"xtick.direction": "in", "ytick.direction": "in", "xtick.top": True,
             "ytick.right": True, "legend.frameon": False, "lines.linewidth": 1.3}
 
 # The lean ladder at the adopted operating point (50 records/s, 100 ms): ns-3 cell of each rung.
+# The labels name what Table 4 of the paper (tab:ladder, rows 5-8) names: the shared-frame rung
+# already codes delta records and the one-signature rung does not (2026-12-11: the earlier labels
+# left both out, so the third bar read as one change from the second).
 LADDER = (("C", "sign every record,\none per frame"),
-          ("F", "sign every record,\nshare the frame"),
-          ("H", "one signature\nper frame"),
+          ("F", "sign every record, share\nthe frame (delta records)"),
+          ("H", "one signature per frame,\nno delta coding"),
           ("D", "+ delta records\n(AUTHBC)"))
 
 

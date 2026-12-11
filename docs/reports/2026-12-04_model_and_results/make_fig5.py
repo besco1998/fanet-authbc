@@ -10,9 +10,11 @@ below the crossing, drawn through the diamonds and never joined to the curves of
 (HS2's figure rule). Open markers: the registered four-board prediction (W1f's model) at HS2's
 points. The 802.11b panels now start at HS2's lowest points. Restyled for the repository's lint
 when copied from claude/project-thread-voac32; the 2026-12-04 panels are unchanged.
+2026-12-11: the loaders (hardware, hs2, four_board_model, rows) moved to
+analysis/figures_hardware.py, which the paper's hardware figure also uses; the PNG is
+byte-identical after the move.
 Run from the repository root:  python docs/reports/2026-12-04_model_and_results/make_fig5.py
 """
-import csv
 import math
 import statistics as st
 import sys
@@ -26,6 +28,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from comparators import hvs  # noqa: E402
+from figures_hardware import (  # noqa: E402  (the loaders, shared with the paper's figures)
+    HS2_RUNS,
+    four_board_model,
+    hardware,
+    hs2,
+    rows,
+)
 
 from authbc.models import periodic_capacity as pc  # noqa: E402
 from authbc.models import phy  # noqa: E402
@@ -33,7 +42,6 @@ from authbc.models import unified_capacity as uc  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "figs"
 RAW = REPO / "results" / "raw"
-HW = REPO / "results" / "hw" / "channel24"
 plt.rcParams.update({
     "font.family": "serif",
     "font.serif": ["Times New Roman", "Times", "STIXGeneral", "DejaVu Serif"],
@@ -45,22 +53,6 @@ plt.rcParams.update({
     "pdf.compression": 9})
 C_OURS, C_HVS, C_HW = "#1f4e9c", "#c0392b", "#1b7837"
 V = 0.95
-SESSIONS = ["w1i_w1j_2026-11-06_run.csv", "w1i_w1k_2026-11-06_run.csv",
-            "w1i_w1n_2026-11-08_s2_run.csv", "w1ac_w1ac_2026-12-09_run1.csv",
-            "w1ad_w1ad_2026-12-10_run1.csv"]
-HS2_RUNS = {"HS2-L": ("hs2_2026-12-10_L_run1", "s"), "HS2-M": ("hs2_2026-12-10_M_run1", "^")}
-
-
-def rows(p):
-    with open(p, encoding="utf-8") as fh:
-        return list(csv.DictReader(line for line in fh if not line.startswith("#")))
-
-
-def valid(rs):
-    return any(r["what"] == "session" and r["group"] == "valid" and r["held"] == "True"
-               for r in rs)
-
-
 def ns3(path, cell, jitter=None):
     by = {}
     for r in rows(path):
@@ -88,54 +80,6 @@ def root(f):
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if f(mid) > V else (lo, mid)
     return lo
-
-
-def hardware():
-    pts = {"P": {}, "A": {}}
-    cross = {"P": [], "A": []}
-    for f in SESSIONS:
-        rs = rows(RAW / f)
-        assert valid(rs), f
-        for r in rs:
-            if r["what"] == "capacity-equivalent":
-                assert r["windows"] == "4/4"
-                n_eq = float(r["group"][1:])
-                pts[r["group"][0]].setdefault(n_eq, []).append(float(r["measured"]))
-            if r["what"] == "crossing":
-                k = "A" if r["group"] == "AUTHBC" else "P"
-                cross[k].append((float(r["measured"]), float(r["predicted"])))
-    return pts, cross
-
-
-def hs2():
-    """Each HS2 run's points as the diamonds are made (W1f's form): the mean over usable windows of
-    delivered / (1 - b), b from the run's own controls, with the range over those windows."""
-    out = {}
-    for run, (name, _) in HS2_RUNS.items():
-        score = rows(RAW / f"hs2_{name}.csv")
-        assert valid(score), run
-        ws = rows(HW / f"{name}_windows.csv")
-        ctrl = [w for w in ws if w["label"][0] == "B" and w["label"][1:].isdigit()]
-        assert all(w["power_ok"] == "True" and w["node4_ok"] == "True" for w in ctrl), run
-        b = st.mean(float(w["loss"]) for w in ctrl)    # solo windows: the scorer's background
-        b_scored = next(float(r["measured"]) for r in score if r["what"] == "background")
-        assert abs(b - b_scored) < 5e-6, (run, b, b_scored)
-        pts = {"P": {}, "A": {}}
-        for lab in {w["label"] for w in ws if w["label"][0] in "AP" and w["label"][1:2].isdigit()}:
-            v = [float(w["delivered_frac"]) / (1 - b) for w in ws
-                 if w["label"] == lab and w["usable"] == "True"]
-            assert len(v) == 4, (run, lab, len(v))
-            pts[lab[0]][float(lab[1:])] = (st.mean(v), min(v), max(v))
-        out[run] = pts
-    return out
-
-
-def four_board_model():
-    """The registered four-board prediction at HS2's points (results/raw/hs2_predictions.csv)."""
-    m = {"P": {}, "A": {}}
-    for r in rows(RAW / "hs2_predictions.csv"):
-        m[r["label"][0]][float(r["label"][1:])] = float(r["model"])
-    return m
 
 
 def draw_hardware(ax, key, pts, hs2_pts, fb_model, hw_cross, row):
