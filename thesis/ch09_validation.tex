@@ -229,7 +229,12 @@ itself; the expectation of $7\%$ was wrong. Frame burst makes no difference here
 The two radios above are the only boards of the kit that reach 5\,GHz. To go beyond two, the
 work moved to 2.4\,GHz, where a broadcast is sent with 802.11b at 1\,Mb/s. There the contention
 model was first checked against ns-3, before any board was used: it predicts the simulator within
-$1\%$, and five stations stand for many up to the crossing (registration W1b). The kit gave three
+$1\%$, and five stations stand for many up to the crossing (registration W1b). Four boards are
+still not $N$ nodes: a board's own frames never collide, and its queue holds the frames of many
+nodes. At the same rates ns-3 with $N$ real nodes gives a capacity ratio of \hwNstaRatio{} against
+the four-board model's \hwModelRatio{}, \hwEmulGapPct\% lower, so the boards measure the ratio of the
+emulation; what they test is the design's gain on real radios, with their capture and timing
+present. The kit gave three
 ad-hoc stations, two Raspberry~Pi~4 (BCM4345/6) and one Raspberry~Pi~3 (BCM43430/1); the
 BeagleBone boards have no ad-hoc mode. A fourth came from a USB adapter (RTL8188EUS) on one
 BeagleBone. Its kernel driver cannot hold a broadcast at 1\,Mb/s; a community driver's debug
@@ -358,9 +363,12 @@ at its first opportunity most of the time.
 \subsection{The closed form on radios}\label{sec:closed-hw}
 
 The closed form of \Cref{sec:closed-form} had its first direct hardware test on three radios
-(V1a). It failed at all \vaPoints{} points, on the optimistic side: its loss lay
-\vaBelowLo--\vaBelowHi\% below the measured loss. ns-3 with the standard's rule missed alike, so
-the access rule is the cause. A simulation calibrated with C1 and C2's timing then held at
+(V1a). With three stations the periodic correction does not apply, and the test scored the
+finite-station form that replaces it, \Cref{eq:finite}. It failed at all \vaPoints{} points, on
+the optimistic side: its loss lay \vaBelowLo--\vaBelowHi\% below the measured loss. The
+many-sender form, recorded beside it, lay \vaEqBelowLo--\vaEqBelowHi\% below, and ns-3 with the
+standard's rule \vaNsBelowLo--\vaNsBelowHi\% below, so the radios lose more than the standard's
+access rule gives: the cause is their access timing. A simulation calibrated with C1 and C2's timing then held at
 \vbHeld{} of \vbHeld{} new points (V1b) and at \hsOneHeld{} of the \hsOnePoints{} scored points
 of a three-radio delivery sweep (HS1), every miss on the pessimistic side. Diagnosing the misses
 showed that the agreement is two errors of opposite sign: a third radio still receives many
@@ -406,8 +414,10 @@ and the starting powers, so W1ad fixed both before any window and repeated the s
 data: ratio \hwFifthRatio, inside the band registered from W1ac.
 
 At W1ad's settings, HS2 then measured the four-radio delivery curve below the crossing, at
-\hsTwoHeld{} scored points in two fresh sessions. All held (registered band: $0.3$ to $1.4$ times
-the model's loss). The measured loss is \hsTwoRatioLo--\hsTwoRatioHi{} of the model's, falling
+\hsTwoHeld{} scored points: \hsTwoOwn{} in two fresh sessions and \hsTwoFromFive{} in W1ad's own
+windows, registered together before either ran. All held (registered band: \hsTwoBandLo{} to
+\hsTwoBandHi{} times the model's loss). The band was set to catch a gross error; it cannot separate
+the shortfall below from no shortfall at all. The measured loss is \hsTwoRatioLo--\hsTwoRatioHi{} of the model's, falling
 with load (\Cref{fig:hw4}): the radios lose about what the model says at light load and less as
 collisions become frequent. This is consistent with capture, which the model leaves out; HS2 did
 not test the cause.

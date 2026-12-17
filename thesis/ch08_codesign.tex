@@ -351,20 +351,20 @@ six crossings it failed on suggested something simpler: at the $5\%$ level, loss
 airtime. With $f = \Lambda_i/b$ the frames per second a node sends and $T$ the time one frame
 holds the medium (its airtime plus DIFS),
 \begin{equation}
-0.05 = N f\,(a\,T + c)
+0.05 = N f\,(\alpha\,T + c)
 \qquad\Longrightarrow\qquad
-\Nmax \approx \frac{0.05}{f\,(a\,T + c)} .
+\Nmax \approx \frac{0.05}{f\,(\alpha\,T + c)} .
 \label{eq:line}
 \end{equation}
 $N f T$ is the fraction of time the neighbourhood's frames occupy the medium, so the first term
 says loss grows in proportion to occupancy; the second, with $c = 8$\,\si{\micro\second}
 fixed at twice the simulator's preamble-detection time, is the chance that another frame starts
-inside the window in which a station cannot yet hear it. Only $a$ is fitted.
+inside the window in which a station cannot yet hear it. Only $\alpha$ is fitted.
 
 A line found by looking at six points is a hypothesis. It was treated as one: the seven
 configurations that had not been simulated were named, the line's value for each was written
 down with a tolerance of $\pm 6\%$, and both were committed before any of the seven was run.
-The slope is $a = \lineA$, the mean of the six per-configuration values, which reproduces those
+The slope is $\alpha = \lineA$, the mean of the six per-configuration values, which reproduces those
 six within \lineFitWorst\%.
 
 \begin{table}[h]
@@ -604,12 +604,17 @@ too~\cite{bazzi2016beaconing,sepulcre2022analytical}:
 capture;
 \item[A3] no bit errors: frames are lost only by collision;
 \item[A4] broadcast access: no acknowledgement, no retransmission, and a contention window of
-$W = 16$ slots that never grows;
+$W = \mathrm{CW}_{\min}+1$ slots that never grows ($16$ at 802.11a, $32$ at 802.11b);
 \item[A5] each of $N$ stations sends one frame per period $1/f$, at an instant drawn uniformly in
 the period;
 \item[A6] every frame holds the medium for the same time $T$, its airtime and DIFS;
 \item[A7] a station cannot sense a transmission during its first $\delta = 4$\,\si{\micro\second},
-the simulator's preamble-detection time.
+the simulator's preamble-detection time. The simulator uses it at 802.11b too; the standard
+allows a DSSS receiver up to $15$\,\si{\micro\second} to assess the channel, so at 802.11b
+$\delta$ is the simulator's value, not the standard's;
+\item[A8] for the closed forms below, the other stations' starts are taken as a Poisson process
+of rate $(N-1)f$, an approximation to A5 for many stations that \Cref{eq:periodic-full}
+corrects for periodic senders.
 \end{description}
 \Cref{sec:spread} relaxes A1 and A2; on the radios of \Cref{sec:hardware}, A2 and A7 do not hold,
 and the loss on air of \Cref{sec:loss-air} departs from A3. Under A1--A7 a frame is lost in
@@ -633,8 +638,11 @@ ratio of Sepulcre \emph{et al.}~\cite{sepulcre2022analytical}. A frame arriving 
 random instant defers with probability $\rho$. Treating the
 deferring frames as a queue with deterministic service, a deferring frame finds
 $\rho/(2(1-\rho))$ others waiting and as many again arrive while it waits, so it shares its
-wait with $K = \rho/(1-\rho)$ others; and another station starts within $\pm\delta$ of any
-frame at rate $(N-1)f$. Hence
+wait with $K = \rho/(1-\rho)$ others (the M/D/1 queue's mean wait, conditioned on finding the
+server busy, is $T/(2(1-\rho))$, during which $\rho/(2(1-\rho))$ frames arrive); and another
+station starts within $\pm\delta$ of any frame at rate $(N-1)f$. Starts in the same slot are
+ties, counted in the first term, so to first order the two events are disjoint and their
+probabilities add. Hence
 \begin{equation}
 \text{loss}(N) \;\approx\; \rho\left[1 - \left(1 - \tfrac{1}{W}\right)^{\rho/(1-\rho)}\right]
 \;+\; (N-1)\,f\,2\delta .
@@ -645,14 +653,16 @@ With $W = 16$ and no free constant this puts the \modelCells{} simulated crossin
 ignores, is a larger share of a short frame.
 
 \paragraph{What the fitted slope was (Corollary 1).} To first order the tie term of \Cref{eq:why} is
-$\rho^2/(W(1-\rho))$, so the line's slope is $a = \rho/(W(1-\rho))$. The configurations reach
+$\rho^2/(W(1-\rho))$, so the line's slope is $\alpha = \rho/(W(1-\rho))$. The configurations reach
 $5\%$ loss at occupancies of \modelRhoLo--\modelRhoHi, \modelRho{} on average, and at that
 average the expression is \modelSlope{} --- the value the fit found. One constant served
 because the occupancy at the crossing varies little; it served only to a few percent because it
 does vary. The slope sat near $1/W$ because $\rho/(1-\rho)$ is near one there, not because it
-\emph{is} $1/W$; and the line's constant $c$ is $2\delta$ exactly. So the line is a tangent to
-\Cref{eq:why} at one loss level, which is the reason the remark above confines it to that
-level.
+\emph{is} $1/W$; and the line's constant $c$ is $2\delta$ exactly. With the slope frozen at the
+crossing, the line is the secant of \Cref{eq:why} through the origin and its $5\%$ crossing, not
+its tangent: at the crossings \Cref{eq:why} rises with $N$ \tangentRatio{} times as steeply as
+the line. It reproduces the crossing and nothing on either side of it, which is the reason the
+remark above confines it to that level.
 
 \paragraph{The exact version of the same two mechanisms} is an event simulation of the access
 rule and nothing else: arrival times, carrier sense, counters and the backoff a station performs
@@ -710,42 +720,84 @@ paper does, and reports how the result fared on cells it had not seen and on rad
 frames, $T_f$ a frame's airtime, $\sigma$ the slot time and $\delta$ the detection time of A7.
 Three loads follow:
 \begin{equation*}
-a = \nu\,(T_f-\delta)\left(1-\tfrac{L}{2}\right), \qquad \gamma = \nu\,\mathrm{DIFS}, \qquad
+a = \nu\,(T_f-\delta)\left(1-\tfrac{p}{2}\right), \qquad \gamma = \nu\,\mathrm{DIFS}, \qquad
 \eta = \nu\,\sigma\,\tfrac{W-1}{2}.
 \end{equation*}
 $a$ is the probability that a frame finds the medium busy (colliding frames share a busy period,
-hence $1-L/2$, as in~\cite{hassan2011dsrc}), $\gamma$ that it arrives in the inter-frame space
-after one, and $\eta$ the mean number of frames sent while a deferred frame counts down. A frame
-is lost with probability
+hence $1-p/2$, as in~\cite{hassan2011dsrc}; to the same order it is also the mean number of frames
+that arrive during one busy period), $\gamma$ that it arrives in the inter-frame space after one,
+and $\eta$ the mean number of frames sent while a deferred frame counts down. A frame is lost
+with probability
 \begin{equation}
-L = \frac{a\,\bar K}{W+\bar K} + \gamma\left(\frac{2a}{W}+\gamma\right) + 2\,\delta\,\nu\,(1+a),
+p = \frac{a\,\bar K}{W+\bar K} + \gamma\left(\frac{2a}{W}+\gamma\right) + 2\,\delta\,\nu\,(1+a),
 \qquad \bar K = \frac{a\,(1+\gamma+2\eta)}{1-\gamma-a}.
 \label{eq:loss-full}
 \end{equation}
-The first term is the tie of Lemma~1, with $\bar K$ the mean number of frames a deferred frame
-waits with; averaged over a geometric number of co-waiting frames, $1-(1-1/W)^k$ becomes
-$\bar K/(W+\bar K)$ exactly. The second is a frame sent as soon as the inter-frame space ends,
-colliding with another such frame or with one that drew slot zero. The third is the detection
-window of Lemma~3. $\bar K$ follows from counting busy periods: if $M$ of them pass between a
-deferred frame's arrival and its own transmission, each brings $a$ new deferred frames, the frame
-meets as many that arrived before it as after, so $\bar K = a\,(2\,\mathbb{E}[M]-1)$; and
-$\mathbb{E}[M] = 1+\eta+\gamma\,\mathbb{E}[M]+\bar K/2$. Since $a$ contains $L$,
-\Cref{eq:loss-full} is solved as a fixed point.
+The three terms are derived as follows.
+\begin{itemize}
+\item \emph{The tie} (Lemma~1). $\bar K$ is the mean number of frames a deferred frame waits
+      with. If $J$ busy periods pass between a deferred frame's arrival and its own transmission,
+      counting the one it arrived in, each brings $a$ new deferred frames, and the frame meets as
+      many that arrived before it as after, so $\bar K = a\,(2\,\mathbb{E}[J]-1)$. It is delayed by
+      the frames sent at once during its countdown ($\eta$), by those that arrive in the
+      inter-frame space ($\gamma$ per busy period) and by the half of the frames it meets that
+      draw the smaller counter, so $\mathbb{E}[J] = 1+\eta+\gamma\,\mathbb{E}[J]+\bar K/2$. The two
+      give $\mathbb{E}[J] = (1+\eta-a/2)/(1-\gamma-a)$ and the $\bar K$ above; with
+      $\gamma = \eta = 0$ it is $a/(1-a)$, the $K$ of Lemma~2. With $k$ co-waiting frames a tie
+      has probability $1-(1-1/W)^k$; for $k$ geometric with mean $\bar K$ the average is
+      $\bar K/(W+\bar K)$ exactly. The geometric law, which allows for frames waiting in clusters,
+      is an assumption of the expression, not a result.
+\item \emph{The inter-frame space.} A frame that arrives during the DIFS after a busy period
+      (probability $\gamma$) is sent when the DIFS ends. It collides with a newly deferred frame
+      that drew counter zero ($a/W$) or with another such frame ($\gamma$); the same pairs counted
+      from the deferred frame's side give the factor 2 on $a/W$.
+\item \emph{The detection window} (Lemma~3). Any start followed within $\delta$ by another costs
+      both frames, $2\delta\nu$. A frame sent at once within $\delta$ before a deferred frame's
+      counter runs out is not sensed by that station either, which adds $2\delta\nu a$; this is
+      the half of the window that the remark of \Cref{sec:why} records as found from one configuration's
+      numbers.
+\end{itemize}
+Since $a$ contains $p$, \Cref{eq:loss-full} is solved as a fixed point. It holds as a total, not
+term by term (the first limit listed below).
 
 \paragraph{Senders on a regular clock.} \Cref{eq:loss-full} treats the other stations' starts as
 a Poisson process. Periodic senders with random phases wait together less often. For $n$ such
-senders at load $\rho$ the Brownian-bridge approximation of their queue gives the ratio of its
-mean backlog to the Poisson one, and $\bar K$ is scaled by it:
+senders at load $\rho$ the queue is the $n{\cdot}D/D/1$ queue of superposed periodic
+streams~\cite{roberts1991superposition}. Its Brownian-bridge approximation gives the backlog the
+tail $P(Q>x) \approx \exp(-2x^2/n - 2x(1-\rho)/\rho)$ in frame times. The correction uses the
+heavy-traffic form of this tail, with the drift $(1-\rho)/\rho$ replaced by its value $1-\rho$ near
+$\rho = 1$ (the same as the full form at $\rho^2 n$ senders), and divides its mean by the mean's own
+many-sender limit $1/(2(1-\rho))$, the mean wait of a frame that finds a Poisson (M/D/1) server
+busy. The ratio is $R$, and $\bar K$ is scaled by it:
 \begin{equation}
 \bar K \leftarrow R(N-1,\,a+\gamma)\,\bar K, \qquad
-R(n,\rho) = 2(1-\rho)\sqrt{\frac{\pi n}{8}}\;e^{c^2}\operatorname{erfc}(c), \qquad
-c = (1-\rho)\sqrt{\frac{n}{2}}.
+R(n,\rho) = 2(1-\rho)\sqrt{\frac{\pi n}{8}}\;e^{z^2}\operatorname{erfc}(z), \qquad
+z = (1-\rho)\sqrt{\frac{n}{2}}.
 \label{eq:periodic-full}
 \end{equation}
-$R$ tends to one for many senders. The capacity is the root of $L(N) = \epsilon$; nothing in it
-is fitted. Without the correction the root lies \umPoisLo{} to \umPoisHi\% from ns-3, always
+$R$ tends to one for many senders. It is a modelling choice, not an exact result: against the
+exact $n{\cdot}D/D/1$ queue, simulated, $R$ lies below the ratio of the time-averaged backlogs and
+above the ratio of the waits that arriving frames see, the two quantities a derivation could
+target. It was fixed in this form before it was registered against ns-3. The capacity is the root of $p(N) = \epsilon$, with
+$p = \epsilon$ inside $a$; nothing in it is fitted. Without the correction the root lies \umPoisLo{} to \umPoisHi\% from ns-3, always
 below it. The correction is a many-sender approximation, checked for eight or more other
-senders; for two to five stations an exact finite-station form replaces it.
+senders. For two to five stations it does not hold, and a finite-station form replaces it. Each
+node sends one frame per period, so while a tagged frame waits, the node on the air cannot also be
+waiting: the co-waiting frames come from the other $m = N-2$ nodes and are counted as a binomial,
+never more than $m$. With $a$, $\gamma$, $\eta$ as in \Cref{eq:loss-full} and primes for the same
+quantities scaled by $m/(N-1)$,
+\begin{equation}
+\begin{gathered}
+p = a\,\mathrm{E}\!\left[\frac{J}{W+J}\right] + \gamma\left(\frac{2a'}{W}+\gamma'\right)
++ 2\delta\nu(1+a),\\
+J \sim \mathrm{Bin}\!\left(m, \frac{\bar K'}{m}\right),\qquad
+\bar K' = \frac{a'(1+\gamma'+2\eta')}{1-\gamma'-a'} .
+\end{gathered}
+\label{eq:finite}
+\end{equation}
+At $N = 2$ only the detection window remains; as $N$ grows the binomial tends to a Poisson count of
+mean $\bar K$, and \Cref{eq:loss-full} is recovered to first order in $\bar K/W$. Registered against
+ns-3 at three to five stations, it held at every point.
 
 \paragraph{Against ns-3.} On \umCells{} single-class cells, \umUgCells{} of them registered before
 they were simulated at 802.11a and 802.11b, the root lies within \umErrLo{} to \umErrHi\% of
@@ -771,6 +823,31 @@ reported as it came out.
       ns-3 with the standard's rule missed alike, so the cause is the radios' own access rule,
       not the expression. \Cref{sec:closed-hw} follows it.
 \end{itemize}
+
+\paragraph{The detection time at 802.11b.} The model's $\delta = 4$\,\si{\micro\second}{} is the simulator's
+preamble-detection time, which the simulator also uses at 802.11b, where the standard allows a
+DSSS receiver up to 15\,\si{\micro\second}{} to assess the channel. \Cref{tab:dsss-delta} gives the model's
+capacities over that range. A longer $\delta$ lowers both capacities, by up to \dsCapFallPct\%,
+and raises their ratio by \dsRatioMovePct\%. The comparisons with ns-3 keep 4\,\si{\micro\second}, the
+simulator's value; the comparisons with the radios of \Cref{sec:hardware} were registered
+with 4\,\si{\micro\second}{} and are scored with it, so their capacities carry this range as an uncertainty, and
+the ratio hardly any.
+
+\begin{table}[h]\centering
+\caption{The model at 802.11b (1\,Mb/s, 50 records/s, 100\,ms, $\epsilon = 0.05$) with the
+detection time $\delta$ of A7 at the simulator's 4\,\si{\micro\second}{} and at 10 and 15\,\si{\micro\second}, the standard's bound
+for a DSSS receiver.}
+\label{tab:dsss-delta}
+\begin{tabular}{r r r r}
+\toprule
+$\delta$ & \textbf{Per-record} & \textbf{AUTHBC} & \textbf{Ratio} \\
+\midrule
+4\,\si{\micro\second} & \dsBaseFour & \dsDesignFour & \dsRatioFour \\
+10\,\si{\micro\second} & \dsBaseTen & \dsDesignTen & \dsRatioTen \\
+15\,\si{\micro\second} & \dsBaseFifteen & \dsDesignFifteen & \dsRatioFifteen \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Nodes spread out, and capture}\label{sec:spread}
 

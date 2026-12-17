@@ -369,7 +369,11 @@ class TestTheBindingConstraintFigures:
     def test_the_low_rate_boundary_and_amplification(self) -> None:
         assert f"{(242 - self.HF - self.GA) / 6:.1f}" == "22.3"
         assert f"{242 / (242 - self.HF - self.GA):.2f}" == "1.81"
-        assert "$s < 134/6 = 22.3$" in self.THEORY and "$A = 242/134 = 1.81$" in self.THEORY
+        assert f"{(242 - self.HF - self.GA) / 5:.1f}" == "26.8"
+        # 2026-12-17: "<" became "<=" (at equality the two bounds are equal), and the boundary at
+        # the design's b_fresh = 4 is stated beside it
+        assert "$s \\leq 134/6 = 22.3$" in self.THEORY and "$134/5 = 26.8$" in self.THEORY
+        assert "$A = 242/134 = 1.81$" in self.THEORY
 
     def test_five_records_do_not_meet_the_deadline_and_four_do(self) -> None:
         from authbc.models import optimizer

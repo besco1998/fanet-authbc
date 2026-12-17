@@ -64,12 +64,18 @@ A = \dfrac{M}{M - \Hf - \ga}, & \text{MTU-limited},\\[2ex]
 1 \ \text{exactly}, & \text{freshness-limited}.
 \end{cases}
 \]
-Freshness binds exactly when $s < (M - \Hf - \ga)/(\lfloor \Lambda_i \Dmax \rfloor + 1)$.
+Freshness binds exactly when $s \leq (M - \Hf - \ga)/(b_{\mathrm{fresh}} + 1)$.
 \end{theorem}
 
 \begin{proof}
-Differentiate $C$ in each regime; in the second, $b$ is constant in $s$.
+Differentiate $C$ in each regime; in the first, with integrality relaxed as in
+\Cref{prop:t2}, and in the second, $b$ is constant in $s$. Freshness binds when
+$b_{\mathrm{fresh}} < b_{\mathrm{MTU}}$, that is when $\lfloor (M - \Hf - \ga)/s \rfloor \geq
+b_{\mathrm{fresh}} + 1$, which holds exactly when $(M - \Hf - \ga)/s \geq b_{\mathrm{fresh}} + 1$.
 \end{proof}
+
+With integrality kept, $C$ is a step function of $s$ in the MTU-limited regime and $A$ is the
+slope of its envelope, not of each step.
 
 The consequence is sharp and negative for the 802.11 arm. At $M = 1500$, $\Hf = 44$, $\ga = 64$,
 $\Lambda_i \Dmax = 5$, the boundary is $s < 1392/6 = 232.0$\,B. Every encoding studied lies below
@@ -85,8 +91,9 @@ with $\Lambda_i \Dmax = 5$: the design uses $b = 4$ (\Cref{sec:freshness-convent
 convention behind the fill time). With $b_{\mathrm{fresh}} = 4$ the boundary rises to
 $1392/5 = 278.4$\,B and the conclusion is unchanged.
 
-On a low-rate link ($M = 242$) the same boundary falls to $s < 134/6 = 22.3$\,B, below every
-encoding studied, so there the frame size binds and $A = 242/134 = 1.81$ is operative.
+On a low-rate link ($M = 242$) the same boundary falls to $s \leq 134/6 = 22.3$\,B ($134/5 = 26.8$\,B
+with $b_{\mathrm{fresh}} = 4$), below every encoding studied, so there the frame size binds and
+$A = 242/134 = 1.81$ is operative.
 \textbf{The leverage that motivates compression is exclusive to the low-rate arm}, which
 strengthens that chapter's motivation.
 
@@ -99,12 +106,16 @@ so $V_D = (1-p)^n$.
 \begin{theorem}[Fragmentation is foreclosed]\label{thm:t3}
 The constraint $V \geq 1-\varepsilon$ admits at most
 $n_{\max} = \lfloor \ln(1-\varepsilon)/\ln(1-p) \rfloor$ frames. If $\varepsilon \leq p$ then
-$n_{\max} = 1$: block-level authentication is infeasible beyond a single frame.
+$n_{\max} \leq 1$: block-level authentication is infeasible beyond a single frame. At
+$\varepsilon = p$, $n_{\max} = 1$; at $\varepsilon < p$, $n_{\max} = 0$ and not even one frame
+meets the target. Two frames are admitted exactly when $p \leq 1-\sqrt{1-\varepsilon}$,
+\fragTwoPmax\% at $\varepsilon = 0.05$.
 \end{theorem}
 
 \begin{proof}
-Solve $(1-p)^n \geq 1-\varepsilon$ for $n$. At $\varepsilon = p$ the right-hand side is $1-p$ and
-$n \leq 1$.
+Solve $(1-p)^n \geq 1-\varepsilon$ for $n$: since $\ln(1-p) < 0$, $n \leq
+\ln(1-\varepsilon)/\ln(1-p)$. If $\varepsilon \leq p$ the right-hand side is at most one, and
+it is one exactly at $\varepsilon = p$. With $n = 2$ the inequality is $(1-p)^2 \geq 1-\varepsilon$.
 \end{proof}
 
 \begin{theorem}[Robustness to correlated loss]\label{thm:t3c}
@@ -147,9 +158,19 @@ V(r, p) = \frac{1}{r} \sum_{j=1}^{r} (1-p)^j .
 $V(1, p) = 1 - p$, and $V(r, p) < 1 - p$ for every $r > 1$.
 \end{theorem}
 
+\begin{proof}
+Frame $j$ is counted only if frames $1, \dots, j$ arrive, with probability $(1-p)^j$ under
+independent loss, and each of the $r$ frames carries the same number of records, so $V$ is the
+mean over $j$. At $r = 1$ the sum is $1-p$. For $r > 1$ every term with $j \geq 2$ is below
+$1-p$, so the mean is too.
+\end{proof}
+
 \begin{corollary}
-If $\varepsilon \leq p$, the requirement $V \geq 1 - \varepsilon$ admits $r = 1$ only: every
-frame must decode alone.
+At $\varepsilon = p$, the requirement $V \geq 1 - \varepsilon$ admits $r = 1$ only: every frame
+must decode alone. At $\varepsilon < p$ it admits no $r$. Below the capacity point it no longer
+forces $r = 1$: at $\varepsilon = 0.05$, $r = 2$ meets the target while $p \leq \keyTwoPmax\%$,
+so under the loss margin of \Cref{sec:margin} ($p \leq 0.03$) a key record every second frame
+would be admitted.
 \end{corollary}
 
 $V(4, 0.05) = \lossThFour$. The design as first published therefore missed $V \geq 0.95$ at the
@@ -184,7 +205,9 @@ energy-optimal iff
 P_r \cdot \frac{8\Delta(b)}{R} > P_c \cdot \Delta t,
 \]
 and throughput-feasible iff $t_{\mathrm{agg\text{-}verify}}(b)/b \leq 1/\Lambda$. At
-$R = \SI{6}{\mega\bit\per\second}$ the radio side is $\approx P_r \cdot \SI{75}{\micro\second}$
+$R = \SI{6}{\mega\bit\per\second}$, with $\Delta(b) = 64 - 96/b$\,B, the radio side is
+$P_r \cdot \SI{53}{\micro\second}$ at $b = 4$, rising towards $P_r \cdot \SI{85}{\micro\second}$
+as $b$ grows,
 against a CPU side of $P_c \cdot (1\text{--}3)\,\si{\milli\second}$, so \textbf{Ed25519 wins on
 802.11 and BLS's regime is low-rate links and attestation compression} --- a falsifiable,
 regime-dependent rule.
@@ -361,10 +384,14 @@ record carries its sampling time, signed with it, and every UAV keeps GNSS time,
 can refuse a frame whose newest record is too old:
 \begin{equation}
   t_{\mathrm{local}} - t_{\mathrm{newest}} \;\leq\; \Delta =
-  \frac{b}{\Lambda_i} + T_{\mathrm{air}} + W_q + t_v + 2\sigma_{\mathrm{clk}} + g,
+  T_{\mathrm{air}} + W_q + t_v + 2e_{\mathrm{clk}} + g,
   \label{eq:window}
 \end{equation}
-with $\sigma_{\mathrm{clk}}$ the clock error between the two nodes and $g$ a guard. The check
+with $e_{\mathrm{clk}}$ the bound on each node's clock error against GNSS time, so that two clocks
+differ by at most $2e_{\mathrm{clk}}$, and $g$ a guard. The newest record of a frame is sampled as
+the frame leaves, so its batch-filling time $b/\Lambda_i$, which the freshness bound counts for
+the oldest record, does not enter $\Delta$; a window that included it would only accept frames
+held back for longer. The check
 reads the timestamp before the signature; a frame whose timestamp was altered to look fresh then
 fails its signature, and one altered to look stale does what dropping it would. A stale frame
 therefore costs a receiver a decode, not a verification, and the rule costs no byte on air.

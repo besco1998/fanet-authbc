@@ -120,7 +120,7 @@ and each is necessary.
 \item \textbf{$\varepsilon \leq p$.} This is what forbids spreading a signature over several
       frames: a unit spanning $n$ frames verifies with probability $(1-p)^n$, so
       $V \geq 1-\varepsilon$ needs $n \leq \lfloor \ln(1-\varepsilon)/\ln(1-p) \rfloor$, which is
-      $1$ exactly when $\varepsilon \leq p$. At $p = 0.01$ and $\varepsilon = 0.05$ a signed unit
+      at most $1$ when $\varepsilon \leq p$ (exactly $1$ at $\varepsilon = p$). At $p = 0.01$ and $\varepsilon = 0.05$ a signed unit
       may span five frames, and the exclusion no longer holds as stated.
 \item \textbf{The frame is this thesis's format.} \exclSigCountCap{} of the \exclCount{} rates
       are excluded by the signature alone and would be in any format. The other
