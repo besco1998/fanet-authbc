@@ -1,6 +1,6 @@
 \chapter{Results II --- Co-design and Capacity}\label{ch:codesign}
 
-\section{E5 --- the end-to-end configuration, and a correction to it}
+\section{Experiment 5 --- the end-to-end configuration, and a correction to it}
 
 Exhaustive search over encoding, scheme, placement and batch returns delta coding, Ed25519, one
 signature per frame, $b = 4$. As first reported, that configuration cost $72.0$\,B per record
@@ -84,7 +84,7 @@ Row~6 of \Cref{tab:ladder} is smaller than four copies of row~5 partly for that 
 separability result above is a property of the record-linked format, where each record is encoded alone.
 \end{remark}
 
-\section{E4 --- scheme selection, and the receiver's CPU}\label{sec:e4}
+\section{Experiment 4 --- scheme selection, and the receiver's CPU}\label{sec:e4}
 
 On ARM --- the deployment platform --- Ed25519 verification is $33.2\times$ cheaper than a BLS
 pairing, which keeps Ed25519 optimal for self-batching at any plausible radio/CPU power ratio. The
@@ -200,7 +200,7 @@ deferred: MAC and decode, then batches & \rxTierOneUs{} + \rxTierTwoUs & \rxLazy
 \end{tabular}
 \end{table}
 
-\section{E17 --- the classical stream-signing schemes, placed}\label{sec:stream}
+\section{Experiment 17 --- the classical stream-signing schemes, placed}\label{sec:stream}
 
 \Cref{ch:background} describes the schemes that amortise one signature over many packets.
 \Cref{tab:stream} places each at the adopted operating point as
@@ -599,25 +599,25 @@ of packets in a collision, for which the paper gives no expression.
 chapter rest on the same assumptions, which published analyses of IEEE 802.11 broadcast make
 too~\cite{bazzi2016beaconing,sepulcre2022analytical}:
 \begin{description}
-\item[A1] one collision domain: every station senses every other, so there are no hidden stations;
-\item[A2] a frame that overlaps another is lost at every receiver: equal received power, no
+\item[1.] one collision domain: every station senses every other, so there are no hidden stations;
+\item[2.] a frame that overlaps another is lost at every receiver: equal received power, no
 capture;
-\item[A3] no bit errors: frames are lost only by collision;
-\item[A4] broadcast access: no acknowledgement, no retransmission, and a contention window of
+\item[3.] no bit errors: frames are lost only by collision;
+\item[4.] broadcast access: no acknowledgement, no retransmission, and a contention window of
 $W = \mathrm{CW}_{\min}+1$ slots that never grows ($16$ at 802.11a, $32$ at 802.11b);
-\item[A5] each of $N$ stations sends one frame per period $1/f$, at an instant drawn uniformly in
+\item[5.] each of $N$ stations sends one frame per period $1/f$, at an instant drawn uniformly in
 the period;
-\item[A6] every frame holds the medium for the same time $T$, its airtime and DIFS;
-\item[A7] a station cannot sense a transmission during its first $\delta = 4$\,\si{\micro\second},
+\item[6.] every frame holds the medium for the same time $T$, its airtime and DIFS;
+\item[7.] a station cannot sense a transmission during its first $\delta = 4$\,\si{\micro\second},
 the simulator's preamble-detection time. The simulator uses it at 802.11b too; the standard
 allows a DSSS receiver up to $15$\,\si{\micro\second} to assess the channel, so at 802.11b
 $\delta$ is the simulator's value, not the standard's;
-\item[A8] for the closed forms below, the other stations' starts are taken as a Poisson process
-of rate $(N-1)f$, an approximation to A5 for many stations that \Cref{eq:periodic-full}
+\item[8.] for the closed forms below, the other stations' starts are taken as a Poisson process
+of rate $(N-1)f$, an approximation to assumption 5 for many stations that \Cref{eq:periodic-full}
 corrects for periodic senders.
 \end{description}
-\Cref{sec:spread} relaxes A1 and A2; on the radios of \Cref{sec:hardware}, A2 and A7 do not hold,
-and the loss on air of \Cref{sec:loss-air} departs from A3. Under A1--A7 a frame is lost in
+\Cref{sec:spread} relaxes assumptions 1 and 2; on the radios of \Cref{sec:hardware}, assumptions 2 and 7 do not hold,
+and the loss on air of \Cref{sec:loss-air} departs from assumption 3. Under assumptions 1--7 a frame is lost in
 exactly two ways.
 
 \begin{enumerate}
@@ -706,7 +706,7 @@ model below saturation. On four radios the ratio of the two capacities was measu
 (\Cref{sec:ratio-hw}). Nor is the standard's contention window what
 commercial cards use: with a half and a quarter of it, as measured on such cards, the capacities
 fall by up to \winFall\% and the ratio stays at \winRatioQuarter--\winRatioHalf{} against
-\winRatioStd{} (registration W1a).
+\winRatioStd{}, a registered prediction.
 \end{remark}
 
 \subsection{The closed form completed, and tested}\label{sec:closed-form}
@@ -717,7 +717,7 @@ after a busy period, and the regularity of a telemetry timer. This subsection ad
 paper does, and reports how the result fared on cells it had not seen and on radios.
 
 \paragraph{The loss equation.} Let $\nu = (N-1)f$ be the rate at which the other stations start
-frames, $T_f$ a frame's airtime, $\sigma$ the slot time and $\delta$ the detection time of A7.
+frames, $T_f$ a frame's airtime, $\sigma$ the slot time and $\delta$ the detection time of assumption 7.
 Three loads follow:
 \begin{equation*}
 a = \nu\,(T_f-\delta)\left(1-\tfrac{p}{2}\right), \qquad \gamma = \nu\,\mathrm{DIFS}, \qquad
@@ -812,14 +812,14 @@ reported as it came out.
 \begin{itemize}
 \item The three terms do not hold one by one in ns-3, only as a total: ns-3 counts each
       station's backoff slots from its own start, so some ties appear as detection-window
-      collisions (UC1).
+      collisions.
 \item A signed unit whose frames are handed to the radio together loses far more than the
-      expression says, because those frames contend together (UC4); spread over the period, they
-      agree with it (UC4S).
+      expression says, because those frames contend together; spread over the period, they
+      agree with it.
 \item Above an occupancy of \umHighOcc{} the correction turns optimistic, by \umHighLo{} to
-      \umHighHi\% (UG25H).
+      \umHighHi\%.
 \item On three radios the finite-station form failed at all \vaPoints{} registered points, on
-      the optimistic side: its loss lay \vaBelowLo--\vaBelowHi\% below the measured loss (V1a).
+      the optimistic side: its loss lay \vaBelowLo--\vaBelowHi\% below the measured loss.
       ns-3 with the standard's rule missed alike, so the cause is the radios' own access rule,
       not the expression. \Cref{sec:closed-hw} follows it.
 \end{itemize}
@@ -835,7 +835,7 @@ the ratio hardly any.
 
 \begin{table}[h]\centering
 \caption{The model at 802.11b (1\,Mb/s, 50 records/s, 100\,ms, $\epsilon = 0.05$) with the
-detection time $\delta$ of A7 at the simulator's 4\,\si{\micro\second}{} and at 10 and 15\,\si{\micro\second}, the standard's bound
+detection time $\delta$ of assumption 7 at the simulator's 4\,\si{\micro\second}{} and at 10 and 15\,\si{\micro\second}, the standard's bound
 for a DSSS receiver.}
 \label{tab:dsss-delta}
 \begin{tabular}{r r r r}

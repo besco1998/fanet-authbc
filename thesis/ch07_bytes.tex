@@ -1,6 +1,6 @@
 \chapter{Results I --- Bytes, Placement and Loss}\label{ch:bytes}
 
-\section{E1 --- authentication dominates after compression}
+\section{Experiment 1 --- authentication dominates after compression}
 
 Thirty seeds of one thousand seeded telemetry records per encoding, inline placement, $\ga = 64$\,B.
 
@@ -51,7 +51,7 @@ $\approx 2.7$\,B, roughly $150\times$ wider. The direction is conservative: a lo
 the baseline and leaves the optimum alone, so the reported saving is the pessimistic end.
 \end{remark}
 
-\section{E2 --- batching is the cure, and which ceiling binds}
+\section{Experiment 2 --- batching is the cure, and which ceiling binds}
 
 Sweeping placement A against B across encodings and MTU budgets confirms \Cref{prop:t2}
 qualitatively and \Cref{thm:t2a} quantitatively. At $M = 256$ the MTU binds and amplification is
@@ -70,7 +70,7 @@ over from the frame-size ceiling.}
 \label{fig:e2}
 \end{figure}
 
-\section{E3 --- the loss frontier}
+\section{Experiment 3 --- the loss frontier}
 
 Measured verifiability against batch size and loss probability, placement B versus D. Frame-level
 batching Pareto-dominates block-level for all $V > (1-p)^2$, and at $\varepsilon = p$ block-level is
@@ -91,13 +91,13 @@ a rate the constraint does not permit.}
 \label{fig:e3}
 \end{figure}
 
-\section{E10 --- loss with the decoder in the loop}\label{sec:e7}
+\section{Experiment 10 --- loss with the decoder in the loop}\label{sec:e7}
 
-E3 compares one-frame placements with a block that spans frames. It does not exercise the case
-\Cref{thm:t3prime} describes, because in E3 every frame of placement B is assumed to verify alone.
+Experiment~3 compares one-frame placements with a block that spans frames. It does not exercise the case
+\Cref{thm:t3prime} describes, because in Experiment~3 every frame of placement B is assumed to verify alone.
 With delta coding that is true only of a frame that starts with a key record.
 
-E10 removes the assumption by removing the model: records go through the frame-linked sender, a loss
+Experiment~10 removes the assumption by removing the model: records go through the frame-linked sender, a loss
 process, and the frame-linked receiver, and $V$ is the fraction of generated records that the receiver
 decoded, verified and stored. Thirty seeds of \lossFrames{} frames per cell in all.
 
@@ -124,7 +124,7 @@ $0.10$). With bursty loss of the same mean --- a Gilbert process with bursts of 
 the $r = 4$ design verifies \lossVFourBurst: better, and still short.
 
 \begin{remark}[What this experiment validates, and what it does not]
-Unlike E3, agreement here is not a tautology: the closed form counts frames, while the experiment
+Unlike Experiment~3, agreement here is not a tautology: the closed form counts frames, while the experiment
 runs a codec and a receiver that know nothing of the formula, and they agree. What it does not
 validate is the loss process itself, which is synthetic at the frame level in both.
 \end{remark}
@@ -141,7 +141,7 @@ two frames on one channel are related by
 p(L) = 1 - (1 - p_{\mathrm{ref}})^{(L+o)/(L_{\mathrm{ref}}+o)} ,
 \]
 and a batch, being a longer frame, is lost more often than the one-record frame it replaces.
-E10 has a third loss process for this: the bit error rate is set so that the \emph{one-record}
+Experiment~10 has a third loss process for this: the bit error rate is set so that the \emph{one-record}
 frame of the frame-linked format is lost with probability $p$, and each frame is then lost by its own
 length.
 
@@ -155,7 +155,7 @@ the batch spends margin it does not have. The byte and capacity comparisons of
 
 \subsection{The loss the simulator makes, and a budget with a margin}
 
-The remark above names what E10 does not validate: the loss process. In October 2026 the
+The remark above names what Experiment~10 does not validate: the loss process. In October 2026 the
 simulator's own loss was traced, link by link, at the capacity crossing --- \trLinks{} neighbour
 links in a spread and in a moving swarm. Consecutive frames of one link are lost independently:
 bursts average \trBurst{} frames, against \trBurstIid{} for independent loss at the same rate.
@@ -184,7 +184,7 @@ one-record frame. Shaded: the losses the margin rule admits at $\varepsilon = 0.
 \subsection{Loss measured on air}\label{sec:loss-air}
 
 Every loss above is generated, or made by the simulator. In November 2026 loss was measured on air
-(registration W3a, \Cref{tab:prereg-nov}). pi-A, one of the two Raspberry~Pi~4, sent alone from
+(a registered measurement, \Cref{tab:prereg-nov}). pi-A, one of the two Raspberry~Pi~4, sent alone from
 another room, three walls from the other boards, at three transmit powers set in software and read
 back: $10$, $4$ and $1$\,dBm. Three receivers kept every sequence number they received: the other
 Pi~4 (pi-B), a Pi~3 and a USB adapter. The channel was 802.11b at $1$\,Mb/s, checked by a rate
@@ -264,7 +264,7 @@ generated from the counts.}
 PHY, 802.11b, and not the 802.11a of the capacities. One sender, so no collisions: collision loss
 was traced in the simulator (\Cref{fig:margin}). One evening.
 
-\section{E9 --- what a frame is made of}\label{sec:e6}
+\section{Experiment 9 --- what a frame is made of}\label{sec:e6}
 
 \Cref{tab:fields} gives the byte budget of both formats. Three things in it matter for
 everything downstream, and none was visible while sizes were quoted as single numbers.
@@ -366,7 +366,7 @@ the generator is slightly pessimistic, where at 0.2\,s it was slightly optimisti
 both. Records were therefore built at two bounds: every field alternating between the extremes of
 its range (the schema bound), and the schema's speed limit at 50\,Hz (the physical bound). Each
 was encoded, decoded and verified, and its capacity computed with the contention model
-(registration W4a). At the schema bound, against per-record signing at its smallest frame, AUTHBC
+(a registered check). At the schema bound, against per-record signing at its smallest frame, AUTHBC
 still carries \recLargestRatio{} times as many nodes. The ordering would reverse only at delta
 records of $223$\,B, eight times the schema's largest. The synthetic data decide the size of the
 advantage, not its direction.

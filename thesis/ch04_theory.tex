@@ -4,7 +4,7 @@ This chapter develops the closed-form results. Each carries its empirical valida
 where a result is \emph{applied} rather than novel, that is stated at the point of statement rather
 than buried in related work.
 
-\section{T1 --- the overhead-dominance threshold}
+\section{The overhead-dominance threshold}
 
 \begin{theorem}[Overhead dominance]\label{thm:t1}
 With inline per-record authentication, the authentication byte fraction is
@@ -19,10 +19,10 @@ $\varphi \geq \alpha \iff \ga \geq \alpha(s + \ga) \iff \ga(1-\alpha) \geq \alph
 The threshold is trivial; its \emph{instantiation} is the motivating result. At $\ga = 64$\,B and
 measured record sizes, JSON at $191$\,B gives $\varphi = 25.1\%$, CBOR at $66$\,B gives $49.1\%$,
 and delta-CBOR at $45$\,B gives $58.7\%$. Compression moved the bottleneck from data to
-cryptography. Validated by E1 (\Cref{ch:bytes}), where a remark states what these record sizes
+cryptography. Validated by Experiment~1 (\Cref{ch:bytes}), where a remark states what these record sizes
 contain: $s$ includes the record's own $32$\,B chain link, so $\varphi$ understates the point.
 
-\section{T2 --- frame-level batching and the amplification law}
+\section{Frame-level batching and the amplification law}
 
 Placement B or C packs $b$ records, one authentication object of $\ga$ bytes and a header of $\Hf$
 bytes into one frame, subject to $b \leq \bmaxx(s) = \lfloor (M - \Hf - \ga)/s \rfloor$.
@@ -51,7 +51,7 @@ So every payload byte saved by compression saves $A$ on-air bytes --- \emph{in t
 regime}. This is MTU-efficiency algebra, not a new law, and \Cref{thm:t2a} shows the regime is
 never reached on 802.11.
 
-\section{T2a --- which ceiling binds, and what compression is therefore worth}
+\section{Which ceiling binds, and what compression is therefore worth}
 
 \begin{theorem}[Binding constraint]\label{thm:t2a}
 Let $b^\star = \min(b_{\mathrm{MTU}}, b_{\mathrm{fresh}})$ with
@@ -97,7 +97,7 @@ $A = 242/134 = 1.81$ is operative.
 \textbf{The leverage that motivates compression is exclusive to the low-rate arm}, which
 strengthens that chapter's motivation.
 
-\section{T3 --- the loss-robustness frontier}
+\section{The loss-robustness frontier}
 
 Frame-level placements are self-verifiable, so $V_B = 1-p$ and a loss costs $b$ records.
 Block-level placement D spans $n(b) = \lceil (bs + \ga + \Hf)/M \rceil$ frames under one signature,
@@ -140,7 +140,7 @@ correlation narrows the gap without inverting it. Gilbert--Elliott simulation at
 from $0.9025$ (independent) to $0.9498$ at a mean burst of 160 frames --- asymptotically $1-p$,
 never past it, and never reaching the feasibility threshold.
 
-\section{T3\textquotesingle{} --- a frame coded against its predecessor is not self-verifiable}
+\section{A frame coded against its predecessor is not self-verifiable}
 
 \Cref{thm:t3} rests on the premise that each frame verifies alone. \textbf{That premise fails
 for a delta encoding whose key records are rarer than its frames}, and the design this thesis first
@@ -192,7 +192,7 @@ equality only at $r = 1$, so bursts soften the penalty of a dependent design and
 The corrected design uses $r = 1$. What a longer interval would buy is small --- \lossPrize\,B
 per record between $r = 1$ and $r = 16$ --- and a cleaner link would be needed to afford it.
 
-\section{T4 --- scheme selection}\label{sec:t4}
+\section{Scheme selection}\label{sec:t4}
 
 For a UAV's \emph{own} records under self-batching, one ordinary signature covers $b$ records, so
 Ed25519 and BLS are near-equivalent in bytes while Ed25519's verification is far cheaper than a
@@ -221,10 +221,10 @@ $\SI{53}{\micro\second} \cdot P_r > 3.7\,\mathrm{ms} \cdot P_c$, that is if the 
 more than $69$ times the power of the processor. Measured, the ratio is $0.29$
 (\Cref{ch:codesign}).
 
-\section{T5 --- an empirical separability result}
+\section{An empirical separability result}\label{sec:t5}
 
 \begin{remark}[Not a theorem]
-T5 is often written as a co-design theorem. It is not one. The joint optimum is \emph{empirically
+This result is often written as a co-design theorem. It is not one. The joint optimum is \emph{empirically
 separable}, verified by exhaustive search over the full grid of $4$ encodings $\times$ $3$ schemes
 $\times$ $4$ placements $\times$ $32$ batches $=$ $1536$ points. A non-separable optimum would have
 been found had one existed; none was. That is evidence, not proof, and the distinction is kept.
@@ -233,7 +233,7 @@ been found had one existed; none was. That is evidence, not proof, and the disti
 The recipe: pick the smallest deterministic encoding $e^\star$, placement B for own traffic or C
 for relay, batch $b^\star = \min(\bmaxx(s), \lfloor \Lambda_i \Dmax \rfloor)$ --- on 802.11 the
 second term binds, less one when $\Lambda_i \Dmax$ is an integer (\Cref{thm:t2a}) --- and scheme
-per T4.
+per \Cref{sec:t4}.
 
 A factorial ablation (\Cref{ch:codesign}) narrows this further, and against the project's own
 earlier claim: only placement and batching genuinely interact, by exactly $\ga(1 - 1/b)$, hence not
@@ -242,13 +242,13 @@ size does not depend on its neighbours, and the scheme axis is byte-degenerate. 
 built the delta saving is $(1 - 1/b)(k - \delta)$ per record for a key record of $k$ and a delta of
 $\delta$ bytes --- conditional on batching in the same way (\Cref{ch:codesign}).
 
-\section{T6 --- the authentication-exclusion threshold}
+\section{The authentication-exclusion threshold}
 
 \begin{remark}[Prior art, checked before publication]
 The inequality below is \emph{established}, not novel. Gündoğan \emph{et al.} compute exactly
 $M - \Hf - \ga = \smax$ for 802.15.4/NDN, and the post-quantum literature reports NIST signatures
 as incompatible with 5G SIB1's $372$\,B limit. That a fragmented unit delivers with $(1-p)^n$ is
-likewise standard in 6LoWPAN. T6 is therefore a \emph{synthesis} of two known facts, presented as
+likewise standard in 6LoWPAN. \Cref{thm:t6} is therefore a \emph{synthesis} of two known facts, presented as
 an applied threshold. What has not been found stated elsewhere is the \emph{composition}: that the
 sliced-signature workaround the literature proposes is foreclosed whenever $\varepsilon \leq p$.
 This check was run \emph{before} publication precisely because an earlier novelty claim in this
@@ -307,7 +307,7 @@ theorem: how many data rates it excludes depends on the header of the frame form
 
 \section{A withdrawn theorem}
 
-An earlier version of this framework contained a seventh result, T7, claiming that channel capacity
+An earlier version of this framework contained a seventh result claiming that channel capacity
 excludes configurations at $U \geq 1$, where $U$ is offered load over \emph{saturation} throughput.
 \textbf{It was withdrawn on the day it was written}, by its own validation experiment.
 
@@ -329,7 +329,7 @@ relaxed point carries \nmaxRelLeanDesign{} --- and \emph{nothing} in bytes. That
 statement, and it is a better result than the theorem it replaces.
 
 \begin{remark}[The lesson, recorded]
-T7 was written from a model quantity treated as a physical limit, and published into the
+That result was written from a model quantity treated as a physical limit, and published into the
 documentation before the experiment that tested it existed --- an experiment already scheduled.
 Running it first would have prevented the claim.
 \end{remark}

@@ -87,35 +87,35 @@ outcome recorded.
 \section{Experiment matrix}
 
 {\small
-\noindent\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\noindent\begin{tabularx}{\textwidth}{@{}c Y Y@{}}
 \toprule
-Exp & Question & Primary output \\
+Experiment & Question & Primary output \\
 \midrule
-E1 & overhead dominance (T1) & bytes/record, $\varphi$ per encoding \\
-E2 & batching cure (T2/T2a) & $\varphi$ and bytes/rec vs $b$; binding-ceiling check \\
-E3 & loss frontier (T3) & measured $V$ vs $(1-p)^n$; goodput; Pareto plot \\
-E4 & scheme selection (T4) & energy/record, verification wall, crossover \\
-E5 & co-design end-to-end (T5) & bytes/energy/goodput vs baselines \\
-E6--E7 & low-rate arm and its co-design & feasibility partition, Pareto front \\
-E8 & capacity envelope from one load ceiling (superseded) & channel utilisation \\
+1 & overhead dominance (\Cref{thm:t1}) & bytes/record, $\varphi$ per encoding \\
+2 & batching cure (\Cref{prop:t2,thm:t2a}) & $\varphi$ and bytes/rec vs $b$; binding-ceiling check \\
+3 & loss frontier (\Cref{thm:t3}) & measured $V$ vs $(1-p)^n$; goodput; Pareto plot \\
+4 & scheme selection (\Cref{sec:t4}) & energy/record, verification wall, crossover \\
+5 & co-design end-to-end (\Cref{sec:t5}) & bytes/energy/goodput vs baselines \\
+6--7 & low-rate arm and its co-design & feasibility partition, Pareto front \\
+8 & capacity envelope from one load ceiling (superseded) & channel utilisation \\
 \midrule
 \multicolumn{3}{l}{\emph{Added October 2026, on the frame built as one object}} \\
-E9 & what a frame is made of & field-level byte budget, both formats \\
-E10 & loss with the decoder in the loop (T3\textquotesingle) & measured $V$ against key-record interval, three loss processes \\
-E11 & the step-by-step comparison & bytes, $\Nmax$, receiver CPU, energy per rung \\
-E12 & which link carries a signed, chained frame (T6) & exclusion matrix, twelve data rates \\
-E13 & freshness with every term & fill, channel, verification against $\Dmax$ \\
-E14 & the low-rate batch at its own record spacing & records per frame, sustainable rate \\
-E15 & other PHY rates (model only) & saturation bound against rate \\
-E16 & sender energy, metered against modelled & \si{\micro\joule} per record \\
-E17 & classical stream-signing schemes (model only) & authenticator bytes, frames/s, saturation bound \\
+9 & what a frame is made of & field-level byte budget, both formats \\
+10 & loss with the decoder in the loop (\Cref{thm:t3prime}) & measured $V$ against key-record interval, three loss processes \\
+11 & the step-by-step comparison & bytes, $\Nmax$, receiver CPU, energy per rung \\
+12 & which link carries a signed, chained frame (\Cref{thm:t6}) & exclusion matrix, twelve data rates \\
+13 & freshness with every term & fill, channel, verification against $\Dmax$ \\
+14 & the low-rate batch at its own record spacing & records per frame, sustainable rate \\
+15 & other PHY rates (model only) & saturation bound against rate \\
+16 & sender energy, metered against modelled & \si{\micro\joule} per record \\
+17 & classical stream-signing schemes (model only) & authenticator bytes, frames/s, saturation bound \\
 --- & direct search for $\Nmax$ (simulation) & delivery against $N$, bootstrap interval \\
 --- & record sizes on public flight logs & key record and delta sizes against the generator \\
 \bottomrule
 \end{tabularx}
 }
 
-Baselines in E1--E8 are A+JSON (naive), A+CBOR (compression-only) and D over-aggregated. From E11
+Baselines in Experiments 1--8 are A+JSON (naive), A+CBOR (compression-only) and D over-aggregated. From Experiment~11
 on the comparison is step by step: each row changes one thing, because A+CBOR signs every
 record \emph{and} sends one record per frame and so confounds two effects.
 

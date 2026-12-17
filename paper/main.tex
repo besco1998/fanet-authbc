@@ -1274,27 +1274,27 @@ were never produced.
 Section~\ref{sec:capacity} rest on the same assumptions. Published analyses of IEEE 802.11
 broadcast make them too~\cite{bazzi2016beaconing,sepulcre2022analytical}.
 \begin{itemize}
-\item[A1] One collision domain: every station senses every other, so there are no hidden stations.
-\item[A2] A frame that overlaps another is lost at every receiver: equal received power, no
+\item[1.] One collision domain: every station senses every other, so there are no hidden stations.
+\item[2.] A frame that overlaps another is lost at every receiver: equal received power, no
 capture.
-\item[A3] No bit errors: frames are lost only by collision.
-\item[A4] Broadcast access: no acknowledgement, no retransmission, and a contention window of
+\item[3.] No bit errors: frames are lost only by collision.
+\item[4.] Broadcast access: no acknowledgement, no retransmission, and a contention window of
 $W = \mathrm{CW}_{\min}+1$ slots that never grows: $W = 16$ at 802.11a, $W = 32$ at 802.11b.
-\item[A5] Each of $N$ stations sends one frame per period $1/f$, at an instant drawn uniformly in
+\item[5.] Each of $N$ stations sends one frame per period $1/f$, at an instant drawn uniformly in
 the period.
-\item[A6] Every frame holds the medium for the same time $T$, its airtime and DIFS.
-\item[A7] A station cannot sense a transmission during its first $\delta = 4$\us, the
+\item[6.] Every frame holds the medium for the same time $T$, its airtime and DIFS.
+\item[7.] A station cannot sense a transmission during its first $\delta = 4$\us, the
 preamble-detection time of the simulator. The simulator uses this value at 802.11b too; the
 standard allows a DSSS receiver up to 15\us{} to assess the channel, so at 802.11b $\delta$ is the
 simulator's value, not the standard's.
-\item[A8] For Lemma~2 and Eq.~\eqref{eq:loss}, the starts of the other $N-1$ stations are taken as
-a Poisson process of rate $(N-1)f$. This approximates A5 for many stations; Eq.~\eqref{eq:periodic}
+\item[8.] For Lemma~2 and Eq.~\eqref{eq:loss}, the starts of the other $N-1$ stations are taken as
+a Poisson process of rate $(N-1)f$. This approximates assumption 5 for many stations; Eq.~\eqref{eq:periodic}
 corrects it for periodic senders.
 \end{itemize}
-Section~\ref{sec:robust} relaxes A1 and A2 with spread and moving swarms, fading and capture.
-On the radios of Section~\ref{sec:hardware}, A2 and A7 do not hold: a radio often receives the
+Section~\ref{sec:robust} relaxes assumptions 1 and 2 with spread and moving swarms, fading and capture.
+On the radios of Section~\ref{sec:hardware}, assumptions 2 and 7 do not hold: a radio often receives the
 stronger of two colliding frames, and it detects preambles with its own timing. The loss on
-air of Section~\ref{sec:loss} departs from A3. Let $\rho = (N-1) f T$, the share of time the
+air of Section~\ref{sec:loss} departs from assumption 3. Let $\rho = (N-1) f T$, the share of time the
 other stations hold the medium: the channel busy ratio of~\cite{sepulcre2022analytical}.
 
 \runin{Lemma 1 (Tie)} Two stations that wait at the same moment choose the same slot with
@@ -1304,7 +1304,7 @@ from an earlier round; in both cases the two are equal with probability $1/W$. $
 the collision counted by Bazzi \emph{et al.}~\cite{bazzi2016beaconing}, and the concurrent
 transmission of~\cite{sepulcre2022analytical}.
 
-\runin{Lemma 2 (Waiting Together)} Under A1, A5 and A8, a frame defers with probability $\rho$, and
+\runin{Lemma 2 (Waiting Together)} Under assumptions 1, 5 and 8, a frame defers with probability $\rho$, and
 a deferring frame shares its wait with $K = \rho/(1-\rho)$ others, so that it is lost to a tie
 with probability
 \begin{equation}
@@ -1313,7 +1313,7 @@ P_{\mathrm{tie}} \approx \rho\left[1-\left(1-\tfrac{1}{W}\right)^{K}\right].
 \end{equation}
 \emph{Derivation.} A frame arriving at a uniformly random instant finds the medium held for the
 share of time it is held, $\rho$. Taking the deferred frames as an M/D/1 queue with service time
-$T$ (A8), the mean number waiting is $\rho^2/(2(1-\rho))$ and the mean wait $\rho T/(2(1-\rho))$;
+$T$ (assumption 8), the mean number waiting is $\rho^2/(2(1-\rho))$ and the mean wait $\rho T/(2(1-\rho))$;
 conditioned on finding the server busy, which has probability $\rho$, a deferring frame finds
 $\rho/(2(1-\rho))$ frames already waiting, and $\rho/(2(1-\rho))$ more arrive during its mean
 wait $T/(2(1-\rho))$. By Lemma~1 it escapes a tie with each of the $K$ with probability
@@ -1321,15 +1321,15 @@ $1-1/W$; treating the $K$ escapes as independent gives Eq.~\eqref{eq:tie}. $\squ
 
 \runin{Lemma 3 (Detection Window)} A frame is lost to the detection window with probability
 $P_{\mathrm{win}} \approx (N-1)\,f\,2\delta$. \emph{Derivation.} The other stations start
-$(N-1)f$ frames per second. By A7 a start within $\delta$ before or after the frame's own start
-is not sensed, both frames are sent, and both are lost by A2. This is the vulnerable period of
+$(N-1)f$ frames per second. By assumption 7 a start within $\delta$ before or after the frame's own start
+is not sensed, both frames are sent, and both are lost by assumption 2. This is the vulnerable period of
 carrier sensing~\cite{kleinrock1975csma}, with the detection time in place of the propagation
 delay; while $(N-1)f\,2\delta$ is small it is the probability that such a start occurs. The rate
 $(N-1)f$ counts starts spread uniformly in time; two counters that reach zero in the same slot
 start together and are counted by Lemma~2 instead, so the two events are disjoint to first
 order. $\square$
 
-\runin{Proposition 1 (Loss)} Under A1--A8, and to first order in the two rare events, a frame is
+\runin{Proposition 1 (Loss)} Under assumptions 1--8, and to first order in the two rare events, a frame is
 lost with probability
 \begin{equation}
 p(N) \approx \rho\left[1-\left(1-\tfrac{1}{W}\right)^{\rho/(1-\rho)}\right] + (N-1)\,f\,2\delta,
@@ -1367,7 +1367,7 @@ detection window to first order. Equation~\eqref{eq:loss} changes three things.
 
 \emph{The co-waiting frames.} Let $J$ be the number of busy periods between a deferred frame's
 arrival and its own transmission, counting the one it arrived in. Each brings $a$ new deferred
-frames on average (A8), and by symmetry the frame meets as many that arrived before it as after
+frames on average (assumption 8), and by symmetry the frame meets as many that arrived before it as after
 it, so $\bar K = a\,(2\,\mathbb{E}[J]-1)$. The frame is delayed by the frames sent at once during
 its countdown ($\eta$), by those that arrive in the inter-frame space ($\gamma$ per busy period),
 and by the half of the frames it meets that draw the smaller counter, so
@@ -1437,7 +1437,7 @@ the ratio hardly any.
 
 \begin{table}[tbp]\centering
 \caption{The model at 802.11b (1\,Mb/s, 50 records/s, 100\,ms, $\epsilon = 0.05$) with the
-detection time $\delta$ of A7 at the simulator's 4\us{} and at 10 and 15\us, the standard's bound
+detection time $\delta$ of assumption 7 at the simulator's 4\us{} and at 10 and 15\us, the standard's bound
 for a DSSS receiver.}
 \label{tab:dsss-delta}
 \begin{tabular}{r r r r}
@@ -1467,7 +1467,7 @@ within \tightPredWorst\% (Section~\ref{sec:capacity}).
 \runin{Models Against the Simulator} The broadcast model~\cite{machen2008} matches saturated ns-3
 runs within $\pm\valBcast$\% over $N=5$--50 (\seeds{} seeds).
 
-\runin{The Contention Model} The contention model keeps A1--A7 and drops the first-order steps:
+\runin{The Contention Model} The contention model keeps assumptions 1--7 and drops the first-order steps:
 it is an event simulation of the access procedure alone, with nothing fitted and none of the
 code of the simulator. Doubling the contention window moves the capacity of
 per-record signing only from \modelBaseC{} to \modelNsWindowC{} nodes (predicted
