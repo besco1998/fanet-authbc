@@ -144,7 +144,8 @@ contributions without belonging to one of them.
 \section{Related Work}\label{sec:related}
 Table~\ref{tab:position} sets the families of broadcast authentication side by side. Those that
 keep non-repudiation and a frame that verifies alone do not reduce the bytes, and none reduces the
-frames a source sends.
+frames a source sends. Section~\ref{sec:vsprior} measures the main ones on the same channel as
+AUTHBC.
 
 \begin{table}[tbp]\centering
 \caption{Families of broadcast authentication: what each reduces (work: signing or verification),
@@ -796,6 +797,45 @@ $1-\epsilon$ with no margin. At 3\% loss, which recommendation~(5) in
 Section~\ref{sec:recommend} requires for $\epsilon = 0.05$, ns-3 gives \nmaxTightC{} nodes for
 per-record signing and \nmaxTightD{} for AUTHBC (the crossings of 97\% mean delivery), a ratio of
 \ratioTight. The contention model predicted both before the runs, within \tightPredWorst\%.
+
+\subsection{Against published schemes}\label{sec:vsprior}
+Table~\ref{tab:stream} places published broadcast-authentication schemes at the adopted operating
+point, each implemented in the same frame-linked frame with its own authenticator in place of the
+signature, and simulated in ns-3 as the steps of Table~\ref{tab:ladder} were. Every one of them
+sends a frame per record, \strFpsSig~frames/s per node against AUTHBC's \strFpsDesign, so each
+pays a frame's fixed channel time for every record, whatever the size of its authenticator. The
+shortest, the 13\,B tag of MAVLink~2, raises the capacity from \crossSig{} to \crossMav{} nodes and
+gives up non-repudiation; the hash tree of Wong and Lam, the one scheme that keeps both properties
+a ledger needs, a frame that verifies alone and non-repudiation, reaches \crossWl. AUTHBC reaches
+\crossDesign. Counting a record only if it verifies within $D_{\max}$, Gennaro--Rohatgi and EMSS
+never reach 95\%, because a record waits for packets sent after it. Certificateless aggregate schemes reduce the verifier's work and are
+compared by bytes in Appendix~\ref{sec:clas}.
+
+\begin{table}[tbp]\centering
+\caption{Stream-signing schemes at 50~records/s, simulated as in Table~\ref{tab:ladder}.
+``In time'' counts a record only if it verifies within $D_{\max}$.}
+\label{tab:stream}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{l r r r r r}
+\toprule
+ & \multicolumn{1}{c}{\textbf{Auth.}} & \multicolumn{1}{c}{\textbf{Total}} & & & \textbf{In} \\
+\textbf{Scheme} & \textbf{B/rec.} & \textbf{B/rec.} & $\boldsymbol{N_{\mathrm{sat}}}$ & $\boldsymbol{N_{\max}}$ & \textbf{time} \\
+\midrule
+MAVLink~2 tag\footnotemark[1] & \strAuthMav & \strBprMav & \strNsatMav & \crossMav\ \crossCiMav & \sdMav \\
+TESLA\footnotemark[1]$^,$\footnotemark[2] & \strAuthTesla & \strBprTesla & \strNsatTesla & \crossTesla\ \crossCiTesla & \sdTeslaLo--\sdTeslaHi\footnotemark[3] \\
+Gennaro--Rohatgi\footnotemark[2] & \strAuthGr & \strBprGr & \strNsatGr & \crossGr\ \crossCiGr & none \\
+EMSS\footnotemark[2] & \strAuthEmss & \strBprEmss & \strNsatEmss & \crossEmss\ \crossCiEmss & none \\
+Wong--Lam, block of 4 & \strAuthWl & \strBprWl & \strNsatWl & \crossWl\ \crossCiWl & \sdWl \\
+per-record signing & \strAuthSig & \strBprSig & \strNsatSig & \crossSig\ \crossCiSig & \crossSig \\
+AUTHBC & \strAuthDesign & \strBprDesign & \strNsatDesign & \crossDesign\ \crossCiDesign & \crossDesign \\
+\bottomrule
+\end{tabular}
+\footnotetext{$N_{\max}$ and in time: crossings of 0.95, interpolated between the two simulated
+sizes around it (Section~\ref{sec:clas}).}
+\footnotetext[1]{No non-repudiation.}
+\footnotetext[2]{A packet does not verify alone.}
+\footnotetext[3]{Disclosure delay of two intervals of at most 20\,ms.}
+\end{table}
 
 \subsection{The loss equation}\label{sec:losseq}
 In one collision domain a broadcast frame is lost in three ways. Let $\nu = (N-1)f$ be the rate
@@ -2087,31 +2127,6 @@ AUTHBC (row~8), with certificates & \certLeanDesign \\
 \end{tabular}
 \end{table}
 
-\begin{table}[tbp]\centering
-\caption{Stream-signing schemes at 50~records/s, simulated as in Table~\ref{tab:ladder}.
-``In time'' counts a record only if it verifies within $D_{\max}$.}
-\label{tab:stream}
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{l r r r r r}
-\toprule
- & \multicolumn{1}{c}{\textbf{Auth.}} & \multicolumn{1}{c}{\textbf{Total}} & & & \textbf{In} \\
-\textbf{Scheme} & \textbf{B/rec.} & \textbf{B/rec.} & $\boldsymbol{N_{\mathrm{sat}}}$ & $\boldsymbol{N_{\max}}$ & \textbf{time} \\
-\midrule
-MAVLink~2 tag\footnotemark[1] & \strAuthMav & \strBprMav & \strNsatMav & \crossMav\ \crossCiMav & \sdMav \\
-TESLA\footnotemark[1]$^,$\footnotemark[2] & \strAuthTesla & \strBprTesla & \strNsatTesla & \crossTesla\ \crossCiTesla & \sdTeslaLo--\sdTeslaHi\footnotemark[3] \\
-Gennaro--Rohatgi\footnotemark[2] & \strAuthGr & \strBprGr & \strNsatGr & \crossGr\ \crossCiGr & none \\
-EMSS\footnotemark[2] & \strAuthEmss & \strBprEmss & \strNsatEmss & \crossEmss\ \crossCiEmss & none \\
-Wong--Lam, block of 4 & \strAuthWl & \strBprWl & \strNsatWl & \crossWl\ \crossCiWl & \sdWl \\
-per-record signing & \strAuthSig & \strBprSig & \strNsatSig & \crossSig\ \crossCiSig & \crossSig \\
-AUTHBC & \strAuthDesign & \strBprDesign & \strNsatDesign & \crossDesign\ \crossCiDesign & \crossDesign \\
-\bottomrule
-\end{tabular}
-\footnotetext{$N_{\max}$ and in time: crossings of 0.95, interpolated between the two simulated
-sizes around it (Section~\ref{sec:clas}).}
-\footnotetext[1]{No non-repudiation.}
-\footnotetext[2]{A packet does not verify alone.}
-\footnotetext[3]{Disclosure delay of two intervals of at most 20\,ms.}
-\end{table}
 
 \runin{Stream Signing} Of the schemes of Section~\ref{sec:related}, the hash tree of Wong and
 Lam lets each packet verify alone and amortizes the signing cost, but not the
