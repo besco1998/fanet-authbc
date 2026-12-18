@@ -82,11 +82,11 @@ No printed number was found wrong.
 
 ## 4. Consequences that need Mohamed
 
-* **Recommendation (5) (ε ≥ p + 0.02) conflicts with the claim that r = 1 is forced.** At p = 3 %,
-  ε = 5 %, a key record every second frame meets V ≥ 0.95 (r = 2 admitted to p ≤ 3.37 %), and
-  two-frame signed units are admitted at p ≤ 2.53 %. The paper now says so where the constraint
-  is stated. Whether recommendation (1) should then offer r = 2, and how the LoRa exclusion's
-  condition (iv) is framed for a link with margin, are his decisions.
+* **r = 2 under the margin: decided by Mohamed (2026-12-18): not in the recommendations.** The
+  target stays ε = 5 %; recommendation (5)'s margin (expected loss 2 points below it, p ≤ 3 %) only
+  lowers the loss at which it is met. The paper (Constraints) and thesis (ch. 4 corollary, ch. 12
+  RQ2) state the fact that r = 2 would then be admitted, and that the design keeps a key record in
+  every frame regardless.
 * **The airtime law** is now described honestly as a secant; whether to keep the name "rule of
   thumb / airtime capacity law" in the title-level framing is his.
 * **DSSS δ: decided by Mohamed (2026-12-17): report it as a sensitivity at 4, 10 and 15 µs**;

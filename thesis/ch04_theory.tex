@@ -170,7 +170,8 @@ At $\varepsilon = p$, the requirement $V \geq 1 - \varepsilon$ admits $r = 1$ on
 must decode alone. At $\varepsilon < p$ it admits no $r$. Below the capacity point it no longer
 forces $r = 1$: at $\varepsilon = 0.05$, $r = 2$ meets the target while $p \leq \keyTwoPmax\%$,
 so under the loss margin of \Cref{sec:margin} ($p \leq 0.03$) a key record every second frame
-would be admitted.
+would be admitted. The design does not use this: it keeps a key record in every frame, so that
+every frame verifies alone whatever the loss, and the target stays $\varepsilon = 0.05$.
 \end{corollary}
 
 $V(4, 0.05) = \lossThFour$. The design as first published therefore missed $V \geq 0.95$ at the

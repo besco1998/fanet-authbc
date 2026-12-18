@@ -457,7 +457,9 @@ only (and for $p>\epsilon$ no $r$ meets it). With a margin it no longer forces $
 $\epsilon = 0.05$, $V(2,p) \geq 0.95$ for $p \leq \keyTwoPmax\%$. The same argument applies to
 splitting a signed unit over $n$ frames, which then verifies with probability $(1-p)^n$: two
 frames meet the target only if $p \leq 1-\sqrt{1-\epsilon}$, \fragTwoPmax\% at
-$\epsilon = 0.05$.
+$\epsilon = 0.05$. AUTHBC keeps a key record and one signed unit in every frame all the same, so
+that every frame verifies alone whatever the loss; the target stays $\epsilon = 0.05$, and the margin
+of recommendation~(5) only lowers the loss at which it is met.
 
 \runin{Channel} For a configuration --- a frame size and a frame rate per node --- the capacity
 $N_{\max}$ is the largest neighborhood in which the mean delivered fraction of frames is at least
