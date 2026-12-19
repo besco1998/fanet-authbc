@@ -8,6 +8,18 @@ references and no overfull boxes. **Read this before showing the PDF to anyone.*
 
 ## In one paragraph
 
+⚠️ **2026-12-20: the capacity model's corrections applied ("apply the patch"). You have not read them.**
+* **Ch. 8, the loss equation** is printed by who had waited, with the factor (1 + a) derived; the
+  regular-clock correction has its source (two 1991 papers, new in the bibliography) and a direct check.
+* **Ch. 8, "Where it failed":** the first item now gives UW1's outcome, and the earlier 802.11b traces
+  that agreed less well.
+* **Ch. 8, a new remark, "At 802.11b the sources differ"** (UT1): strict timers give a ratio of 3.06
+  there, not 3.19. The remark before it is limited to 802.11a, and so is one sentence in ch. 11.
+* **Ch. 9:** which form the three-radio test tested; the sweep read by its intervals; what four boards
+  correspond to for N stations.
+* **For you:** UW1 and UT1 have no rows in appendix B yet. They are held by name in
+  `NOT_YET_IN_THE_THESIS` until you have the wording.
+
 ⚠️ **2026-12-11: the thesis brought up to date with the work of 8 November – 10 December. You have
 not read it.** You chose "In this round too" for the thesis, and approved the plan the same day.
 What changed:

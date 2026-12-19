@@ -522,8 +522,8 @@ The question was put to seeds that had never been used: the same \srcPoints{} po
 \srcFreshRuns{} new runs, the statistic and the reading of each outcome committed first. On
 them the difference is \srcFreshD{} with a standard error of \srcFreshSe{} ---
 \srcFreshZ{} standard errors, where the first sample had shown \srcFirstZ. The first result
-was sampling. Two sources with uniform phases have the same mean delivery, as the argument
-above said they should.
+was sampling. At 802.11a, two sources with uniform phases have the same mean delivery, as the
+argument above said they should.
 
 A second claim went with that registration and did not survive it. To explain why all six
 crossings had read lower under strictly periodic senders, the registration said that the crossing rule ---
@@ -538,6 +538,22 @@ whose means were low. The statement that capacities read from strictly periodic 
 capacity about ten times less precisely.
 \end{remark}
 
+\begin{remark}[At 802.11b the sources differ]
+The argument needs a period's losses to depend on that period's phases alone. They do not when
+frames wait across periods. A redrawn instant lets two frames of one station fall close together, so
+the load bunches; a strict timer spaces them evenly. With many stations this hardly matters. With ten
+it does: in an event simulation of the access rule, a frame that waits meets \metRedrawnB{} others
+under redrawn instants and \metFrozenB{} under frozen phases, for per-record signing at 802.11b,
+against \metRedrawnA{} and \metFrozenA{} at 802.11a. The effect on the capacities was predicted by
+that simulation, registered and tested in ns-3 (UT1). With frozen phases per-record signing reaches
+\tmFrozenBase{} nodes instead of \nsDsssBase, AUTHBC \tmFrozenDesign{} instead of \nsDsssDesign,
+and the ratio is \tmFrozenRatio{} instead of \nsDsssRatio{} (\tmFrozenDiffLo--\tmFrozenDiffHi{}
+lower, $95\%$ interval); with $0.1$\,ms of jitter it is \tmJitterRatio{}
+(\tmJitterDiffLo--\tmJitterDiffHi{} lower). Every registered statement held. The main capacities
+of this chapter are at 802.11a, and the radios of \Cref{ch:validation} redraw their instants as the
+simulations do; a swarm at 802.11b with strict timers would gain the smaller ratio.
+\end{remark}
+
 \paragraph{How regular a real autopilot's stream is.} The two simulated sources are extremes,
 and which one a flight controller resembles had not been measured. PX4's companion-computer
 link streams the global position at 50\,Hz. Run in software-in-the-loop and received with a
@@ -548,12 +564,12 @@ a hundred arrives more than 4\,ms late, on a desktop under load; the standard de
 dominated by those, is \sitlSd\,ms.
 
 So a PX4 stream is nearer to the strictly periodic source than to the redrawn one: a node keeps
-its place in the period to within about one frame's airtime. That matters for the spread
-between runs and not for the mean. A jitter of \sitlJitter\,ms is a hundred times the
+its place in the period to within about one frame's airtime. At 802.11a that matters for the
+spread between runs and not for the mean. A jitter of \sitlJitter\,ms is a hundred times the
 4\,\si{\micro\second} within which two frozen senders collide in every period, so the
 pathological runs --- nodes that deliver nothing --- do not arise; but the same neighbours
 contend with one another period after period, which redrawn phases would mix. The capacities of
-this chapter are read from the mean over runs and are the same under both sources; their
+this chapter are read from the mean over runs and, at 802.11a, are the same under both sources; their
 intervals are those of the redrawn source and are the tightest case.
 
 \begin{remark}[A timing measurement spoiled by its clock]
@@ -718,24 +734,34 @@ hence $1-L/2$, as in~\cite{hassan2011dsrc}), $\gamma$ that it arrives in the int
 after one, and $\eta$ the mean number of frames sent while a deferred frame counts down. A frame
 is lost with probability
 \begin{equation}
-L = \frac{a\,\bar K}{W+\bar K} + \gamma\left(\frac{2a}{W}+\gamma\right) + 2\,\delta\,\nu\,(1+a),
+L = \underbrace{\frac{a\,\bar K}{W+\bar K}}_{\text{both waited}}
+  + \underbrace{a\left(4\,\delta\,\nu+\frac{2\gamma}{W}\right)}_{\text{one waited}}
+  + \underbrace{2\,\delta\,\nu\,(1-a)+\gamma^2}_{\text{neither waited}},
 \qquad \bar K = \frac{a\,(1+\gamma+2\eta)}{1-\gamma-a}.
 \label{eq:loss-full}
 \end{equation}
-The first term is the tie of Lemma~1, with $\bar K$ the mean number of frames a deferred frame
+The three parts sort the collisions by whether each frame had waited. The first is the tie of
+Lemma~1, with $\bar K$ the mean number of frames a deferred frame
 waits with; averaged over a geometric number of co-waiting frames, $1-(1-1/W)^k$ becomes
-$\bar K/(W+\bar K)$ exactly. The second is a frame sent as soon as the inter-frame space ends,
-colliding with another such frame or with one that drew slot zero. The third is the detection
-window of Lemma~3. $\bar K$ follows from counting busy periods: if $M$ of them pass between a
+$\bar K/(W+\bar K)$ exactly. In $\gamma$ are the frames sent as soon as the inter-frame space ends,
+which collide with one that drew slot zero ($2a\gamma/W$) or with another such frame ($\gamma^2$). In
+$\delta$ is the detection window of Lemma~3. Starts happen only in idle time, a share $1-a$. Frames
+sent at once have density $\nu$ there, and frames that waited $\nu a/(1-a)$. A frame sent at once
+meets both kinds, $(1-a)\,(2\delta\nu + 2\delta\nu a/(1-a))$; a frame that waited meets only the
+first, $a\,2\delta\nu$, since its collision with another that waited is the tie. The sum is
+$2\delta\nu\,(1+a)$, the form in which the registrations print it. $\bar K$ follows from counting busy periods: if $M$ of them pass between a
 deferred frame's arrival and its own transmission, each brings $a$ new deferred frames, the frame
 meets as many that arrived before it as after, so $\bar K = a\,(2\,\mathbb{E}[M]-1)$; and
 $\mathbb{E}[M] = 1+\eta+\gamma\,\mathbb{E}[M]+\bar K/2$. Since $a$ contains $L$,
 \Cref{eq:loss-full} is solved as a fixed point.
 
 \paragraph{Senders on a regular clock.} \Cref{eq:loss-full} treats the other stations' starts as
-a Poisson process. Periodic senders with random phases wait together less often. For $n$ such
-senders at load $\rho$ the Brownian-bridge approximation of their queue gives the ratio of its
-mean backlog to the Poisson one, and $\bar K$ is scaled by it:
+a Poisson process. Periodic senders with random phases wait together less often. The waiting time
+of $n$ such senders at load $\rho$ is known exactly~\cite{roberts1991periodic,norros1991superposition}.
+Its Brownian-bridge approximation~\cite[Eq.~(3.4)]{norros1991superposition} integrates to a mean
+backlog of $\sqrt{\pi n/8}\,e^{c^2}\operatorname{erfc}(c)$ with $c = \frac{1-\rho}{\rho}\sqrt{n/2}$. Its
+heavy-traffic form, $1-\rho$ in place of $(1-\rho)/\rho$, divided by the limit $1/(2(1-\rho))$ it has
+for many senders, scales $\bar K$:
 \begin{equation}
 \bar K \leftarrow R(N-1,\,a+\gamma)\,\bar K, \qquad
 R(n,\rho) = 2(1-\rho)\sqrt{\frac{\pi n}{8}}\;e^{c^2}\operatorname{erfc}(c), \qquad
@@ -745,7 +771,9 @@ c = (1-\rho)\sqrt{\frac{n}{2}}.
 $R$ tends to one for many senders. The capacity is the root of $L(N) = \epsilon$; nothing in it
 is fitted. Without the correction the root lies \umPoisLo{} to \umPoisHi\% from ns-3, always
 below it. The correction is a many-sender approximation, checked for eight or more other
-senders; for two to five stations an exact finite-station form replaces it.
+senders. The frames a deferred frame meets, counted in an event simulation at \metPoints{}
+operating points, are given by $R\bar K$ within \metLo{} to \metHi\% (mean \metMean\%). For three
+to five stations a finite-station form replaces it.
 
 \paragraph{Against ns-3.} On \umCells{} single-class cells, \umUgCells{} of them registered before
 they were simulated at 802.11a and 802.11b, the root lies within \umErrLo{} to \umErrHi\% of
@@ -758,9 +786,16 @@ lies within $5\%$ on \umHvsHeld{} of \umCells{} (mean absolute error \umHvsMeanA
 \paragraph{Where it failed.} The registrations of \Cref{tab:prereg-late} found four limits, each
 reported as it came out.
 \begin{itemize}
-\item The three terms do not hold one by one in ns-3, only as a total: ns-3 counts each
-      station's backoff slots from its own start, so some ties appear as detection-window
-      collisions (UC1).
+\item Sorted by how far apart the colliding frames start, the three terms do not hold one by one in
+      ns-3, only as a total (UC1): ns-3 counts each station's backoff slots from its own start, so
+      some ties look like detection-window collisions. Sorted by who had waited, as in
+      \Cref{eq:loss-full}, the same runs gave \wwStoredA{} of \wwStoredOfA{} shares within $10\%$,
+      and earlier runs at 802.11b \wwStoredB{} of \wwStoredOfB. Both were read after the outcome, so
+      the sort was registered and tested on four new cells at twelve loads (UW1). Each part held:
+      \wwHeldA{} of \wwOfA{} shares at 802.11a and \wwHeldB{} of \wwOfB{} at 802.11b, the least
+      that counted as held, lay within $10\%$ or inside ns-3's interval. All \wwMisses{} misses are
+      in the second part, up to \wwMissWorst\% short when some twenty stations with long frames fill
+      the channel. The test of UC1 stays failed.
 \item A signed unit whose frames are handed to the radio together loses far more than the
       expression says, because those frames contend together (UC4); spread over the period, they
       agree with it (UC4S).

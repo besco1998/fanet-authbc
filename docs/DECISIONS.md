@@ -399,6 +399,13 @@ same day.
 | **The preflight before the session** (W1aa) | **A confirming read of the tuned powers; the session goes ahead if its spread is ≤ 1.5×, the long run's own gate, and the spread is reported either way** | Repeat noise is about ±0.08×, so 1.178× could read near 1.26×; registering the gate's threshold in advance stops a borderline read from becoming a decision made after seeing it. A read between 1.25× and 1.5× starts a run whose own gate may still abort it |
 | **The capture-rule miss** | **Scored on all four rounds before registering, its final status stated in W1aa** | 25 of 29; all four misses are the TP-Link over the Pi 3 at pi-B (4–11 dB). The rule does not hold for that pair; the cause is open |
 
+## Decided by Mohamed, 2026-12-20 — the model's corrections applied, and two ns-3 checks run
+
+| decision | chosen | what it costs, or leaves open |
+|---|---|---|
+| **The corrections of the review of December** ("apply the patch") | **Applied to the paper and the thesis.** Eq. (6) is printed by who had waited, with (1 + a) derived; Eq. (7) has its source (Norros *et al.* 1991) and a direct check; the three-radio test names the form it tested; four boards are said not to be N stations; the sweep is read by its intervals | Same equations, so no capacity moves. The paper is about a page longer. The reading of the sweep by capture is after the fact and says so |
+| **Two ns-3 checks** ("run the two ns-3 checks") | **Registered and run as U-W1 and U-T1** (`predictions/UW1.md`, `predictions/UT1.md`), their wording for each outcome fixed before the runs | 3 580 runs. The outcomes decide what the two documents say about the parts of Eq. (6) and about strict timers at 802.11b |
+
 ## Decision → downstream frozen artifacts (blast-radius map)
 Use this whenever a decision changes, to know exactly what to re-run + re-freeze + re-validate.
 - **BLS size** → `e4_crossover.csv`, `e4_bytes.csv`, `framesizes.csv`, E5 (`g_a` dict). *(F1: E4 was the missed one.)*

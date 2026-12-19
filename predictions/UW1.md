@@ -88,3 +88,51 @@ node counts nearest the root at 2, 5 and 10 % loss (802.11a) and at 2, 3.5 and 5
 * The regrouping was found on 19 December, with U-C1's split known. D3's split was read only on
   20 December, after the text of the paper had been drafted from U-C1's alone.
 * No U-W1 run has been made.
+
+---
+
+## Outcome (2026-12-20)
+
+*Scored once, after all 780 runs, with the registered code unchanged. Runs:
+`results/raw/uw1_runs.csv`; score: `results/raw/uw1_scored.csv`.*
+
+**Claim A (802.11a) holds: 17 of 18. Claim B (802.11b) holds: 16 of 18, the least that counts.**
+
+The expression against ns-3 (positive: the expression is higher):
+
+| cell | N | both waited | one waited | neither waited | total p |
+|---|---|---|---|---|---|
+| WA400F20 | 31 | +2.5 % | +9.2 % | +3.4 % | +4.0 % |
+| WA400F20 | 45 | +2.9 % | +2.7 % | -2.0 % | +2.4 % |
+| WA400F20 | 58 | +7.9 % | +5.0 % | +8.4 % | +7.5 % |
+| WA1100F25 | 12 | +4.4 % | -3.1 % | -9.2 % | +2.4 % |
+| WA1100F25 | 17 | +6.1 % | -5.3 % | -5.4 % | +4.5 % |
+| WA1100F25 | 21 | +4.6 % | -19.9 % **missed** | -4.6 % | +2.0 % |
+| WB130F16 | 21 | +4.7 % | +3.2 % | +1.4 % | +4.2 % |
+| WB130F16 | 26 | +4.6 % | -3.5 % | -0.8 % | +3.2 % |
+| WB130F16 | 29 | +4.8 % | -6.8 % | -1.7 % | +3.1 % |
+| WB250F15 | 15 | +5.9 % | -1.1 % | -11.9 % | +4.0 % |
+| WB250F15 | 18 | +4.0 % | -11.9 % **missed** | +0.5 % | +2.2 % |
+| WB250F15 | 21 | +4.1 % | -28.9 % **missed** | -7.6 % | +0.3 % |
+
+* **By the table fixed before the runs, A and B hold:** the paper and the thesis say that each part
+  holds, with the stored 802.11b misses stated.
+* **All three misses are in "one waited"**, on the low side (−11.9, −19.9 and −28.9 %), with 18–21
+  stations at an occupancy of 0.67–0.81.
+* **One value held by its interval alone:** "neither waited" of WB250F15 at N = 15, −11.9 %. Without
+  it claim B would have failed, so B holds with nothing to spare.
+* **Reported: the total** lies 0.3–7.5 % above ns-3 at every load.
+
+### The independent check
+
+A separate script, sharing no project code, read the runs file, solved the expression on its own and
+drew its own bootstrap. Every error and every verdict agrees: 17 and 16 of 18. The three parts add up
+to 98.9–100.0 % of the frames each run counted as lost.
+
+### My expectations, against the outcome
+
+* **"A holds, with 16–18 of 18":** it held, with 17.
+* **"B fails, through 'one waited' at the higher loads":** wrong. B held. The place was right: both
+  its misses are in that part at the higher loads of WB250F15.
+* **"The total lies 1–8 % above ns-3":** 0.3–7.5 %. Right on the sign, and one load is nearer than
+  expected.

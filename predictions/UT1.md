@@ -76,3 +76,44 @@ ones quoted.
 * **The event simulation is not independent of ns-3's rule:** both follow the standard's access rule.
   They differ in how each station counts its slots.
 * No U-T1 run has been made.
+
+---
+
+## Outcome (2026-12-20)
+
+*Scored once, after all 2 800 runs, with the registered code unchanged. Runs:
+`results/raw/ut1_*_runs.csv`; score: `results/raw/ut1_scored.csv`.*
+
+**All eight statements held. T4 holds for both sources: strict timers lower the ratio at 802.11b.**
+
+| source | | predicted | ns-3 (95 % interval) | error | verdict |
+|---|---|---|---|---|---|
+| FZ | T1, per-record crossing | 10.21 | 10.28 (10.19–10.35) | +0.6 % | held |
+| FZ | T2, AUTHBC crossing | 31.22 | 31.42 (31.03–32.00) | +0.7 % | held |
+| FZ | T3, ratio | 3.057 | 3.058 (3.014–3.118) | +0.0 % | held |
+| FZ | **T4, ratio less the designated source's** | −0.147 | −0.135 (−0.183 to −0.073) | | **held** |
+| J01 | T1, per-record crossing | 10.24 | 10.30 (10.22–10.37) | +0.6 % | held |
+| J01 | T2, AUTHBC crossing | 31.16 | 31.62 (31.14–32.17) | +1.5 % | held |
+| J01 | T3, ratio | 3.043 | 3.069 (3.017–3.129) | +0.8 % | held |
+| J01 | **T4, ratio less the designated source's** | −0.160 | −0.124 (−0.180 to −0.061) | | **held** |
+
+* **By the table fixed before the runs:** the statement that the two sources deliver the same is
+  limited to 802.11a, and ns-3's own numbers for strict timers are given: 10.3 and 31.4 nodes, ratio
+  3.06, against 9.7, 31.0 and 3.19 with the designated source.
+* **The fall comes from per-record signing**, whose crossing rises by 6 %. AUTHBC's rises by 1–2 %.
+* **Why, from the event simulation** (`results/raw/model_check_met.csv`): at ten stations a frame that
+  waits meets 2.08 others under redrawn instants and 1.69 under frozen phases. At 802.11a the two
+  counts are 1.03 and 1.06.
+* **What does not change:** the capacities at 802.11a, and the hardware ratio. The radios redraw
+  their instants (`hw/channel/bcast_tx.py`), so their comparison with the simulation is like for like.
+
+### The independent check
+
+A separate script, sharing no project code, read the four runs files and the stored baseline and
+recomputed every crossing, ratio and interval. All agree: the crossings and ratios to every digit
+printed above, the interval ends within 0.04 in a crossing and 0.002 in a ratio's difference.
+
+### My expectations, against the outcome
+
+* **"T4 holds for both sources. T1 and T3 hold. T2 holds, with the widest interval":** all right.
+* ns-3's effect is a little smaller than predicted: −0.135 and −0.124, against −0.147 and −0.160.

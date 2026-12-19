@@ -35,8 +35,11 @@ sys.path.insert(0, str(REPO / "analysis"))      # nmax_airtime_line, when loaded
 
 import dcf_model_check as modelcheck  # noqa: E402
 import design_map as dmap  # noqa: E402
+import model_checks  # noqa: E402
 import nmax_airtime_line as airtime  # noqa: E402
 import source_difference as sources  # noqa: E402
+import ut1  # noqa: E402
+import uw1  # noqa: E402
 
 from authbc.models import bianchi, broadcast_dcf, lora  # noqa: E402
 from authbc.models import frame as frame_model  # noqa: E402
@@ -758,11 +761,181 @@ def hardware_models() -> dict[str, str]:
     if one(hs2, what="HS2-2")["held"] != "True":
         raise ValueError("the text says HS2-2 held")
     share = [float(r["measured"]) / float(r["predicted"]) for r in scored]
-    return {"vaPoints": str(len(v1a)), "vaBelowLo": f(min(below), 0),
+    return _v1a_other_models(v1a) | _sweep_below_the_crossing(scored, v1a) | {
+            "vaPoints": str(len(v1a)), "vaBelowLo": f(min(below), 0),
             "vaBelowHi": f(max(below), 0), "vbHeld": str(len(vb)),
             "hsOneHeld": str(sum(r["held"] == "True" for r in hs1)), "hsOnePoints": str(len(hs1)),
             "hsTwoHeld": str(len(scored)), "hsTwoRatioLo": f(min(share), 2),
             "hsTwoRatioHi": f(max(share), 2)}
+
+
+def _v1a_other_models(v1a: list[dict[str, str]]) -> dict[str, str]:
+    """At V1a's three points, how far Eqs. (6)-(7) and ns-3 lie below the radios' loss (%). The
+    registered prediction, `finite`, is the form for few stations."""
+    pred = {r["fps_per_board"]: r for r in rows(RAW / "v1a_predictions.csv")}
+    out = {}
+    for column, word in (("g25_w32", "Eq"), ("ns3_standard", "Ns")):
+        below = []
+        for r in v1a:
+            fps = re.match(r"ABC at (\d+)/s", r["item"])
+            if fps is None:
+                raise ValueError(f"no rate in {r['item']!r}")
+            below.append(100 * (1 - float(pred[fps.group(1)][column]) / float(r["loss"])))
+        if min(below) <= 0:
+            raise ValueError(f"the text says {column} lies below the radios' loss")
+        out |= {f"va{word}BelowLo": f(min(below), 0), f"va{word}BelowHi": f(max(below), 0)}
+    return out
+
+
+def _sweep_below_the_crossing(scored: list[dict[str, str]],
+                              v1a: list[dict[str, str]]) -> dict[str, str]:
+    """HS2's points against the model by their intervals, the line through them, and what capture
+    alone would give (predictions/HS2.md; the line was fitted after the sessions).
+
+    The text says: the interval lies below the model at every point above 1 % loss and contains it
+    at the others; a third radio receives one of two colliding frames nearly always, so a collided
+    frame survives there half the time (kappa of v1b_diagnosis.csv, F144).
+    """
+    pts = []
+    above, inside = 0, 0
+    t_four = 3.182              # Student t, 97.5 %, four windows: interval half-width / error
+    for r in scored:
+        m = re.search(r"interval ([\d.]+)-([\d.]+)", r["note"])
+        if m is None:
+            raise ValueError(f"no interval in {r['note']!r}")
+        model, loss, lo, hi = (float(r["predicted"]), float(r["measured"]), float(m.group(1)),
+                               float(m.group(2)))
+        pts.append((model, loss, (hi - lo) / 2 / t_four))
+        if (loss > 0.01) != (model > hi) or model < lo:
+            raise ValueError(f"{r['group']}: the text's split at 1 % loss no longer holds")
+        above, inside = above + (model > hi), inside + (lo <= model <= hi)
+    if any(r["windows"] != "4/4" for r in scored):
+        raise ValueError("a sweep point no longer has four windows")
+    slope, offset, *_ = model_checks.sweep_line(pts)
+    kappa = [float(r["kappa"]) for r in rows(RAW / "v1b_diagnosis.csv")
+             if r["session"].startswith("v1a")]
+    expected = model_checks.capture_slope(0.5)
+    if f(st.mean(kappa), 1) != "0.5" or abs(slope - expected) > 0.05:
+        raise ValueError("the text says a survival of one half gives nearly the fitted slope")
+    alone = [100 * float(r["measured"]) for r in rows(RAW / "v1a_v1a_2026-11-28.csv")
+             if r["what"] in ("background b", "link loss alone")]
+    bands = {(f(float(r["band_lo"]) / float(r["predicted"]), 1),
+              f(float(r["band_hi"]) / float(r["predicted"]), 1)) for r in scored}
+    if len(bands) != 1:
+        raise ValueError("HS2's points no longer share one relative band")
+    (lo, hi), = bands
+    return {"hsTwoBandLo": lo, "hsTwoBandHi": hi, "hsTwoAbove": WORDS[above],
+            "hsTwoInside": WORDS[inside], "hsTwoSlope": f(slope, 2),
+            "hsTwoOffset": f(100 * offset, 2),
+            "capSlope": f(expected, 2), "aloneLo": f(min(alone), 2), "aloneHi": f(max(alone), 2)}
+
+
+def four_boards_as_stations() -> dict[str, str]:
+    """What four boards stand for (results/raw/model_check_emulation.csv, w1b.csv): the ratio they
+    should give, the one N separate stations give, and the effect of the detection time.
+
+    The text says: the boards fill the channel alike for both designs at the crossing, N stations
+    less; a longer detection time lowers the capacities and leaves the ratio within 1 %.
+    """
+    t = rows(model_checks.EMULATION)
+    base = one(t, system="stations", delta_us="4")
+    boards = one(t, system="boards", delta_us="4")
+    fill = [100 * float(boards[k]) for k in ("per_record_occupancy", "authbc_occupancy")]
+    real = [100 * float(base[k]) for k in ("per_record_occupancy", "authbc_occupancy")]
+    if f(fill[0], 0) != f(fill[1], 0) or max(real) >= min(fill):
+        raise ValueError("the text says four boards fill the channel alike, and more than N do")
+    valid = [float(one(rows(RAW / name), what="ratio", group="AUTHBC/per-record")["measured"])
+             for _, name in VALID_RUNS]
+    carried, drop, moved = [], {}, []
+    for delta in ("4", "10", "15"):
+        s, b = (one(t, system=k, delta_us=delta) for k in ("stations", "boards"))
+        carried.append(st.mean(valid) * float(s["ratio"]) / float(b["ratio"]))
+        drop[delta] = [100 * (1 - float(s[k]) / float(base[k])) for k in ("per_record", "authbc")]
+        moved.append(abs(float(s["ratio"]) / float(base["ratio"]) - 1))
+    if max(moved) >= 0.01:
+        raise ValueError("the text says the detection time moves the ratio by less than 1 %")
+    w1b = rows(RAW / "w1b.csv")
+    return {"emBoardsFill": f(fill[0], 0), "emStationsFillLo": f(min(real), 0),
+            "emStationsFillHi": f(max(real), 0),
+            "emModelRatio": f(one(w1b, what="ratio")["predicted"], 2),
+            "emCarriedLo": f(min(carried), 2), "emCarriedHi": f(max(carried), 2),
+            "emCarried": f(carried[0], 1),
+            "dTenLo": f(min(drop["10"]), 0), "dTenHi": f(max(drop["10"]), 0),
+            "dFifteenLo": f(min(drop["15"]), 0), "dFifteenHi": f(max(drop["15"]), 0)}
+
+
+def frames_met() -> dict[str, str]:
+    """Eq. (7) against the number of frames a deferred frame meets, counted in the event
+    simulation (results/raw/model_check_met.csv), and the 1991 approximation unsimplified."""
+    t = rows(model_checks.MET)
+    ours = [100 * (float(r["eq7"]) / float(r["counted"]) - 1) for r in t]
+    bridge = [100 * (float(r["bridge"]) / float(r["counted"]) - 1) for r in t]
+    if st.mean(bridge) <= st.mean(ours):
+        raise ValueError("the text says the simplified form is the nearer one on average")
+    out = {}
+    for cell, word in (("C", "A"), ("Pb1B", "B")):       # per-record signing at 802.11a, 802.11b
+        r = one(t, cell=cell)
+        out |= {f"metRedrawn{word}": f(r["counted"], 2),
+                f"metFrozen{word}": f(r["counted_frozen"], 2)}
+    return out | {
+            "metPoints": str(len(t)), "metLo": signed(min(ours), 0), "metHi": signed(max(ours), 0),
+            "metMean": signed(st.mean(ours), 0), "metBridge": f(st.mean(bridge), 0)}
+
+
+def who_waited() -> dict[str, str]:
+    """Eq. (6)'s three parts against ns-3's collisions sorted by who had waited: registered
+    (predictions/UW1.md, uw1_scored.csv) and on the traces read before it (uw1_stored.csv).
+
+    The text says: both claims held (at least 16 of 18); every miss is in the second part, which
+    falls short at two thirds occupancy or more with at most 21 stations.
+    """
+    scored = rows(RAW / "uw1_scored.csv")
+    stored = rows(RAW / "uw1_stored.csv")
+    total = [float(r["err_pct"]) for r in scored if r["part"] == "p"]
+    missed = [r for r in scored if r["scored"] == "True" and r["held"] != "True"]
+    if any(r["part"] != "one" or float(r["err_pct"]) > 0 or int(r["n_nodes"]) > 21
+           for r in missed):
+        raise ValueError("the text says every miss is the second part, short, with few stations")
+    out = {"wwTotLo": signed(min(total)), "wwTotHi": signed(max(total)),
+           "wwMisses": WORDS[len(missed)],
+           "wwMissWorst": f(max(abs(float(r["err_pct"])) for r in missed), 0)}
+    for standard, word in (("80211a", "A"), ("80211b", "B")):
+        parts = [r for r in scored if r["standard"] == standard and r["scored"] == "True"]
+        held = sum(r["held"] == "True" for r in parts)
+        if held < uw1.NEED:
+            raise ValueError(f"the text says the registered claim held at {standard}")
+        old = [r for r in stored if r["standard"] == standard and r["part"] != "p"]
+        out |= {f"wwHeld{word}": str(held), f"wwOf{word}": str(len(parts)),
+                f"wwStored{word}": str(sum(abs(float(r["err_pct"])) <= 10 for r in old)),
+                f"wwStoredOf{word}": str(len(old))}
+    return out
+
+
+def strict_timers() -> dict[str, str]:
+    """The capacity ratio at 802.11b by traffic source (predictions/UT1.md): the designated source
+    (stored runs), frozen phases, and phases with 0.1 ms of jitter. The text says the ratio is
+    lower under both, as predicted."""
+    t = rows(RAW / "ut1_scored.csv")
+    base = rows(RAW / "unified_d1_runs.csv")
+    per_record, authbc = (ut1.interpolated_crossing(
+        {n: st.mean(v) for n, v in ut1.by_n(base, d.stored).items()}, ut1.LEVEL)
+        for d in ut1.DESIGNS)
+    if per_record is None or authbc is None:
+        raise ValueError("the stored 802.11b grid no longer brackets its crossings")
+    out = {"nsDsssBase": f(per_record, 1), "nsDsssDesign": f(authbc, 1),
+           "nsDsssRatio": f(authbc / per_record, 2)}
+    for claim, word in (("T1", "Base"), ("T2", "Design")):
+        out[f"tmFrozen{word}"] = f(one(t, source="FZ", claim=claim)["ns3"], 1)
+    for source, word in (("FZ", "Frozen"), ("J01", "Jitter")):
+        ratio, diff = (one(t, source=source, claim=c) for c in ("T3", "T4"))
+        if abs(float(ratio["ns3"]) - float(diff["ns3"]) - authbc / per_record) > 1e-3:
+            raise ValueError("U-T1 was scored against another designated-source ratio")
+        if any(r["held"] != "True" for r in t):
+            raise ValueError("the text says every statement of U-T1 held")
+        out |= {f"tm{word}Ratio": f(ratio["ns3"], 2),
+                f"tm{word}DiffLo": f(abs(float(diff["ci_hi"])), 2),
+                f"tm{word}DiffHi": f(abs(float(diff["ci_lo"])), 2)}
+    return out
 
 
 def on_air() -> dict[str, str]:
@@ -1239,9 +1412,9 @@ def sitl() -> dict[str, str]:
                                    / float(design["bytes_per_rec"])), 1)}
 
 
-def signed(percent: float) -> str:
-    """A deviation with its sign, one decimal, for a table cell."""
-    return ("+" if percent >= 0 else "$-$") + f(abs(percent), 1)
+def signed(percent: float, digits: int = 1) -> str:
+    """A deviation with its sign, one decimal unless told otherwise."""
+    return ("+" if percent >= 0 else "$-$") + f(abs(percent), digits)
 
 
 def energy_runs() -> dict[str, str]:
@@ -2347,7 +2520,8 @@ SECTIONS = (frames, ladder, loss, stream, freshness, phy, energy, timings, fligh
             compiled_energy, airframes, stream_deadline, phy_simulated, post_quantum,
             ledger_audit, other_links, intervals, receiver_costs, airframe_table, phy_table,
             links_table, margin_rule, capacity_with_margin, unified_model, hardware_sessions,
-            hardware_models)
+            hardware_models, four_boards_as_stations, frames_met, who_waited,
+            strict_timers)
 
 
 def macros() -> dict[str, str]:

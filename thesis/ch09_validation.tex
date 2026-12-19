@@ -229,7 +229,8 @@ itself; the expectation of $7\%$ was wrong. Frame burst makes no difference here
 The two radios above are the only boards of the kit that reach 5\,GHz. To go beyond two, the
 work moved to 2.4\,GHz, where a broadcast is sent with 802.11b at 1\,Mb/s. There the contention
 model was first checked against ns-3, before any board was used: it predicts the simulator within
-$1\%$, and five stations stand for many up to the crossing (registration W1b). The kit gave three
+$1\%$, and five stations stand for many up to the crossing (registration W1b). Above it they lose
+more, because the boards together offer more load than the neighbours they stand for. The kit gave three
 ad-hoc stations, two Raspberry~Pi~4 (BCM4345/6) and one Raspberry~Pi~3 (BCM43430/1); the
 BeagleBone boards have no ad-hoc mode. A fourth came from a USB adapter (RTL8188EUS) on one
 BeagleBone. Its kernel driver cannot hold a broadcast at 1\,Mb/s; a community driver's debug
@@ -357,10 +358,11 @@ at its first opportunity most of the time.
 
 \subsection{The closed form on radios}\label{sec:closed-hw}
 
-The closed form of \Cref{sec:closed-form} had its first direct hardware test on three radios
-(V1a). It failed at all \vaPoints{} points, on the optimistic side: its loss lay
-\vaBelowLo--\vaBelowHi\% below the measured loss. ns-3 with the standard's rule missed alike, so
-the access rule is the cause. A simulation calibrated with C1 and C2's timing then held at
+The closed form of \Cref{sec:closed-form}, in its form for few stations, had its first direct
+hardware test on three radios (V1a). It failed at all \vaPoints{} points, on the optimistic side:
+its loss lay \vaBelowLo--\vaBelowHi\% below the measured loss. \Cref{eq:loss-full,eq:periodic-full}
+lie \vaEqBelowLo--\vaEqBelowHi\% below it and ns-3 with the standard's rule
+\vaNsBelowLo--\vaNsBelowHi\%, so the access rule is the cause. A simulation calibrated with C1 and C2's timing then held at
 \vbHeld{} of \vbHeld{} new points (V1b) and at \hsOneHeld{} of the \hsOnePoints{} scored points
 of a three-radio delivery sweep (HS1), every miss on the pessimistic side. Diagnosing the misses
 showed that the agreement is two errors of opposite sign: a third radio still receives many
@@ -406,11 +408,17 @@ and the starting powers, so W1ad fixed both before any window and repeated the s
 data: ratio \hwFifthRatio, inside the band registered from W1ac.
 
 At W1ad's settings, HS2 then measured the four-radio delivery curve below the crossing, at
-\hsTwoHeld{} scored points in two fresh sessions. All held (registered band: $0.3$ to $1.4$ times
-the model's loss). The measured loss is \hsTwoRatioLo--\hsTwoRatioHi{} of the model's, falling
+\hsTwoHeld{} scored points in two fresh sessions. All held (registered band: \hsTwoBandLo{} to
+\hsTwoBandHi{} times the model's loss). The measured loss is \hsTwoRatioLo--\hsTwoRatioHi{} of the model's, falling
 with load (\Cref{fig:hw4}): the radios lose about what the model says at light load and less as
-collisions become frequent. This is consistent with capture, which the model leaves out; HS2 did
-not test the cause.
+collisions become frequent. The band is wide, and the intervals say more: at the \hsTwoAbove{}
+points above $1\%$ loss the whole $95\%$ interval lies below the model's value, and at the other
+\hsTwoInside{} it contains it. The measured loss follows $\hsTwoSlope\,L + \hsTwoOffset\%$, with
+$L$ the loss of the model. Three of these radios had shown two numbers close to these. The third
+radio received one of two colliding frames nearly always, so that each survived at it about half the
+time, which gives four boards a slope of \capSlope; and without contention they lost
+\aloneLo--\aloneHi\%. Capture, which the model leaves out, is therefore the likely cause of most
+of the difference. This reading was made after the sessions; HS2 did not test the cause.
 
 \begin{figure}[ht]
 \centering
@@ -452,7 +460,9 @@ points are joined to one another only.}
       matched the bit-error model within its interval.
 \item \textbf{What it does not show.} The link is 802.11b at 1\,Mb/s, not the 802.11a of the
       capacities in \Cref{ch:codesign}; four boards stand for a larger swarm through their
-      offered load; it is one room, with two fourth stations, in five sessions; the balance that
+      offered load, which fills the channel to \emBoardsFill\% at the crossing where $N$ stations
+      fill it to \emStationsFillLo--\emStationsFillHi\%, so that by simulation the measured ratio
+      corresponds to \emCarriedLo--\emCarriedHi{} for $N$ stations; it is one room, with two fourth stations, in five sessions; the balance that
       made the ratio readable was reached by tuning the setup, on windows that were never scored;
       and two settings of session 4 were chosen after losses had been seen, which session 5
       fixed in advance.

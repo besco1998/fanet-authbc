@@ -514,6 +514,12 @@ R tends to 1 for many stations (the Poisson model is recovered) and falls as sta
 
 **Where (G25) does not hold.** The Brownian bridge is a many-station approximation. Against a queue simulation it is good for 8 or more other stations (within about 0.07 in R) but wrong for 1–4 (R of 0.30–0.75 against simulated 0.07–0.62). The hardware sessions, with 2–5 radios, need an exact finite-station form. For so few stations it can be written as a finite sum over the number of other stations whose frame lands in the same busy period (a binomial count), which reduces to (G5) as the swarm grows. That derivation is the next step.
 
+> **Added 2026-12-20.** The check behind "8 or more" was never in the repository; it is now
+> (`analysis/model_checks.py`, `tests/test_model_checks.py`). Against the exact backlog of n periodic
+> senders, R is off by at most 0.08 for n ≥ 8 at loads 0.5–0.82. On the quantity the model uses, the
+> frames met while waiting, R·K̄ is −5 to +16 % off at 45 points (mean +5 %). With three to five
+> stations it is 16–44 % too high. The source of the tail formula is Norros *et al.* 1991, Eq. (3.4).
+
 ### 10.2 Fragments sent back to back
 
 A unit split into n fragments sent together is a batch arrival: the first fragment contends like any frame, and the next n − 1 always find the medium busy with their own station's previous fragment. The first-order correction tested in ns-3 (fragments 2 … n always deferred) removed 63–75 % of the error. The remaining part is consistent with other stations' batches raising K̄, which a batch-arrival (M^X/D/1-type) version of (G25) would capture. It is not derived yet. Until it is, the model's validity condition is stated as a design rule: fragments of a unit are paced over the period, at a verification wait of (n − 1)/n of a unit period.

@@ -108,6 +108,8 @@ class TestNoTypedResults:
         drawing = re.sub(r"\(\s*[\d.]+\s*,\s*[\d.]+\s*\)", "", FIG)
         # a requirement of a standard is named by its clause, "R-5.2.2-010"; that form only
         text = re.sub(r"\bR-\d+\.\d+\.\d+-\d{3}\b", "", BODY)
+        # a source's own equation number, "\\cite[Eq.~(3.4)]{...}"; inside a citation only
+        text = re.sub(r"\\cite\[Eq\.~\(\d+\.\d+\)\]", "", text)
         found = {m.group(0) for m in
                  re.finditer(r"(?<![A-Za-z])\d+\.\d+(?!\d*(?:cm|pt|em))", text + drawing)}
         assert not sorted(found - self.ALLOWED), (

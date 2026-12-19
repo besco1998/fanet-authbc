@@ -123,14 +123,18 @@ corrects it for senders that send on a regular clock; nothing is fitted. The cap
 lies within 5\% of ns-3 in all \umScenarios{} scenarios, \umNewCells{} of them registered before
 they were simulated; on the same \umCells{} single-class cells, the model of Hassan, Vu and
 Sakurai~\cite{hassan2011dsrc} does so on \umHvsHeld. A rule of thumb, Eq.~\eqref{eq:line}, gives
-the capacity in airtime. The model is validated against ns-3. Tested directly on three radios, it
-failed: its loss lay \vaBelowLo--\vaBelowHi\% below theirs (Section~\ref{sec:hwdiffer}).
+the capacity in airtime. The model is validated against ns-3. Its form for few stations was tested directly on three radios
+and failed: its loss lay \vaBelowLo--\vaBelowHi\% below theirs, and that of ns-3
+\vaNsBelowLo--\vaNsBelowHi\% below
+(Section~\ref{sec:hwdiffer}).
 \item \textbf{Hardware} (Section~\ref{sec:hardware}). On four 802.11b radios, five valid sessions
 measured the ratio of the two capacities at \hwAllRatioLo--\hwAllRatioHi{}, against
 \hwModelRatio{} predicted by the \emph{contention model}, an event simulation of the four boards.
-The measured capacities lie \hwAllAboveLo--\hwAllAboveHi\% above the model's. This is consistent
-with capture, the receiver keeping the stronger of two colliding frames, which the model leaves
-out and which was measured on three radios.
+It shows that the airtime advantage of the design survives on real radios; carried over to $N$
+separate stations it corresponds to a ratio of about \emCarried. The measured capacities lie
+\hwAllAboveLo--\hwAllAboveHi\% above the model's. This is consistent with capture, the receiver
+keeping the stronger of two colliding frames, which the model leaves out and which was measured on
+three radios.
 \end{enumerate}
 
 Batching several records under one signature is not new, and AUTHBC introduces no new
@@ -514,10 +518,15 @@ uniformly within each period, so that the relative phases of the nodes change fr
 frame. A strictly periodic source --- one that sends each frame as soon as it fills, as
 Eq.~\eqref{eq:fresh} assumes --- freezes every phase for a whole run: a run then samples one phase
 configuration, in which a few nodes may collide in every period while the others lose nothing.
-The two sources deliver the same on average: over \srcPoints{} points and \srcFreshRuns{} runs,
-the means differ by \srcFreshD{} $\pm$ \srcFreshSe. The strictly periodic one varies
-\srcSpreadLo--\srcSpreadHi{} times more from run to run (Section~\ref{sec:limits}). Capacity
-depends on the frame rate and length, not on where in its period a frame is sent. Capacities are
+At 802.11a and 6\,Mb/s the two sources deliver the same on average: over \srcPoints{} points and
+\srcFreshRuns{} runs, the means differ by \srcFreshD{} $\pm$ \srcFreshSe. There, capacity depends
+on the frame rate and length, not on where in its period a frame is sent. At 802.11b and
+1\,Mb/s, where about ten per-record signers fill the channel, the sources differ, as an event
+simulation had predicted: strictly periodic senders reach \tmFrozenBase{} nodes instead of
+\nsDsssBase{} with per-record signing and \tmFrozenDesign{} instead of \nsDsssDesign{} with
+AUTHBC, so that the ratio is \tmFrozenRatio{} instead of \nsDsssRatio{} (\tmJitterRatio{} with a
+tenth of a millisecond of jitter). At 802.11a the strictly periodic source also varies
+\srcSpreadLo--\srcSpreadHi{} times more from run to run (Section~\ref{sec:limits}). Capacities are
 therefore simulated with the randomized source and freshness is evaluated with send-at-fill
 timing; the ages of the randomized source run half a period longer
 (Section~\ref{sec:adaptive}).
@@ -806,32 +815,50 @@ period, hence $1-L/2$, as in~\cite{hassan2011dsrc}), $\gamma$ the probability th
 the inter-frame space after a busy period, and $\eta$ the mean number of frames sent while a
 deferred frame counts down. A frame is lost with probability
 \begin{equation}
-L = \frac{a\,\bar K}{W+\bar K} + \gamma\left(\frac{2a}{W}+\gamma\right) + 2\,\delta\,\nu\,(1+a),
+L = \underbrace{\frac{a\,\bar K}{W+\bar K}}_{\text{both waited}}
+  + \underbrace{a\left(4\,\delta\,\nu+\frac{2\gamma}{W}\right)}_{\text{one waited}}
+  + \underbrace{2\,\delta\,\nu\,(1-a)+\gamma^2}_{\text{neither waited}},
 \qquad \bar K = \frac{a\,(1+\gamma+2\eta)}{1-\gamma-a}.
 \label{eq:loss}
 \end{equation}
-The first term is a tie: two frames that found the medium busy draw the same backoff slot, a
-mechanism known from analyses of vehicular broadcast~\cite{ma2009dsrc,bazzi2016beaconing,cao2021dsrc};
-$\bar K$ is the mean number of frames a deferred frame shares its contention with. The second is a
-frame that arrives in the inter-frame space and is sent as soon as it ends, colliding with
-another such frame or with one that drew slot zero. The third is a start within $\delta$ of
-another, the vulnerable period of carrier sensing~\cite{kleinrock1975csma} with the detection time
-in place of the propagation delay; the broadcast analyses above omit it. Since $a$ contains $L$,
+The three parts sort the collisions by whether each frame had found the medium busy and waited. If
+both had, they collide by a tie: they draw the same backoff slot, a mechanism known from analyses
+of vehicular broadcast~\cite{ma2009dsrc,bazzi2016beaconing,cao2021dsrc}; $\bar K$ is the mean
+number of frames a deferred frame shares its contention with. If one had, the other started within
+$\delta$ of it, or arrived in the inter-frame space and met a frame that drew slot zero. If neither
+had, the two started within $\delta$ of each other or arrived in the same inter-frame space. A
+start within $\delta$ is the vulnerable period of carrier sensing~\cite{kleinrock1975csma} with the
+detection time in place of the propagation delay; the broadcast analyses above omit it. Each part
+holds by itself. On four cells simulated for this test, at twelve loads, \wwHeldA{} of \wwOfA{}
+shares at 802.11a and \wwHeldB{} of \wwOfB{} at 802.11b lay within 10\% of ns-3's or inside its
+95\% interval, the criterion fixed before the runs, and the total loss lay \wwTotLo{} to
+\wwTotHi\% from ns-3's. All \wwMisses{} misses are in the second part, which falls up to
+\wwMissWorst\% short when some twenty stations with long frames fill the channel. In earlier runs at
+802.11b, some of them beyond the range of the model, \wwStoredB{} of \wwStoredOfB{} shares lay within
+10\%. Since $a$ contains $L$,
 Eq.~\eqref{eq:loss} is solved as a fixed point. Appendix~\ref{app:mechanism} states its seven
 assumptions and derives it.
 
 \subsection{Senders on a regular clock}\label{sec:periodic}
 Equation~\eqref{eq:loss} treats the starts of the other nodes as a Poisson process. A telemetry
-timer is more regular, and periodic senders with random phases wait together less often. For
-$n$ such senders at load $\rho$, the Brownian-bridge approximation of their queue gives the ratio
-of its mean backlog to the Poisson one; the correction scales $\bar K$ by it:
+timer is more regular, and periodic senders with random phases wait together less often. The
+waiting time of $n$ such senders at load $\rho$ is known exactly~\cite{roberts1991periodic,norros1991superposition}.
+Its Brownian-bridge approximation~\cite[Eq.~(3.4)]{norros1991superposition} integrates to a mean
+backlog of $\sqrt{\pi n/8}\,e^{c^2}\operatorname{erfc}(c)$ with
+$c = \frac{1-\rho}{\rho}\sqrt{n/2}$. We use its heavy-traffic form, $1-\rho$ in place of
+$(1-\rho)/\rho$, divide by the limit $1/(2(1-\rho))$ it has for many senders, and scale $\bar K$ by
+the result:
 \begin{equation}
 \bar K \leftarrow R(N-1,\,a+\gamma)\,\bar K, \qquad
 R(n,\rho) = 2(1-\rho)\sqrt{\frac{\pi n}{8}}\;e^{c^2}\operatorname{erfc}(c), \qquad
 c = (1-\rho)\sqrt{\frac{n}{2}}.
 \label{eq:periodic}
 \end{equation}
-$R$ tends to one for many senders, where the Poisson form is recovered. The capacity $N_{\max}$
+$R$ tends to one for many senders, where the Poisson form is recovered. It is an approximation, so
+it is checked on the quantity it scales, the number of frames a deferred frame meets while it
+waits. Against that number, counted at \metPoints{} operating points of an event simulation,
+$R\bar K$ is off by \metLo{} to \metHi\% (mean \metMean\%); without the simplification, the form
+of~\cite{norros1991superposition} overestimates it by \metBridge\% on average. The capacity $N_{\max}$
 is the root of $L(N) = \epsilon$, with $L = \epsilon$ inside $a$; nothing in it is fitted. Without
 the correction, the root lies \umPoisLo{} to \umPoisHi\% from ns-3 on the cells below, always
 below it. The correction is a many-sender approximation: it is checked for eight or more other
@@ -923,18 +950,25 @@ November, on a Raspberry~Pi~3~B+ in December) shared one IEEE~802.11b ad hoc cel
 sessions whose predictions and validity conditions were fixed before each ran. Four radios cannot
 be thirty nodes, so each board sends the frames of $(N-1)/3$ nodes of either design: the other
 three then offer it the load that $N-1$ neighbors would, and the crossing of $V=0.95$ is
-interpolated from the measured curve. Kumar \emph{et al.} let each of two 802.11p transmitters
+interpolated from the measured curve. As in the simulations, each frame's instant is drawn anew in
+its period. Kumar \emph{et al.} let each of two 802.11p transmitters
 send for a hundred vehicles in this way, but theirs could not sense each
 other~\cite{kumar2019hidden}; here the senders contend for the channel. The prediction is the
 \emph{contention model}, the access rule of the standard simulated event by event for four such
-boards (Appendix~\ref{app:mechanism}). With three radios, \hwThreeHeld{} of \hwThreePoints{}
+boards (Appendix~\ref{app:mechanism}). Four boards are not $N$ stations: together they offer a third
+more than the $N-1$ neighbors they stand for, and fill the channel to \emBoardsFill\% at the
+crossing, where $N$ stations fill it to \emStationsFillLo--\emStationsFillHi\%. The contention
+model gives the four boards a ratio of \hwModelRatio{} and $N$ stations one of \emModelRatio; ns-3
+gives $N$ stations \nsDsssRatio. With three radios, \hwThreeHeld{} of \hwThreePoints{}
 contention points fell inside their predicted bands; with four, all \hwFourPoints{} did.
 
 \subsection{The capacity ratio}\label{sec:hwratio}
 Table~\ref{tab:hw} gives the \hwValidRuns{} sessions that met their validity conditions, among
 them that the four senders' losses lie within \hwSpreadMax{} times of each other. Every measured crossing lies
 \hwAllAboveLo--\hwAllAboveHi\% above the model's, and every ratio \hwAllShortLo--\hwAllShortHi\%
-below the predicted one; the five pool to \hwPooledRatio{} (standard deviation \hwPooledSD). Of the
+below the predicted one; the five pool to \hwPooledRatio{} (standard deviation \hwPooledSD). Scaled
+by the simulated difference between four boards and $N$ stations, this corresponds to
+\emCarriedLo--\emCarriedHi{} for $N$ stations, for detection times of 4 to 15\us. Of the
 \hwLongRuns{} long runs aimed at the ratio, \hwVoidRuns{} were void by a condition fixed before
 they ran, and their ratios are not used; the other attempts ended before a long run, most because
 the four senders could not be balanced. Session~3 ran two days after the first two, with the boards
@@ -964,9 +998,15 @@ contention model & & \hwModelCrossA & \hwModelCrossP & \hwModelRatio \\
 \subsection{The curve below the crossing}\label{sec:hwcurve}
 Fig.~\ref{fig:hw4} shows the delivered fraction on the four radios. Below the crossing, two further
 sessions at the settings of session~5 measured the loss at \hsTwoHeld{} points, and at all of them
-it lay in its registered band. It was \hsTwoRatioLo--\hsTwoRatioHi{} of the model's, lower at
-higher load: the radios lose about what the model says when collisions are rare and less when
-they are frequent. This is consistent with capture; these sessions did not test the cause.
+it lay in its registered band of \hsTwoBandLo{} to \hsTwoBandHi{} times the model's loss. The band
+is wide; the intervals say more. At the \hsTwoAbove{} points with more than 1\% loss, the whole
+95\% interval lies below the model's value, and at the other \hsTwoInside{} it contains it. The
+measured loss follows $\hsTwoSlope\,L + \hsTwoOffset$\%, with $L$ the loss of the model. Both
+numbers are near what three of these radios had shown before. There, the third radio received one of
+two colliding frames nearly always, so that each survived at it about half the time, which gives a
+slope of \capSlope; and their loss without contention was \aloneLo--\aloneHi\%. Capture is
+therefore the likely cause of most of the difference. This reading was made after the sessions and
+was not registered.
 
 \begin{figure}[tbp]\centering
 \includegraphics{fig_hw_four_radios.png}
@@ -989,11 +1029,13 @@ standard's, and it cannot be set. With such windows the simulated capacities fal
 (iii)~\emph{A radio's own queue}: below saturation, two radios lose more or less than the model
 depending on the load (Appendix~\ref{sec:tworadios}).
 
-\runin{The Closed Form on Radios} The closed form of
-Eqs.~\eqref{eq:loss}--\eqref{eq:periodic} had one direct test on radios: three of them at
-\vaPoints{} loads, with the standard's contention window. It failed at all three, on the
-optimistic side: its loss lay \vaBelowLo--\vaBelowHi\% below the measured loss
-(Fig.~\ref{fig:hw3} in Appendix~\ref{sec:tworadios}). A frame-level capture of the radios' timing
+\runin{The Closed Form on Radios} The closed form had one direct test on radios: three of them at
+\vaPoints{} loads, with the standard's contention window, predicted by its form for few stations
+(Eq.~\eqref{eq:few} in Appendix~\ref{app:mechanism}). It failed at all three, on the optimistic
+side: its loss lay \vaBelowLo--\vaBelowHi\% below the measured loss (Fig.~\ref{fig:hw3} in
+Appendix~\ref{sec:tworadios}). Equations~\eqref{eq:loss}--\eqref{eq:periodic} lie
+\vaEqBelowLo--\vaEqBelowHi\% below it and ns-3 \vaNsBelowLo--\vaNsBelowHi\%, so the cause is the
+access timing of the radios and not the expression. A frame-level capture of the radios' timing
 showed backoff draws unlike the standard's, which no single window fitted on all three radios. A
 simulation calibrated to that timing then held at all \vbHeld{} new points and at \hsOneHeld{} of
 \hsOnePoints{} points of a delivery sweep, every miss on the pessimistic side. Diagnosing the misses
@@ -1076,7 +1118,7 @@ scale.
 \midrule
 802.11, $\Lambda D_{\max} = 5$ & per frame & 4 & freshness & \bprLeanDesign\,B/record\footnotemark[1] \\
 802.11, $1 < \Lambda D_{\max} \leq 2$ & per record & 1 & freshness & no batch admitted \\
-802.11, $\Lambda D_{\max} \leq 1$ & -- & -- & freshness & no frame meets $D_{\max}$\footnotemark[2] \\
+802.11, $\Lambda D_{\max} \leq 1$ & per record\footnotemark[2] & 1 & freshness & no batch admitted \\
 LoRaWAN, DR4--DR7 & per frame & \loraRecsLean\footnotemark[3] & duty cycle & \loraRateLean~records/s \\
 LoRaWAN, \exclCount{} rates & none & -- & payload & no frame fits\footnotemark[4] \\
 Python receiver & per frame & 4 & CPU & \ncpuProto{} nodes per core \\
@@ -1086,8 +1128,8 @@ BLS12-381 & not advised & -- & CPU & \ncpuBls{} nodes per core \\
 \end{tabular}
 \footnotetext[1]{$N_{\max} = \nmaxLeanDesign$ at 5\% frame loss and \nmaxTightD{} at 3\%, in
 simulation; on hardware only the ratio of the two capacities was measured.}
-\footnotetext[2]{Under the peak-age convention of Eq.~\eqref{eq:fresh}, which counts the whole
-sampling interval; with the wait $(b-1)/\Lambda$ instead, per-record signing.}
+\footnotetext[2]{If the deadline counts the wait $(b-1)/\Lambda$. Under the peak-age convention of
+Eq.~\eqref{eq:fresh}, which counts the whole sampling interval, no frame meets $D_{\max}$.}
 \footnotetext[3]{At DR5 with a 242\,B frame under the 1\% duty cycle.}
 \footnotetext[4]{Under the five scope conditions of Section~\ref{sec:lowrate}.}
 \end{table}
@@ -1252,7 +1294,9 @@ $W = 16$ slots that never grows.
 the period.
 \item[A6] Every frame holds the medium for the same time $T$, its airtime and DIFS.
 \item[A7] A station cannot sense a transmission during its first $\delta = 4$\us, the
-preamble-detection time of the simulator.
+preamble-detection time of the simulator for every PHY. DSSS radios may need longer. With 10 and
+15\us, the event simulation lowers the capacities at 802.11b by \dTenLo--\dTenHi\% and
+\dFifteenLo--\dFifteenHi\%, and their ratio changes by less than 1\%.
 \end{itemize}
 Section~\ref{sec:robust} relaxes A1 and A2 with spread and moving swarms, fading and capture.
 On the radios of Section~\ref{sec:hardware}, A2 and A7 do not hold: a radio often receives the
@@ -1321,15 +1365,35 @@ frames sent at once during its countdown ($\eta$), by those that arrive in the i
 ($\gamma$ per busy period), and by half the frames it meets, so
 $\mathbb{E}[M] = 1+\eta+\gamma\,\mathbb{E}[M]+\bar K/2$, which gives $\bar K$ of
 Eq.~\eqref{eq:loss}. With $k$ co-waiting frames the probability of a tie is $1-(1-1/W)^k$; averaged
-over a geometric $k$ of mean $\bar K$ it is $\bar K/(W+\bar K)$ exactly. Equation~\eqref{eq:loss}
-holds as a total: in ns-3 some ties are counted as detection-window collisions, because ns-3 counts
-each station's backoff slots from that station's own start.
+over a geometric $k$ of mean $\bar K$ it is $\bar K/(W+\bar K)$ exactly.
+
+Lemma~3 counts the starts within $\delta$ of a frame at their mean rate. Starts happen only while
+the medium is idle, a share $1-a$ of the time. Frames sent at once start at rate $\nu(1-a)$, so in
+idle time at density $\nu$; frames that waited start at rate $\nu a$, so at density $\nu a/(1-a)$. A
+frame sent at once, with probability $1-a$, meets the first kind with probability $2\delta\nu$ and
+the second with $2\delta\nu a/(1-a)$. A frame that waited, with probability $a$, meets the first
+kind with $2\delta\nu$; other frames that waited it meets only by a tie, which Lemma~1 counts. The
+sum is
+\begin{equation*}
+\underbrace{2\delta\nu\,(1-a)}_{\text{neither waited}} + \underbrace{4\delta\nu\,a}_{\text{one waited}}
+= 2\,\delta\,\nu\,(1+a).
+\end{equation*}
+Collisions must be sorted by who waited, not by how far apart the two frames start: ns-3 counts each
+station's backoff slots from that station's own start, so tied frames may start a few microseconds
+apart and look like detection-window collisions.
 
 \runin{Variants Not Used in the Main Text} Without Eq.~\eqref{eq:periodic}, the root of
 Eq.~\eqref{eq:loss} lies \umPoisLo{} to \umPoisHi\% from ns-3. The rule of thumb~\eqref{eq:line},
 with its constants derived rather than fitted, lies within 5\% on \umLawHeld{} of the \umCells{}
-cells. For two to five stations, where Eq.~\eqref{eq:periodic} does not hold, an exact
-finite-station form replaces it. Two further published models of broadcast did not reproduce
+cells. For three to five stations, where Eq.~\eqref{eq:periodic} does not hold, the station that
+holds the medium cannot also be waiting, so only $m = N-2$ stations can wait with a deferred
+frame. With $a'$, $\gamma'$ and $\eta'$ the loads of Eq.~\eqref{eq:loss} scaled by $m/(N-1)$,
+\begin{equation}
+L = a\,\mathbb{E}\!\left[\frac{k}{W+k}\right] + \gamma\left(\frac{2a'}{W}+\gamma'\right)
+  + 2\,\delta\,\nu\,(1+a), \qquad K' = \frac{a'(1+\gamma'+2\eta')}{1-\gamma'-a'},
+\label{eq:few}
+\end{equation}
+where $k$ is binomial: $m$ stations, each waiting with probability $K'/m$. Two further published models of broadcast did not reproduce
 their own published figures and are not compared.
 
 \begin{figure}[tbp]\centering
@@ -1913,8 +1977,9 @@ separately and raises them (Section~\ref{sec:robust}); a swarm spread over a wid
 hidden stations, and a moving swarm were simulated as well, with no Doppler and no
 time-correlated fading. Our traffic source randomizes each node's send time within its period. A
 real autopilot is more regular: PX4's own stream, in simulation, holds its period to about
-$\pm\sitlJitter$\,ms. That is nearer to the strictly periodic source, which gives the same mean
-capacity but a wider spread between runs (Section~\ref{sec:sim}).
+$\pm\sitlJitter$\,ms. That is nearer to the strictly periodic source. At 802.11a that source gives the same mean
+capacity with a wider spread between runs; at 802.11b it lowers the ratio of the two designs to
+\tmFrozenRatio{} (Section~\ref{sec:sim}).
 
 \runin{Telemetry Is Synthetic} Record sizes come from a generator. The check against flight logs
 covers twelve logs of one autopilot at 5\,Hz position resolution, and simulated flights of that

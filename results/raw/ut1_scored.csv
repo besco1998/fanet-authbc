@@ -1,0 +1,19 @@
+# python=3.12.3
+# platform=Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
+# cpu=Intel(R) Core(TM) i5-14400F
+# governor=WSL, governor uncontrolled
+# cryptography=45.0.7
+# blspy=2.0.3
+# cbor2=5.8.0
+# msgpack=1.2.1
+# run=ut1_scored
+# config_hash=59d85b4bd4be66d9
+source,claim,what,predicted,ns3,ci_lo,ci_hi,err_pct,bracketed,held
+FZ,T1,per-record crossing,10.2112,10.2771,10.1858,10.3511,0.644954,1,True
+FZ,T2,AUTHBC crossing,31.2169,31.4249,31.0271,31.9976,0.66623,1,True
+FZ,T3,ratio,3.05712,3.05777,3.01397,3.1178,0.0212557,1,True
+FZ,T4,ratio minus designated source's,-0.14654,-0.135429,-0.183214,-0.0727593,,1,True
+J01,T1,per-record crossing,10.241,10.3048,10.2171,10.3735,0.622615,1,True
+J01,T2,AUTHBC crossing,31.165,31.6239,31.1356,32.1653,1.47248,1,True
+J01,T3,ratio,3.04317,3.06886,3.01707,3.12907,0.844274,1,True
+J01,T4,ratio minus designated source's,-0.16049,-0.124336,-0.180058,-0.0611878,,1,True

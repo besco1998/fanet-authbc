@@ -6555,3 +6555,46 @@ pinned-gain test". Run 2026-12-08 19:27–20:08, scored once.
   * For the four-board arm: the held gain left the spread unchanged.
   * The next test is Mohamed's. One option: the gain held at 59 with pi-B 2–3 dB stronger, which
     tests the interaction directly. Others: separate the EDCCA threshold from the gain, or stop.
+
+## F151 — sorted by who had waited, each part of the loss expression holds in ns-3; by start time it did not (2026-12-20)
+
+**Registered** as U-W1 (`predictions/UW1.md`, tag `prereg-UW1`), one of the two ns-3 checks Mohamed
+asked for. 780 traced runs, scored once, recomputed by a script that shares no code.
+
+* **The regrouping changes no number.** Eq. (6) is aK̄/(W + K̄) (both frames had drawn a backoff) +
+  a(4δν + 2γ/W) (one had) + 2δν(1 − a) + γ² (neither had). The factor (1 + a) is exact: frames sent at
+  once have density ν in idle time and frames that waited νa/(1 − a), and two frames that both waited
+  meet only by the tie.
+* **The result:** 17 of 18 shares held at 802.11a and 16 of 18 at 802.11b, the least that counts as
+  held. The total lay 0.3–7.5 % above ns-3.
+* **Where it is weak:** all three misses are in "one waited", 12–29 % short, with 18–21 stations at an
+  occupancy of 0.67–0.81. "Both waited" is 4–6 % high there, so the total hides it.
+* ⚠️ **The stored 802.11b traces agree less well: 11 of 24**, against 22 of 24 at 802.11a
+  (`results/raw/uw1_stored.csv`). Some of those loads are outside Eq. (7)'s range. My first draft of the
+  paper's sentence rested on the 802.11a traces alone.
+* U-C1, sorted by start time, stays failed as registered.
+
+## F152 — at 802.11b strict timers lower the capacity ratio from 3.19 to 3.06; "the source does not matter" holds at 802.11a only (2026-12-20)
+
+**Registered** as U-T1 (`predictions/UT1.md`, tag `prereg-UT1`). 2 800 ns-3 runs, 200 seeds a point; the
+prediction came from an event simulation of the access rule (`analysis/access_rule_sim.c`). **All eight
+statements held.**
+
+* **The numbers:**
+
+  | source | per record | AUTHBC | ratio | below 3.19 by (95 %) |
+  |---|---|---|---|---|
+  | redrawn each period (designated, stored) | 9.72 | 31.03 | 3.193 | |
+  | frozen phases | 10.28 | 31.42 | 3.058 | 0.07–0.18 |
+  | fixed phase + U(0, 0.1 ms) | 10.30 | 31.62 | 3.069 | 0.06–0.18 |
+
+* **Why:** F61's argument (the mean cannot depend on the source) needs a period's losses to depend on
+  that period's phases alone. Frames that wait across periods break it. With ten stations a waiting
+  frame meets 2.08 others under redrawn instants and 1.69 under frozen phases; at 802.11a, with 35,
+  1.03 and 1.06 (`results/raw/model_check_met.csv`).
+* **F61 stands where it was tested,** at 802.11a. Its general wording is withdrawn.
+* **What it changes:** one sentence in the paper's simulation section and one in its limits, a remark
+  in thesis ch. 8. No 802.11a capacity moves. The hardware ratio is like for like, because the radios
+  redraw their instants too.
+* **For a deployment:** PX4's stream is nearer to a strict timer. A swarm at 802.11b, 1 Mb/s would gain
+  about 3.06, not 3.2.

@@ -41,7 +41,7 @@ moved to `predictions/`. The last section maps every old path to its new place.*
 | Document | What it holds |
 |---|---|
 | [`LOGBOOK.md`](LOGBOOK.md) | **Method and trials**, newest first, including the paths that failed and the claims that were retracted. Check here before trying something |
-| [`audits/model_provenance.md`](audits/model_provenance.md) | **The findings register, F1–F134**, each with its evidence. Retractions stay visible |
+| [`audits/model_provenance.md`](audits/model_provenance.md) | **The findings register, F1–F152**, each with its evidence. Retractions stay visible |
 | [`audits/AUDIT_HISTORY.md`](audits/AUDIT_HISTORY.md) | Every past audit in date order: the phase audits P0–P7 and E5, the pre-P7b full audit, the scientific-implementation audit and the claim audit of 2026-08-28 |
 | [`../predictions/README.md`](../predictions/README.md) | **Every registration** (a prediction committed before its experiment ran), with its commit and outcome. Registrations are never edited |
 
@@ -116,7 +116,7 @@ moved to `predictions/`. The last section maps every old path to its new place.*
 | **why** the capacities are what they are | `02` §6g and **F58** — two loss mechanisms, nothing fitted; `src/authbc/sim/dcf_unsaturated.py` reproduces every simulated crossing within 1.2 % (`results/raw/dcf_model_vs_ns3.csv`). Its predictions and their outcome: `../predictions/NMAX_DIRECT_EXPECTATIONS.md`, follow-up F5 |
 | whether the receiver's CPU binds | **F59**, **F84** and A8 — cryptography alone allows 296 nodes per core; the Python receiver, decoding included, 57 (124 nodes need three cores); the Rust receiver 290 |
 | what telemetry costs at 50 Hz, and how regular a real stream is | **F60** — PX4 in software-in-the-loop, `../predictions/PX4_LOGS_EXPECTATIONS.md` (the follow-up and its outcome), `results/raw/px4_sitl_*.csv` |
-| whether the two simulated traffic sources differ | **F61** — no: `../predictions/NMAX_DIRECT_EXPECTATIONS.md` follow-up F4 |
+| whether the two simulated traffic sources differ | at 802.11b **yes** (**F152**, `../predictions/UT1.md`); at 802.11a **F61** — no: `../predictions/NMAX_DIRECT_EXPECTATIONS.md` follow-up F4 |
 | what the 2026-10 revision decided | `DECISIONS.md`, R1–R18, and **"Decided by Mohamed, 2026-10-08"** for every point it had left to him; what is still open, `OPEN_ITEMS.md` |
 | what the reviewer revision (2026-10-19) found, and what changed in the paper | per item: `revision/STATUS.md`; registrations and outcomes: `../predictions/README.md`; the changes to the paper (applied 2026-10-24 and after): `revision/PAPER_CHANGES.md`; the reply: `revision/RESPONSE_TO_REVIEWERS.md`; findings **F86–F113** |
 | where a number in the paper comes from | `paper/numbers.tex`, written by `analysis/paper_numbers.py` from `results/` — the paper has **no typed results** |

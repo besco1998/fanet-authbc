@@ -11,6 +11,10 @@ writing [`PROJECT_GUIDE.md`](PROJECT_GUIDE.md).*
 
 ## 1. Where the work is, and what to do next (state on 2026-11-01)
 
+**What was done on 2026-12-20** (Mohamed: "apply the patch and run the two ns-3 checks"): the model's
+corrections are in the paper and the thesis, and U-W1 and U-T1 were registered, run and held (F151,
+F152; `LOGBOOK.md`, top entry). New for Mohamed: the wording of appendix B's rows for UW1 and UT1.
+
 **What is next (2026-12-11, after the final results were written up, the paper simplified and
 the thesis brought up to date):**
 1. **Mohamed reads**, corrections first:
@@ -68,8 +72,8 @@ Every document: [`README.md`](README.md).
   `docs/reports/2026-11-29_matched_model/`, from a logged survey (440 works, 38 included). Its
   registered test is U-M1; its development check (75 cells) is not validation. See U9.
 
-**The gate.** `make all` = lint + mypy + 3692 fast tests + the 45-test frozen gate. The paper has
-References **56** rendered (85 in the shared bibliography).
+**The gate.** `make all` = lint + mypy + 3709 fast tests + the 45-test frozen gate. The paper has
+References **58** rendered (88 in the shared bibliography).
 
 **How to edit the paper.** Edit `paper/main.tex` directly. Every number is a macro from
 `analysis/paper_numbers.py`. The Springer template files are git-ignored: download them before

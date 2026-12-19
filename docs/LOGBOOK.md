@@ -12,6 +12,52 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-20 — the model's corrections applied to paper and thesis; U-W1 and U-T1 registered, run and held
+
+**WHAT.** Mohamed: "apply the patch and run the two ns-3 checks". The patch came from a review of the
+whole project on 17 December and a plan of fixes on 19 December.
+
+**The two checks** (registered and tagged at `6066b63b` before any run; 3 580 ns-3 runs in 23.5 min at
+12 at a time, under a memory cap; scored once; recomputed by a script that shares no code):
+* **U-W1 held** (F151): the loss expression's three parts, sorted by who had waited, 17 of 18 at
+  802.11a and 16 of 18 at 802.11b, the least that counts. I had expected 802.11b to fail.
+* **U-T1 held, all eight statements** (F152): with strict timers the ratio at 802.11b is 3.06, not 3.19.
+  F61's general wording ("the source does not matter") is limited to 802.11a, where it was tested.
+
+**What the paper and the thesis now say differently** (no capacity moved):
+* Eq. (6) is printed by who had waited, with (1 + a) derived; Eq. (7) has its source (Norros *et al.*
+  1991, Eq. (3.4)) and a check on the quantity it scales; the few-station form is printed and no
+  longer called exact.
+* The three-radio test names the form it tested (43–46 % below); Eqs. (6)–(7) were 21–27 % below and
+  ns-3 35–39 %.
+* Four boards are said not to be N stations: the measured 3.28 corresponds to 3.16–3.20 for N stations.
+* The sweep below the crossing is read by its intervals: nine points of 13 wholly below the model, on the
+  line 0.69 L + 0.18 %. The capture reading is after the fact and says so.
+* The 10 Hz row of the decision table says "per record", with the stricter age convention in its note.
+* New code: `analysis/model_checks.py` (the counts behind Eq. (7) and the four-board emulation), 56 new
+  macros, no typed result.
+
+**What the checks caught, each a plausible wrong sentence of mine:**
+* **"Each part holds by itself"** was drafted from 802.11a traces alone. The stored 802.11b traces, read
+  on 20 December, gave 11 of 24. They are disclosed in the registration and in the paper.
+* **"A receiver keeps one of two colliding frames about half the time."** The measured share is per
+  frame: the third radio receives *one of the two* nearly always, so each survives there half the time.
+  The slope of 0.67 was right; the sentence was not.
+* **Two numbers rounded twice:** 0.19 % for 0.18 %, and 3.21 for 3.20. Generating them from the files
+  found both.
+* A test of mine assumed that Eq. (7) misses the *backlog* for two senders. It does not. What it misses
+  with three to five stations is the number of frames *met* (16–44 % too high), which is the paper's
+  stated limit, and that is what the test now checks.
+* The 11 December report reads the live registration index, so any new registration broke it. It now
+  reads the index as of its own date.
+* **The gate itself:** running the test files in parallel exposed two tests that slept a fixed time
+  before sending UDP frames to a receiver still starting (0 of 3 frames). Reproduced by starting the
+  receiver 1.5 s late; both now wait for its port to open (`tests/udp_port.py`), and the loopback test
+  listens for 10 s instead of 3. The frozen gate peaked at 5.0 GB and was killed under a 4.5 GB cap,
+  which a waiter that only waited had reported as finished.
+
+**Open for Mohamed:** appendix B's rows for UW1 and UT1 (held by name in `NOT_YET_IN_THE_THESIS`).
+
 # 2026-12-11 — final results written up; the paper simplified to about 25 pages; the thesis brought up to date
 
 **WHAT.** Mohamed: "document the final results for now, produce the graphs and start editing and
