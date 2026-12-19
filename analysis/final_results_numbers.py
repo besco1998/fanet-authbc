@@ -35,6 +35,7 @@ import paper_numbers as pn  # noqa: E402
 OUT = REPO / "docs" / "reports" / "2026-12-11_final_results"
 RAW = REPO / "results" / "raw"
 INDEX = REPO / "predictions" / "README.md"
+AS_OF = "2026-12-11"            # the report's date: a later registration is not part of it
 
 SHARED = (pn.hardware_sessions, pn.hardware_models)
 
@@ -121,12 +122,18 @@ def verdict(outcome: str, limit: int = 150) -> str:
 
 
 def index_rows() -> list[tuple[str, str, str]]:
-    """(registration, where it was registered, verdict) for every row of the index."""
+    """(registration, where it was registered, verdict) for every row of the index registered by
+    the report's date. The index keeps growing; the report is a record of that day."""
     out = []
     for line in INDEX.read_text(encoding="utf-8").splitlines():
         if not line.startswith("| `"):
             continue
         cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+        dates = re.findall(r"20\d\d-\d\d-\d\d", cells[-2])
+        if not dates:
+            raise ValueError(f"{cells[0]}: the index row gives no registration date")
+        if dates[0] > AS_OF:
+            continue
         names = ", ".join(n.removesuffix(".md") for n in re.findall(r"`([^`]+)`", cells[0]))
         out.append((names, cells[-2], verdict(cells[-1])))
     return out

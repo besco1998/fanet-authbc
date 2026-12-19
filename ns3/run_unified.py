@@ -184,6 +184,20 @@ for _j in _J_CELLS:
 for _d in _D2_CELLS:
     CELLS[_d.name] = Cell(_d.frame_bytes, _d.fps, extra=(f"--cwMin={_d.w - 1}",), **_B)
 
+# U-W1 (predictions/UW1.md): the loss sorted by who had waited, on four new cells; U-T1
+# (predictions/UT1.md): strict timers at 802.11b. The cells are analysis/uw1.py's and
+# analysis/ut1.py's; ns3/run_uw1_ut1.py runs both.
+from ut1 import DESIGNS as _T1_DESIGNS  # noqa: E402
+from ut1 import SOURCES as _T1_SOURCES  # noqa: E402
+from uw1 import CELLS as _W1_CELLS  # noqa: E402
+
+for _wc in _W1_CELLS:
+    CELLS[_wc.name] = Cell(_wc.frame.frame_bytes, _wc.frame.fps,
+                           **(_B if _wc.frame.standard == "80211b" else {}))
+for _t in _T1_DESIGNS:
+    for _s, (_sim, _jitter_ms) in _T1_SOURCES.items():
+        CELLS[_t.cell(_s)] = Cell(_t.frame_bytes, _t.fps, jitter_ms=_jitter_ms, **_B)
+
 # U-H (predictions/UH.md), group (a): the 5 GHz burst-off anchor, N = 2, the 1 464 B MPDU
 # (frameSize 1 428), W = 10 and 16; and the saturated pair at 400 frames/s offered.
 for _w in (10, 16):

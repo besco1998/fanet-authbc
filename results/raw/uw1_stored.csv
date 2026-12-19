@@ -1,0 +1,75 @@
+# python=3.12.3
+# platform=Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
+# cpu=Intel(R) Core(TM) i5-14400F
+# governor=WSL, governor uncontrolled
+# cryptography=45.0.7
+# blspy=2.0.3
+# cbor2=5.8.0
+# msgpack=1.2.1
+# run=uw1_stored
+# config_hash=6e1323c3e18bf7d5
+campaign,cell,standard,n_nodes,part,predicted,measured,err_pct
+unified_c1_diagnostic,C,80211a,14,both,0.00225033,0.002125,5.89782
+unified_c1_diagnostic,C,80211a,14,one,0.00224818,0.002003,12.2408
+unified_c1_diagnostic,C,80211a,14,neither,0.00480024,0.004664,2.92107
+unified_c1_diagnostic,C,80211a,14,p,0.00929875,0.008792,5.76377
+unified_c1_diagnostic,C,80211a,21,both,0.00636927,0.006267,1.6319
+unified_c1_diagnostic,C,80211a,21,one,0.00529594,0.005022,5.45475
+unified_c1_diagnostic,C,80211a,21,neither,0.00706378,0.007168,-1.45399
+unified_c1_diagnostic,C,80211a,21,p,0.018729,0.018457,1.47362
+unified_c1_diagnostic,C,80211a,34,both,0.0239591,0.022976,4.27885
+unified_c1_diagnostic,C,80211a,34,one,0.0141987,0.013642,4.08048
+unified_c1_diagnostic,C,80211a,34,neither,0.0107379,0.010422,3.03073
+unified_c1_diagnostic,C,80211a,34,p,0.0488956,0.04704,3.9448
+unified_c1_diagnostic,C,80211a,45,both,0.0560767,0.052654,6.50029
+unified_c1_diagnostic,C,80211a,45,one,0.0246561,0.023154,6.48748
+unified_c1_diagnostic,C,80211a,45,neither,0.0134544,0.012577,6.97586
+unified_c1_diagnostic,C,80211a,45,p,0.0941871,0.088385,6.56461
+unified_c1_diagnostic,D,80211a,51,both,0.00290219,0.002628,10.4333
+unified_c1_diagnostic,D,80211a,51,one,0.00236144,0.002288,3.20979
+unified_c1_diagnostic,D,80211a,51,neither,0.00451865,0.004339,4.14031
+unified_c1_diagnostic,D,80211a,51,p,0.00978228,0.009255,5.69719
+unified_c1_diagnostic,D,80211a,77,both,0.00797372,0.007918,0.703692
+unified_c1_diagnostic,D,80211a,77,one,0.00542813,0.005023,8.06556
+unified_c1_diagnostic,D,80211a,77,neither,0.00649884,0.006674,-2.62448
+unified_c1_diagnostic,D,80211a,77,p,0.0199007,0.019615,1.45651
+unified_c1_diagnostic,D,80211a,121,both,0.0269433,0.025519,5.58126
+unified_c1_diagnostic,D,80211a,121,one,0.0133297,0.012616,5.65719
+unified_c1_diagnostic,D,80211a,121,neither,0.00933494,0.008766,6.49032
+unified_c1_diagnostic,D,80211a,121,p,0.0496079,0.046901,5.77159
+unified_c1_diagnostic,D,80211a,161,both,0.0639922,0.05965,7.27948
+unified_c1_diagnostic,D,80211a,161,one,0.0231021,0.021923,5.37843
+unified_c1_diagnostic,D,80211a,161,neither,0.0114972,0.011036,4.17941
+unified_c1_diagnostic,D,80211a,161,p,0.0985916,0.092609,6.46002
+unified_d3_diagnostic,Pb1B,80211b,5,both,0.00419591,0.003806,10.2446
+unified_d3_diagnostic,Pb1B,80211b,5,one,0.00125349,0.001242,0.92544
+unified_d3_diagnostic,Pb1B,80211b,5,neither,0.00117566,0.001442,-18.47
+unified_d3_diagnostic,Pb1B,80211b,5,p,0.00662506,0.00649,2.08112
+unified_d3_diagnostic,Pb1B,80211b,7,both,0.0126018,0.010904,15.5705
+unified_d3_diagnostic,Pb1B,80211b,7,one,0.00280588,0.003206,-12.4803
+unified_d3_diagnostic,Pb1B,80211b,7,neither,0.0014513,0.001517,-4.33106
+unified_d3_diagnostic,Pb1B,80211b,7,p,0.016859,0.015627,7.88369
+unified_d3_diagnostic,Pb1B,80211b,9,both,0.0300534,0.026071,15.2752
+unified_d3_diagnostic,Pb1B,80211b,9,one,0.00493876,0.007589,-34.9221
+unified_d3_diagnostic,Pb1B,80211b,9,neither,0.00153411,0.001736,-11.6295
+unified_d3_diagnostic,Pb1B,80211b,9,p,0.0365263,0.035396,3.19324
+unified_d3_diagnostic,Pb1B,80211b,11,both,0.0635267,0.063851,-0.507897
+unified_d3_diagnostic,Pb1B,80211b,11,one,0.00757521,0.022325,-66.0685
+unified_d3_diagnostic,Pb1B,80211b,11,neither,0.00145629,0.002731,-46.6757
+unified_d3_diagnostic,Pb1B,80211b,11,p,0.0725582,0.088907,-18.3887
+unified_d3_diagnostic,Pb1D,80211b,17,both,0.00680428,0.006769,0.521161
+unified_d3_diagnostic,Pb1D,80211b,17,one,0.00141626,0.000947,49.5526
+unified_d3_diagnostic,Pb1D,80211b,17,neither,0.00110758,0.00123,-9.95317
+unified_d3_diagnostic,Pb1D,80211b,17,p,0.00932812,0.008946,4.27137
+unified_d3_diagnostic,Pb1D,80211b,22,both,0.0144511,0.013829,4.49872
+unified_d3_diagnostic,Pb1D,80211b,22,one,0.00242894,0.002451,-0.90004
+unified_d3_diagnostic,Pb1D,80211b,22,neither,0.00125624,0.001098,14.4115
+unified_d3_diagnostic,Pb1D,80211b,22,p,0.0181363,0.017378,4.3636
+unified_d3_diagnostic,Pb1D,80211b,29,both,0.0353378,0.032606,8.37819
+unified_d3_diagnostic,Pb1D,80211b,29,one,0.00426846,0.004329,-1.3985
+unified_d3_diagnostic,Pb1D,80211b,29,neither,0.00132075,0.00161,-17.9658
+unified_d3_diagnostic,Pb1D,80211b,29,p,0.040927,0.038545,6.1798
+unified_d3_diagnostic,Pb1D,80211b,35,both,0.0700871,0.067998,3.07223
+unified_d3_diagnostic,Pb1D,80211b,35,one,0.0061762,0.007497,-17.6177
+unified_d3_diagnostic,Pb1D,80211b,35,neither,0.00126805,0.001173,8.10341
+unified_d3_diagnostic,Pb1D,80211b,35,p,0.0775313,0.076668,1.12603

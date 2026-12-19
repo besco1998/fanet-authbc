@@ -39,9 +39,14 @@ def test_no_macro_is_defined_by_both_generators() -> None:
     assert defined(REPO / "paper" / "numbers.tex") & defined(REPORT / "numbers.tex") == set()
 
 
-def test_every_row_of_the_registrations_index_is_in_the_appendix() -> None:
-    index = [line for line in (REPO / "predictions" / "README.md").read_text(encoding="utf-8")
-             .splitlines() if line.startswith("| `")]
+def test_every_row_of_the_registrations_index_up_to_its_date_is_in_the_appendix() -> None:
+    """The report is dated 2026-12-11. Registrations made later (UW1, UT1, 2026-12-20) are in the
+    index and must not enter it, or a dated record would change under its reader."""
+    rows = [line for line in (REPO / "predictions" / "README.md").read_text(encoding="utf-8")
+            .splitlines() if line.startswith("| `")]
+    later = [r for r in rows if r.startswith(("| `UW1.md`", "| `UT1.md`"))]
+    assert len(later) == 2
+    index = [r for r in rows if r not in later]
     table = (REPORT / "tab_registrations.tex").read_text(encoding="utf-8").splitlines()[1:]
     assert len(table) == len(index) == int(fr.report_only()["frIndexRows"])
 
