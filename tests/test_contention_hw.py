@@ -18,6 +18,8 @@ from pathlib import Path
 
 import pytest
 
+from udp_port import wait_until_bound
+
 REPO = Path(__file__).resolve().parents[1]
 RAW = REPO / "results" / "raw"
 DOC = (REPO / "predictions" / "CONTENTION_HW_EXPECTATIONS.md").read_text(encoding="utf-8")
@@ -259,17 +261,18 @@ class TestTheSenderAndReceiverScripts:
         # many the sender gets out in its second depends on the host's scheduler; the schedule
         # itself is checked on a simulated clock above.
         import subprocess
-        import time
 
         rx = subprocess.Popen([sys.executable, str(REPO / "hw/channel/bcast_rx.py"), "--port",
-                               "19997", "--seconds", "3", "--out", str(tmp_path / "rx.json")],
+                               "19997", "--seconds", "10", "--out", str(tmp_path / "rx.json")],
                               stdout=subprocess.DEVNULL)
-        time.sleep(0.7)
+        # The sender is a new process too: with 3 s it once started after the receiver had closed
+        # (2026-12-20, a machine short of memory), so the window is far longer than 1 s of sending.
+        wait_until_bound(19997, rx)
         subprocess.run([sys.executable, str(REPO / "hw/channel/bcast_tx.py"), "--dest",
                         "127.0.0.1", "--port", "19997", "--rate", "100", "--seconds", "1",
                         "--bytes", "200", "--redraw", "--out", str(tmp_path / "tx.json")],
                        check=True, stdout=subprocess.DEVNULL)
-        assert rx.wait(timeout=10) == 0
+        assert rx.wait(timeout=30) == 0
         sent = json.loads((tmp_path / "tx.json").read_text())
         got = json.loads((tmp_path / "rx.json").read_text())
         assert sent["redraw"] is True and 1 <= sent["sent"] <= 100

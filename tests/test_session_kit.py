@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pytest
 
+from udp_port import wait_until_bound
+
 CHANNEL = Path(__file__).resolve().parents[1] / "hw" / "channel"
 
 
@@ -71,7 +73,8 @@ class TestTheRssiQuery:
 
 class TestTheReceiveTimestamps:
     @staticmethod
-    def _receive(tmp_path: Path, timestamps: bool, seqs: list[int]) -> tuple[dict, Path]:
+    def _receive(tmp_path: Path, timestamps: bool, seqs: list[int],
+                 late_s: float = 0.0) -> tuple[dict, Path]:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
             probe.bind(("127.0.0.1", 0))
             port = probe.getsockname()[1]
@@ -81,8 +84,10 @@ class TestTheReceiveTimestamps:
                "--seconds", "2.5", "--out", str(out)]
         if timestamps:
             cmd += ["--timestamps", str(ts)]
+        if late_s:
+            cmd = ["sh", "-c", f'sleep {late_s}; exec "$@"', "sh", *cmd]
         rx = subprocess.Popen(cmd, stdout=subprocess.DEVNULL)
-        time.sleep(0.8)
+        wait_until_bound(port, rx)
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as tx:
             for s in seqs:
                 tx.sendto(f"{s:<10}".encode() + b"x" * 30, ("127.0.0.1", port))
@@ -107,6 +112,11 @@ class TestTheReceiveTimestamps:
         assert not ts.exists()
         assert set(got) == {"received_unique", "duplicates", "min_seq", "max_seq", "span_s",
                             "rcvbuf_bytes", "self", "by_source"}
+        assert got["received_unique"] == 3
+
+    def test_a_receiver_that_starts_late_still_gets_every_frame(self, tmp_path: Path) -> None:
+        # a fixed wait of 0.8 s before sending gave 0 of 3 here (2026-12-20)
+        got, _ = self._receive(tmp_path, False, [3, 4, 5], late_s=1.5)
         assert got["received_unique"] == 3
 
 
