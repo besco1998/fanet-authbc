@@ -82,8 +82,11 @@ chain link inside the record is counted as authentication material (\Cref{ch:byt
 
 \item[RQ2 --- which placement?] One signature over the records of one frame. It verifies with
 probability $1-p$ whatever the batch, where a signed unit spread over $n$ frames verifies with
-$(1-p)^n$ and is infeasible beyond one frame once $\varepsilon \leq p$
-(\Cref{thm:t3,thm:t3c}); and the frame must also decode alone (\Cref{thm:t3prime}).
+$(1-p)^n$ and is infeasible beyond one frame once $\varepsilon \leq p$, as at the capacity point
+(\Cref{thm:t3,thm:t3c}); and the frame must also decode alone there (\Cref{thm:t3prime}). With a
+loss margin both relax: two frames are admitted at $p \leq \fragTwoPmax\%$, and a key record
+every second frame at $p \leq \keyTwoPmax\%$ ($\varepsilon = 0.05$). The design keeps both at one
+frame regardless, so that every frame verifies alone.
 Self-batching needs one ordinary signature. Cross-signer aggregation is needed only for
 relayed records, which this thesis models and does not evaluate.
 

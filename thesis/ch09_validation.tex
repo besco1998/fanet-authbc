@@ -229,8 +229,13 @@ itself; the expectation of $7\%$ was wrong. Frame burst makes no difference here
 The two radios above are the only boards of the kit that reach 5\,GHz. To go beyond two, the
 work moved to 2.4\,GHz, where a broadcast is sent with 802.11b at 1\,Mb/s. There the contention
 model was first checked against ns-3, before any board was used: it predicts the simulator within
-$1\%$, and five stations stand for many up to the crossing (registration W1b). Above it they lose
-more, because the boards together offer more load than the neighbours they stand for. The kit gave three
+$1\%$, and five stations stand for many up to the crossing (a registered check). Above it they lose
+more, because the boards together offer more load than the neighbours they stand for. Four boards
+are still not $N$ nodes: a board's own frames never collide, and its queue holds the frames of many
+nodes. At the same rates the contention model gives the four boards a ratio of \hwModelRatio{} and
+$N$ stations one of \emModelRatio, and ns-3 gives $N$ stations \nsDsssRatio. The boards therefore
+measure the ratio of the emulation; what they test is the design's gain on real radios, with their
+capture and timing present. The kit gave three
 ad-hoc stations, two Raspberry~Pi~4 (BCM4345/6) and one Raspberry~Pi~3 (BCM43430/1); the
 BeagleBone boards have no ad-hoc mode. A fourth came from a USB adapter (RTL8188EUS) on one
 BeagleBone. Its kernel driver cannot hold a broadcast at 1\,Mb/s; a community driver's debug
@@ -313,31 +318,32 @@ Every crossing lies above the model's, by \hwAllAboveLo--\hwAllAboveHi\%. Captur
 real radios and so raises each design's capacity; the simulated capacities are, in that respect,
 conservative. Capture raises both alike: every session's ratio lies below the model's by only
 \hwAllShortLo--\hwAllShortHi\%, and the five pool to \hwPooledRatio{} (standard deviation
-\hwPooledSD). Ten long runs aimed at this ratio after W1f; \hwValidRuns{} were valid and
+\hwPooledSD). Ten long runs aimed at this ratio after the first four-radio session; \hwValidRuns{} were valid and
 \hwVoidRuns{} void by a condition fixed before they ran; the other attempts ended before a long
 run (\Cref{tab:prereg-nov,tab:prereg-late}). The rest of this section tells how.
 
 \subsection{After the third session: the setup would not repeat}\label{sec:repeat-hw}
 
-The square was set out again on 8 November for repeated sessions of W1j, unchanged (W1l). The
-first preflight was stopped by a board broadcasting at 6\,Mb/s after its boot; the second failed
-on balance alone, at $1.769$. W1m added re-tuning by W1i's rule after such a failure and was not
-tuned in six steps. W1n, the same rules on the layout re-measured with a tape, gave session 3. A
-fourth series with floors on the tuning (W1o) was never run: the adapter's board was off the
-network after a power cut, and the work turned to the reasons the balance kept failing.
+The square was set out again on 8 November to repeat the first session unchanged. The first
+preflight was stopped by a board broadcasting at 6\,Mb/s after its boot; the second failed on
+balance alone, at $1.769$. A second series added re-tuning of the powers after such a failure, by
+the stepping rule of the third balancing attempt above, and was not tuned in six steps. A third
+series, with the same rules on the layout re-measured with a tape, gave session 3. A fourth series,
+with floors on the tuning, was never run: the adapter's board was off the network after a power
+cut, and the work turned to the reasons the balance kept failing.
 
 \subsection{Capture and the contention window, on two radios}\label{sec:capture-hw}
 
 Three registered sessions asked what the radios do that ns-3 does not.
 \begin{itemize}
-\item \textbf{The window (W1p).} Two saturated radios lost $10.3\%$ of their frames. Neither of
+\item \textbf{The window.} Two saturated radios lost $10.3\%$ of their frames. Neither of
       the two families of slot and inter-frame times ns-3 was run with fell inside the interval,
-      so the window was not identified. The two-radio sweep of W1e repeated with frame burst off
-      (W1r) was therefore reported, not scored: the radios lay between the families.
-\item \textbf{Capture (W1q).} With one sender stepped down in power, a third Pi kept the stronger
+      so the window was not identified. The two-radio sweep of the three-radio sessions, repeated
+      with frame burst off, was therefore reported, not scored: the radios lay between the families.
+\item \textbf{Capture.} With one sender stepped down in power, a third Pi kept the stronger
       of two colliding frames $93.7\%$ of the time at a difference of $1.5$\,dB, where ns-3's rule
       keeps none below 4\,dB; five of six registered statements held.
-\item \textbf{The same, on new steps (W1s).} The capture curve was not used: with the same 1\,m
+\item \textbf{The same, on new power steps.} The capture curve was not used: with the same 1\,m
       legs the signal difference at equal power came out reversed, so a taped distance does not fix
       the radio geometry. The window was again not identified.
 \end{itemize}
@@ -345,26 +351,29 @@ Three registered sessions asked what the radios do that ns-3 does not.
 \subsection{A frame sniffer, and the radios' own access rule}\label{sec:sniffer-hw}
 
 What separates the window from capture is the timing of each frame, which a receiver does not
-log. The adapter was put in monitor mode as a sniffer. Its gate failed (S0): it captured $89\%$ of
-one sender's frames where $99\%$ was required, and moving it did not reach $99\%$ either (P1, run
-only at an extra placement). A second sniffer's gate was registered beside it (S0b); no outcome
-of it is recorded. Reading the senders one at a time, where completeness matters less, the sniffer
-calibrated their timing (C1): the Pi~4s wait $50$\,\si{\micro\second} after the medium falls idle
+log. The adapter was put in monitor mode as a sniffer. Its registered gate failed: it captured
+$89\%$ of one sender's frames where $99\%$ was required, and moving it, at one further placement,
+did not reach $99\%$ either. A gate for a second sniffer was registered beside it; no outcome of it
+is recorded. Reading the senders one at a time, where completeness
+matters less, the sniffer calibrated their timing (the first calibration): the Pi~4s wait $50$\,\si{\micro\second} after the medium falls idle
 and count slots of $20$\,\si{\micro\second}, and send about half their frames with no backoff at
-all; the Pi~3 waits longer and almost always backs off. Under contention (C2), none of the four
+all; the Pi~3 waits longer and almost always backs off. Under contention (the second calibration), none of the four
 registered readings of the busy-medium rule fitted: the Pi~4s wait about
 $94$\,\si{\micro\second} after another station's frame and $50$ after their own, and the Pi~3 sends
 at its first opportunity most of the time.
 
 \subsection{The closed form on radios}\label{sec:closed-hw}
 
-The closed form of \Cref{sec:closed-form}, in its form for few stations, had its first direct
-hardware test on three radios (V1a). It failed at all \vaPoints{} points, on the optimistic side:
-its loss lay \vaBelowLo--\vaBelowHi\% below the measured loss. \Cref{eq:loss-full,eq:periodic-full}
-lie \vaEqBelowLo--\vaEqBelowHi\% below it and ns-3 with the standard's rule
-\vaNsBelowLo--\vaNsBelowHi\%, so the access rule is the cause. A simulation calibrated with C1 and C2's timing then held at
-\vbHeld{} of \vbHeld{} new points (V1b) and at \hsOneHeld{} of the \hsOnePoints{} scored points
-of a three-radio delivery sweep (HS1), every miss on the pessimistic side. Diagnosing the misses
+The closed form of \Cref{sec:closed-form} had its first direct hardware test on three radios,
+the registered loss test. With three stations the periodic correction does not apply, and the test
+scored the finite-station form that replaces it, \Cref{eq:finite}. It failed at all \vaPoints{}
+points, on the optimistic side: its loss lay \vaBelowLo--\vaBelowHi\% below the measured loss. The
+many-sender form, \Cref{eq:loss-full,eq:periodic-full}, recorded beside it, lay
+\vaEqBelowLo--\vaEqBelowHi\% below, and ns-3 with the standard's rule \vaNsBelowLo--\vaNsBelowHi\%
+below, so the radios lose more than the standard's access rule gives: the cause is their access
+timing. A simulation calibrated with the timing of the two calibrations then held at \vbHeld{} of
+\vbHeld{} new points of the loss test and at \hsOneHeld{} of the \hsOnePoints{} scored points of a
+three-radio delivery sweep, every miss on the pessimistic side. Diagnosing the misses
 showed that the agreement is two errors of opposite sign: a third radio still receives many
 collided frames, the stronger sender's, where the simulation has no capture, and the simulation
 counts too few collisions. \Cref{fig:hw3} shows both. The registered outcomes stand; neither the
@@ -374,15 +383,16 @@ closed form nor the calibrated simulation is claimed as a model of these radios.
 \centering
 \includegraphics[width=0.75\textwidth]{fig_hw_three_radios.png}
 \caption{Frame loss on three 802.11b radios against the offered load ($95\%$ intervals). (a)
-AUTHBC's frame size: the closed form's registered prediction (V1a) and the calibrated simulation's
-(V1b, HS1). (b) Per-record signing's frame size: the calibrated simulation (HS1).}
+AUTHBC's frame size: the closed form's registered prediction and the calibrated simulation's,
+at the loss test's points and along the delivery sweep. (b) Per-record signing's frame size: the
+calibrated simulation along the delivery sweep.}
 \label{fig:hw3}
 \end{figure}
 
 \subsection{Four Raspberry Pis, and the adapter as the fourth radio}\label{sec:pis-hw}
 
 In December the BeagleBone was replaced by a fourth Pi, a Raspberry~Pi~3~B+ whose radio is the
-Pi~4s'. Seven registered attempts (W1t--W1z) moved it, rotated it, raised the square, moved another
+Pi~4s'. Seven registered attempts moved it, rotated it, raised the square, moved another
 board out and changed the Pi~3's supply. None reached a session: four were not tuned in six steps, and three stopped
 when the Pi~3's supply voltage dipped. Two things were learned. Each receiver's losses mostly
 followed the order of the signals arriving there, the exceptions where two signals lay within
@@ -390,41 +400,45 @@ $1$--$3$\,dB; at a difference of 4\,dB or more a receiver kept the stronger fram
 registered case. And the B+ was received $14$--$30$\,dB below
 the others in both directions, so that no setting of the powers could balance it.
 
-The adapter then became the B+'s radio. Its first session was void (W1aa): the preflight read a
+The adapter then became the B+'s radio. Its first session was void: the preflight read a
 balance of $1.120$ and the same windows read $1.763$ in the long run, all of the change in one
 pair. How the adapter defers after it joins a cell turned out to be a state of the session. Two
-registered tests followed (J1, J2): the low state was not seen again in $18$ fresh joins, and
+registered tests followed, on the adapter's joins and then with its receive gain held: the low state was not seen again in $18$ fresh joins, and
 holding the adapter's receive gain reproduced its late start in full but only part of its extra
 deferral. The adapter's driver was then set to the Pi~4s' slot and contention window, with a wait
-after another station's frame of about $70$\,\si{\micro\second} where theirs is about $94$ (T70), a
+after another station's frame of about $70$\,\si{\micro\second} where theirs is about $94$, a
 choice made after a sweep's losses had been seen; the session it entered
-was void when the adapter left the cell in window 27 (W1ab).
+was void when the adapter left the cell in window 27.
 
 \subsection{Sessions four and five, and the curve below the crossing}\label{sec:hs2-hw}
 
-W1ac repeated W1ab's session with a stop when the adapter leaves the cell, and was valid in every
-statement: ratio \hwFourthRatio. Two of its settings had been chosen after losses were seen, T70
-and the starting powers, so W1ad fixed both before any window and repeated the session on unseen
-data: ratio \hwFifthRatio, inside the band registered from W1ac.
+Session 4 repeated that void session with a stop when the adapter leaves the cell, and was valid
+in every statement: ratio \hwFourthRatio. Two of its settings had been chosen after losses were
+seen, the adapter's $70$\,\si{\micro\second} wait and the starting powers, so session 5 fixed both
+before any window and repeated the session on unseen data: ratio \hwFifthRatio, inside the band
+registered from session 4.
 
-At W1ad's settings, HS2 then measured the four-radio delivery curve below the crossing, at
-\hsTwoHeld{} scored points in two fresh sessions. All held (registered band: \hsTwoBandLo{} to
-\hsTwoBandHi{} times the model's loss). The measured loss is \hsTwoRatioLo--\hsTwoRatioHi{} of the model's, falling
-with load (\Cref{fig:hw4}): the radios lose about what the model says at light load and less as
-collisions become frequent. The band is wide, and the intervals say more: at the \hsTwoAbove{}
-points above $1\%$ loss the whole $95\%$ interval lies below the model's value, and at the other
-\hsTwoInside{} it contains it. The measured loss follows $\hsTwoSlope\,L + \hsTwoOffset\%$, with
-$L$ the loss of the model. Three of these radios had shown two numbers close to these. The third
-radio received one of two colliding frames nearly always, so that each survived at it about half the
-time, which gives four boards a slope of \capSlope; and without contention they lost
-\aloneLo--\aloneHi\%. Capture, which the model leaves out, is therefore the likely cause of most
-of the difference. This reading was made after the sessions; HS2 did not test the cause.
+At session 5's settings, a registered sweep then measured the four-radio delivery curve below the
+crossing, at \hsTwoHeld{} scored points: \hsTwoOwn{} in two fresh sessions and \hsTwoFromFive{} in
+session 5's own windows, registered together before either ran. All held (registered band:
+\hsTwoBandLo{} to \hsTwoBandHi{} times the model's loss). The band was set to catch a gross error;
+it cannot separate the shortfall below from no shortfall at all. The measured loss is
+\hsTwoRatioLo--\hsTwoRatioHi{} of the model's, falling with load (\Cref{fig:hw4}): the radios lose
+about what the model says at light load and less as collisions become frequent. The intervals say
+more: at the \hsTwoAbove{} points above $1\%$ loss the whole $95\%$ interval lies below the model's
+value, and at the other \hsTwoInside{} it contains it. The measured loss follows
+$\hsTwoSlope\,p + \hsTwoOffset\%$, with $p$ the loss of the model. Three of these radios had shown
+two numbers close to these. The third radio received one of two colliding frames nearly always, so
+that each survived at it about half the time, which gives four boards a slope of \capSlope; and
+without contention they lost \aloneLo--\aloneHi\%. Capture, which the model leaves out, is
+therefore the likely cause of most of the difference. This reading was made after the sessions;
+the sweep did not test the cause.
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.75\textwidth]{fig_hw_four_radios.png}
 \caption{Delivered fraction on four 802.11b radios against the equivalent number of nodes. Grey:
-the contention model's registered predictions. Green: HS2's points below the crossing (range of
+the contention model's registered predictions. Green: the sweep's points below the crossing (range of
 four windows) and the five sessions' points at the crossing (range over sessions). Hardware
 points are joined to one another only.}
 \label{fig:hw4}
@@ -446,7 +460,7 @@ points are joined to one another only.}
       lowest load is not explained.
 \item \textbf{On three and four radios the contention model held}, at \hwThreeHeld{} of
       \hwThreePoints{} points and at all \hwFourPoints, and below the crossing on four radios at
-      all \hsTwoHeld{} points of HS2, the radios losing \hsTwoRatioLo--\hsTwoRatioHi{} of the
+      all \hsTwoHeld{} points of the sweep, the radios losing \hsTwoRatioLo--\hsTwoRatioHi{} of the
       model's loss.
 \item \textbf{The closed form did not hold on three radios}: it failed at all \vaPoints{} points,
       on the optimistic side, because the radios do not follow the standard's access rule. A

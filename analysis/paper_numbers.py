@@ -43,6 +43,7 @@ import uw1  # noqa: E402
 
 from authbc.models import bianchi, broadcast_dcf, lora  # noqa: E402
 from authbc.models import frame as frame_model  # noqa: E402
+from authbc.models import unified_capacity as unified  # noqa: E402
 
 RAW = REPO / "results" / "raw"
 HW = REPO / "results" / "hw"
@@ -658,6 +659,11 @@ def four_radios() -> dict[str, str]:
     # F117: AUTHBC at the schema's largest records against per-record signing at its smallest
     largest = one(rows(RAW / "w4a_worst_case.csv"),
                   case="ratio: AUTHBC, schema bound / per-record, smallest")
+    # W1b: N real stations in ns-3 give a lower ratio than the four boards' model; the value the
+    # text prints for N stations is strict_timers()'s nsDsssRatio, from the stored 30-seed grid
+    nsta = one(rows(RAW / "w1b.csv"), what="ratio", cell="D/C")
+    if nsta["held"] != "True" or not float(nsta["ns3"]) < float(ratio["predicted"]):
+        raise ValueError("the text says N stations in ns-3 give a lower ratio than the four boards")
     return {
         "hwThreeHeld": str(sum(r["held"] == "True" for r in three)),
         "hwThreePoints": str(len(three)),
@@ -738,7 +744,8 @@ def hardware_sessions() -> dict[str, str]:
 def hardware_models() -> dict[str, str]:
     """The radios against the models below the crossing (predictions/V1a.md, V1b.md, HS2.md).
 
-    The text says: the closed form failed at all three V1a points, below the measured loss; the
+    The text says: the closed form's finite-station version (the registered one) failed at all
+    three V1a points, below the measured loss, with Eqs. (6)-(7) and ns-3 also below; the
     calibrated simulation held at three of three V1b points and nine of HS1's thirteen scored
     points; HS2 held at all thirteen, measured/model falling with load. F144: V1b's agreement is two
     errors of opposite sign. Any of those no longer true stops the build.
@@ -749,6 +756,21 @@ def hardware_models() -> dict[str, str]:
     below = [100 * (1 - float(r["finite"]) / float(r["loss"])) for r in v1a]
     if min(below) <= 0:
         raise ValueError("the text says the closed form lies below the radios' loss (optimistic)")
+
+    # V1a scored the finite-station form (registered); Eqs. (6)-(7) and ns-3 with the standard's
+    # rule are recorded beside it, and the text quotes both so the reader can tell the forms apart
+    def beside(label: str) -> list[float]:
+        out = []
+        for r in v1a:
+            m = re.search(rf"{label} ([\d.]+)", r["predicted"])
+            if m is None:
+                raise ValueError(f"V1a no longer records {label} beside the scored form")
+            out.append(100 * (1 - float(m[1]) / float(r["loss"])))
+        return out
+
+    eq_below, ns3_below = beside("G25"), beside("ns-3")
+    if min(eq_below) <= 0 or min(ns3_below) <= 0:
+        raise ValueError("the text says Eqs. (6)-(7) and ns-3 also lie below the radios' loss")
     v1b = rows(RAW / "v1b_v1b_2026-12-04.csv")
     vb = [r for r in v1b if r["what"] == "V1b"]
     if len(vb) != 3 or any(r["held"] != "True" for r in vb):
@@ -761,11 +783,23 @@ def hardware_models() -> dict[str, str]:
     if one(hs2, what="HS2-2")["held"] != "True":
         raise ValueError("the text says HS2-2 held")
     share = [float(r["measured"]) / float(r["predicted"]) for r in scored]
-    return _v1a_other_models(v1a) | _sweep_below_the_crossing(scored, v1a) | {
+    # the thirteen points: HS2's own two runs and session 5's (W1ad's) own windows, registered
+    # together (HS2.md); the band, wide enough not to separate 0.7x from 1.0x, comes from
+    # _sweep_below_the_crossing
+    own = sum(r["note_run"].startswith("hs2_") for r in scored)
+    other = _v1a_other_models(v1a)
+    # V1a records the same two comparisons twice, in its predictions file and beside each scored
+    # point; the text quotes one, so the two must agree
+    if (other["vaEqBelowLo"], other["vaEqBelowHi"], other["vaNsBelowLo"],
+            other["vaNsBelowHi"]) != (f(min(eq_below), 0), f(max(eq_below), 0),
+                                      f(min(ns3_below), 0), f(max(ns3_below), 0)):
+        raise ValueError("V1a's two records of Eqs. (6)-(7) and ns-3 disagree")
+    return other | _sweep_below_the_crossing(scored, v1a) | {
             "vaPoints": str(len(v1a)), "vaBelowLo": f(min(below), 0),
             "vaBelowHi": f(max(below), 0), "vbHeld": str(len(vb)),
             "hsOneHeld": str(sum(r["held"] == "True" for r in hs1)), "hsOnePoints": str(len(hs1)),
-            "hsTwoHeld": str(len(scored)), "hsTwoRatioLo": f(min(share), 2),
+            "hsTwoHeld": str(len(scored)), "hsTwoOwn": str(own),
+            "hsTwoFromFive": str(len(scored) - own), "hsTwoRatioLo": f(min(share), 2),
             "hsTwoRatioHi": f(max(share), 2)}
 
 
@@ -1334,7 +1368,16 @@ def capacity_model() -> dict[str, str]:
         / float(r["ns3_crossing"]) - 1.0) for r in crossings]
     if max(closed) > 6.0:
         raise ValueError("the text says the closed form is within a few percent of every crossing")
+    steep = [_slope_over_secant(drv.CELLS[r["cell"]].fps,
+                                bianchi.t_broadcast(drv.CELLS[r["cell"]].frame_bytes))
+             for r in crossings]
+    if min(steep) <= 1.5:
+        raise ValueError("the text says the law is a secant, much shallower than the tangent")
     return _model_predictions() | {
+            "tangentRatio": f"{f(min(steep), 1)}--{f(max(steep), 1)}",
+            # Corollary 1's step 1 - (1 - 1/W)^K ~ K/W, K = rho/(1 - rho), at the occupancies
+            "tieApproxPct": f(100 * max((r / (1 - r)) / 16 / (1 - (1 - 1 / 16) ** (r / (1 - r)))
+                                        - 1 for r in occupancy), 1),
             "closedWorst": f(max(closed), 1), "closedMean": f(st.mean(closed), 1),
             "modelCells": str(len(crossings)), "modelPoints": str(len(points)),
             "modelWorst": f(max(errors), 1), "modelMean": f(st.mean(errors), 1),
@@ -1342,6 +1385,23 @@ def capacity_model() -> dict[str, str]:
             "modelTieLo": f(100 * min(ties), 0), "modelTieHi": f(100 * max(ties), 0),
             "modelRho": f(rho, 2), "modelRhoLo": f(min(occupancy), 2),
             "modelRhoHi": f(max(occupancy), 2), "modelSlope": f(slope, 3)}
+
+
+def _slope_over_secant(fps: float, t_s: float) -> float:
+    """At the closed form's 5 % crossing, dp/dN over p/(N - 1): how much steeper the closed form
+    is than the airtime law, the line through the origin and that crossing (Corollary 1)."""
+    import dcf_model_check as rule
+
+    from authbc.sim.dcf_unsaturated import DETECT_S, W0
+    w, c = W0, 2 * DETECT_S
+
+    def loss(n: float) -> float:
+        rho = (n - 1) * fps * t_s
+        return rho * (1 - (1 - 1 / w) ** (rho / (1 - rho))) + (n - 1) * fps * c
+
+    n = rule.closed_form_crossing(fps, t_s)
+    h = 1e-3
+    return ((loss(n + h) - loss(n - h)) / (2 * h)) / (loss(n) / (n - 1))
 
 
 def _model_predictions() -> dict[str, str]:
@@ -2397,6 +2457,55 @@ def margin_rule() -> dict[str, str]:
     return {"mgMissEps": "0.1", "mgMissP": "0.08"}
 
 
+def margin_admits() -> dict[str, str]:
+    """Eq. (eq:v) at epsilon = 0.05 below the capacity point (math review 2026-12-17): the largest
+    frame loss at which a key record every second frame, or a signed unit over two frames, still
+    meets V >= 1 - epsilon. Both lie below the 5 % of the capacity point, so r = 1 and n = 1 are
+    forced there and only there."""
+    key2 = 100 * unified.eps_keyrecord(2, 0.05)
+    frag2 = 100 * unified.eps_fragment(2, 0.05)
+    # closed forms: V(2, p) = ((1-p) + (1-p)^2)/2 = 0.95 and (1-p)^2 = 0.95
+    if abs(key2 - 100 * (1.5 - math.sqrt(0.25 + 1.9))) > 1e-6 or \
+            abs(frag2 - 100 * (1 - math.sqrt(0.95))) > 1e-9:
+        raise ValueError("eps_keyrecord / eps_fragment disagree with their closed forms")
+    if not (2.0 < frag2 < 3.0 < key2 < 5.0):
+        raise ValueError("the text says r = 2 is admitted at the 3 % loss of the margin rule "
+                         "and n = 2 is not")
+    return {"keyTwoPmax": f(key2, 2), "fragTwoPmax": f(frag2, 2)}
+
+
+def dsss_detection_sensitivity() -> dict[str, str]:
+    """The model at 802.11b (1 Mb/s, 50 records/s, 100 ms, epsilon = 0.05) with the detection
+    time delta at ns-3's 4 us and at 10 and 15 us, the standard's DSSS channel-assessment bound
+    (Mohamed, 2026-12-17: report a sensitivity; no registered score changes). Frames are the
+    frame-linked per-record frame and AUTHBC's four-record frame of the ladder."""
+    from dataclasses import replace
+
+    from authbc.models import periodic_capacity as periodic
+    from authbc.models.phy import DSSS_1M
+    lad = rows(RAW / "design_ladder.csv")
+    base_b, design_b = (float(one(lad, op="adopted", format="lean", rung=rung,
+                                  scheme="ed25519")["frame_bytes"])
+                        for rung in ("inline-1", "batch-delta"))
+    out: dict[str, str] = {}
+    ratios = []
+    for word, delta in (("Four", 4e-6), ("Ten", 10e-6), ("Fifteen", 15e-6)):
+        acc = replace(unified.A80211B, delta_s=delta)
+        nb = periodic.n_root_periodic(50.0, unified.airtime_s(DSSS_1M, base_b), 0.05, acc)
+        nd = periodic.n_root_periodic(12.5, unified.airtime_s(DSSS_1M, design_b), 0.05, acc)
+        ratios.append(nd / nb)
+        out |= {f"dsBase{word}": f(nb, 2), f"dsDesign{word}": f(nd, 2),
+                f"dsRatio{word}": f(nd / nb, 3)}
+    if not ratios[0] < ratios[1] < ratios[2] or ratios[2] / ratios[0] > 1.03:
+        raise ValueError("the text says a longer delta lowers both capacities and moves the ratio "
+                         "by under 3 %")
+    fall = max(1 - float(out["dsBaseFifteen"]) / float(out["dsBaseFour"]),
+               1 - float(out["dsDesignFifteen"]) / float(out["dsDesignFour"]))
+    out["dsCapFallPct"] = f(100 * fall, 0)
+    out["dsRatioMovePct"] = f(100 * (ratios[2] / ratios[0] - 1), 1)
+    return out
+
+
 def capacity_with_margin() -> dict[str, str]:
     """S-01 (review 2026-10-27; predictions/S01.md): capacity at 97 % delivery, the 3 % loss that
     the margin rule requires at epsilon = 0.05, interpolated in ns-3 as registered."""
@@ -2519,9 +2628,9 @@ SECTIONS = (frames, ladder, loss, stream, freshness, phy, energy, timings, fligh
             spread_swarm, design_map, loss_trace, adaptive, replay_window, flooding, compiled,
             compiled_energy, airframes, stream_deadline, phy_simulated, post_quantum,
             ledger_audit, other_links, intervals, receiver_costs, airframe_table, phy_table,
-            links_table, margin_rule, capacity_with_margin, unified_model, hardware_sessions,
-            hardware_models, four_boards_as_stations, frames_met, who_waited,
-            strict_timers)
+            links_table, margin_rule, margin_admits, dsss_detection_sensitivity,
+            capacity_with_margin, unified_model, hardware_sessions, hardware_models,
+            four_boards_as_stations, frames_met, who_waited, strict_timers)
 
 
 def macros() -> dict[str, str]:

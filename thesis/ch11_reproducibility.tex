@@ -23,33 +23,33 @@ second audit had itself introduced.
 \toprule
 class & mechanism & instance in this work \\
 \midrule
-\textbf{C1} & small-sample mean lands the wrong side of a threshold & four headline numbers; a
+\textbf{1} & small-sample mean lands the wrong side of a threshold & four headline numbers; a
 capacity value $5 \rightarrow 3$ \\
-\textbf{C2} & an unverified constant on the measurement path & the $2.4$\,GHz basic-rate
+\textbf{2} & an unverified constant on the measurement path & the $2.4$\,GHz basic-rate
 saturation; the frame header treated as a constant \\
-\textbf{C3} & a threshold applied to a mean rather than a distribution & the capacity criterion;
+\textbf{3} & a threshold applied to a mean rather than a distribution & the capacity criterion;
 the utilisation crossing \\
-\textbf{C4} & a configuration change that perturbs the random realisation & simulator stream
+\textbf{4} & a configuration change that perturbs the random realisation & simulator stream
 displacement under mobility \\
-\textbf{C5} & a claim wider than the experiment supports & two-node hardware described as
+\textbf{5} & a claim wider than the experiment supports & two-node hardware described as
 validating contention; a load ceiling measured at one $N$ applied at all \\
-\textbf{C6} & a correction made once, at its source, that does not reach the copies & five
+\textbf{6} & a correction made once, at its source, that does not reach the copies & five
 constants derived from a re-measured header; a retracted finding still printed in a table \\
-\textbf{C7} & a composite that was never built: a result summed from parts measured separately &
+\textbf{7} & a composite that was never built: a result summed from parts measured separately &
 the headline design; its verifiability; the exclusion test; the low-rate batch \\
-\textbf{C8} & a simulated source more regular than any real one & phase-locked senders, on both
+\textbf{8} & a simulated source more regular than any real one & phase-locked senders, on both
 arms \\
-\textbf{C9} & a source taken on trust & a paper cited for two months under another paper's
+\textbf{9} & a source taken on trust & a paper cited for two months under another paper's
 authors; figures quoted from a paper that was not held \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \begin{remark}[The load-bearing observation]
-\textbf{More seeds fixes only C1.} C2--C9 are immune to sample size. ``We ran thirty seeds'' is
-therefore not a statement of correctness, and the discipline installed after the C1 failures gave
-no protection at all against the C2 failures found later --- nor did the discipline installed
-after those protect against C7.
+\textbf{More seeds fixes only class 1.} Classes 2 to 9 are immune to sample size. ``We ran thirty seeds'' is
+therefore not a statement of correctness, and the discipline installed after the class 1 failures gave
+no protection at all against the class 2 failures found later --- nor did the discipline installed
+after those protect against class 7.
 \end{remark}
 
 \section{October 2026: five errors that survived two audits}\label{sec:october}
@@ -263,7 +263,7 @@ to any rule about what to report, because everything reported was right: a const
 checked, a threshold applied to the wrong statistic, a correction that stopped at its source,
 a design that existed only as a sum. One of the classes had been seen before by others:
 Durand and Booysen describe in their own results the frozen collisions of class
-C8~\cite{durand2025loramesh}.
+8~\cite{durand2025loramesh}.
 
 What this chapter adds to that conversation is three practices that act on something other than
 the report.

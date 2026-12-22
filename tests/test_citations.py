@@ -293,8 +293,9 @@ class TestTheClosedFormIsQuotedFromTheGeneratedNumbers:
         numbers = dict(re.findall(r"\\newcommand\{\\(\w+)\}\{(.*)\}",
                                   (REPO / "paper" / "numbers.tex").read_text(encoding="utf-8")))
         assert (numbers["closedWorst"], numbers["closedMean"]) == ("5.5", "2.3")
-        # 2026-11-08: the appendix states the closed form as Proposition 1 (Eq. eq:closed)
-        assert "Solved for $L = 0.05$ with nothing fitted, Eq.~\\eqref{eq:closed} gives the " \
+        # 2026-11-08: the appendix states the closed form as Proposition 1 (Eq. eq:closed);
+        # 2026-12-17: loss written p, as in the notation table (L is the chain link)
+        assert "Solved for $p = 0.05$ with nothing fitted, Eq.~\\eqref{eq:closed} gives the " \
                "\\modelCells{} simulated capacities within \\closedWorst\\% (mean " \
                "\\closedMean\\%)" in paper
         assert "\\rho\\left[1-\\left(1-\\tfrac{1}{W}\\right)^{\\rho/(1-\\rho)}\\right]" in paper
