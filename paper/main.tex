@@ -53,11 +53,11 @@ chain link cover $b$ records, yet every frame verifies alone. First, the design:
 loss; batching gains nothing unless record rate times deadline exceeds two. Second, a
 closed-form capacity model with nothing fitted: on \umScenarios{} ns-3 scenarios it lies
 within 5\% of the simulated capacity, where a published model does so on \umHvsHeld{} of the same
-\umCells{} single-class cells; on three radios, its only hardware test, it predicted too
-little loss. Third, hardware: in \hwValidRuns{} sessions on four 802.11b radios, the capacity ratio measured
-\hwAllRatioLo--\hwAllRatioHi, against \hwModelRatio{} from an event simulation of the boards.
-Where the frame does not fit, on \exclCount{} of twelve EU863-870 LoRaWAN data rates, no batch
-helps.}
+\umCells{} single-class cells. Third, hardware: on four 802.11b radios, the capacity ratio measured
+\hwPooledRatio{} over \hwValidRuns{} valid sessions (about \emCarried{} for separate nodes),
+against \hwModelRatio{} predicted for the four boards by an event simulation; the agreement
+concerns the ratio, not absolute loss. \exclCountCap{} of twelve EU863-870 LoRaWAN data rates
+cannot carry one signed, chained frame.}
 
 \keywords{FANET, UAV telemetry, broadcast authentication, digital signatures, hash chain,
 batching, frame aggregation, age of information, formal verification, IEEE 802.11 DCF, LoRaWAN,
@@ -123,19 +123,14 @@ corrects it for senders that send on a regular clock; nothing is fitted. The cap
 lies within 5\% of ns-3 in all \umScenarios{} scenarios, \umNewCells{} of them registered before
 they were simulated; on the same \umCells{} single-class cells, the model of Hassan, Vu and
 Sakurai~\cite{hassan2011dsrc} does so on \umHvsHeld. A rule of thumb, Eq.~\eqref{eq:line}, gives
-the capacity in airtime. The model is validated against ns-3. Its form for few stations
-(Appendix~\ref{app:mechanism}) was tested directly on three radios and failed: its loss lay
-\vaBelowLo--\vaBelowHi\% below theirs, that of Eqs.~\eqref{eq:loss}--\eqref{eq:periodic}
-\vaEqBelowLo--\vaEqBelowHi\% below, and that of ns-3 \vaNsBelowLo--\vaNsBelowHi\% below
-(Section~\ref{sec:hwdiffer}).
-\item \textbf{Hardware} (Section~\ref{sec:hardware}). On four 802.11b radios, five valid sessions
-measured the ratio of the two capacities at \hwAllRatioLo--\hwAllRatioHi{}, against
-\hwModelRatio{} predicted by the \emph{contention model}, an event simulation of the four boards.
-It shows that the airtime advantage of the design survives on real radios; carried over to $N$
-separate stations it corresponds to a ratio of about \emCarried. The measured capacities lie
-\hwAllAboveLo--\hwAllAboveHi\% above the model's. This is consistent with capture, the receiver
-keeping the stronger of two colliding frames, which the model leaves out and which was measured on
-three radios.
+the capacity in airtime. The model is validated against ns-3; Section~\ref{sec:limits} states its
+one registered test on radios.
+\item \textbf{Hardware} (Section~\ref{sec:hardware}). On four 802.11b radios, the ratio of the two
+capacities measured \hwPooledRatio{} over \hwValidRuns{} valid sessions, against \hwModelRatio{}
+predicted for the four boards by the \emph{contention model}, an event simulation of the standard's
+access rule; carried over to $N$ separate nodes, it corresponds to about \emCarried. The agreement
+concerns the capacity ratio: it mainly confirms the airtime accounting of the design and only
+weakly tests the contention model.
 \end{enumerate}
 
 Batching several records under one signature is not new, and AUTHBC introduces no new
@@ -558,9 +553,9 @@ was fixed before the experiment ran, and misses are reported as misses.
 
 The main evaluation uses one collision domain of static nodes. Section~\ref{sec:robust} repeats
 it for a swarm spread over a wider area, with hidden stations, and for a moving swarm.
-Capacities are obtained by simulation. On hardware, the contention model was checked on two,
-three and four radios, and the ratio of the two capacities was measured on four
-(Section~\ref{sec:hardware}).
+Capacities are obtained by simulation. On hardware, the ratio of the two capacities was measured
+on four radios (Section~\ref{sec:hardware}); the other hardware tests are in
+Appendices~\ref{sec:hwdetail} and~\ref{sec:hwthree}.
 
 \section{Results I: The Design}\label{sec:results}
 
@@ -651,7 +646,7 @@ $1-p$.
 at $p=0.01$), but a longer interval can save at most \lossPrize\,B per record.
 \item \runin{Specification Versus Measurement} The loss rate here is a specification, not a
 measurement. At the loss of $\hwLoss$ we measured between two radios
-(Section~\ref{sec:hardware}), every key-record interval in the table meets the target, up to
+(Appendix~\ref{sec:hwdetail}), every key-record interval in the table meets the target, up to
 $r=\lossCleanR$ with $V=\lossCleanV$. Through walls at reduced power, AUTHBC's frame was lost
 \airLossMinA--\airLossMaxA\% of the time (Loss on Air, below).
 \end{enumerate}
@@ -996,46 +991,17 @@ record and nothing is gained; longer deadlines buy capacity as the law predicts.
 \end{figure}
 
 \section{Results III: Hardware}\label{sec:hardware}
-
-\subsection{Setup}\label{sec:hwsetup}
-Three Raspberry~Pi radios and, as a fourth station, a USB adapter (on a BeagleBone Blue in
-November, on a Raspberry~Pi~3~B+ in December) shared one IEEE~802.11b ad hoc cell at 1\,Mb/s, in
-sessions whose predictions and validity conditions were fixed before each ran. Four radios cannot
-be thirty nodes, so each board sends the frames of $(N-1)/3$ nodes of either design: the other
-three then offer it the load that $N-1$ neighbors would, and the crossing of $V=0.95$ is
-interpolated from the measured curve. As in the simulations, each frame's instant is drawn anew in
-its period. Kumar \emph{et al.} let each of two 802.11p transmitters
-send for a hundred vehicles in this way, but theirs could not sense each
-other~\cite{kumar2019hidden}; here the senders contend for the channel. The prediction is the
-\emph{contention model}, the access rule of the standard simulated event by event for four such
-boards (Appendix~\ref{app:mechanism}). Four boards are not $N$ stations: a board's frames never
-collide with each other, and its queue holds the frames of many nodes. Together the boards offer a
-third more than the $N-1$ neighbors they stand for, and fill the channel to \emBoardsFill\% at the
-crossing, where $N$ stations fill it to \emStationsFillLo--\emStationsFillHi\%. The contention
-model gives the four boards a ratio of \hwModelRatio{} and $N$ stations one of \emModelRatio; ns-3
-gives $N$ stations \nsDsssRatio. The hardware therefore measures the ratio of the emulation, not of
-$N$ stations. What it tests is the design's gain on real radios, with their capture and timing
-present; the closed form is tested against ns-3 (Section~\ref{sec:modelcheck}). With three radios,
-\hwThreeHeld{} of \hwThreePoints{}
-contention points fell inside their predicted bands; with four, all \hwFourPoints{} did.
-
-\subsection{The capacity ratio}\label{sec:hwratio}
-Table~\ref{tab:hw} gives the \hwValidRuns{} sessions that met their validity conditions, among
-them that the four senders' losses lie within \hwSpreadMax{} times of each other. Every measured crossing lies
-\hwAllAboveLo--\hwAllAboveHi\% above the model's, and every ratio \hwAllShortLo--\hwAllShortHi\%
-below the predicted one; the five pool to \hwPooledRatio{} (standard deviation \hwPooledSD). Scaled
-by the simulated difference between four boards and $N$ stations, this corresponds to
-\emCarriedLo--\emCarriedHi{} for $N$ stations, for detection times of 4 to 15\us. Of the
-\hwLongRuns{} long runs aimed at the ratio, \hwVoidRuns{} were void by a condition fixed before
-they ran, and their ratios are not used; the other attempts ended before a long run, most because
-the four senders could not be balanced. Session~3 ran two days after the first two, with the boards
-set out again and one sender's power 1\,dB lower. Sessions~4 and~5 ran a month later, with the
-adapter on another board, its driver set to the slot and contention window of the Raspberry~Pi~4
-radios with a shorter wait after another station's frame. That timing and the starting powers of session~4 were chosen after losses had been seen;
-session~5 fixed both before it ran and repeated its ratio.
+On four IEEE~802.11b radios, AUTHBC carried \hwPooledRatio{} times as many nodes as per-record
+signing at $V = 0.95$. This is the mean capacity ratio of \hwValidRuns{} valid sessions, which
+ranged from \hwAllRatioLo{} to \hwAllRatioHi{} (standard deviation \hwPooledSD;
+Table~\ref{tab:hw}). The contention model, an event simulation of the standard's access rule for
+these four boards, predicted \hwModelRatio{} before each session. Four boards stand in for $N$
+separate nodes; carried over to $N$ separate nodes, the measured ratio corresponds to about
+\emCarried.
 
 \begin{table}[tbp]
-\caption{Capacity on four 802.11b radios, in nodes of the channel at $V=0.95$.}\label{tab:hw}
+\caption{Capacity at $V=0.95$ on four 802.11b radios, in equivalent nodes: the five valid
+sessions and the contention model's prediction for the four boards, fixed before each session.}\label{tab:hw}
 \begin{tabular}{@{}llccc@{}}
 \toprule
  & adapter on & AUTHBC & per-record signing & ratio \\
@@ -1052,63 +1018,56 @@ contention model & & \hwModelCrossA & \hwModelCrossP & \hwModelRatio \\
 \end{tabular}
 \end{table}
 
-\subsection{The curve below the crossing}\label{sec:hwcurve}
-Fig.~\ref{fig:hw4} shows the delivered fraction on the four radios. Below the crossing, the loss
-was registered at \hsTwoHeld{} points: \hsTwoOwn{} measured in two further sessions at the settings
-of session~5, and \hsTwoFromFive{} in session~5's own windows. At all of them it lay in its
-registered band of \hsTwoBandLo{} to \hsTwoBandHi{} times the model's loss. The band is wide: it was
-set to catch a gross error, and it cannot separate the shortfall below from no shortfall at all.
-The intervals say more. At the \hsTwoAbove{} points with more than 1\% loss, the whole 95\%
-interval lies below the model's value, and at the other \hsTwoInside{} it contains it. The measured
-loss follows $\hsTwoSlope\,p + \hsTwoOffset$\%, with $p$ the loss of the model. Both numbers are
-near what three of these radios had shown before. There, the third radio received one of two
-colliding frames nearly always, so that each survived at it about half the time, which gives a
-slope of \capSlope; and their loss without contention was \aloneLo--\aloneHi\%. Capture is
-therefore the likely cause of most of the difference. This reading was made after the sessions and
-was not registered.
+\subsection{Setup}\label{sec:hwsetup}
+Three Raspberry~Pi radios and a USB adapter, on a BeagleBone Blue in sessions 1--3 and on a
+Raspberry~Pi~3~B+ in sessions 4 and 5, shared one 802.11b ad hoc cell at 1\,Mb/s. Four radios
+cannot be thirty nodes, so each board sends the frames of $(N-1)/3$ nodes of either design: the
+other three then offer it the load that $N-1$ neighbors would. As in the simulations, each frame's
+instant is drawn anew in its period, and the crossing of $V=0.95$ is interpolated from the
+measured curve (Fig.~\ref{fig:hw4}). Kumar \emph{et al.} let each of two 802.11p transmitters
+send for a hundred vehicles in this way, but theirs could not sense each
+other~\cite{kumar2019hidden}; here the senders contend for the channel. The predictions, and the
+conditions under which a session counts, were fixed before each session. Of the \hwLongRuns{}
+long runs aimed at the ratio, \hwVoidRuns{} were excluded by one of these conditions, because the
+losses of the four senders were not within \hwSpreadMax{} times of each other;
+Appendix~\ref{sec:hwdetail} gives the setup of every session.
 
 \begin{figure}[tbp]\centering
 \includegraphics{fig_hw_four_radios.png}
-\caption{Delivered fraction on four 802.11b radios against the equivalent number of nodes:
-(a) per-record signing, (b) AUTHBC. Grey: the contention model, fixed before each session. Green:
-measured points below the crossing (range of four windows) and at it (range over five sessions).}
+\caption{Delivered fraction on four 802.11b radios against equivalent nodes: (a) per-record
+signing, (b) AUTHBC. Grey: the contention model, fixed before each session. Green: measured, below
+the crossing (range of four windows) and at it (range over five sessions). Capacity: the crossing
+of 0.95.}
 \label{fig:hw4}
 \end{figure}
 
-\subsection{Where the radios depart from the model}\label{sec:hwdiffer}
-The ratio holds on the radios; the absolute numbers do not, for three reasons.
-(i)~\emph{Capture}: a radio often keeps the stronger of two colliding frames, which the model
-does not; it was measured on three radios (below). With nodes spread in a disc and capture
-simulated, ns-3 gives \sprGainLo--\sprGainHi\% more nodes than at equal power, and the ratio
-stays \sprRatioNear$\times$ (Appendix~\ref{sec:robust}).
-(ii)~\emph{The contention window}: the window of commercial cards is a half to a quarter of the
-standard's, and it cannot be set. With such windows the simulated capacities fall by up to
-\winFall\%, and the ratio stays at \winRatioQuarter--\winRatioHalf{} against \winRatioStd{}
-(Fig.~\ref{fig:window} in Appendix~\ref{app:mechanism}).
-(iii)~\emph{A radio's own queue}: below saturation, two radios lose more or less than the model
-depending on the load (Appendix~\ref{sec:tworadios}).
+\subsection{Which model predicts the ratio}\label{sec:hwmodels}
+The predicted \hwModelRatio{} comes from the contention model (Appendix~\ref{app:mechanism}), run
+for the four boards; it comes neither from Eqs.~\eqref{eq:loss}--\eqref{eq:periodic} nor from
+ns-3. Four boards are not $N$ separate nodes: a board's own frames never collide with each other,
+and its queue holds the frames of many nodes. Together the boards offer a third more than the
+$N-1$ neighbors they stand for, and fill the channel to \emBoardsFill\% at the crossing, where $N$
+separate nodes fill it to \emStationsFillLo--\emStationsFillHi\%.
+Equations~\eqref{eq:loss}--\eqref{eq:periodic} describe $N$ separate nodes and have no form for
+boards that queue the frames of several nodes. For $N$ separate nodes with the same frames and
+record rate at 802.11b, they give a ratio of \eqDsssRatio{} (Table~\ref{tab:dsss-delta}), the
+contention model \emModelRatio, and ns-3 \nsDsssRatio. The value of about \emCarried{} above is the
+measured ratio times \emScale, the contention model's ratio for $N$ separate nodes divided by its
+ratio for four boards; for detection times of 4 to 15\us{} it is \emCarriedLo--\emCarriedHi.
 
-\runin{The Closed Form on Radios} The closed form had one direct test on radios: three of them at
-\vaPoints{} loads, with the standard's contention window. With three stations,
-Eq.~\eqref{eq:periodic} does not apply, and the test scored the finite-station form that replaces
-it, Eq.~\eqref{eq:finite} in Appendix~\ref{app:mechanism}. It failed at all three points, on the
-optimistic side: its loss lay \vaBelowLo--\vaBelowHi\% below the measured loss (Fig.~\ref{fig:hw3}
-in Appendix~\ref{sec:tworadios}). Equations~\eqref{eq:loss}--\eqref{eq:periodic}, recorded beside
-it, lay \vaEqBelowLo--\vaEqBelowHi\% below, and ns-3 with the standard's access rule
-\vaNsBelowLo--\vaNsBelowHi\% below: the radios lose more than the standard's rule gives, so the
-cause lies in their access timing rather than in the closed form's algebra. A frame-level capture of the radios' timing
-showed backoff draws unlike the standard's, which no single window fitted on all three radios. A
-simulation calibrated to that timing then held at all \vbHeld{} new points and at \hsOneHeld{} of
-\hsOnePoints{} points of a delivery sweep, every miss on the pessimistic side. Diagnosing the misses
-showed the agreement to be two errors of opposite sign: the radios capture collided frames, which
-the simulation does not, and the simulation counts too few collisions. Neither the closed form nor
-the calibrated simulation is therefore claimed as a model of these radios; the closed form is
-validated against ns-3 (Section~\ref{sec:modelcheck}).
-
-\runin{Two Radios} On two Raspberry~Pi~4 radios, one transmitter alone loses \hwLossFrames{}
-frames in \hwSentFrames{} ($p = \hwLoss$). With both radios saturated, \hwSatOff\% of the frames
-put on air are lost where the contention model gives \hwSatStd\%, as predicted before the run.
-Below saturation the agreement is poorer (Appendix~\ref{sec:tworadios}).
+\subsection{What the ratio tests}\label{sec:hwratio}
+The agreement is on the capacity ratio. The ratio is set mainly by how many frames each design
+sends and how long each frame holds the channel, and it hardly moves with the details of
+contention. In ns-3 at 802.11a, the smaller contention windows of commercial cards lower both
+capacities by up to \winFall\% but leave the ratio at \winRatioQuarter--\winRatioHalf, against
+\winRatioStd{} with the standard's window; at 802.11b, a detection time of 4 to 15\us{} moves the
+ratio of Eqs.~\eqref{eq:loss}--\eqref{eq:periodic} only from \dsRatioFour{} to \dsRatioFifteen{}
+(Appendix~\ref{app:mechanism}). The hardware ratio therefore mainly confirms the airtime
+accounting of the design and only weakly tests the contention model. The absolute capacities agree
+less closely: every measured crossing lies \hwAllAboveLo--\hwAllAboveHi\% above the contention
+model's, and every measured ratio \hwAllShortLo--\hwAllShortHi\% below the predicted one
+(Appendix~\ref{sec:hwdetail}). This measurement is not a test of the loss that
+Eqs.~\eqref{eq:loss}--\eqref{eq:periodic} predict (Section~\ref{sec:limits}).
 
 \section{Where the Frame Does Not Fit: LoRaWAN}\label{sec:lowrate}
 
@@ -1225,10 +1184,11 @@ received power and static nodes. On hardware, the ratio of the two capacities wa
 contention windows, a spread and a moving swarm, and a more regular traffic source were simulated
 separately (Appendix~\ref{sec:limits-detail}).
 
-\runin{The Closed Form on Radios} The closed form is validated against ns-3. Its one direct test
-on radios failed on the optimistic side, and the calibrated simulation that then agreed with them
-did so by two errors of opposite sign (Section~\ref{sec:hwdiffer}). Near the crossing, four radios
-lose less than the contention model, which is consistent with capture but untested.
+\runin{The Model on Radios} The agreement concerns the capacity ratio; in a registered
+three-radio test of absolute loss, the capacity equations were \vaEqBelowLo--\vaEqBelowHi\% below
+the measurement and the few-station form \vaBelowLo--\vaBelowHi\% below, both outside the
+$\pm$\vaTolPct\% pass criterion, which was registered for the few-station form
+(Appendix~\ref{sec:hwthree}).
 
 \runin{Telemetry Is Synthetic} Record sizes come from a generator, checked against flight logs of
 one autopilot. No telemetry within the schema reverses the result: at the largest records the
@@ -1276,11 +1236,12 @@ helps.
 \emph{Can the capacity be predicted?} A closed-form model with no fitted constant lies within 5\%
 of ns-3 in \umScenarios{} scenarios, \umNewCells{} of them registered before they were simulated,
 swarms of both designs among them; on the same cells, a published model of broadcast below
-saturation does so on \umHvsHeld{} of \umCells. Tested once on radios, on three, it failed.
+saturation does so on \umHvsHeld{} of \umCells.
 
-\emph{Does it hold on radios?} In five sessions, four 802.11b radios measured the capacity ratio at
-\hwAllRatioLo--\hwAllRatioHi, against \hwModelRatio{} predicted by a contention model of the four
-boards; the absolute capacities lie above the model's, which is consistent with capture.
+\emph{Does it hold on radios?} Over \hwValidRuns{} valid sessions, four 802.11b radios measured the
+capacity ratio at \hwPooledRatio, against \hwModelRatio{} predicted by a contention model of the
+four boards. The agreement concerns the capacity ratio, not absolute loss
+(Section~\ref{sec:limits}).
 
 This accounting should carry over to other broadcast systems whose records are small beside
 their authenticator (Appendix~\ref{sec:links-detail}), although this paper evaluates it for UAV
@@ -1709,27 +1670,91 @@ their share of the load. In \umMixCells{} cells registered before they were simu
 of their frames than the per-record signers, in ns-3 as in the model: their longer frames are
 more exposed, so they set the capacity of the swarm.
 
-\subsection{The radios below saturation}\label{sec:tworadios}
+\subsection{Hardware sessions and checks}\label{sec:hwdetail}
+\runin{Sessions} All five valid sessions of Section~\ref{sec:hardware} were scored against the
+same prediction, fixed before the first of them. Session~3 ran two days after the first two, with
+the boards set out again and one sender's power 1\,dB lower. Sessions~4 and~5 ran a month later,
+with the adapter on another board and its driver set to the slot and contention window of the
+Raspberry~Pi~4 radios, with a shorter wait after another station's frame. That timing and the
+starting powers of session~4 were chosen after losses had been seen; session~5 fixed both before it
+ran and repeated its ratio. All \hwVoidRuns{} void long runs failed the same condition, fixed
+before they ran: the losses of the four senders at the registered balance point were not within
+\hwSpreadMax{} times of each other. Their ratios are not used. Other sessions ended before a long
+run, most because the four senders could not be balanced.
+
+\runin{Contention on Three and Four Radios} The contention model's loss was also scored at
+offered loads below the crossing: with three radios, \hwThreeHeld{} of \hwThreePoints{} points fell
+inside their registered bands, and with four, all \hwFourPoints{} did.
+
+\runin{Loss Below the Crossing} Below the crossing, the loss on the four radios was registered at
+\hsTwoHeld{} points of Fig.~\ref{fig:hw4}: \hsTwoOwn{} measured in two further sessions at the
+settings of session~5, and \hsTwoFromFive{} in session~5's own windows. At all of them it lay in its
+registered band of \hsTwoBandLo{} to \hsTwoBandHi{} times the contention model's loss. The band is
+wide: it was set to catch a gross error, and it cannot separate the shortfall below from no
+shortfall at all. The intervals say more. At the \hsTwoAbove{} points with more than 1\% loss, the
+whole 95\% interval lies below the model's value, and at the other \hsTwoInside{} it contains it.
+The measured loss follows $\hsTwoSlope\,p + \hsTwoOffset$\%, with $p$ the loss of the model. Both
+numbers are near what three of these radios had shown before. There, the third radio received one
+of two colliding frames nearly always, so that each survived at it about half the time, which
+gives a slope of \capSlope; and their loss without contention was \aloneLo--\aloneHi\%. Capture is
+therefore the likely cause of most of the difference. This reading was made after the sessions
+and was not registered.
+
+\runin{Where the Radios Depart from the Model} The ratio holds on the radios; the absolute numbers
+do not, for three reasons. (i)~\emph{Capture}: a radio often keeps the stronger of two colliding
+frames, which the model does not; it was measured on three radios (above). With nodes spread in a
+disc and capture simulated, ns-3 gives \sprGainLo--\sprGainHi\% more nodes than at equal power,
+and the ratio stays \sprRatioNear$\times$ (Section~\ref{sec:robust}). (ii)~\emph{The contention
+window}: the window of commercial cards is a half to a quarter of the standard's, and it cannot be
+set. With such windows the simulated capacities fall by up to \winFall\%, and the ratio stays at
+\winRatioQuarter--\winRatioHalf{} against \winRatioStd{} (Fig.~\ref{fig:window} in
+Appendix~\ref{app:mechanism}). (iii)~\emph{A radio's own queue}: below saturation, two radios lose
+more or less than the model depending on the load (below).
+
+\runin{Two Radios} On two Raspberry~Pi~4 radios, one transmitter alone loses \hwLossFrames{}
+frames in \hwSentFrames{} ($p = \hwLoss$). With both radios saturated, \hwSatOff\% of the frames
+put on air are lost where the contention model gives \hwSatStd\%, as predicted before the run.
+Below saturation the agreement is poorer. As the medium fills from half to 85\%, the radios lose
+\hwPoolLowRatio, \hwPoolMidRatio{} and \hwPoolHighRatio{} times what the model predicts
+(\hwPoolLowCorr, \hwPoolMidCorr{} and \hwPoolHighCorr{} against the model without its
+self-collision defect); the prediction made before the run held at the first two loads and failed
+at the third. The cause is not established. Below saturation a radio often holds two frames of its
+own, and a radio of this family sends its queued frames closer together than the standard allows:
+one per \hwCycleOn\,ms against \hwCycleStd\,ms, as commercial cards are known
+to~\cite{bianchi2007cards}. That state is common with two busy radios and rare at the operating
+point. However, a follow-up that switched off the vendor's frame bursting failed all four of its
+predictions: bursting has no demonstrated effect on the loss.
+
+\subsection{A test of absolute loss on three radios}\label{sec:hwthree}
 \begin{figure}[tbp]\centering
 \includegraphics{fig_hw_three_radios.png}
 \caption{Frame loss on three 802.11b radios against the offered load, less the background loss
-(95\% intervals): (a) AUTHBC's frame size, with the closed form's and the calibrated simulation's
-predictions; (b) per-record signing's, with the calibrated simulation's. That agreement is two
+(95\% intervals): (a) AUTHBC's frame size, with the finite-station form's and the calibrated
+simulation's predictions; (b) per-record signing's, with the calibrated simulation's. That agreement is two
 errors of opposite sign.}
 \label{fig:hw3}
 \end{figure}
 
-\runin{Two Radios} Below saturation, on the two radios of Section~\ref{sec:hwdiffer}, the
-agreement with the contention model is poorer. As the medium fills from half
-to 85\%, the radios lose \hwPoolLowRatio, \hwPoolMidRatio{} and \hwPoolHighRatio{} times what the
-model predicts (\hwPoolLowCorr, \hwPoolMidCorr{} and \hwPoolHighCorr{} against the model without
-its self-collision defect); the prediction made before the run held at the first two loads and failed at the
-third. The cause is not established. Below saturation a radio often holds two frames of its own,
-and a radio of this family sends its queued frames closer together than the standard allows: one
-per \hwCycleOn\,ms against \hwCycleStd\,ms, as commercial cards are known
-to~\cite{bianchi2007cards}. That state is common with two busy radios and rare at the operating
-point. However, a follow-up that switched off the vendor's frame bursting failed all four of its
-predictions: bursting has no demonstrated effect on the loss.
+The capacity equations had one registered test of absolute loss on radios. Three Raspberry~Pi
+radios shared one 802.11b cell at 1\,Mb/s, with the standard's contention window, and sent at
+\vaPoints{} offered loads. With three nodes Eq.~\eqref{eq:periodic} does not apply, since it is
+checked for eight or more other senders, so the registration scored the finite-station form,
+Eq.~\eqref{eq:finite} in Appendix~\ref{app:mechanism}, with a pass criterion fixed beforehand: within
+$\pm$\vaTolPct\% of the measured loss at each point. It failed at all three points, on the
+optimistic side: its loss lay \vaBelowLo--\vaBelowHi\% below the measured loss, and below the lower
+end of the measurement's 95\% interval at every point (Fig.~\ref{fig:hw3}).
+Equations~\eqref{eq:loss}--\eqref{eq:periodic}, recorded beside it and not scored, lay
+\vaEqBelowLo--\vaEqBelowHi\% below, also outside $\pm$\vaTolPct\%; ns-3 with the standard's access
+rule lay \vaNsBelowLo--\vaNsBelowHi\% below. The radios therefore lose more than the standard's
+rule gives, which places the cause in their access timing rather than in the algebra of the closed
+form. A frame-level capture of the radios' timing showed backoff draws unlike the standard's, which
+no single window fitted on all three radios. A simulation calibrated to that timing then held at
+all \vbHeld{} new points and at \hsOneHeld{} of \hsOnePoints{} points of a delivery sweep, every
+miss on the pessimistic side. Diagnosing the misses showed the agreement to be two errors of
+opposite sign: the radios capture collided frames, which the simulation does not, and the
+simulation counts too few collisions. Neither the closed form nor the calibrated simulation is
+therefore claimed as a model of these radios; the closed form is validated against ns-3
+(Section~\ref{sec:modelcheck}).
 
 \subsection{Receiver CPU}\label{sec:cpu}
 Equation~\eqref{eq:cpu} charges cryptography only. By it, one core of the Raspberry~Pi~4 serves a

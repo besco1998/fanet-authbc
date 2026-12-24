@@ -715,6 +715,10 @@ def hardware_sessions() -> dict[str, str]:
     for (run, _), table in zip(VOID_RUNS, void, strict=True):
         if one(table, what="session")["group"] != "VOID":
             raise ValueError(f"the text reports {run} as a void long run")
+        # the text gives one reason for every void run: the senders' losses were not balanced
+        balance = [r for r in table if r["what"].endswith("(V5)")]
+        if len(balance) != 1 or balance[0]["held"] != "False":
+            raise ValueError(f"the text says {run} failed the balance condition")
     ratio = [float(one(t, what="ratio", group="AUTHBC/per-record")["measured"]) for t in valid]
     pooled, sd = st.mean(ratio), st.stdev(ratio)
     # how far each session's ratio lies below the contention model's, in %
@@ -794,7 +798,14 @@ def hardware_models() -> dict[str, str]:
             other["vaNsBelowHi"]) != (f(min(eq_below), 0), f(max(eq_below), 0),
                                       f(min(ns3_below), 0), f(max(ns3_below), 0)):
         raise ValueError("V1a's two records of Eqs. (6)-(7) and ns-3 disagree")
+    # V1a's pass criterion, registered for the finite-station form alone; the limits section says
+    # Eqs. (6)-(7), recorded beside it unscored, also lie outside it (Mohamed, 2026-12-24)
+    import v1
+    tol = 100 * v1.TOL
+    if min(below) <= tol or min(eq_below) <= tol:
+        raise ValueError("the text says both forms lie outside V1a's tolerance")
     return other | _sweep_below_the_crossing(scored, v1a) | {
+            "vaTolPct": f(tol, 0),
             "vaPoints": str(len(v1a)), "vaBelowLo": f(min(below), 0),
             "vaBelowHi": f(max(below), 0), "vbHeld": str(len(vb)),
             "hsOneHeld": str(sum(r["held"] == "True" for r in hs1)), "hsOnePoints": str(len(hs1)),
@@ -894,6 +905,9 @@ def four_boards_as_stations() -> dict[str, str]:
             "emModelRatio": f(one(w1b, what="ratio")["predicted"], 2),
             "emCarriedLo": f(min(carried), 2), "emCarriedHi": f(max(carried), 2),
             "emCarried": f(carried[0], 1),
+            # the factor the text multiplies by: printed, because 3.23 / 3.30 from the rounded
+            # macros gives 0.979, not the 0.976 the unrounded ratios give
+            "emScale": f(float(base["ratio"]) / float(boards["ratio"]), 3),
             "dTenLo": f(min(drop["10"]), 0), "dTenHi": f(max(drop["10"]), 0),
             "dFifteenLo": f(min(drop["15"]), 0), "dFifteenHi": f(max(drop["15"]), 0)}
 
@@ -2503,6 +2517,9 @@ def dsss_detection_sensitivity() -> dict[str, str]:
                1 - float(out["dsDesignFifteen"]) / float(out["dsDesignFour"]))
     out["dsCapFallPct"] = f(100 * fall, 0)
     out["dsRatioMovePct"] = f(100 * (ratios[2] / ratios[0] - 1), 1)
+    # the hardware section quotes the equations' ratio for N separate nodes beside the other
+    # ratios it prints, all to two decimals (Mohamed, 2026-12-24: name each prediction's source)
+    out["eqDsssRatio"] = f(ratios[0], 2)
     return out
 
 

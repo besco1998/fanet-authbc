@@ -146,7 +146,7 @@ def fig_four_radios() -> None:
         hx = sorted(hw)
         ax.plot(hx, [hw[n][0] for n in hx], "-", color=GREEN, lw=0.6, zorder=1)
         for xs, mk, lab in ((sorted(n for r in HS2_RUNS for n in below[r][key]), "s",
-                             "Radios, HS2 (range of 4 windows)"),
+                             "Radios, 4 windows (range)"),
                             (sorted(pts[key]), "D",
                              "Radios, 5 sessions (range)")):
             y = np.array([hw[n][0] for n in xs])
@@ -219,13 +219,13 @@ def fig_three_radios() -> None:
                 color=col, marker="o", ms=2.5, mfc="white", lw=1.0, label=lab)
 
     a, b = axs
-    line(a, d["v1a"], "--", BLUE, "Closed form, finite-station, $W$ = 32 (V1a, registered)")
-    line(a, a173, "-", GREY, "Calibrated simulation (V1b, HS1, registered)")
-    measured(a, d["v1a"], "o", "Radios, V1a (95 % interval)")
-    measured(a, a173, "s", "Radios, V1b and HS1 (95 % interval)")
+    line(a, d["v1a"], "--", BLUE, "Finite-station form, $W$ = 32 (registered)")
+    line(a, a173, "-", GREY, "Calibrated simulation (registered)")
+    measured(a, d["v1a"], "o", "Radios, test of the finite-station form (95 % interval)")
+    measured(a, a173, "s", "Radios, tests of the calibrated simulation (95 % interval)")
     a.set_title("(a) 173 B frames (AUTHBC's size)", loc="left")
-    line(b, p146, "-", GREY, "Calibrated simulation (HS1, registered)")
-    measured(b, p146, "s", "Radios, HS1 (95 % interval)")
+    line(b, p146, "-", GREY, "Calibrated simulation (registered)")
+    measured(b, p146, "s", "Radios, tests of the calibrated simulation (95 % interval)")
     b.set_title("(b) 146 B frames (per-record signing's size)", loc="left")
     for ax in axs:
         ax.set_yscale("log")
