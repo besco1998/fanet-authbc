@@ -164,7 +164,7 @@ chose; the cost of each choice is stated beside it, as for every decision in thi
 |---|---|---|
 | **One chain link per frame on 802.11 as well as LoRa** (was `OPEN_ITEMS` G5) | **Yes.** The lean format carries one link per frame on both arms | Inside a frame, order rests on the frame signature alone. The stored ledger is unchanged: the receiver rebuilds every record's link and the signature covers it. The 2026-07-28 decision still governs the first format |
 | **What "AUTHBC" stands for** (G1) | *"authenticated telemetry for a blockchain-style, hash-chained ledger"* stays | "blockchain-style" appears once; there is no consensus layer and the text says so |
-| **Paper title** (G1b) | *"AUTHBC: Feasibility Boundaries for Authenticated UAV Telemetry — An Exclusion Bound and a Capacity Envelope"* stays | The design-first alternative is dropped |
+| **Paper title** (G1b) | *"AUTHBC: Feasibility Boundaries for Authenticated UAV Telemetry — An Exclusion Bound and a Capacity Envelope"* stays. ⚠️ **Replaced 2026-12-26** for the paper (see "one final version of the paper"); the thesis keeps its title | The design-first alternative is dropped |
 | **Authors** | ~~Mohamed alone; the supervisor is thanked~~ — **superseded 2026-10-25: four authors** (below) | ⚠️ The acknowledgement carries a placeholder for the name. Affiliation, ORCID and a funding statement are still his to supply |
 | **Venue (R17)** | A networking journal without page charges, **after** contention has been measured on radios | Submission now waits on hardware he has yet to find. The class changes from `conference` at that point; the exact journal is chosen then |
 | **The analysis of the review (R18)** | **Stays private.** This repository refers to the review and never quotes it | — |
@@ -205,7 +205,7 @@ short paper.*
 
 | decision | chosen | what it costs, or leaves open |
 |---|---|---|
-| **Format (L-01)** | The Springer Nature template of his earlier Communications Engineering submission: `sn-jnl` with `lineno, pdflatex, sn-mathphys-num`; Introduction / Methods / Results / Discussion / Declarations, appendices; **no cuts until he decides** | 40 pages in this layout. Communications Engineering charges an article processing charge, which conflicts with the 2026-10-08 entry "a networking journal without page charges": his to settle |
+| **Format (L-01)** | The Springer Nature template of his earlier Communications Engineering submission: `sn-jnl` with `lineno, pdflatex, sn-mathphys-num`; Introduction / Methods / Results / Discussion / Declarations, appendices (⚠️ **headings replaced 2026-12-26** by topic headings; the template stands); **no cuts until he decides** | 40 pages in this layout. Communications Engineering charges an article processing charge, which conflicts with the 2026-10-08 entry "a networking journal without page charges": his to settle |
 | **Order (L-02)** | The 802.11 result first everywhere: abstract, contributions, body, conclusion | Supersedes the abstract's exclusion-first order (2026-10-26 entry above) |
 | **Capacity at the margin (S-01)** | New ns-3 runs at 97 % delivery, registered first (`prereg-S01`, 3149f70) | 420 runs; both crossings held their predictions (`predictions/S01.md`) |
 | **Traffic source and the deadline (S-02)** | Argued from existing data: the strictly periodic (send-at-fill) source gives the same mean capacity; a $D_{\max}$ line and a caption note on Fig. 8 | No new runs with a send-at-fill source |
@@ -405,6 +405,15 @@ same day.
 |---|---|---|
 | **The corrections of the review of December** ("apply the patch") | **Applied to the paper and the thesis.** Eq. (6) is printed by who had waited, with (1 + a) derived; Eq. (7) has its source (Norros *et al.* 1991) and a direct check; the three-radio test names the form it tested; four boards are said not to be N stations; the sweep is read by its intervals | Same equations, so no capacity moves. The paper is about a page longer. The reading of the sweep by capture is after the fact and says so |
 | **Two ns-3 checks** ("run the two ns-3 checks") | **Registered and run as U-W1 and U-T1** (`predictions/UW1.md`, `predictions/UT1.md`), their wording for each outcome fixed before the runs | 3 580 runs. The outcomes decide what the two documents say about the parts of Eq. (6) and about strict timers at 802.11b |
+
+## Decided by Mohamed, 2026-12-24 and 2026-12-26 — one final version of the paper
+
+| decision | chosen | what it costs, or leaves open |
+|---|---|---|
+| **Paper title** (replaces G1b of 2026-10-08) | *"One Signature per Frame: How Many UAVs Can Broadcast Authenticated Telemetry on One Channel"*. **The thesis keeps its own title.** In the paper body Eq. (line) is the *airtime rule of thumb*; "capacity envelope" is dropped | The title states the central claim (one signature per frame of four records lets about 3.5× as many UAVs share a channel, and a closed-form model predicts how many). "Exclusion bound" leaves the title; the LoRaWAN exclusion becomes a limit (§7) |
+| **Headings** (replaces the Introduction / Methods / Results / Discussion part of L-01, 2026-10-27) | **Topic headings**: problem and prior work, design, capacity model, simulation, hardware, limits, recommendations. The sn-jnl template and the rest of L-01 stand | Methods no longer has its own section: the ns-3 setup and statistics open §5, the implementation and measurement methods are Appendix C |
+| **Names** | *capacity model* for the closed-form equations, *event simulation* for our simulator, *ns-3* for ns-3; the event simulation is never "contention model" in the paper. *Node* for a sender, *board* for a device that stands in for several, *collision domain*, *few-station form* | The thesis keeps its older names. The three figures whose legends carry a name have paper copies (`*_paper.png`); the thesis files are unchanged |
+| **Hardware presentation** (2026-12-24, with the limits sentence and the two thesis figure files approved as they are on 2026-12-26) | §6 opens with 3.28 over five valid sessions against 3.30 from the **event simulation** for four boards, about 3.2 for separate nodes (factor 0.976 from the event simulation), beside the capacity model's 3.12 for separate nodes, **which was not the registered prediction**. One neutral sentence on the five excluded runs; session detail in the appendix. The three-radio test is one sentence in the limits and an appendix | The agreement is stated as agreement on the capacity ratio only. The history of the sessions leaves the main text |
 
 ## Decision → downstream frozen artifacts (blast-radius map)
 Use this whenever a decision changes, to know exactly what to re-run + re-freeze + re-validate.

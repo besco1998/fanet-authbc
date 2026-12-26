@@ -41,6 +41,10 @@ FIG = (PAPER / "fig_system.tex").read_text(encoding="utf-8")
 NUMBERS = (PAPER / "numbers.tex").read_text(encoding="utf-8")
 DEFINED = dict(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{(.*)\}", NUMBERS))
 BODY = "\n".join(ln for ln in TEX.splitlines() if not ln.lstrip().startswith("%"))
+# Topic headings (Mohamed, 2026-12-26, replacing the format decision L-01 of 2026-10-27): the
+# related-work and limitations sections are named for what they hold
+RELATED = "Prior Work and the Cost of a Frame"
+LIMITS = "Where the Result Does Not Hold"
 
 
 def _ci_index(text: str, needle: str) -> int:
@@ -165,7 +169,8 @@ class TestWhatTheReviewFoundIsNotInTheText:
 
 class TestWhatTheReviewAskedForIsInTheText:
     def test_related_work_covers_stream_signing_and_per_message_practice(self) -> None:
-        related = _section("Related work")
+        # topic headings since 2026-12-26 (Mohamed): "Related work" is now this section
+        related = _section(RELATED)
         for key in ("mavlink2signing", "wong1999flows", "gennaro1997streams", "perrig2000emss",
                     "haber1991timestamp", "etsi_ts103097"):
             assert key in related, key
@@ -184,17 +189,29 @@ class TestWhatTheReviewAskedForIsInTheText:
         for text in (_abstract(), _section("Introduction"), _section("Conclusion")):
             assert text.index("\\nmaxLeanDesign") < text.index("\\exclCount"), text[:60]
 
-    def test_the_title_keeps_its_framing_and_drops_only_the_validation_it_did_not_hold(
-            self) -> None:
-        title = BODY[BODY.index("\\title["):BODY.index("\\author")]
-        assert "Feasibility Boundaries for Authenticated UAV Telemetry" in title
-        assert "An Exclusion Bound and a Capacity Envelope" in " ".join(title.split())
+    def test_the_title_states_the_central_claim_and_claims_no_validation(self) -> None:
+        """Mohamed, 2026-12-26 (docs/DECISIONS.md): the title states the central claim. It
+        replaces the title of 2026-10-08 (G1b), "AUTHBC: Feasibility Boundaries for Authenticated
+        UAV Telemetry --- An Exclusion Bound and a Capacity Envelope". The thesis keeps its own."""
+        title = " ".join(BODY[BODY.index("\\title["):BODY.index("\\author")].split())
+        assert ("One Signature per Frame: How Many UAVs Can Broadcast Authenticated Telemetry on "
+                "One Channel") in title
+        assert "validation" not in title.lower()
 
-    def test_the_body_uses_the_two_nouns_its_title_promises(self) -> None:
+    def test_the_body_names_the_rule_of_thumb_once_and_drops_the_envelope(self) -> None:
         """A title that names something the body never names is how "Hardware Validation" stood
-        over a two-node airtime check."""
+        over a two-node airtime check. Since 2026-12-26 (Mohamed) the body calls Eq. (line) the
+        airtime rule of thumb, and "capacity envelope" is dropped with the old title."""
         body = BODY[BODY.index("\\section{Introduction}"):]
-        assert "exclusion bound" in body and "capacity envelope" in body
+        assert "airtime rule of thumb" in body
+        assert "capacity envelope" not in body.lower() and "capacity law" not in body.lower()
+
+    def test_the_paper_names_its_three_tools_one_way(self) -> None:
+        """Mohamed, 2026-12-26: "capacity model" for the closed-form equations, "event simulation"
+        for our simulator, "ns-3" for ns-3; the event simulation is never "contention model"."""
+        assert "contention model" not in BODY.lower()
+        for name in ("capacity model", "event simulation", "ns-3"):
+            assert name in BODY, name
 
     def test_the_one_line_message_does_not_overclaim_about_signature_schemes(self) -> None:
         """'No signature scheme changes that' was the over-claim: a 48 B or 13 B authenticator
@@ -222,7 +239,8 @@ class TestWhatTheReviewAskedForIsInTheText:
         assert "as reported in" in table and table.count("$^\\ast$") >= 5
 
     def test_limitations_say_what_is_simulated_and_what_is_synthetic(self) -> None:
-        limits = _section("Limitations")
+        # topic headings since 2026-12-26 (Mohamed): "Limitations" is now this section
+        limits = _section(LIMITS)
         for needle in ("Capacities are simulated", "Telemetry is synthetic", "Multi-hop",
                        "Only the sender is metered"):
             assert needle.lower() in limits.lower(), needle
@@ -252,7 +270,7 @@ class TestWhatTheReviewAskedForIsInTheText:
         assert not too_long, too_long
 
     def test_the_hash_chain_is_not_credited_to_the_bitcoin_paper(self) -> None:
-        related = _section("Related work")
+        related = _section(RELATED)
         assert "haber1991timestamp" in related and "nakamoto2008" not in BODY
 
     def test_the_ladder_marks_every_size_that_is_not_an_emitted_frame(self) -> None:

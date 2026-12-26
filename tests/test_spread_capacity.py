@@ -261,7 +261,8 @@ class TestWhatTheDocumentsQuote:
         for needle in ("gave \\sprModelBase{} and \\sprModelDesign{} nodes for per-record "
                        "signing and AUTHBC before the runs",
                        "are therefore conservative for unequal power",
-                       "hidden stations, which would lower the capacity, are not in this test",
+                       # "node", not "station", for a sender (Mohamed, 2026-12-26)
+                       "hidden nodes, which would lower the capacity, are not in this test",
                        "Unequal power with capture was simulated separately and raises them"):
             assert needle in self.PAPER, needle
         assert "capture, hidden terminals, spatial reuse and mobility are absent" not in self.PAPER

@@ -4,7 +4,13 @@
 % scaling. Needs \usetikzlibrary{arrows.meta,positioning,fit,backgrounds}.
 % Each constraint box names where its equation is; the thesis, whose equations carry other
 % labels, defines \figoverviewref before it inputs this file (`make thesis` copies it there).
-\providecommand{\figoverviewref}[1]{Eq.~\eqref{eq:#1}}
+% A document may also define \figoverviewref<key> for one box, and \figoverviewchannel for the
+% body of the Channel box: the paper points that box to its capacity model, the thesis to its
+% airtime line.
+\providecommand{\figoverviewref}[1]{\ifcsname figoverviewref#1\endcsname
+  \csname figoverviewref#1\endcsname\else Eq.~\eqref{eq:#1}\fi}
+\providecommand{\figoverviewchannel}{$N_{\max} \approx \dfrac{0.05}{f(\alpha T{+}c)}$\\[1pt]%
+  fewer frames\\$\Rightarrow$ more nodes}
 \begin{tikzpicture}[
   font=\figmain, >={Stealth[length=4pt]},
   box/.style={draw, rounded corners=1.5pt, fill=white, align=flush center, text width=2.68cm,
@@ -92,8 +98,7 @@
     1.33/Freshness/fresh/{$b/\Lambda + T_{ch} + t_v$\\$\le D_{\max}$\\[1pt]$\Rightarrow b \le 4$},
     3.92/Verifiability/v/{$V(r,p) \ge 1 - \epsilon$\\[1pt]$\Rightarrow r = 1$:\\%
       a key record\\in every frame},
-    6.51/Channel/line/{$N_{\max} \approx \dfrac{0.05}{f(aT{+}c)}$\\[1pt]%
-      fewer frames\\$\Rightarrow$ more nodes},
+    6.51/Channel/line/{\figoverviewchannel},
     9.10/Receiver CPU/cpu/{$N_{\mathrm{cpu}}$ per core\\[1pt]$\Rightarrow$ BLS excluded},
     11.69/Payload/excl/{$M \ge H_f + L$\\${} + \ba + s_k$\\[1pt]%
       $\Rightarrow$ \exclCount{} of 12\\LoRaWAN rates\\excluded}}
