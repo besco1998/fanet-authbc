@@ -411,8 +411,8 @@ B(b) = \frac{H_f + L + \ba + s_k + (b-1)\,s_\delta}{b}.
 \label{eq:bytes}
 \end{equation}
 $B(1)$ is per-record signing: one record, one signature, one frame. Signing each record of a
-shared frame replaces \ba{} by $b\,\ba$. Equation~\eqref{eq:bytes} is exact to within a byte of
-CBOR length prefix; for the frame-linked format we report the lengths of frames produced by the
+shared frame replaces \ba{} by $b\,\ba$. With one signature per frame, Eq.~\eqref{eq:bytes} is exact to within a byte of CBOR length prefix;
+each further signature adds about 2\,B of prefix. For the frame-linked format we report the lengths of frames produced by the
 implementation.
 
 \runin{Freshness} The oldest record in a frame waits for the frame to fill. Adding the
@@ -519,9 +519,10 @@ verification time (Ed25519: \tVerEd\us{} vs.\ ECDSA: \tVerEc\us), which enters E
 only. BLS adds 32\,B per frame and fails on CPU (Section~\ref{sec:security}).
 
 \subsection{Freshness}\label{sec:fresh}
-With the frame sent as soon as it fills, the oldest record of a four-record frame is verified
-within \frTotMax\,ms, leaving \frMarMax\,ms of the 100\,ms budget. The frame fills in
-\frFill\,ms; channel access and airtime add \frChMean\,ms on average and \frChMax\,ms at worst in
+With the frame sent as soon as it fills, the delay $D(b)$ of a four-record frame is at most
+\frTotMax\,ms, leaving \frMarMax\,ms of the 100\,ms budget. This is the peak-age count of
+Eq.~\eqref{eq:fresh}: its term $b/\Lambda$ is \frFill\,ms, of which the oldest record waits 60\,ms
+for the frame and 20\,ms is one sampling interval. Channel access and airtime add \frChMean\,ms on average and \frChMax\,ms at worst in
 ns-3 at the heaviest load that still delivers 95\% of frames, and one Ed25519 verification adds \frVerEd\,ms (Table~\ref{tab:fresh} in
 Appendix~\ref{sec:tables-design}). The three parts are added; they were not simulated together
 (Section~\ref{sec:limits}).
@@ -584,7 +585,8 @@ Tamarin proofs, simulated clocks and floods against one Raspberry~Pi~4 receiver 
 Gap in a sender's frames & sequence numbers & same model & detection proven \\
 (iv) Continuity & chain link per frame & Tamarin, model with the chain & proven \\
 (v) Delayed frame & timestamp window $\Delta$ & Tamarin, model with the clock & accepted without the window, refused with it \\
- & & simulated clocks, \rpFrames{} honest frames per setting & with $\Delta = 150$\,ms no honest frame refused at clock errors up to 10\,ms; every frame held 250\,ms or more refused; a 250\,ms window outlasts \rpHolds\,min without GNSS \\
+ & & simulated clocks, \rpFrames{} honest frames per setting & with $\Delta = 150$\,ms no honest frame refused at clock errors up to 10\,ms; every frame held 250\,ms or more refused; a 250\,ms window holds for \rpHolds\,min without GNSS, with \rpHoldRefused{} of \rpFrames{} honest
+frames refused \\
 Flooding by outsiders & 8\,B group MAC & UDP flood, \flSenders{} senders on one core & $V = \flOutsiderV$ at 3\,000 forged frames/s (Fig.~\ref{fig:flood}); the MAC costs \flTagCostPct\% of capacity \\
 Flooding by a member & none & same & $V < 0.95$ from \flInsiderRate{} forged frames/s \\
 Ledger audit & signed frames uploaded & \auUavs{} UAVs, one flight hour, \auFrames{} frames & both planted faults found, no false finding, in \auMinutes\,min of one core \\
@@ -1110,8 +1112,8 @@ every $b$ records held.
 \runin{Post-Quantum Signatures} Falcon-512 fits a frame and leaves the gain of batching unchanged
 (Appendix~\ref{sec:phy}). An ML-DSA signature is 2420\,B~\cite{ndss2024pqv2v} and exceeds the
 1500\,B MTU with any header, so it cannot travel in one frame at any batch size; freshness caps
-the batch at four, so it could not be amortized either. Such a signature would need a design built
-around fragmentation~\cite{ndss2024pqv2v,sobati2025fragmentsec}.
+the batch at four, so it could not be amortized either. Such a signature would need a design built around fragmentation~\cite{ndss2024pqv2v}, whose fragments
+then need protection of their own~\cite{sobati2025fragmentsec}.
 
 \runin{Multi-Hop} Relayed records are not evaluated. A relay cannot re-sign: it carries the
 signatures of the originators or one BLS aggregate~\cite{bgls2003}. Both are implemented; neither
@@ -1162,7 +1164,9 @@ the air, a 48\,B BLS signature, a 13\,B tag --- is quantified in Appendix~\ref{s
 holds \loraSimRecs{} records. Simulated with a \loraSimBytes\,B payload every \loraSimPeriod\,s
 (\loraSimRate~records/s per node), on one channel with one demodulator and no capture, the largest
 collision domain with mean $V \geq 0.95$ is \loraNmax{} nodes (\seeds{} seeds, 95\% interval
-\loraNmaxCi; \loraNmaxRun{} if 95\% of runs must each reach it). The closed-form model of
+\loraNmaxCi; \loraNmaxRun{} if 95\% of runs must each reach it). More channels raise it: with the
+module's EU gateway preset, three channels and eight demodulation paths, it is \loraEuNmax{} nodes
+(95\% interval \loraEuCi). The closed-form model of
 Haxhibeqiri \emph{et al.}~\cite{haxhibeqiri2017lora}, fitted to hardware interference measurements
 and evaluated at the same operating point, gives \loraNmaxExt. Such a collision domain carries
 about \loraAgg~records/s in all, where AUTHBC on 802.11 carries some \wifiAgg. On these links the
@@ -1187,6 +1191,7 @@ constraint that binds; the capacities behind it are simulated.
 \textbf{Scenario} & \textbf{Signing} & $\boldsymbol{b}$ & \textbf{Binds} & \textbf{Outcome} \\
 \midrule
 802.11, $\Lambda D_{\max} = 5$ & per frame & 4 & freshness & \bprLeanDesign\,B/record\footnotemark[1] \\
+802.11, other $\Lambda D_{\max} > 2$ & per frame & Eq.~\eqref{eq:fresh}\footnotemark[5] & freshness & Fig.~\ref{fig:map} \\
 802.11, $1 < \Lambda D_{\max} \leq 2$ & per record & 1 & freshness & no batch admitted \\
 802.11, $\Lambda D_{\max} \leq 1$ & per record & 1 & freshness & no batch; on peak age, none\footnotemark[2] \\
 LoRaWAN, DR4--DR7 & per frame & \loraRecsLean\footnotemark[3] & duty cycle & \loraRateLean~records/s \\
@@ -1203,6 +1208,8 @@ simulation; on hardware only the ratio of the two capacities was measured.}
 Eq.~\eqref{eq:fresh}, which also counts the whole sampling interval, no frame meets it.}
 \footnotetext[3]{At DR5 with a 242\,B frame under the 1\% duty cycle.}
 \footnotetext[4]{Under the five scope conditions of Section~\ref{sec:lowrate}.}
+\footnotetext[5]{The largest $b$ with $b/\Lambda + T_{ch} + t_v \leq D_{\max}$; just above
+$\Lambda D_{\max} = 2$ it can still be one.}
 \end{table}
 
 (1)~\emph{High-rate 802.11 swarms} ($\Lambda D_{\max} = 5$): one Ed25519 signature and one chain
@@ -1702,7 +1709,7 @@ $\boldsymbol{r}$ & \textbf{B/record} & $\boldsymbol{V}$ \textbf{measured} & \tex
 \end{table}
 
 \begin{table}[tbp]\centering
-\caption{Delay of the oldest record in a frame ($b=4$, 50~records/s), with channel delay
+\caption{Delay $D(b)$ of Eq.~\eqref{eq:fresh} ($b=4$, 50~records/s), with channel delay
 simulated at the heaviest load that still delivers 95\% of frames.}
 \label{tab:fresh}
 \setlength{\tabcolsep}{3pt}
@@ -1901,7 +1908,7 @@ signed, \enSavePct\% less. The frame-linked sender in Python meters \enLeanMeas\
 against \enLeanOneMeas{} without batching, \enLeanSavePct\% less.
 \item \runin{Model Agreement} The model of the record-linked format composes separately measured
 times with one power, the median over these same metered runs, so the comparison tests the
-times: the model is \enDesignGap--\enBaseGap\% low, the gap being frame assembly in the Python
+times: the meter reads \enDesignGap--\enBaseGap\% above the model, the gap being frame assembly in the Python
 prototype. The frame-linked sender, whose model is its timed frame (\leanSendMs\,ms for four
 records) at that power, reads \enLeanGap\% and \enLeanOneGap\% against its model. Its rows were
 metered on a second board and sensor, where a control repeating the first row gives
@@ -2201,7 +2208,8 @@ Lam lets each packet verify alone and amortizes the signing cost, but not the
 bytes~\cite{wong1999flows}. TBRD has about half the overhead of signatures~\cite{veara2025tbrd}.
 Erasure codes spread the hashes and the signature of a block over its packets, so that the
 block verifies when enough of them arrive, for 10\,B per packet in blocks of sixteen at 5\% loss
-and a latency of one block~\cite{pannetrat2003multicast}. Table~\ref{tab:stream} places the
+and a latency of one block~\cite{pannetrat2003multicast}, computed for 1024-bit RSA signatures and MD5
+hashes. Table~\ref{tab:stream} places the
 schemes at our operating point. Each was implemented and run in ns-3 in the frame-linked one-record frame, with its own
 authenticator in place of the signature. In that form each sends a frame per record --- \strFpsSig~frames/s per node (\strFpsEmss{} for EMSS, with its signature packets),
 where AUTHBC sends \strFpsDesign{} --- so the fixed channel time of a frame is paid for every
@@ -2356,8 +2364,8 @@ the simulated frame); their delta records were sized at the nearest spacing meas
 
 \runin{Effect of Each Relaxation} Table~\ref{tab:excl} quantifies what each relaxation buys.
 Taking the chain link off the air frees the three 115\,B rates: they are excluded by the link, not
-by the signature. The smallest standardized signature, 48\,B BLS12-381~\cite{cfrg_bls}, fits a
-51\,B payload with 3\,B to spare.
+by the signature. The smallest signature considered, 48\,B BLS12-381, which an Internet-Draft
+specifies~\cite{cfrg_bls}, fits a 51\,B payload with 3\,B to spare.
 All BLS timings in this paper are of the 96\,B variant of blspy; the 48\,B variant was
 not timed. It verifies with the same two pairings, and to leave the channel as the binding limit
 at \nmaxLeanDesign{} nodes it would have to verify in \blsVerNeedMs\,ms, \blsSpeedup{} times

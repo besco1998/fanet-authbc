@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import math
 import re
 import statistics as st
@@ -2706,6 +2707,28 @@ def referee_few_stations() -> dict[str, str]:
             "ufsOccLo": f(occ[0], 1), "ufsOccHi": f(occ[1], 1)}
 
 
+def referee_lora_gateway() -> dict[str, str]:
+    """A23: N_max at DR5 with the module's EU gateway preset (F25: --gwRegion=eu, three channels and
+    eight demodulation paths), at the payload and period of the one-channel runs."""
+    head = header(RAW / "lora_capacity_eu.csv")
+    one_channel, eu = rows(RAW / "lora_capacity.csv"), rows(RAW / "lora_capacity_eu.csv")
+    same = ("data_rate", "batch", "payload_bytes", "app_period_s")
+    if len({tuple(r[k] for k in same) for r in one_channel + eu}) != 1:
+        raise ValueError("the text compares two gateways at one payload and period")
+    lo, hi = json.loads(head["n_max_ci95"])
+    return {"loraEuNmax": head["n_max_mean_criterion"], "loraEuCi": f"[{lo},\\,{hi}]"}
+
+
+def referee_batch_rule() -> dict[str, str]:
+    """A24: the rule of the recommendation table is Eq. (2)'s, held to every cell of the map."""
+    t_ch, t_v = dmap.budget()
+    for r in rows(RAW / "design_map.csv"):
+        lam, d_max, b = float(r["lambda_rec_per_s"]), float(r["d_max_ms"]), int(r["b_star"])
+        if b != dmap.b_star(lam, d_max, t_ch, t_v) or (lam * d_max / 1000 <= 2 and b > 1):
+            raise ValueError("the design map is not the batch rule the text states")
+    return {}
+
+
 def referee_record_sizes() -> dict[str, str]:
     """A10: rows 1-3 of the ladder carry the plain CBOR record, without the key and delta coding of
     Table 2, and what that changes in the saving of the record-linked format."""
@@ -2725,7 +2748,8 @@ def referee_record_sizes() -> dict[str, str]:
 REVIEW_SECTIONS = (review_crossings, review_spread, review_audit, review_header, review_receive,
                    review_bls, review_lora, review_flood, review_window, review_pq,
                    referee_tesla_batch, referee_spread, referee_model_range, referee_queue,
-                   referee_few_stations, referee_record_sizes)
+                   referee_few_stations, referee_record_sizes,
+                   referee_lora_gateway, referee_batch_rule)
 # S-24: the receiver table's nodes per core follow Eq. (cpu) since 2026-10-28 (`nodes_by_eq4`).
 
 
