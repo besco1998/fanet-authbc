@@ -2667,7 +2667,7 @@ def referee_queue() -> dict[str, str]:
     the published one, and how many of the cells of Table 6 each keeps within 5 % of ns-3.
 
     The count of the published form was made after the paper's form was fixed and registered. The
-    exact mean wait (Roberts and Virtamo's distribution) is `model_checks.mean_wait`."""
+    exact mean (Roberts and Virtamo's distribution) comes from `model_checks.mean_wait`."""
     n, rho = 8, 0.678
     cells = rows(RAW / "ucmp_scored.csv")
     held = 0
@@ -2683,10 +2683,13 @@ def referee_queue() -> dict[str, str]:
             lo, hi = (mid, hi) if p < eps else (lo, mid)
         held += abs(100 * (lo / float(r["ns3"]) - 1)) <= 5
     ours, published = periodic_capacity.r_bb(n, rho), model_checks.bridge_ratio(n, rho)
-    if not ours < published:
-        raise ValueError("the text says the paper's form corrects more than the published one")
+    # n others are what an outsider finds, so the exact backlog is the wait of one among n + 1 with
+    # the same period, over the many-sender wait (tests/test_model_checks.py holds R to it)
+    exact = model_checks.mean_wait(n + 1, rho * (n + 1) / n) / (rho / (2 * (1 - rho)))
+    if not ours < exact < published:
+        raise ValueError("the text says the exact backlog lies between the two forms")
     return {"rqN": str(n), "rqRho": f(rho, 3), "rqOurs": f(ours, 3),
-            "rqPublished": f(published, 3), "rqHeld": str(held)}
+            "rqPublished": f(published, 3), "rqExact": f(exact, 3), "rqHeld": str(held)}
 
 
 def referee_few_stations() -> dict[str, str]:
@@ -2721,7 +2724,7 @@ def referee_record_sizes() -> dict[str, str]:
 
 REVIEW_SECTIONS = (review_crossings, review_spread, review_audit, review_header, review_receive,
                    review_bls, review_lora, review_flood, review_window, review_pq,
-                   referee_tesla_batch, referee_spread, referee_model_range,
+                   referee_tesla_batch, referee_spread, referee_model_range, referee_queue,
                    referee_few_stations, referee_record_sizes)
 # S-24: the receiver table's nodes per core follow Eq. (cpu) since 2026-10-28 (`nodes_by_eq4`).
 

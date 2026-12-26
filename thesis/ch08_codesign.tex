@@ -790,23 +790,31 @@ each part holds by itself in ns-3; sorted by how far apart the two frames start,
 does (the first limit listed below).
 
 \paragraph{Senders on a regular clock.} \Cref{eq:loss-full} treats the other stations' starts as
-a Poisson process. Periodic senders with random phases wait together less often. For $n$ such
-senders at load $\rho$ the queue is the $n{\cdot}D/D/1$ queue of superposed periodic streams,
-whose waiting time is known exactly~\cite{roberts1991periodic,norros1991superposition}. Its
-Brownian-bridge approximation~\cite[Eq.~(3.4)]{norros1991superposition} gives the backlog the tail
-$P(Q>x) \approx \exp(-2x^2/n - 2x(1-\rho)/\rho)$ in frame times. The correction uses the
-heavy-traffic form of this tail, with the drift $(1-\rho)/\rho$ replaced by its value $1-\rho$ near
-$\rho = 1$ (the same as the full form at $\rho^2 n$ senders), and divides its mean by the mean's own
-many-sender limit $1/(2(1-\rho))$, the mean wait of a frame that finds a Poisson (M/D/1) server
-busy. The ratio is $R$, and $\bar K$ is scaled by it:
+a Poisson process. Periodic senders with random phases wait together less often. For $n$ such senders of
+equal period at load $\rho$ the queue is the $n{\cdot}D/D/1$ queue. The distribution of its length
+is known exactly, and a Poisson assumption can overestimate the buffer it needs significantly,
+especially at heavy load~\cite{roberts1991periodic}. Norros et al.\ approximate the tail of its
+backlog by a Brownian bridge~\cite[Eq.~(3.4)]{norros1991superposition}: in frame times,
+$P(Q>x) \sim \exp\{-2x(x/n + (1-\rho)/\rho)\}$. Two changes to it are this thesis's own and not the
+source's. The drift $(1-\rho)/\rho$ is replaced by $1-\rho$, its value near $\rho = 1$, and the mean
+is divided by its own many-sender limit $1/(2(1-\rho))$, the mean wait of a frame that finds a
+Poisson (M/D/1) server busy. At the moderate loads used here the first change is not small: for
+$n=\rqN$ and $\rho=\rqRho$, $R$ is \rqOurs{} in this form and \rqPublished{} in the published one.
+The ratio is $R$, and $\bar K$ is scaled by it:
 \begin{equation}
 \bar K \leftarrow R(N-1,\,a+\gamma)\,\bar K, \qquad
 R(n,\rho) = 2(1-\rho)\sqrt{\frac{\pi n}{8}}\;e^{z^2}\operatorname{erfc}(z), \qquad
 z = (1-\rho)\sqrt{\frac{n}{2}}.
 \label{eq:periodic-full}
 \end{equation}
-$R$ tends to one for many senders. It is an approximation, fixed in this form before it was
-registered against ns-3, and it is checked below on the quantity it scales. The capacity is the root of $p(N) = \epsilon$, with
+$R$ tends to one for many senders. The source calls its approximation good for heavy traffic, but
+possibly too inaccurate for dimensioning at moderate loads. That caution is about tail
+probabilities, and the mean is used here; the support for $R$ at these loads is the comparison with
+ns-3, not the reference. $R$ was fixed in this form before it was registered against ns-3, and it is
+checked below on the quantity it scales. In a check made afterwards, the published form keeps
+\rqHeld{} of the \umCells{} single-class cells below within $5\%$ of ns-3, and this form all
+\umCells; for the same $n$ and $\rho$, the mean backlog of the exact
+distribution~\cite{roberts1991periodic} is \rqExact{} of its many-sender value. The capacity is the root of $p(N) = \epsilon$, with
 $p = \epsilon$ inside $a$; nothing in it is fitted. Without the correction the root lies \umPoisLo{} to \umPoisHi\% from ns-3, always
 below it. The correction is a many-sender approximation, checked for eight or more other
 senders. The frames a deferred frame meets, counted in an event simulation at \metPoints{}

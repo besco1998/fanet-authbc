@@ -664,33 +664,47 @@ point.
 
 \subsection{Senders on a regular clock}\label{sec:periodic}
 Equation~\eqref{eq:loss} treats the starts of the other nodes as a Poisson process. A telemetry
-timer is more regular, and periodic senders with random phases wait together less often. The
-queue of $n$ such senders at load $\rho$ is the $n{\cdot}D/D/1$ queue of superposed periodic
-streams, whose waiting time is known exactly~\cite{roberts1991periodic,norros1991superposition}.
-Its Brownian-bridge approximation~\cite[Eq.~(3.4)]{norros1991superposition} gives the backlog, in
-frame times, the tail $P(Q>x) \approx \exp(-2x^2/n - 2x(1-\rho)/\rho)$, whose mean is
-$\sqrt{\pi n/8}\,e^{z^2}\operatorname{erfc}(z)$ with $z = \frac{1-\rho}{\rho}\sqrt{n/2}$. We use its
-heavy-traffic form, $1-\rho$ in place of $(1-\rho)/\rho$, and divide its mean by the limit
-$1/(2(1-\rho))$ that it has for many senders, the mean wait, in frame times, of a frame that finds
-a Poisson (M/D/1) server busy. The ratio scales $\bar K$:
+timer is more regular, and periodic senders with random phases wait together less often. A factor
+$R$ corrects for this: it lowers the mean number $\bar K$ of frames that wait together.
+
+\runin{Source} The queue of $n$ periodic senders of equal period at load $\rho$ is the
+$n{\cdot}D/D/1$ queue. The distribution of its length is known exactly, and a Poisson assumption can
+overestimate the buffer it needs significantly, especially at heavy
+load~\cite{roberts1991periodic}. Norros \emph{et al.} approximate the tail of its backlog $x$, in
+frame times, by a Brownian bridge~\cite[Eq.~(3.4)]{norros1991superposition}:
+\begin{equation*}
+P(Q>x) \sim \exp\left\{-2x\left(\frac{x}{n}+\frac{1-\rho}{\rho}\right)\right\}.
+\end{equation*}
+Its mean is $\sqrt{\pi n/8}\,e^{z^2}\operatorname{erfc}(z)$ with
+$z = \frac{1-\rho}{\rho}\sqrt{n/2}$.
+
+\runin{Our Two Changes} We replace $(1-\rho)/\rho$ by $1-\rho$, and we divide the mean by its value
+for many senders, $1/(2(1-\rho))$, which is the mean wait, in frame times, of a frame that finds a
+Poisson (M/D/1) server busy. Both changes are ours and not the source's. The result is the factor
+that scales $\bar K$:
 \begin{equation}
 \bar K \leftarrow R(N-1,\,a+\gamma)\,\bar K, \qquad
 R(n,\rho) = 2(1-\rho)\sqrt{\frac{\pi n}{8}}\;e^{z^2}\operatorname{erfc}(z), \qquad
 z = (1-\rho)\sqrt{\frac{n}{2}}.
 \label{eq:periodic}
 \end{equation}
-$R$ tends to one for many senders, where the Poisson form is recovered. The capacity $N_{\max}$ is
+$R$ tends to one for many senders, where the Poisson form is recovered. The first change is close
+only when the channel is nearly full. Our loads are moderate, and there the difference is not small:
+for $n=\rqN$ and $\rho=\rqRho$, $R$ is \rqOurs{} in our form and \rqPublished{} in the published one,
+divided by its own value for many senders. The capacity $N_{\max}$ is
 the root of $p(N) = \epsilon$, with $p = \epsilon$ inside $a$. For the two frames of
 Section~\ref{sec:airtime} at 802.11a, it is \umModelBase{} and \umModelDesign{} nodes at
 50~records/s, with $f = \Lambda/b$, and \umModelRelBase{} and \umModelRelDesign{} at
 20~records/s.
 
-\runin{Accuracy of the Correction} $R$ is an approximation, fixed in this form before it was
-registered against ns-3, so it is checked on the quantity it scales: the number of frames a
+\runin{Accuracy of the Correction} The source calls its approximation good for heavy traffic, but
+possibly too inaccurate for dimensioning at moderate loads~\cite{norros1991superposition}. Its
+caution is about tail probabilities, while we use the mean. The support for $R$ at our loads is
+therefore the comparison with ns-3, not the reference. $R$ was fixed in this form before it was
+registered against ns-3. It is also checked on the quantity it scales: the number of frames a
 deferred frame meets while it waits. Against that number, counted at \metPoints{} operating points
-of the event simulation, $R\bar K$ is off by \metLo{} to \metHi\% (mean \metMean\%); without the
-simplification, the form of~\cite{norros1991superposition} overestimates it by \metBridge\% on
-average. Without the correction, the root lies \umPoisLo{} to \umPoisHi\% from ns-3 on the cells of
+of the event simulation, $R\bar K$ is off by \metLo{} to \metHi\% (mean \metMean\%); with the published form in place of ours, it is overestimated by \metBridge\% on average.
+Appendix~\ref{sec:derivation} compares the two forms further. Without the correction, the root lies \umPoisLo{} to \umPoisHi\% from ns-3 on the cells of
 Section~\ref{sec:modelcheck}, always below it. \runin{Range of the Model} The correction is a many-sender approximation, checked for eight or more
 other senders. Let the occupancy be $N f T_f$, the airtime of all frames sent per second. On all
 scenarios of Section~\ref{sec:modelcheck} it is below \umHighOcc{} at capacity. Above that the model turns
@@ -1494,6 +1508,12 @@ configuration, before any prediction was registered. Collisions must be sorted b
 by how far apart the two frames start: ns-3 counts each node's backoff slots from that node's own
 start, so tied frames may start a few microseconds apart and look like detection-window
 collisions. Sorted by start distance, the three terms hold only as a total.
+
+\emph{The two forms of $R$.} A check made afterwards compares our form of $R$ with the published one
+on the \umCells{} one-design cells of Table~\ref{tab:modelcheck}: the model lies within 5\% of ns-3
+on \umCells{} with ours and on \rqHeld{} with the published form. For $n=\rqN$ and $\rho=\rqRho$,
+the mean backlog of the exact distribution~\cite{roberts1991periodic} is \rqExact{} of its value for
+many senders, against \rqOurs{} by our form and \rqPublished{} by the published one.
 
 \subsection{The few-station form}\label{sec:fewstation}
 For two to five nodes, where Eq.~\eqref{eq:periodic} does not apply, a few-station form replaces
