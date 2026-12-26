@@ -237,7 +237,7 @@ this design, $b = 4$ & \strAuthDesign & \strFpsDesign & \strBprDesign & \strNsat
 \end{adjustbox}
 \end{table}
 
-Every one of these schemes spreads an authenticator across packets and still sends a frame per
+With one record per frame, as they are compared here, every one of these schemes sends a frame per
 record. A frame costs \fixedCost\,\si{\micro\second} of channel time before its first payload byte, so the
 weight of the authenticator hardly matters: replacing a $64$\,B signature by a $13$\,B tag ---
 and giving up non-repudiation --- moves $N_{\mathrm{sat}}$ from \strNsatSig{} to \strNsatMav{}
@@ -262,7 +262,13 @@ intervals. Against a $100$\,ms deadline only three schemes reach $0.95$: the MAV
 $20$\,ms at \sdTeslaLo--\sdTeslaHi. Gennaro--Rohatgi, every EMSS variant and TESLA with four
 records a frame never do: a packet that waits for a later one to verify misses the deadline.
 None of the three reaches the design's \strNmaxDesign, and two of them give up
-non-repudiation.
+non-repudiation. The table's schemes hold one record per frame, a choice made for the comparison,
+so it shows mainly the effect of sharing the frame. That step helps a shorter authenticator too: with
+four records a frame TESLA \emph{delivers} to \crossTb{} nodes \crossCiTb, more than the design. Its
+key for one frame travels in the next, $80$\,ms later, so only \sdTbPct\% of its records verify in
+time, and it gives no non-repudiation. A MAC tag with four records a frame was not simulated.
+Among the configurations tested that meet the deadline and give non-repudiation, a shared frame with
+a signature on every record included, the design carries the most nodes.
 
 Two designs of the background are not in the table because they send no fewer authenticator
 bytes than per-record signing. Message chaining in V2X keeps the signature on every message and

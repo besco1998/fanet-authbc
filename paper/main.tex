@@ -789,15 +789,25 @@ Appendix~\ref{sec:perrun} gives the capacity when 95\% of single runs, not their
 the target.
 
 \subsection{Published schemes on the same channel}\label{sec:vsprior}
-On the same channel, every published scheme compared serves fewer nodes than AUTHBC, and those that
-come closest give up a property a ledger needs. Each was implemented in the same frame-linked frame
-with its own authenticator in place of the signature, one record per frame, and simulated in ns-3
-as the steps of Table~\ref{tab:ladder} were (Table~\ref{tab:stream}). Each sends
-\strFpsSig~frames/s per node against AUTHBC's \strFpsDesign, and so pays the fixed channel time of
-a frame for every record, whatever the size of its authenticator.
+On the same channel and with one record per frame, the schemes compared serve fewer nodes than
+AUTHBC. The comparison therefore shows mainly the effect of sharing the frame. Each scheme was
+implemented in the same frame-linked frame with its own authenticator in place of the signature and
+simulated in ns-3 as the steps of Table~\ref{tab:ladder} were (Table~\ref{tab:stream}). One record
+per frame is our choice for this comparison; the sources authenticate packets and do not say how many
+records a packet holds. Each scheme then sends \strFpsSig~frames/s per node against AUTHBC's
+\strFpsDesign, and so pays the fixed channel time of a frame for every record, whatever the size of
+its authenticator.
+
+\runin{Sharing the Frame Helps Others Too} TESLA, whose authenticator is shorter than a signature,
+was also simulated with four records per frame. It then delivers to \crossTb{} nodes, more than
+AUTHBC. Only \sdTbPct\% of its records verify within 100\,ms, however, and it gives no
+non-repudiation. The key that checks a frame travels in the next frame, 80\,ms later, so only the
+newest record of each frame can verify in time. A MAC tag with four records per frame was not
+simulated. Among the configurations tested that meet the deadline and give non-repudiation, a shared
+frame with one signature per record included, AUTHBC carries the most nodes.
 
 \begin{table}[tbp]\centering
-\caption{Published schemes at 50~records/s, one record per frame, simulated as in
+\caption{Published schemes at 50~records/s, one record per frame unless stated, simulated as in
 Table~\ref{tab:ladder}. ``In time'' counts a record only if it verifies within $D_{\max}$.}
 \label{tab:stream}
 \setlength{\tabcolsep}{2pt}
@@ -808,6 +818,7 @@ Table~\ref{tab:ladder}. ``In time'' counts a record only if it verifies within $
 \midrule
 MAVLink~2 tag\footnotemark[1] & \strAuthMav & \strBprMav & \strNsatMav & \crossMav\ \crossCiMav & \sdMav \\
 TESLA\footnotemark[1]$^,$\footnotemark[2] & \strAuthTesla & \strBprTesla & \strNsatTesla & \crossTesla\ \crossCiTesla & \sdTeslaLo--\sdTeslaHi\footnotemark[3] \\
+TESLA, 4 records per frame\footnotemark[1]$^,$\footnotemark[2] & \strAuthTb & \strBprTb & \strNsatTb & \crossTb\ \crossCiTb & none\footnotemark[4] \\
 Gennaro--Rohatgi\footnotemark[2] & \strAuthGr & \strBprGr & \strNsatGr & \crossGr\ \crossCiGr & none \\
 EMSS\footnotemark[2] & \strAuthEmss & \strBprEmss & \strNsatEmss & \crossEmss\ \crossCiEmss & none \\
 Wong--Lam, block of 4 & \strAuthWl & \strBprWl & \strNsatWl & \crossWl\ \crossCiWl & \sdWl \\
@@ -817,10 +828,16 @@ AUTHBC & \strAuthDesign & \strBprDesign & \strNsatDesign & \crossDesign\ \crossC
 \end{tabular}
 \footnotetext{$N_{\max}$ and in time: crossings of 0.95, interpolated between the two simulated
 sizes around it. In time is counted on 20 traced pairs per run and $N_{\max}$ on all pairs, so
-in time can lie above $N_{\max}$ by sampling, inside its interval (Appendix~\ref{sec:clas}).}
+in time can lie above $N_{\max}$ by sampling, inside its interval (Appendix~\ref{sec:clas}). For
+per-record signing and AUTHBC, a frame verifies when it arrives; sent as it fills, it meets the
+deadline (Section~\ref{sec:fresh}), so in time is set equal to $N_{\max}$ and was not simulated
+separately.}
 \footnotetext[1]{No non-repudiation.}
 \footnotetext[2]{A packet does not verify alone.}
-\footnotetext[3]{Disclosure delay of two intervals of at most 20\,ms.}
+\footnotetext[3]{The delay after which TESLA discloses a key was set by us: two intervals of 10 or
+20\,ms, the best of the six settings simulated.}
+\footnotetext[4]{\sdTbPct\% of records in time. Disclosure delay of one interval of 80\,ms, the
+frame period.}
 \end{table}
 
 \runin{What Each Scheme Gives Up} The shortest authenticator, the 13\,B tag of MAVLink~2, raises the
@@ -828,8 +845,8 @@ capacity from \crossSig{} to \crossMav{} nodes and gives up non-repudiation, sin
 the shared key can produce any message. TESLA gives up non-repudiation as well, and its packets
 verify only after a later key disclosure. Gennaro--Rohatgi and EMSS keep non-repudiation, but a
 packet does not verify alone; counting a record only if it verifies within $D_{\max}$, they never
-reach 95\%, because a record waits for packets sent after it. The hash tree of Wong and Lam is the
-one compared scheme that keeps both properties a ledger needs, a frame that verifies alone and
+reach 95\%, because a record waits for packets sent after it. The hash tree of Wong and Lam is the one published scheme compared that keeps both properties a
+ledger needs, a frame that verifies alone and
 non-repudiation; it reaches \crossWl. AUTHBC reaches \crossDesign. Certificateless aggregate
 schemes reduce the verifier's work and are compared by bytes in Appendix~\ref{sec:clas}.
 
@@ -1168,10 +1185,8 @@ loss at least 0.02 below it, since at $p = \epsilon$ the target is met with no m
 \subsection{Conclusion}
 On a contended broadcast channel the cost that binds is the frame, not the authenticator. At
 802.11a and 6\,Mb/s, a frame costs about \fixedCost\us{} of channel time before its first payload
-byte, the reason IEEE 802.11n aggregates frames~\cite{skordoulis2008aggregation}. The schemes we
-compared reduce the signer's work, the verifier's work or the authenticator's bytes but send a
-frame per record, so they gain little; a
-shorter authenticator gains less than a shared frame; and a post-quantum signature that fits a
+byte, the reason IEEE 802.11n aggregates frames~\cite{skordoulis2008aggregation}. The schemes we compared reduce the signer's work, the verifier's work or the authenticator's bytes;
+with one record per frame, they gain little. A shorter authenticator gains less than a shared frame; and a post-quantum signature that fits a
 frame leaves the gain of batching unchanged. This work prices a shared frame, with one signature
 per frame, for authenticated telemetry. Its three contributions answer three questions.
 
@@ -2110,9 +2125,8 @@ bytes~\cite{wong1999flows}. TBRD has about half the overhead of signatures~\cite
 Erasure codes spread the hashes and the signature of a block over its packets, so that the
 block verifies when enough of them arrive, for 10\,B per packet in blocks of sixteen at 5\% loss
 and a latency of one block~\cite{pannetrat2003multicast}. Table~\ref{tab:stream} places the
-schemes at our operating point. Each was implemented and run in ns-3 in the frame-linked
-one-record frame, with its own authenticator in place of the signature. Each sends a frame per
-record --- \strFpsSig~frames/s per node (\strFpsEmss{} for EMSS, with its signature packets),
+schemes at our operating point. Each was implemented and run in ns-3 in the frame-linked one-record frame, with its own
+authenticator in place of the signature. In that form each sends a frame per record --- \strFpsSig~frames/s per node (\strFpsEmss{} for EMSS, with its signature packets),
 where AUTHBC sends \strFpsDesign{} --- so the fixed channel time of a frame is paid for every
 record, whatever the size of the authenticator. A 13\,B tag in place of a 64\,B signature raises
 $N_{\max}$ from \crossSig{} to \crossMav{} nodes but gives up non-repudiation; four records in a
@@ -2123,8 +2137,8 @@ Wong--Lam (\sdWl) lies above its delivery crossing (\crossWl) by sampling alone,
 interval \crossCiWl.
 
 When a record counts only if it verifies within the 100\,ms deadline, only
-MAVLink~2, Wong--Lam and TESLA with a short disclosure delay reach 95\%. Gennaro--Rohatgi and
-every variant of EMSS never do, because a record waits for packets sent after it. The hash tree
+MAVLink~2, Wong--Lam and TESLA with a short disclosure delay reach 95\%. Gennaro--Rohatgi, every variant of EMSS and TESLA with four records per frame never do, because a
+record waits for packets sent after it. The hash tree
 of Wong and Lam is the one scheme that keeps what a ledger requires --- every packet verifies alone, and its
 origin can be shown to a third party --- and it pays \strAuthWl\,B per packet for it. These schemes
 amortize the cost of signing; on a contended channel, the cost that binds is the frame.

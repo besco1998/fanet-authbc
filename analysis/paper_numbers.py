@@ -2554,7 +2554,7 @@ def referee_tesla_batch() -> dict[str, str]:
             "strBprTb": f(frame / 4, 1),
             "strNsatTb": str(frame_experiments.n_max(50.0, 4, frame, cfg["u_saturation"],
                                                      cfg["n_ceiling"])),
-            "crossTb": f(cross, 1), "crossCiTb": interval(lo, hi, "batched TESLA"),
+            "crossTb": f(cross, 1), "crossCiTb": f"[{f(lo, 1)},\\,{f(hi, 1)}]",
             "sdTbPct": f(100 * st.mean(in_time.values()), 0)}
 
 
@@ -2710,7 +2710,8 @@ def referee_record_sizes() -> dict[str, str]:
 
 
 REVIEW_SECTIONS = (review_crossings, review_spread, review_audit, review_header, review_receive,
-                   review_bls, review_lora, review_flood, review_window, review_pq)
+                   review_bls, review_lora, review_flood, review_window, review_pq,
+                   referee_tesla_batch)
 # S-24: the receiver table's nodes per core follow Eq. (cpu) since 2026-10-28 (`nodes_by_eq4`).
 
 
