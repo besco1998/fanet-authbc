@@ -447,7 +447,26 @@ def phy() -> dict[str, str]:
     table = rows(RAW / "phy_sweep.csv")
     lean = one(table, channel="20MHz", rate_mbps="6", format="lean")
     return {"fixedCost": f(lean["fixed_cost_us"], 0),
-            "fixedSharePct": f(lean["fixed_share_of_baseline_pct"], 0)}
+            "fixedSharePct": f(lean["fixed_share_of_baseline_pct"], 0)} | _fixed_cost_parts(
+                float(lean["fixed_cost_us"]))
+
+
+def _fixed_cost_parts(stored_us: float) -> dict[str, str]:
+    """What the 173 µs of a frame consists of at 802.11a and 6 Mb/s (`phy.fixed_cost_s`): the
+    preamble and SIGNAL field; the 36 B of LLC/SNAP, MAC header and FCS with the SERVICE and tail
+    bits; DIFS; and the mean backoff of a window that never doubles. The text lists the parts
+    beside the total (Mohamed, 2026-12-26), so they must add up to the stored total."""
+    from authbc.models import phy as phymod
+    p = phymod.ofdm_20mhz(6)
+    ovh_bits = 8.0 * bianchi.MAC_OVH_BYTES + bianchi.SERVICE_BITS + bianchi.TAIL_BITS
+    parts = {"fixedPreambleUs": p.preamble_signal_s * 1e6,
+             "fixedOvhUs": ovh_bits / p.rate_bps * 1e6,
+             "fixedDifsUs": p.difs_s * 1e6,
+             "fixedBackoffUs": (bianchi.W - 1) / 2.0 * p.slot_s * 1e6}
+    if abs(sum(parts.values()) - stored_us) > 0.01:
+        raise ValueError(f"the parts {parts} do not add up to the stored {stored_us} µs")
+    return {k: f(v, 1) if round(v, 6) % 1 else f(v, 0) for k, v in parts.items()} | {
+        "macOvhBytes": str(bianchi.MAC_OVH_BYTES)}
 
 
 def energy() -> dict[str, str]:
@@ -905,9 +924,11 @@ def four_boards_as_stations() -> dict[str, str]:
             "emModelRatio": f(one(w1b, what="ratio")["predicted"], 2),
             "emCarriedLo": f(min(carried), 2), "emCarriedHi": f(max(carried), 2),
             "emCarried": f(carried[0], 1),
-            # the factor the text multiplies by: printed, because 3.23 / 3.30 from the rounded
-            # macros gives 0.979, not the 0.976 the unrounded ratios give
+            # the factor the text multiplies by, with the two ratios of the paired run it comes
+            # from: that run (320 and 600 runs a size) is not the registered 3.30 nor w1b's 3.23,
+            # so the text prints its own two ratios beside the factor
             "emScale": f(float(base["ratio"]) / float(boards["ratio"]), 3),
+            "emPairStations": f(base["ratio"], 2), "emPairBoards": f(boards["ratio"], 2),
             "dTenLo": f(min(drop["10"]), 0), "dTenHi": f(max(drop["10"]), 0),
             "dFifteenLo": f(min(drop["15"]), 0), "dFifteenHi": f(max(drop["15"]), 0)}
 
@@ -944,9 +965,15 @@ def who_waited() -> dict[str, str]:
     if any(r["part"] != "one" or float(r["err_pct"]) > 0 or int(r["n_nodes"]) > 21
            for r in missed):
         raise ValueError("the text says every miss is the second part, short, with few stations")
+    # the one-waited part's accuracy range over every scored share (Mohamed, 2026-12-26: the
+    # shortfall is given as its accuracy range); its low end is the worst miss
+    one_part = [float(r["err_pct"]) for r in scored if r["part"] == "one" and r["scored"] == "True"]
     out = {"wwTotLo": signed(min(total)), "wwTotHi": signed(max(total)),
            "wwMisses": WORDS[len(missed)],
-           "wwMissWorst": f(max(abs(float(r["err_pct"])) for r in missed), 0)}
+           "wwMissWorst": f(max(abs(float(r["err_pct"])) for r in missed), 0),
+           "wwOneLo": signed(min(one_part), 0), "wwOneHi": signed(max(one_part), 0)}
+    if f(-min(one_part), 0) != out["wwMissWorst"]:
+        raise ValueError("the text says the one-waited part's low end is its worst miss")
     for standard, word in (("80211a", "A"), ("80211b", "B")):
         parts = [r for r in scored if r["standard"] == standard and r["scored"] == "True"]
         held = sum(r["held"] == "True" for r in parts)
@@ -1584,7 +1611,8 @@ def prototype() -> dict[str, str]:
     power = yaml.safe_load((REPO / "experiments" / "energy-table" / "config.yaml").read_text())
     estimate = {b: power["p_cpu_w"] * lean[("frame_send", b)] / b * 1e6 for b in (1, batch)}
     return {
-        "leanSendUj": f(estimate[batch], 0), "leanSendOneUj": f(estimate[1], 0),
+        # one decimal, as the metered column, so that the printed gap can be recomputed from it
+        "leanSendUj": f(estimate[batch], 1), "leanSendOneUj": f(estimate[1], 1),
         "leanSendMs": f(1e3 * lean[("frame_send", batch)], 2),
         "leanRecvMs": f(1e3 * lean[("frame_receive", batch)], 2),
         "leanSendOneMs": f(1e3 * lean[("frame_send", 1)], 2),
@@ -1856,8 +1884,12 @@ def replay_window() -> dict[str, str]:
     outage = [r for r in t if r["study"] == "outage" and r["policy"] == "fixed250"]
     hour = one(outage, outage_min="60.0")
     holds = max(float(r["outage_min"]) for r in outage if float(r["false_rejection"]) < 1e-4)
+    # the 150 ms window of the security scope, on the same criterion and the same 20 ppm clocks
+    short = [r for r in t if r["study"] == "outage" and r["policy"] == "fixed150"]
+    holds_short = max(float(r["outage_min"]) for r in short if float(r["false_rejection"]) < 1e-4)
     return {"rpFrames": thousands(int(honest["honest_frames"])),
-            "rpDrift": f(hour["clock_apart_ms"], 0), "rpHolds": f(holds, 0)}
+            "rpDrift": f(hour["clock_apart_ms"], 0), "rpHolds": f(holds, 0),
+            "rpHoldsShort": f(holds_short, 0)}
 
 
 def _crossing_rate(senders: int, policy: str, attack: str, udp: list[dict[str, str]]) -> float:
@@ -2620,7 +2652,24 @@ def unified_model() -> dict[str, str]:
         "umHighHi": signed(max(float(r["g25_err_pct"]) for r in high)),
         "umBaseErr": signed(float(base["ours_root_g25_err_pct"])),
         "umDesignErr": signed(float(design["ours_root_g25_err_pct"])),
-    } | _model_table(cmp)
+    } | _model_table(cmp) | _worked_airtime(base, design)
+
+
+def _worked_airtime(base: dict[str, str], design: dict[str, str]) -> dict[str, str]:
+    """The frame lengths and airtimes the text gives beside Eq. (airtime), so that a reader can
+    recompute the four capacities of Table 3 (Mohamed, 2026-12-26). The stored T_f must be what
+    the printed equation gives: 36 B of overhead and whole OFDM symbols."""
+    from authbc.models import phy as phymod
+    out = {}
+    for row, word in ((base, "Base"), (design, "Design")):
+        tf = unified.airtime_s(phymod.OFDM_20MHZ_6M, float(row["frame_bytes"])) * 1e6
+        printed = 20 + 4 * math.ceil((16 + 8 * (float(row["frame_bytes"]) + 36) + 6) / 24)
+        if not abs(tf - float(row["tf_us"])) < 1e-6 or not abs(printed - tf) < 1e-6:
+            raise ValueError(f"cell {row['cell']}: T_f {row['tf_us']} µs is not the printed "
+                             f"equation's {printed} µs")
+        out[f"umFrame{word}"] = whole(row["frame_bytes"], f"frame bytes of cell {row['cell']}")
+        out[f"umTf{word}"] = f(row["tf_us"], 0)
+    return out
 
 
 def _model_table(cmp: list[dict[str, str]]) -> dict[str, str]:

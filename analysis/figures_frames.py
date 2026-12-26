@@ -142,13 +142,16 @@ def deadline_ms(batch: int) -> float:
 
 
 @figstyle.paper_figure
-def fig_capacity_vs_deadline() -> None:
+def fig_capacity_vs_deadline(law: str = "airtime capacity law",
+                             name: str = "fig_capacity_vs_deadline") -> None:
+    """Written twice: with the thesis's name for Eq. (line) and, as `_paper`, with the paper's,
+    "airtime rule of thumb" (Mohamed, 2026-12-26). The data are the same."""
     measured, line = simulated_crossings(), line_capacities()
     adopted = _adopted_batch()
     fig, ax = plt.subplots(figsize=(figstyle.WIDTH, 3.3))
     ax.axvline(adopted, color="0.45", linestyle=":", linewidth=1)
     ax.plot(list(line), list(line.values()), color="0.35", linewidth=1.2,
-            label="airtime capacity law (one fitted constant)")
+            label=f"{law} (one fitted constant)")
     batches = list(measured)
     values = [measured[b][0] for b in batches]
     ax.errorbar(batches, values,
@@ -172,7 +175,7 @@ def fig_capacity_vs_deadline() -> None:
     ax.legend(frameon=False, loc="upper left")
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
-    fig.savefig(FIGS / "fig_capacity_vs_deadline.png", **figstyle.SAVE)
+    fig.savefig(FIGS / f"{name}.png", **figstyle.SAVE)
     plt.close(fig)
 
 
@@ -180,6 +183,7 @@ def main() -> None:
     FIGS.mkdir(parents=True, exist_ok=True)
     fig_bytes_vs_batch()
     fig_capacity_vs_deadline()
+    fig_capacity_vs_deadline("airtime rule of thumb", "fig_capacity_vs_deadline_paper")
     print(f"wrote {FIGS / 'fig_bytes_vs_batch.png'} and "
           f"{FIGS / 'fig_capacity_vs_deadline.png'}")
 

@@ -16,6 +16,7 @@ import csv
 import math
 import statistics as st
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import matplotlib
@@ -102,7 +103,10 @@ def fig_ladder() -> None:
     fig, (a, b) = plt.subplots(2, 1, figsize=(W, 3.9))
     a.barh(y, bpr, color=[GREY, GREY, GREY, BLUE], height=0.6)
     for yi, v in zip(y, bpr, strict=True):
-        a.text(v + 3, yi, f"{v:.1f}", va="center", fontsize=figstyle.NOTE)
+        # two decimals, rounded half up from the decimal value as numbers.tex rounds them, so the
+        # labels read as the text and Table D1 do (a float format gives 145.76 for 145.765)
+        label = Decimal(str(v)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        a.text(v + 3, yi, str(label), va="center", fontsize=figstyle.NOTE)
     a.set_xlabel("Bytes per record")
     a.set_xlim(0, 180)
     a.set_yticks(y, labels)

@@ -130,8 +130,10 @@ class TestWhatTheDocumentsQuote:
         energy; it is now what the meter is set beside (tests/test_energy_runs.py)."""
         paper = re.sub(r"\s+", " ", (REPO / "paper" / "main.tex").read_text(encoding="utf-8"))
         for b, macro in ((4, "leanSendUj"), (1, "leanSendOneUj")):
-            assert NUMBERS[macro] == f"{0.749 * LEAN[('frame_send', b)] * 1e3 / b:.0f}"
-        assert (NUMBERS["leanSendUj"], NUMBERS["leanSendOneUj"]) == ("163", "284")
+            assert NUMBERS[macro] == f"{0.749 * LEAN[('frame_send', b)] * 1e3 / b:.1f}"
+        # one decimal since 2026-12-26, as the metered column: at 163 and 284 the printed gaps
+        # (-4.4 and -3.9 %) could not be recomputed from the table
+        assert (NUMBERS["leanSendUj"], NUMBERS["leanSendOneUj"]) == ("162.6", "284.1")
         assert "whose model is its timed frame (\\leanSendMs\\,ms for four records) at that " \
                "power" in paper
         assert "in this prototype, the slower to run" in paper
@@ -318,7 +320,8 @@ class TestTheReceiverOnFourCoresAsItCameOut:
         assert nodes[2] < n_max <= nodes[3]
         paper = re.sub(r"\s+", " ", (REPO / "paper" / "main.tex").read_text(encoding="utf-8"))
         assert "so \\nmaxLeanDesign{} nodes need three of them" in paper
-        assert "less than we had written down beforehand" in paper
+        # reworded 2026-12-26 (no history in the paper): the miss is still stated as a miss
+        assert "less than predicted before the run" in paper
         assert "\\cpuProtoCores" not in paper            # the arithmetic figure is the thesis's
         assert "therefore needs three of the board's four cores, not \\cpuProtoCores" in CODESIGN
         assert "The last two are below what had been written down" in CODESIGN

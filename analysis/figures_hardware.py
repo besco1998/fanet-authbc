@@ -11,6 +11,11 @@
   form's registered prediction (V1a, `predictions/V1a.md`) and the calibrated simulation's (V1b
   and HS1, `predictions/V1b.md`). Their agreement is two errors of opposite sign (F144).
 
+Each figure is written twice, with the same data: `fig_hw_*.png` with the thesis's names
+(Mohamed approved those two files as they are, 2026-12-26) and `fig_hw_*_paper.png` with the
+paper's: "event simulation" for the contention model and "few-station form" for the
+finite-station form (Mohamed, 2026-12-26: one name per concept in the paper).
+
 Each point is the capacity-equivalent value its registration scored, delivered / (1 - b) with b
 the run's own background, so the figure shows what was scored. Stored files only; nothing is
 simulated here. `docs/reports/2026-12-04_model_and_results/make_fig5.py` imports the loaders.
@@ -38,6 +43,14 @@ HW = REPO / "results" / "hw" / "channel24"
 OUT = REPO / "results" / "figures"
 
 V = 0.95
+
+# legend names by document; the data are the same
+THESIS = {"sim": "Contention model, four boards", "cross": "Model's crossing",
+          "few": "Finite-station form, $W$ = 32 (registered)",
+          "few_pts": "Radios, test of the finite-station form (95 % interval)"}
+PAPER = {"sim": "Event simulation, four boards", "cross": "Event simulation's crossing",
+         "few": "Few-station form, $W$ = 32 (registered)",
+         "few_pts": "Radios, test of the few-station form (95 % interval)"}
 # The five valid four-radio sessions, in the order they ran. A void session is never read.
 SESSIONS = ["w1i_w1j_2026-11-06_run.csv", "w1i_w1k_2026-11-06_run.csv",
             "w1i_w1n_2026-11-08_s2_run.csv", "w1ac_w1ac_2026-12-09_run1.csv",
@@ -127,7 +140,7 @@ def four_board_model_all() -> dict[str, dict[float, float]]:
 
 @figstyle.paper_figure
 @matplotlib.rc_context(TICKS_IN)
-def fig_four_radios() -> None:
+def fig_four_radios(names: dict[str, str] = THESIS, name: str = "fig_hw_four_radios") -> None:
     """Delivered fraction on four radios against the equivalent N: model, HS2, the sessions."""
     pts, cross = hardware()
     below, model = hs2(), four_board_model_all()
@@ -137,7 +150,7 @@ def fig_four_radios() -> None:
     for ax, (key, title, xlim) in zip(axs, panels, strict=True):
         mx = sorted(model[key])
         ax.plot(mx, [model[key][n] for n in mx], "-", color=GREY, marker="o", ms=2.5, mfc="white",
-                lw=1.0, label="Contention model, four boards")
+                lw=1.0, label=names["sim"])
         hw: dict[float, tuple[float, float, float]] = {}
         for run in HS2_RUNS:
             hw.update(below[run][key])
@@ -158,7 +171,7 @@ def fig_four_radios() -> None:
                 color="0.35", va="bottom")
         pred = cross[key][0][1]
         ax.plot([pred], [V], marker="v", ms=4.5, color=GREY, mfc="white", ls="none",
-                label="Model's crossing")
+                label=names["cross"])
         ax.set_title(title, loc="left")
         ax.set_xlabel("Equivalent number of nodes $N$")
         ax.set_ylabel("Fraction of frames delivered")
@@ -166,7 +179,7 @@ def fig_four_radios() -> None:
         ax.set_ylim(0.88, 1.0)
     h_, l_ = axs[1].get_legend_handles_labels()
     fig.legend(h_, l_, loc="outside upper center", ncol=2)
-    fig.savefig(OUT / "fig_hw_four_radios.png", **figstyle.SAVE)
+    fig.savefig(OUT / f"{name}.png", **figstyle.SAVE)
     plt.close(fig)
 
 
@@ -196,7 +209,8 @@ def three_radio_points() -> dict[str, list[dict[str, float | bool | str]]]:
 
 @figstyle.paper_figure
 @matplotlib.rc_context(TICKS_IN)
-def fig_three_radios() -> None:
+def fig_three_radios(names: dict[str, str] = THESIS,
+                     name: str = "fig_hw_three_radios") -> None:
     """Loss on three radios against the offered load: measured, closed form, calibrated sim."""
     d = three_radio_points()
     a173 = d["v1b"] + [p for p in d["hs1"] if str(p["label"]).startswith("A")]
@@ -219,9 +233,9 @@ def fig_three_radios() -> None:
                 color=col, marker="o", ms=2.5, mfc="white", lw=1.0, label=lab)
 
     a, b = axs
-    line(a, d["v1a"], "--", BLUE, "Finite-station form, $W$ = 32 (registered)")
+    line(a, d["v1a"], "--", BLUE, names["few"])
     line(a, a173, "-", GREY, "Calibrated simulation (registered)")
-    measured(a, d["v1a"], "o", "Radios, test of the finite-station form (95 % interval)")
+    measured(a, d["v1a"], "o", names["few_pts"])
     measured(a, a173, "s", "Radios, tests of the calibrated simulation (95 % interval)")
     a.set_title("(a) 173 B frames (AUTHBC's size)", loc="left")
     line(b, p146, "-", GREY, "Calibrated simulation (registered)")
@@ -235,14 +249,16 @@ def fig_three_radios() -> None:
         ax.set_ylabel("Frames lost, less background (%)")
     h_, l_ = a.get_legend_handles_labels()
     fig.legend(h_, l_, loc="outside upper center", ncol=1)
-    fig.savefig(OUT / "fig_hw_three_radios.png", **figstyle.SAVE)
+    fig.savefig(OUT / f"{name}.png", **figstyle.SAVE)
     plt.close(fig)
 
 
 def main() -> None:
     fig_four_radios()
     fig_three_radios()
-    print("wrote fig_hw_four_radios, fig_hw_three_radios")
+    fig_four_radios(PAPER, "fig_hw_four_radios_paper")
+    fig_three_radios(PAPER, "fig_hw_three_radios_paper")
+    print("wrote fig_hw_four_radios, fig_hw_three_radios and their _paper copies")
 
 
 if __name__ == "__main__":
