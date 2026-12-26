@@ -922,10 +922,18 @@ instant is drawn anew in its period, and the crossing of $V=0.95$ is interpolate
 measured curve (Fig.~\ref{fig:hw4}). Kumar \emph{et al.} let each of two 802.11p transmitters
 send for a hundred vehicles in this way, but theirs could not sense each
 other~\cite{kumar2019hidden}; here the senders contend for the channel. The predictions, and the
-conditions under which a session counts, were fixed before each session. Of the \hwLongRuns{}
-long runs aimed at the ratio, \hwVoidRuns{} were excluded by one of these conditions, because the
-losses of the four senders were not within \hwSpreadMax{} times of each other;
-Appendix~\ref{sec:hwdetail} gives the setup of every session.
+conditions under which a session counts, were fixed before each session. The transmit powers, and in
+sessions 4 and 5 the timing of the USB adapter, were set so that the four senders lose about equally
+(Appendix~\ref{sec:hwdetail}). The delivered fraction is corrected for the background loss of
+\hwBgLo{} to \hwBgHi\%, measured with one sender alone; without this correction the mean ratio is
+also \hwRawRatio.
+
+\runin{Which Runs Count} In all, \hwLongRuns{} long runs aimed at the ratio; a long run is one
+complete planned sequence of windows over the loads of both designs. Of these, \hwValidRuns{} gave
+the ratio. One, the first, was valid but did not determine it, because per-record signing stayed
+above 0.95 over the whole tested range. The other \hwVoidRuns{} were excluded by conditions fixed
+before they ran: in \hwVoidBalance{} the losses of the four senders were not within \hwSpreadMax{}
+times of each other, and in \hwVoidLeft{} the USB adapter left the cell.
 
 \begin{figure}[tbp]\centering
 \includegraphics{fig_hw_four_radios_paper.png}
@@ -964,9 +972,13 @@ capacities by up to \winFall\% but leave the ratio at \winRatioQuarter--\winRati
 \winRatioStd{} with the standard's window; at 802.11b, a detection time of 4 to 15\us{} moves the
 capacity model's ratio only from \dsRatioFour{} to \dsRatioFifteen{} (Appendix~\ref{sec:sens}).
 The hardware ratio therefore mainly confirms the airtime accounting of the design and only weakly
-tests the modelling of contention. The absolute capacities agree less closely: every measured
-crossing lies \hwAllAboveLo--\hwAllAboveHi\% above the event simulation's, and every measured
-ratio \hwAllShortLo--\hwAllShortHi\% below the predicted one (Appendix~\ref{sec:hwdetail}). This
+tests the modelling of contention. The registered criterion was that the ratio lie within $\pm$\hwBandPct\% of the prediction, that is
+between \hwBandLo{} and \hwBandHi. This is wide: a count of airtime alone, four one-record frames
+against one AUTHBC frame, gives \hwCountRatio, which it also admits. The prediction itself varies
+between runs of the event simulation, which gave \hwModelRatio{} and \emPairBoards{} for the four
+boards. That every measured ratio lies \hwAllShortLo--\hwAllShortHi\% below \hwModelRatio{}
+therefore carries no meaning. The absolute capacities agree less closely: every measured crossing
+lies \hwAllAboveLo--\hwAllAboveHi\% above the event simulation's (Appendix~\ref{sec:hwdetail}). This
 measurement is not a test of the loss that Eqs.~\eqref{eq:loss}--\eqref{eq:periodic} predict
 (Section~\ref{sec:limits}).
 
@@ -1881,9 +1893,9 @@ before the frame is decoded and refuses an outsider's frame in \flTagUs\us. At 3
 frames per second, more than the \flChannel{} that one channel carries, honest delivery stays at
 \flOutsiderV. A member holding the key is stopped neither by the group MAC nor by a per-sender
 rate cap: honest delivery falls below 0.95 from \flInsiderRate{} forged frames per second behind
-the MAC, and from \flSpreadRate{} behind the cap when the forgeries name every sender. Against one
-forging sender, the cap keeps delivery at \flCapOneV{} or more, up to the rate one channel
-carries. The group MAC costs \flTagCostPct\% of capacity.
+the MAC, and from \flSpreadRate{} behind the cap when the forgeries name every sender. Against one forging sender, the cap keeps delivery at \flCapOneV{} up to \flCapRate{} forged
+frames per second. At \flCapNextRate, slightly more than one channel carries, it is \flCapNextV,
+below the target; no rate between the two was measured. The group MAC costs \flTagCostPct\% of capacity.
 
 \begin{figure}[tbp]\centering
 \includegraphics{fig_flood.png}
@@ -2137,10 +2149,14 @@ after the first two, with the boards set out again and one sender's power 1\,dB 
 Sessions~4 and~5 ran a month later, with the adapter on another board and its driver set to the
 slot and contention window of the Raspberry~Pi~4 radios, with a shorter wait after another node's
 frame. That timing and the starting powers of session~4 were chosen after losses had been seen;
-session~5 fixed both before it ran and repeated its ratio. All \hwVoidRuns{} void long runs failed
-the same condition, fixed before they ran: the losses of the four senders at the registered
-balance point were not within \hwSpreadMax{} times of each other. Their ratios are not used. Other
-sessions ended before a long run, most because the four senders could not be balanced.
+session~5 fixed both before it ran and repeated its ratio. \runin{Excluded Runs} Six long runs were excluded, each by a condition fixed before it ran. In
+\hwVoidBalance, the losses of the four senders at the balance point were not within \hwSpreadMax{}
+times of each other; \hwVoidRate{} of these also failed the rate check of the Raspberry~Pi~3. In the
+sixth, the USB adapter left the cell during the run. None of their ratios is used in the mean. Three
+of them did yield a ratio, \hwVoidRatios. As a check made afterwards, the mean of all
+\hwEightRuns{} ratios is \hwEightRatio{} (standard deviation \hwEightSD), against \hwPooledRatio{}
+for the \hwValidRuns{} valid ones: the exclusions did not produce the agreement. Other sessions ended
+before a long run, most because the four senders could not be balanced.
 
 \runin{Contention on Three and Four Radios} The event simulation's loss was also scored at
 offered loads below the crossing: with three radios, \hwThreeHeld{} of \hwThreePoints{} points
@@ -2157,8 +2173,8 @@ contains it. The measured loss follows $\hsTwoSlope\,p + \hsTwoOffset$\%, with $
 event simulation. Both numbers are near what three of these radios had shown before. There, the
 third radio received one of two colliding frames nearly always, so that each survived at it about
 half the time, which gives a slope of \capSlope; and their loss without contention was
-\aloneLo--\aloneHi\%. Capture is therefore the likely cause of most of the difference. This reading
-was made after the sessions and was not registered.
+\aloneLo--\aloneHi\%. Capture is thus consistent with most of the difference, but it was not tested
+as the cause in these sessions. This reading was made after the sessions and was not registered.
 
 \runin{Where the Radios Depart from the Event Simulation} The ratio holds on the radios; the
 absolute numbers do not, for three reasons. (i)~\emph{Capture}: a radio often keeps the stronger of

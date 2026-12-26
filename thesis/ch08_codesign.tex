@@ -1059,7 +1059,8 @@ more than the \flChannel{} that one channel carries, honest delivery stays at \f
 A member holding the key is stopped neither by the tag nor by a per-sender rate cap: delivery
 falls below $0.95$ from \flInsiderRate{} forged frames a second behind the tag, and from
 \flSpreadRate{} behind the cap when the forgeries name every sender. Against one forging sender
-the cap keeps delivery at \flCapOneV{} or more up to the rate one channel carries. The tag costs
+the cap keeps delivery at \flCapOneV{} up to \flCapRate{} forged frames per second; at \flCapNextRate,
+slightly more than one channel carries, it is \flCapNextV, below the target. The tag costs
 \flTagCostPct\% of capacity, eight bytes on every frame.
 
 \begin{figure}[htbp]\centering

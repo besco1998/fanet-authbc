@@ -290,12 +290,11 @@ Contention model & & \hwModelCrossP & \hwModelCrossA & \hwModelRatio \\
 \end{table}
 
 \paragraph{Every attempt, not only the valid ones.} \frAttemptRegs{} registrations aimed at this
-measurement (\cref{tab:attempts}, one row per attempt). The first, W1f, was valid but determined
-AUTHBC's crossing only. Of the \hwLongRuns{} long runs after it, \hwValidRuns{} were valid and
-\hwVoidRuns{} void by a condition fixed before they ran. The other \frAttemptNone{} attempts ended
+measurement (\cref{tab:attempts}, one row per attempt). They hold \hwLongRuns{} long runs. The first, W1f, was valid but determined
+AUTHBC's crossing only; \hwValidRuns{} were valid and gave the ratio, and \hwVoidRuns{} were void by
+a condition fixed before they ran, W1h's discarded first attempt among them. The other \frAttemptNone{} attempts ended
 before a long run: most because the four senders could not be balanced, the rest on a board's
-supply voltage, and W1o was never run. A void run's ratio is not used
-anywhere. In December the fourth station's driver was set to the Pi~4s' slot and contention
+supply voltage, and W1o was never run. A void run's ratio is not used in the pooled value. In December the fourth station's driver was set to the Pi~4s' slot and contention
 window, with a shorter wait after another station's frame (``T70''). Two of W1ac's
 settings were chosen after losses had been seen: T70 after a timing sweep's, and the starting
 transmit powers after W1ab's tuning. W1ad fixed both before any window and repeated W1ac's ratio

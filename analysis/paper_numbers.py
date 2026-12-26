@@ -41,8 +41,10 @@ import source_difference as sources  # noqa: E402
 import ut1  # noqa: E402
 import uw1  # noqa: E402
 
-from authbc.models import bianchi, broadcast_dcf, lora  # noqa: E402
+from authbc.bench import frame_experiments  # noqa: E402
+from authbc.models import bianchi, broadcast_dcf, lora, periodic_capacity  # noqa: E402
 from authbc.models import frame as frame_model  # noqa: E402
+from authbc.models import phy as phymod  # noqa: E402
 from authbc.models import unified_capacity as unified  # noqa: E402
 
 RAW = REPO / "results" / "raw"
@@ -707,37 +709,124 @@ def four_radios() -> dict[str, str]:
     }
 
 
-# Every long run of the four-radio ratio (registrations W1g-W1ad), as its score file decided it.
-# The valid five are the ones the figures and tables print; a void run's ratio is never printed.
+# Every long run aimed at the four-radio ratio, as its score file decided it. A long run is one
+# complete planned sequence of windows that covers the capacity points of both designs. Sessions
+# that ended in the preflight or while the senders were being balanced are not long runs.
+# The valid five are the ones the figures and tables print.
 VALID_RUNS = (("W1j", "w1i_w1j_2026-11-06_run.csv"), ("W1k", "w1i_w1k_2026-11-06_run.csv"),
               ("W1n-s2", "w1i_w1n_2026-11-08_s2_run.csv"),
               ("W1ac", "w1ac_w1ac_2026-12-09_run1.csv"), ("W1ad", "w1ad_w1ad_2026-12-10_run1.csv"))
-VOID_RUNS = (("W1g", "w1g_w1g_2026-11-06.csv"), ("W1h", "w1h_w1h_2026-11-06_a2.csv"),
-             ("W1n-s1", "w1i_w1n_2026-11-08_s1_run.csv"), ("W1aa", "w1aa_w1aa_2026-12-07_run.csv"),
-             ("W1ab", "w1ab_w1ab_2026-12-09_run1.csv"))
+# valid, but per-record signing never fell to 0.95 on its grid, so no ratio
+OPEN_RUN = ("W1f", "w1f_w1f_2026-11-05.csv")
+# Each excluded run with the registered condition it failed. Until 2026-12-26 the build asked only
+# whether each run's balance row (V5) had failed. W1ab's had, but as an artefact: its adapter had
+# left the cell, so every frame to it was lost. W1h's first attempt was not listed at all.
+GATE_A1 = HW / "channel24" / "w1h_2026-11-06" / "a1" / "session" / "gate.csv"
+VOID_RUNS = (("W1g", RAW / "w1g_w1g_2026-11-06.csv", "balance"),
+             ("W1h-a1", GATE_A1, "gate"),
+             ("W1h-a2", RAW / "w1h_w1h_2026-11-06_a2.csv", "balance"),
+             ("W1n-s1", RAW / "w1i_w1n_2026-11-08_s1_run.csv", "balance"),
+             ("W1aa", RAW / "w1aa_w1aa_2026-12-07_run.csv", "balance"),
+             ("W1ab", RAW / "w1ab_w1ab_2026-12-09_run1.csv", "left the cell"))
+
+
+def _balance_failed(run: str, table: list[dict[str, str]]) -> bool:
+    """The run failed the balance condition with all four radios in the cell."""
+    row = [r for r in table if r["what"].endswith("(V5)") or r["what"] == "gate: senders balanced"]
+    if len(row) != 1:
+        raise ValueError(f"{run} does not carry one balance row")
+    losses = [float(x) for x in re.findall(r"=([\d.]+)%", row[0]["windows"])]
+    return row[0]["held"] == "False" and len(losses) == 4 and max(losses) < 50
+
+
+def _excluded_runs() -> dict[str, str]:
+    """The six excluded long runs, each held to its own reason, and the ratios three gave."""
+    balance = rate = left = 0
+    ratios = []
+    for run, path, reason in VOID_RUNS:
+        t = rows(path)
+        if reason != "gate" and one(t, what="session")["group"] != "VOID":
+            raise ValueError(f"the text reports {run} as a void long run")
+        checks = [r for r in t if r["what"].startswith("rate check")]
+        absent = [r for r in checks if r["what"] == "rate check after" and r["measured"] == ""]
+        if reason == "left the cell":
+            # the adapter answered before the run and not after it; the balance check at the start
+            # had passed
+            gate = next(r for r in t if r["what"].startswith("gate"))
+            if len(absent) != 1 or "TP-Link" not in absent[0]["group"] or gate["held"] != "True":
+                raise ValueError(f"the text says the adapter left the cell during {run}")
+            left += 1
+            continue
+        if absent or not _balance_failed(run, t):
+            raise ValueError(f"the text says {run} failed the balance condition")
+        balance += 1
+        out = [r for r in checks if r["held"] == "False"]
+        if any("Pi 3" not in r["group"] for r in out):
+            raise ValueError(f"the text names one radio for the rate check {run} failed")
+        rate += bool(out)
+        if reason == "balance" and one(t, what="ratio")["measured"]:
+            ratios.append(float(one(t, what="ratio")["measured"]))
+    if len(ratios) != 3:
+        raise ValueError("the text says three excluded runs gave a ratio")
+    return {"hwVoidRuns": str(len(VOID_RUNS)), "hwVoidBalance": WORDS[balance],
+            "hwVoidRate": WORDS[rate], "hwVoidLeft": WORDS[left],
+            "hwVoidRatios": ", ".join(f(r, 2) for r in ratios[:2]) + " and " + f(ratios[2], 2),
+            "_ratios": ratios}
+
+
+def _uncorrected_ratio(corrected: list[float]) -> dict[str, str]:
+    """The five ratios without the background correction: each run's windows, read twice.
+
+    With the correction the reading must give the score file's own ratio; that is the check on
+    this function."""
+    names = ("w1j_2026-11-06_run", "w1k_2026-11-06_run", "w1n_2026-11-08_s2_run",
+             "w1ac_2026-12-09_run1", "w1ad_2026-12-10_run1")
+    raw, grounds = [], []
+    for name, want in zip(names, corrected, strict=True):
+        t = rows(HW / "channel24" / f"{name}_windows.csv")
+        b = st.mean(float(r["loss"]) for r in t if r["label"][0] == "B" and r["loss"])
+        got = []
+        for scale in (1 - b, 1.0):
+            v: dict[str, list[float]] = defaultdict(list)
+            for r in t:
+                if r["label"][0] in "AP" and r["usable"] == "True":
+                    v[r["label"]].append(float(r["delivered_frac"]) / scale)
+            x = {}
+            for design in "AP":
+                pts = sorted((float(k[1:]), st.mean(q)) for k, q in v.items() if k[0] == design)
+                x[design] = next(n0 + (v0 - 0.95) / (v0 - v1) * (n1 - n0)
+                                 for (n0, v0), (n1, v1) in zip(pts, pts[1:], strict=False)
+                                 if v0 >= 0.95 > v1)
+            got.append(x["A"] / x["P"])
+        if abs(got[0] - want) > 6e-4:
+            raise ValueError(f"{name}: the windows give {got[0]:.4f}, the score file {want}")
+        raw.append(got[1])
+        grounds.append(100 * b)
+    return {"hwRawRatio": f(st.mean(raw), 2), "hwBgLo": f(min(grounds), 1),
+            "hwBgHi": f(max(grounds), 1)}
 
 
 def hardware_sessions() -> dict[str, str]:
     """The four-radio ratio over all five valid sessions (F132, F133, W1n, W1ac, W1ad), and the
     count of long runs behind them.
 
-    The text says: ten long runs aimed at the ratio, five valid and five void by a condition fixed
-    before they ran; the five valid ratios pooled; every ratio a little below the model's. A run
-    whose score file says otherwise stops the build. The pooled value must equal the one W1ad's
-    outcome reported (predictions/W1ad.md).
+    The text says: twelve long runs aimed at the ratio. Five gave it, one was valid without
+    determining it, and six were excluded by a condition fixed before they ran, each for the
+    reason `VOID_RUNS` names. The five valid ratios are pooled; every one lies a little below the
+    event simulation's. A run whose score file says otherwise stops the build. The pooled value
+    must equal the one W1ad's outcome reported (predictions/W1ad.md). The mean of eight, with the
+    three excluded runs that gave a ratio, is a check made afterwards.
     """
     valid = [rows(RAW / name) for _, name in VALID_RUNS]
-    void = [rows(RAW / name) for _, name in VOID_RUNS]
     for (run, _), table in zip(VALID_RUNS, valid, strict=True):
         if one(table, what="session")["group"] != "valid":
             raise ValueError(f"the text reports {run} as a valid session")
-    for (run, _), table in zip(VOID_RUNS, void, strict=True):
-        if one(table, what="session")["group"] != "VOID":
-            raise ValueError(f"the text reports {run} as a void long run")
-        # the text gives one reason for every void run: the senders' losses were not balanced
-        balance = [r for r in table if r["what"].endswith("(V5)")]
-        if len(balance) != 1 or balance[0]["held"] != "False":
-            raise ValueError(f"the text says {run} failed the balance condition")
+    first = rows(RAW / OPEN_RUN[1])
+    if (one(first, what="session")["group"] != "valid" or one(first, what="ratio")["measured"]
+            or one(first, what="crossing", group="per-record")["measured"]):
+        raise ValueError("the text says the first run was valid and did not determine the ratio")
+    excluded = _excluded_runs()
+    void_ratios = excluded.pop("_ratios")
     ratio = [float(one(t, what="ratio", group="AUTHBC/per-record")["measured"]) for t in valid]
     pooled, sd = st.mean(ratio), st.stdev(ratio)
     # how far each session's ratio lies below the contention model's, in %
@@ -752,8 +841,24 @@ def hardware_sessions() -> dict[str, str]:
              for t in valid]
     above = [100 * (float(r["measured"]) / float(r["predicted"]) - 1) for pair in cross
              for r in pair]
-    out = {"hwValidRuns": str(len(valid)), "hwVoidRuns": str(len(void)),
-           "hwLongRuns": str(len(valid) + len(void)),
+    eight = ratio + void_ratios
+    # The registered pass band is +-10 % of the prediction. A plain count of airtime, four frames
+    # of per-record signing against one of AUTHBC, each with its DIFS, also lies inside it.
+    band = one(valid[0], what="ratio", group="AUTHBC/per-record")
+    tf = {c: float(one(rows(RAW / "unified_model_vs_ns3.csv"), cell=c)["tf_us"])
+          for c in ("Pb1B", "Pb1D")}
+    difs = 1e6 * unified.A80211B.difs_s
+    count = 4 * (tf["Pb1B"] + difs) / (tf["Pb1D"] + difs)
+    if not float(band["band_lo"]) < count < float(band["band_hi"]):
+        raise ValueError("the text says a count of airtime lies inside the registered band too")
+    out = excluded | _uncorrected_ratio(ratio) | {
+           "hwValidRuns": str(len(valid)),
+           "hwLongRuns": WORDS[len(valid) + 1 + len(VOID_RUNS)],
+           "hwEightRuns": WORDS[len(eight)], "hwEightRatio": f(st.mean(eight), 2),
+           "hwEightSD": f(st.stdev(eight), 3),
+           "hwBandLo": f(band["band_lo"], 2), "hwBandHi": f(band["band_hi"], 2),
+           "hwBandPct": f(100 * (float(band["band_hi"]) / float(band["predicted"]) - 1), 0),
+           "hwCountRatio": f(count, 2),
            "hwPooledRatio": f(pooled, 2), "hwPooledSD": f(sd, 3),
            "hwAllRatioLo": f(min(ratio), 2), "hwAllRatioHi": f(max(ratio), 2),
            "hwAllAboveLo": f(min(above), 0), "hwAllAboveHi": f(max(above), 0),
@@ -1910,16 +2015,22 @@ def flood_channel_limit() -> int:
     return int(1 / bianchi.t_broadcast(round(float(design["frame_bytes"])) + 8))
 
 
-def _cap_one_sender(udp: list[dict[str, str]], senders: int) -> float:
-    """The lowest honest V behind a per-sender cap when one sender forges, at rates one channel
-    can carry."""
-    held = [float(r["honest_V"]) for r in udp
-            if r["senders"] == str(senders) and r["policy"] == "cap"
-            and r["attack"] == "forged-one"
-            and float(r["attack_rate_sent"]) <= flood_channel_limit()]
-    if not min(held) >= 0.95:
-        raise ValueError("the text says the cap holds one forging sender off within one channel")
-    return min(held)
+def _cap_one_sender(udp: list[dict[str, str]], senders: int) -> dict[str, str]:
+    """Honest V behind a per-sender cap when one sender forges: at the last measured rate that
+    meets 0.95, and at the next one, which is already past what one channel carries.
+
+    Until 2026-12-26 the text said the cap holds "up to the rate one channel carries"; nothing was
+    measured between the two rates, and a straight line between them is below 0.95 there."""
+    pts = sorted((int(r["rate_offered"]), float(r["honest_V"])) for r in udp
+                 if r["senders"] == str(senders) and r["policy"] == "cap"
+                 and r["attack"] == "forged-one")
+    held = [p for p in pts if p[1] >= 0.95]
+    after = pts[len(held)]
+    if held != pts[:len(held)] or not held[-1][0] < flood_channel_limit() < after[0]:
+        raise ValueError("the text says the cap holds at the first rate, below the channel's, "
+                         "and not at the second, above it")
+    return {"flCapOneV": f(held[-1][1], 2), "flCapRate": thousands(held[-1][0]),
+            "flCapNextV": f(after[1], 2), "flCapNextRate": thousands(after[0])}
 
 
 def flooding() -> dict[str, str]:
@@ -1943,10 +2054,9 @@ def flooding() -> dict[str, str]:
             "flInsiderRate": f(_crossing_rate(senders, "mac", "insider", udp), 0),
             "flSpreadRate": f(_crossing_rate(senders, "cap", "forged", udp), 0),
             "flChannel": thousands(flood_channel_limit()),
-            "flCapOneV": f(_cap_one_sender(udp, senders), 2),
             "flForgedRate": f(1e6 / cost["forged_none"], 0),
             "flTagRate": thousands(int(round(1e6 / cost["outsider_mac"], -2))),
-            "flTagCostPct": f(100 * tagged, 1)}
+            "flTagCostPct": f(100 * tagged, 1)} | _cap_one_sender(udp, senders)
 
 
 def nodes_by_eq4(per_core: float) -> str:
@@ -2418,6 +2528,185 @@ def review_pq() -> dict[str, str]:
             "pqModelDesign": f(four["model_crossing"], 1),
             "pqModelWorst": f(max(abs(float(r["vs_model_pct"])) for r in pq.values()), 1),
             "pqLineWorst": f(max(abs(float(r["vs_line_pct"])) for r in pq.values()), 0)}
+
+
+# ---------------------------------------- the review of the final paper, 2026-12-26 (items A1-A12)
+
+def referee_tesla_batch() -> dict[str, str]:
+    """A1: TESLA with four records a frame, simulated in October (predictions/A10.md, cell LTB).
+
+    The text says it delivers to more nodes than AUTHBC and never verifies 95 % in time. The keys
+    travel in the frames, one frame period apart, so only the newest record of a frame can verify
+    within 100 ms: about a quarter of the records delivered."""
+    t = one(rows(RAW / "stream_deadline.csv"), variant="tesla-batch4")
+    runs = [r for r in rows(RAW / "ns3_links_stream_deadline_runs.csv") if r["cell"] == "LTB"]
+    frame, rate = {(int(r["frame_bytes"]), float(r["fps"])) for r in runs}.pop()
+    cross = float(t["delivery_crossing"])
+    ours = [r for r in rows(RAW / "ns3_nmax_direct.csv")
+            if r["cell"] == "D" and r["n_nodes"] == "CROSSING" and r["jitter_ms"] == "80"]
+    if t["in_time_crossing"] or not cross > float(ours[0]["n_cross_interp"]) or rate != 12.5:
+        raise ValueError("the text says batched TESLA delivers to more nodes, never 95 % in time")
+    in_time = _v_at_grid(t["in_time_v_by_n"])
+    lo, hi = t["delivery_ci"].split("-")
+    cfg = yaml.safe_load((REPO / "experiments" / "design-ladder" / "config.yaml").read_text())
+    base = one(rows(RAW / "stream_baselines.csv"), scheme="tesla")
+    return {"strAuthTb": f(float(base["auth_bytes_per_packet"]) / 4, 0),
+            "strBprTb": f(frame / 4, 1),
+            "strNsatTb": str(frame_experiments.n_max(50.0, 4, frame, cfg["u_saturation"],
+                                                     cfg["n_ceiling"])),
+            "crossTb": f(cross, 1), "crossCiTb": interval(lo, hi, "batched TESLA"),
+            "sdTbPct": f(100 * st.mean(in_time.values()), 0)}
+
+
+def referee_spread() -> dict[str, str]:
+    """A3: the capacity of a swarm spread over 300 m, beside the 1 km disc of `spread_swarm`."""
+    sc = rows(RAW / "spatial_capacity.csv")
+    base = one(sc, scenario="s1-r300", config="base")
+    design = one(sc, scenario="s1-r300", config="design")
+    fixed = one(sc, scenario="fixed", config="design")
+    if not float(design["n_cross"]) < float(fixed["n_cross"]):
+        raise ValueError("the text says a 300 m disc carries fewer nodes than one point")
+    return {"spMidArea": f(design["n_cross"], 0), "spMidAreaBase": f(base["n_cross"], 1),
+            "spMidNeighbours": f(design["neighbours_at_cross"], 1)}
+
+
+def _stored_cells() -> list[tuple[str, float, float, float, unified.Access, float]]:
+    """(name, frames/s, frame time, loss target, access, ns-3 capacity) of every stored one-design
+    ns-3 capacity under the paper's traffic source."""
+    acc = {"80211a": unified.A80211A, "80211p": unified.A80211P, "80211b": unified.A80211B}
+
+    def access(standard: str, w: int) -> unified.Access:
+        a = acc[standard]
+        return unified.Access(a.slot_s, a.difs_s, w)
+
+    out = []
+    # first the file that keeps three decimals: `w1b` stores two of the same capacities with two
+    pb = {"Pb1B": (50.0, 146), "Pb1D": (12.5, 173)}
+    for r in rows(RAW / "unified_d_scored.csv"):
+        if r["item"] == "D1":
+            fps, size = pb[r["cell"].split("W")[0]]
+        elif r["item"] == "D2":
+            b = int(r["cell"][2:])
+            fps, size = 10.0 / b, 137 + 9 * b
+        else:
+            continue
+        out.append((f"UD {r['cell']} {r['eps']}", fps,
+                    unified.airtime_s(phymod.DSSS_1M, size), float(r["eps"]),
+                    access("80211b", int(r["window"])), float(r["ns3"])))
+    for r in rows(RAW / "unified_model_vs_ns3.csv"):
+        # of the 802.11a campaign, only the drawn instant; every other file uses it throughout
+        if r["source_file"] == "ns3_nmax_direct" and r["note"] != "designated source":
+            continue
+        out.append((f"{r['source_file']} {r['cell']}", float(r["frames_per_s"]),
+                    1e-6 * float(r["tf_us"]), float(r["eps"]),
+                    access(r["standard"], int(r["window"])), float(r["ns3"])))
+    for r in rows(RAW / "unified_c2_scored.csv"):
+        if r["kind"] == "crossing":
+            out.append((f"batch {r['b']}", float(r["frames_per_s"]), 1e-6 * float(r["tf_us"]),
+                        0.05, unified.A80211A, float(r["ns3"])))
+    for r in rows(RAW / "ud2_scored.csv"):
+        c = r["cell"]                                              # e.g. QB200F10W8
+        out.append((f"UD2 {c} {r['eps']}", float(c[c.index("F") + 1:c.index("W")]),
+                    unified.airtime_s(phymod.DSSS_1M, int(c[2:c.index("F")])), float(r["eps"]),
+                    access("80211b", int(r["w"])), float(r["ns3_crossing"])))
+    return out
+
+
+def referee_model_range() -> dict[str, str]:
+    """A4: the stored ns-3 capacities the 48 scenarios leave out, scored on 2026-12-26.
+
+    Not registered: every one had been simulated for another question. The occupancy is
+    N f T_f at ns-3's crossing, as `ug25h_scored.csv` defines it. The text says that every one
+    lies within 5 % except per-record signing at 802.11b and a 10 % target, the fullest channel of
+    all of them."""
+    def key(f_: float, tf: float, eps: float, a: unified.Access) -> tuple[float, ...]:
+        return round(f_, 3), round(1e6 * tf, 1), eps, a.w, a.slot_s
+    seen = set()
+    for r in rows(RAW / "ucmp_scored.csv"):
+        a = unified.A80211A if r["standard"] == "80211a" else unified.A80211B
+        seen.add((round(float(r["fps"]), 3), round(float(r["tf_us"]), 1), float(r["eps"]),
+                  int(r["w"]), a.slot_s))
+    below, above = {}, {}
+    limit = min(float(r["occupancy_at_ns3"]) for r in rows(RAW / "ug25h_scored.csv"))
+    for name, fps, tf, eps, a, ns3 in _stored_cells():
+        k = key(fps, tf, eps, a)
+        if k in seen:
+            continue
+        seen.add(k)
+        model = periodic_capacity.n_root_periodic(fps, tf, eps, a)
+        occupancy = ns3 * fps * tf
+        (below if occupancy < limit else above)[name] = (100 * (model / ns3 - 1), model, ns3,
+                                                         occupancy)
+    worst = above.pop("UD Pb1B 0.1")
+    if any(abs(e[0]) > 5 for e in (*below.values(), *above.values())) or worst[0] <= 5:
+        raise ValueError("the text says one stored cell lies outside 5 %, and names it")
+    if worst[3] != max(e[3] for e in (*below.values(), *above.values(), worst)):
+        raise ValueError("the text says the cell outside 5 % is the one with the fullest channel")
+    five = below["UD Pb1B 0.05"]
+    return {"umExtraN": str(len(below)), "umExtraLo": signed(min(below.values())[0]),
+            "umExtraHi": signed(max(below.values())[0]),
+            "umAboveN": WORDS[len(above)], "umAboveLo": signed(min(above.values())[0]),
+            "umAboveHi": signed(max(above.values())[0]),
+            "umFullErr": f(worst[0], 1), "umFullModel": f(worst[1], 3),
+            "umFullNs": f(worst[2], 3), "umFullOcc": f(worst[3], 2),
+            "umFiveErr": f(five[0], 1), "umFiveModel": f(five[1], 3), "umFiveNs": f(five[2], 3)}
+
+
+def referee_queue() -> dict[str, str]:
+    """Eq. (8) against its source (Norros et al. 1991, Eq. (3.4)): R in the paper's form and in
+    the published one, and how many of the cells of Table 6 each keeps within 5 % of ns-3.
+
+    The count of the published form was made after the paper's form was fixed and registered. The
+    exact mean wait (Roberts and Virtamo's distribution) is `model_checks.mean_wait`."""
+    n, rho = 8, 0.678
+    cells = rows(RAW / "ucmp_scored.csv")
+    held = 0
+    for r in cells:
+        a = unified.A80211A if r["standard"] == "80211a" else unified.A80211B
+        a = unified.Access(a.slot_s, a.difs_s, int(r["w"]))
+        fps, tf, eps = float(r["fps"]), 1e-6 * float(r["tf_us"]), float(r["eps"])
+        lo, hi = 2.0, 1.0 / (fps * tf) + 2.0
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            p = unified.loss((mid - 1) * fps, tf, a, eps,
+                             k_ratio=lambda x, m=mid: model_checks.bridge_ratio(m - 1, x))
+            lo, hi = (mid, hi) if p < eps else (lo, mid)
+        held += abs(100 * (lo / float(r["ns3"]) - 1)) <= 5
+    ours, published = periodic_capacity.r_bb(n, rho), model_checks.bridge_ratio(n, rho)
+    if not ours < published:
+        raise ValueError("the text says the paper's form corrects more than the published one")
+    return {"rqN": str(n), "rqRho": f(rho, 3), "rqOurs": f(ours, 3),
+            "rqPublished": f(published, 3), "rqHeld": str(held)}
+
+
+def referee_few_stations() -> dict[str, str]:
+    """A12: where the few-station form, Eq. (B4), was checked: prereg-UFS, 3-5 nodes in ns-3."""
+    t = rows(RAW / "ufs_scored.csv")
+    if any(r["held"] != "1" for r in t):
+        raise ValueError("the text says the few-station form held in every registered cell")
+    err = [float(r["finite_err_pct"]) for r in t]
+    n = sorted({int(r["n_nodes"]) for r in t})
+    occ = sorted({float(r["occupancy"]) for r in t})
+    if n != [3, 4, 5] or occ != [0.3, 0.5]:
+        raise ValueError("the text says three to five nodes at occupancies 0.3 and 0.5")
+    return {"ufsCells": str(len(t)), "ufsLo": signed(min(err)), "ufsHi": signed(max(err)),
+            "ufsOccLo": f(occ[0], 1), "ufsOccHi": f(occ[1], 1)}
+
+
+def referee_record_sizes() -> dict[str, str]:
+    """A10: rows 1-3 of the ladder carry the plain CBOR record, without the key and delta coding of
+    Table 2, and what that changes in the saving of the record-linked format."""
+    lad = rows(RAW / "design_ladder.csv")
+    base = one(lad, op="adopted", format="first", rung="inline-1", scheme="ed25519")
+    design = one(lad, op="adopted", format="first", rung="batch-delta", scheme="ed25519")
+    m = frames()
+    header, key = float(m["hdrFirst"]), float(m["keyFirst"])
+    plain = float(base["frame_bytes"]) - 64 - header
+    coded = header + 64 + key
+    if abs(plain - 66.25) > 0.01:
+        raise ValueError("rows 1-3 no longer hold the 66.25 B record of framesizes.py")
+    return {"recPlain": f(plain, 2), "bprFirstKeyed": f(coded, 1),
+            "saveFirstKeyed": f(100 * (1 - float(design["bytes_per_rec"]) / coded), 1)}
 
 
 REVIEW_SECTIONS = (review_crossings, review_spread, review_audit, review_header, review_receive,
