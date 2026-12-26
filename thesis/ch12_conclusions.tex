@@ -181,8 +181,9 @@ inequality: $64 > 51$.
 
 Confidentiality, availability and key management are outside the design (\Cref{sec:threat}). A
 member of the swarm holding the group key can still flood, and a delayed frame is refused while
-GNSS time is held and, in an outage, for as long as the clocks hold the window: about half an hour
-at 20\,ppm, $10$--$15$\,h with a temperature-compensated oscillator. The properties are proven in
+GNSS time is held and, in an outage, for as long as the clocks hold the window: \rpHoldsShort{}
+minutes for a 150\,ms window with clocks of 20\,ppm, and longer with a more stable oscillator.
+The properties are proven in
 three models, not one, and canonical encoding is injective on the records (\Cref{sec:formal}). With one chain link per frame, continuity inside
 a frame rests on the frame signature alone, and showing one record to a third party means
 showing its frame. The receiver keeps every accepted frame for that purpose, which it did not
