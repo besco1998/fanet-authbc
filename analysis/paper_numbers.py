@@ -2637,6 +2637,16 @@ def referee_model_range() -> dict[str, str]:
         occupancy = ns3 * fps * tf
         (below if occupancy < limit else above)[name] = (100 * (model / ns3 - 1), model, ns3,
                                                          occupancy)
+    # the text says none of the 48 scenarios reaches the limit
+    fullest = [float(r["ns3"]) * float(r["fps"]) * 1e-6 * float(r["tf_us"])
+               for r in rows(RAW / "ucmp_scored.csv")]
+    for r in rows(RAW / "umix_scored.csv"):
+        share = float(r["share_heavy"])
+        airtime_us = (share * float(r["heavy_fps"]) * float(r["heavy_tf_us"])
+                      + (1 - share) * float(r["light_fps"]) * float(r["light_tf_us"]))
+        fullest.append(float(r["ns3_crossing"]) * 1e-6 * airtime_us)
+    if max(fullest) >= limit:
+        raise ValueError("the text says the 48 scenarios lie below the occupancy limit")
     worst = above.pop("UD Pb1B 0.1")
     if any(abs(e[0]) > 5 for e in (*below.values(), *above.values())) or worst[0] <= 5:
         raise ValueError("the text says one stored cell lies outside 5 %, and names it")
@@ -2711,7 +2721,8 @@ def referee_record_sizes() -> dict[str, str]:
 
 REVIEW_SECTIONS = (review_crossings, review_spread, review_audit, review_header, review_receive,
                    review_bls, review_lora, review_flood, review_window, review_pq,
-                   referee_tesla_batch)
+                   referee_tesla_batch, referee_spread, referee_model_range,
+                   referee_few_stations, referee_record_sizes)
 # S-24: the receiver table's nodes per core follow Eq. (cpu) since 2026-10-28 (`nodes_by_eq4`).
 
 

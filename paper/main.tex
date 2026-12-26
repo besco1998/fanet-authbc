@@ -45,20 +45,18 @@ Authenticated Telemetry on One Channel}
 College}, \orgaddress{\city{Cairo}, \country{Egypt}}}
 
 \abstract{Unmanned Aerial Vehicles (UAVs) that broadcast signed, hash-chained telemetry spend
-more bytes on authentication than on data: a 64\,B signature and a 32\,B chain link accompany a
-\keyLean\,B record. AUTHBC signs one frame of $b$ records, with one chain link, instead of
-every record; every frame still verifies alone. First, the design: at
-50~records/s and a 100\,ms deadline, freshness caps the batch at four, and AUTHBC sends
-\bprLeanDesign\,B per record against \bprLeanBase\,B for per-record signing. In ns-3, one
-802.11a collision domain at 6\,Mb/s then carries \nmaxLeanDesign{} UAVs instead of
-\nmaxLeanBase{} at 95\% delivery. Second, a closed-form capacity model with nothing fitted lies
-within 5\% of ns-3 on \umScenarios{} scenarios, of which only \umNewCells{} were registered
-before they were simulated. Third, on four 802.11b radios the capacity ratio measured
-\hwPooledRatio{} over \hwValidRuns{} valid sessions, against \hwModelRatio{} predicted for the
-four boards by an event simulation; for separate nodes, about \emCarried. The
-agreement concerns the ratio, not absolute loss. Batching gains nothing unless a deadline holds
-more than two records, and \exclCount{} of twelve EU863-870 LoRaWAN data rates cannot carry one
-signed, chained frame.}
+more bytes on authentication than on data: a 64\,B signature and a 32\,B chain link per \keyLean\,B record. AUTHBC signs one frame of $b$ records, with one chain link, instead of
+every record, and every frame verifies alone. At 50~records/s, a 100\,ms deadline caps the batch
+at four: AUTHBC sends \bprLeanDesign\,B per record against \bprLeanBase\,B for per-record
+signing. In ns-3, one 802.11a channel at 6\,Mb/s carries \nmaxLeanDesign{} UAVs instead of
+\nmaxLeanBase{} at 95\% delivery when all hear one another. A closed-form capacity model
+with nothing fitted lies within 5\% of ns-3 on the \umScenarios{} scenarios scored, at channel
+occupancies below \umHighOcc; only \umNewCells{} were registered (prediction fixed) before they
+were simulated. On four 802.11b radios the capacity ratio measured \hwPooledRatio{} over
+\hwValidRuns{} valid sessions, against \hwModelRatio{} predicted by our simulation of the access
+rule; for separate nodes, about \emCarried. The agreement concerns the ratio; on radios the model
+underestimates absolute loss. Batching gains nothing unless a deadline holds more than two records,
+and \exclCount{} of twelve LoRaWAN data rates cannot carry one such frame.}
 
 \keywords{FANET, UAV telemetry, broadcast authentication, digital signatures, hash chain,
 batching, frame aggregation, age of information, formal verification, IEEE 802.11 DCF, LoRaWAN,
@@ -103,16 +101,17 @@ capacity of one 802.11a collision domain from \nmaxLeanBase{} to \nmaxLeanDesign
 larger step is the known one, sharing the frame (\stepShareLean$\times$); one signature per frame
 adds \stepSignLean$\times$. Freshness, not the Maximum Transmission Unit (MTU), caps the batch at
 four records, and every frame carries a key record so that it verifies alone. The security
-properties are proven in the Tamarin prover. Where a frame does not fit, on \exclCount{} of the
+properties are proven in the Tamarin prover, in three separate models that simplify the protocol
+(Appendix~\ref{sec:formal}). Where a frame does not fit, on \exclCount{} of the
 twelve EU863-870 LoRaWAN data rates, no batch helps (Section~\ref{sec:lowrate}).
 \item \textbf{A closed-form capacity model} (Section~\ref{sec:capmodel}).
 Equation~\eqref{eq:loss} gives the loss of a broadcast frame through three mechanisms, sorted by
 which of two colliding frames had waited, and Eq.~\eqref{eq:periodic} corrects it for senders on a
-regular clock; nothing is fitted. The capacity it predicts lies within 5\% of ns-3 in all
-\umScenarios{} scenarios, of which only \umNewCells{} were registered before they were simulated;
-on the same \umCells{} single-class cells, the model of Hassan, Vu and
-Sakurai~\cite{hassan2011dsrc} does so on \umHvsHeld{} (Section~\ref{sec:capacity}). The model is
-validated against ns-3; Section~\ref{sec:limits} states its one registered test on radios.
+regular clock; nothing is fitted. The capacity it predicts lies within 5\% of ns-3 in all \umScenarios{} scenarios scored, at
+channel occupancies below \umHighOcc; on the \umCells{} of them with one design, the model of Hassan, Vu and
+Sakurai~\cite{hassan2011dsrc} does so on \umHvsHeld{} (Section~\ref{sec:capacity}). The model is validated against ns-3 only. In its one registered test on radios, of absolute loss with
+three nodes, the result was outside the pass criterion: the radios lost more frames than predicted
+(Section~\ref{sec:limits}).
 \item \textbf{A hardware measurement of the capacity ratio} (Section~\ref{sec:hardware}). On four
 802.11b radios, the ratio of the two capacities measured \hwPooledRatio{} over \hwValidRuns{} valid
 sessions, against \hwModelRatio{} predicted for the four boards by an event simulation of the
@@ -137,7 +136,7 @@ sender that puts one record in each packet therefore pays the fixed channel time
 every record. Sharing one frame among several messages spreads that cost over them; it is a known
 step.
 Table~\ref{tab:position} sets the families side by side as the cited sources describe them, and
-Section~\ref{sec:vsprior} measures the main ones on the same channel as AUTHBC.
+Section~\ref{sec:vsprior} simulates the main ones on the same channel as AUTHBC.
 
 \begin{table}[tbp]\centering
 \caption{Families of broadcast authentication, as the cited sources describe them: what each
@@ -523,8 +522,9 @@ only. BLS adds 32\,B per frame and fails on CPU (Section~\ref{sec:security}).
 With the frame sent as soon as it fills, the oldest record of a four-record frame is verified
 within \frTotMax\,ms, leaving \frMarMax\,ms of the 100\,ms budget. The frame fills in
 \frFill\,ms; channel access and airtime add \frChMean\,ms on average and \frChMax\,ms at worst in
-ns-3 at the heaviest load that still delivers 95\% of frames, and one Ed25519 verification adds
-\frVerEd\,ms (Table~\ref{tab:fresh} in Appendix~\ref{sec:tables-design}).
+ns-3 at the heaviest load that still delivers 95\% of frames, and one Ed25519 verification adds \frVerEd\,ms (Table~\ref{tab:fresh} in
+Appendix~\ref{sec:tables-design}). The three parts are added; they were not simulated together
+(Section~\ref{sec:limits}).
 
 \runin{Records per Deadline} The gain depends on how many records a deadline holds,
 $\Lambda D_{\max}$, not on the rate alone. Batching $b$ records requires $\Lambda D_{\max} > b$:
@@ -691,17 +691,21 @@ deferred frame meets while it waits. Against that number, counted at \metPoints{
 of the event simulation, $R\bar K$ is off by \metLo{} to \metHi\% (mean \metMean\%); without the
 simplification, the form of~\cite{norros1991superposition} overestimates it by \metBridge\% on
 average. Without the correction, the root lies \umPoisLo{} to \umPoisHi\% from ns-3 on the cells of
-Section~\ref{sec:modelcheck}, always below it. The correction is a many-sender approximation: it is
-checked for eight or more other senders on those cells; at occupancies of \umHighOcc{} and above,
-which none of them reaches, it was found optimistic by \umHighLo{} to \umHighHi\%.
+Section~\ref{sec:modelcheck}, always below it. \runin{Range of the Model} The correction is a many-sender approximation, checked for eight or more
+other senders. Let the occupancy be $N f T_f$, the airtime of all frames sent per second. On all
+scenarios of Section~\ref{sec:modelcheck} it is below \umHighOcc{} at capacity. Above that the model turns
+optimistic: by \umHighLo{} to \umHighHi\% on the four cells registered to test it there, and by
+\umFullErr\% for per-record signing at 802.11b with a 10\% loss target, where the occupancy is
+\umFullOcc{} (\umFullModel{} nodes by the model, \umFullNs{} in ns-3). We do not recommend the model
+there.
 Appendix~\ref{sec:mechanism} derives from the model's first-order form an airtime rule of thumb,
 which gives the capacity at 5\% loss as a line in airtime.
 
 \section{Capacity in Simulation}\label{sec:capacity}
-In ns-3, with 802.11a at 6\,Mb/s, 50~records/s, a 100\,ms deadline and 95\% delivery, one
-collision domain carries \nmaxLeanDesign{} AUTHBC nodes against \nmaxLeanBase{} per-record
-signers, \ratioLean{} times as many. The capacity model lies within 5\% of ns-3 on
-\umScenarios{} scenarios, of which only \umNewCells{} were registered before they were simulated.
+In ns-3, with 802.11a at 6\,Mb/s, 50~records/s and 95\% delivery, one collision domain carries
+\nmaxLeanDesign{} AUTHBC nodes against \nmaxLeanBase{} per-record signers, \ratioLean{} times as
+many. AUTHBC's batch of four is the one that a 100\,ms deadline admits (Section~\ref{sec:fresh}).
+The capacity model lies within 5\% of ns-3 on the \umScenarios{} scenarios scored.
 Both results hold for one collision domain of static nodes at equal received power.
 
 \subsection{Setup and statistics}\label{sec:sim}\label{sec:stats}
@@ -859,8 +863,9 @@ against \ratioLean{} simulated (Table~\ref{tab:capacity}). Table~\ref{tab:modelc
 was written and are a consistency check; \umUgCells{} were registered before they were simulated,
 at 802.11a and 802.11b, with frames of 120--900\,B, 15--30 frames/s per node and loss targets of 2
 and 5\%. On all \umCells{} cells the model lies within \umErrLo{} to \umErrHi\% of ns-3 (mean absolute error
-\umMeanAbs\%), below it on all but \umOptimistic: it errs on the side of fewer nodes. In a swarm
-that mixes both designs, in \umMixCells{} further cells registered before they were simulated, it
+\umMeanAbs\%), below it on all but \umOptimistic. On these cells it thus gives slightly fewer nodes than ns-3. This
+is not general: for per-record signing at 802.11b, with 50 frames/s per node, it gives
+\umFiveModel{} nodes against \umFiveNs, \umFiveErr\% more. In a swarm that mixes both designs, in \umMixCells{} further cells registered before they were simulated, it
 lies within \umMixLo{} to \umMixHi\% (Appendix~\ref{sec:mixed}).
 
 \begin{table}[tbp]\centering
@@ -882,6 +887,13 @@ mixed swarm, registered & \umMixCells & \umMixCells & \umMixLo{} to \umMixHi & -
 \bottomrule
 \end{tabular}
 \end{table}
+
+\runin{Other Stored Cases} The project had simulated further one-design capacities for other
+questions. They were scored against the model afterwards, for this check, and were not registered.
+They cover faster rates and 802.11p, other contention windows and loss targets, Falcon-512
+signatures and batches of up to 64 records. On all \umExtraN{} of them with an occupancy below
+\umHighOcc, the model lies within \umExtraLo{} to \umExtraHi\% of ns-3. Above it, \umAboveN{} lie
+within \umAboveLo{} to \umAboveHi\%, and one is the \umFullErr\% of Section~\ref{sec:periodic}.
 
 \runin{Against a Published Model}\label{sec:hvs} Hassan, Vu and Sakurai model broadcast below
 saturation, with Poisson arrivals at each node~\cite{hassan2011dsrc}. Adapted to one collision
@@ -1023,9 +1035,7 @@ that qualification.
 
 \runin{Capacities Are Simulated} The capacities come from ns-3 with one collision domain, equal
 received power and static nodes. Unequal power with capture was simulated separately and raises them,
-by \sprGainLo--\sprGainHi\%; the windows of commercial cards lower them by up to \winFall\%; and a
-spread and a moving swarm keep the ratio between \spRatioLo{} and \mvRatioHi, with no Doppler and
-no time-correlated fading in the channel model (Appendix~\ref{sec:robust}). Batches of two,
+by \sprGainLo--\sprGainHi\%; the windows of commercial cards lower them by up to \winFall\%; and the ratio hardly moves (Appendix~\ref{sec:robust}). Batches of two,
 three and eight were simulated for the airtime rule of thumb alone, and nothing else here is
 evaluated at them. On hardware, the ratio
 of the two capacities was measured on four radios only, with 802.11b at 1\,Mb/s and four boards
@@ -1033,6 +1043,21 @@ standing in for $N$ nodes (Section~\ref{sec:hardware}). A real autopilot's
 timer is more regular than the simulated source: PX4's own stream, in simulation, holds its period
 to about $\pm\sitlJitter$\,ms. At 802.11b, strictly periodic senders lower the ratio to
 \tmFrozenRatio{} from \nsDsssRatio{} (Section~\ref{sec:sim}).
+
+\runin{A Spread Swarm} When a swarm spreads, the ratio stays between \spRatioLo{} and \mvRatioHi, at
+rest or moving, but the capacities change. Over a disc of 300\,m radius the channel carries
+\spMidArea{} AUTHBC nodes instead of \nmaxLeanDesign{} (\spMidAreaBase{} per-record signers), and
+each has \spMidNeighbours{} others within reach. Over 1\,km it carries \spArea, but each node then
+has only \spNeighbours{} others within reach, against \spNeighboursBase{} with per-record signing.
+The figure of \nmaxLeanDesign{} nodes is therefore the capacity of a swarm in which all nodes hear
+one another, not of any swarm. The channel model has no Doppler and no time-correlated fading
+(Appendix~\ref{sec:robust}).
+
+\runin{Two Send Rules} Capacity and delay come from two send rules, and no single simulation shows
+\nmaxLeanDesign{} nodes and the 100\,ms deadline together. The drawn instant gives the mean delivery
+of many swarms, but it can hold a full frame for up to one more frame period, which the deadline
+does not allow. A real swarm sends when the frame fills and keeps its phases, so it can do clearly
+better or worse than that mean (Section~\ref{sec:sim}).
 
 \runin{The Model on Radios} The agreement concerns the capacity ratio; in a registered
 three-radio test of absolute loss, the capacity equations were \vaEqBelowLo--\vaEqBelowHi\% below
@@ -1044,8 +1069,8 @@ $\pm$\vaTolPct\% pass criterion, which was registered for the few-station form
 covers twelve logs of one autopilot at 5\,Hz position resolution, and simulated flights of that
 autopilot at 50\,Hz, whose navigation-quality fields do not vary (Appendix~\ref{sec:px4}). No
 telemetry within the schema reverses the result: at the largest records the schema allows,
-against per-record signing at its smallest frame, AUTHBC carries \recLargestRatio{} times as many
-nodes.
+against per-record signing at its smallest frame, AUTHBC carries \recLargestRatio{} times
+as many nodes in the event simulation.
 
 \runin{Loss Models} The loss experiment uses independent, Gilbert and length-dependent loss
 generated at the frame level, and collision loss traced in ns-3. Loss was measured on air on three
@@ -1191,21 +1216,21 @@ frame leaves the gain of batching unchanged. This work prices a shared frame, wi
 per frame, for authenticated telemetry. Its three contributions answer three questions.
 
 \emph{What does the design save?} One signature and one chain link per four records cut the bytes
-per record by \saveLean\% (\bprLeanDesign\,B against \bprLeanBase\,B) and let one simulated 802.11a
-collision domain carry \nmaxLeanDesign{} nodes where per-record signing carries \nmaxLeanBase. The
+per record by \saveLean\% (\bprLeanDesign\,B against \bprLeanBase\,B) and let one
+simulated 802.11a channel, on which all nodes hear one another, carry \nmaxLeanDesign{} nodes where per-record signing carries \nmaxLeanBase. The
 batch is capped by freshness, not by the MTU, and every frame starts with a key record. Where the
 frame does not fit, on \exclCount{} of the twelve EU863-870 LoRaWAN data rates, no batch size
 helps.
 
-\emph{Can the capacity be predicted?} A closed-form capacity model with no fitted constant lies
-within 5\% of ns-3 in \umScenarios{} scenarios, of which only \umNewCells{} were registered before
-they were simulated, swarms of both designs among them; on the \umCells{} cells with one design, a
+\emph{Can the capacity be predicted?} A closed-form capacity model with no fitted constant lies within 5\% of ns-3 in the \umScenarios{}
+scenarios scored, at channel occupancies below \umHighOcc; only \umNewCells{} of them were
+registered before they were simulated, swarms of both designs among them; on the \umCells{} cells with one design, a
 published model of broadcast below saturation does so on \umHvsHeld.
 
 \emph{Does it hold on radios?} Over \hwValidRuns{} valid sessions, four 802.11b radios measured the
 capacity ratio at \hwPooledRatio, against \hwModelRatio{} predicted by an event simulation of the
-four boards; for separate nodes the measurement corresponds to about \emCarried. The agreement
-concerns the capacity ratio, not absolute loss (Section~\ref{sec:limits}).
+four boards; for separate nodes the measurement corresponds to about \emCarried. The agreement concerns the capacity ratio; the model underestimates the absolute loss on radios
+(Section~\ref{sec:limits}).
 
 This accounting should carry over to other broadcast systems whose records are small beside
 their authenticator (Appendix~\ref{sec:links-detail}), although this paper evaluates it for UAV
@@ -1488,6 +1513,16 @@ k \sim \mathrm{Bin}\!\left(m, \frac{\bar K'}{m}\right),\qquad
 At $N = 2$ only the detection window remains; as $N$ grows the binomial tends to a Poisson count of
 mean $\bar K$ and Eq.~\eqref{eq:loss} is recovered to first order in $\bar K/W$.
 
+\runin{Range and a Later Remark} Registered against ns-3 at three to five nodes and occupancies of
+\ufsOccLo{} and \ufsOccHi, at 802.11a and 802.11b, the form lay within \ufsLo{} to \ufsHi\% of the
+simulated loss in all \ufsCells{} cells, inside the registered $\pm$15\%. Its range above
+\ufsOccHi{} has not been established. Equation~\eqref{eq:finite} is the registered form, and it is
+the one scored in Appendix~\ref{sec:hwthree}. For a given $k$, Lemma~1 gives the tie probability
+$1-(1-1/W)^k$ exactly, where Eq.~\eqref{eq:finite} has $k/(W+k)$, the average over a geometric $k$.
+This was noticed after the test. At three nodes, where $k$ is zero or one, it raises the tie term by
+$1/W$, some 3\% at 802.11b, against a shortfall of \vaBelowLo--\vaBelowHi\% on the radios, so the
+verdict does not change.
+
 \subsection{Sensitivity}\label{sec:sens}
 \begin{figure}[tbp]\centering
 \includegraphics{fig_sB1_window.png}
@@ -1622,7 +1657,10 @@ $N_{\max}$ with its 95\% interval, and receiver CPU share.}
 8 & one signature per frame, delta records \textbf{(AUTHBC)} & 4 & \textbf{\frmLeanDesign} & \textbf{\bprLeanDesign} & \certLeanDesign & \certTLeanDesign & \nsatLeanDesign & \textbf{\nmaxLeanDesign}\ \ciLeanDesign & \cpuLeanDesign\% \\
 \bottomrule
 \end{tabular}
-\footnotetext[1]{Size estimated from measured components; rows 5, 6 and 8 are measured frames.}
+\footnotetext[1]{Size estimated from measured components; rows 5, 6 and 8 are measured frames.
+Rows 1--3 use the record coding without key and delta records, \recPlain\,B per record with its
+link; Table~\ref{tab:fields} gives the later coding, \keyFirst\,B. Against the \bprFirstKeyed\,B
+that this coding gives for row~1, row~4 saves \saveFirstKeyed\% instead of \saveFirst\%.}
 \footnotetext[2]{Share of one receiver core spent verifying and hashing at $N_{\max}$.}
 \end{table}
 
@@ -1864,7 +1902,23 @@ against \enBaseEndToEnd\,$\mu$J when every record is signed.
 
 \subsection{Formal analysis}\label{sec:formal}
 The proofs of Section~\ref{sec:model} use three separate models, because one model with both the
-chain and the clock did not terminate. The three models are not composed. That the properties
+chain and the clock did not terminate. The first covers origin, replay, equivocation and gaps, the
+second the chain, and the third the timestamp window.
+
+\runin{What a Link Covers} In both formats the ledger links records: \texttt{prev\_hash} is the hash
+of the record before. The formats differ in what travels. In the record-linked format every record
+carries its \texttt{prev\_hash}. In the frame-linked format only that of the first record travels,
+in \texttt{link}; it is the hash of the last record of the previous frame, and the receiver computes
+the others.
+
+\runin{What the Models Leave Out} A frame is one unit in the models. In the model of the chain its
+link is the hash of the whole previous frame, not of that frame's last record. Continuity is
+therefore proven between frames; that it holds between records follows only because the signature
+covers all records of a frame. Each key has one session, so a sender that restarts must continue its
+sequence numbers or change its key. The sequence number counts frames, where the design numbers
+records. Key and delta records, the rebuilding of the records and the group MAC are not modeled.
+
+\runin{Composition} The three models are not composed. That the properties
 hold together for the full protocol is argued, not proven: the receiver of the model without chain
 and clock checks less than the full receiver, so it accepts a superset of what the full receiver
 accepts. Canonical encoding is injective on the records: two different sets of records never
@@ -1968,8 +2022,10 @@ between \spRatioLo{} and \mvRatioHi{} (Fig.~\ref{fig:spread}).
 At a radius of 1\,km, \spHiddenPct\% of the interferers of a frame cannot hear its
 sender. A node's neighbors within reach are the other nodes within \spReach\,m of it, the
 largest distance at which an isolated link delivers at least 99\% of frames; they are counted
-for every frame sent and read at the 95\% delivery crossing. Spread over that disc, the channel
-carries more nodes, \spArea{} with AUTHBC and \spAreaBase{} with per-record signing, but each node
+for every frame sent and read at the 95\% delivery crossing. As the swarm spreads, the number of nodes
+first falls and then rises. In a disc of 300\,m radius the channel carries \spMidArea{} AUTHBC nodes
+and \spMidAreaBase{} per-record signers, fewer than at one point, and an AUTHBC node has
+\spMidNeighbours{} neighbors within reach. Spread over 1\,km, the channel carries more nodes, \spArea{} with AUTHBC and \spAreaBase{} with per-record signing, but each node
 has fewer neighbors within reach: \spNeighbours{} and \spNeighboursBase, against \nmaxLeanDesign{}
 and \nmaxLeanBase{} nodes in one collision domain, because a receiver contends with every node in
 its carrier-sensing range~\cite{hu2020hidden}. With every node on its own Gauss--Markov path at up
@@ -2074,7 +2130,8 @@ field on every airframe; a fixed wing costs \afWingExtra\,B more than the quadro
 fields, adding attitude and body rates, AUTHBC saves \afSaveFifteen\% of the bytes and serves
 \afRatioFifteen{} times the nodes. With 25 fields, adding navigation quality, airspeed, wind,
 mission state and thrust, it saves \afSaveTwentyFive\% and serves \afRatioTwentyFive{} times the
-nodes. The gain is set by the number of frames, not by the size of the record.
+nodes. The gain comes mainly from sending fewer frames. It falls as records grow, from \afRatioNine{} to
+\afRatioTwentyFive{} times over the sizes tested.
 
 \begin{table}[tbp]\centering
 \caption{Record sizes in bytes from \afFlights{} simulated flights, ten per airframe, at
