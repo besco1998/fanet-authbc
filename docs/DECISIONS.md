@@ -415,6 +415,20 @@ same day.
 | **Names** | *capacity model* for the closed-form equations, *event simulation* for our simulator, *ns-3* for ns-3; the event simulation is never "contention model" in the paper. *Node* for a sender, *board* for a device that stands in for several, *collision domain*, *few-station form* | The thesis keeps its older names. The three figures whose legends carry a name have paper copies (`*_paper.png`); the thesis files are unchanged |
 | **Hardware presentation** (2026-12-24, with the limits sentence and the two thesis figure files approved as they are on 2026-12-26) | §6 opens with 3.28 over five valid sessions against 3.30 from the **event simulation** for four boards, about 3.2 for separate nodes (factor 0.976 from the event simulation), beside the capacity model's 3.12 for separate nodes, **which was not the registered prediction**. One neutral sentence on the five excluded runs; session detail in the appendix. The three-radio test is one sentence in the limits and an appendix | The agreement is stated as agreement on the capacity ratio only. The history of the sessions leaves the main text |
 
+## Decided by Mohamed, 2026-12-26 — the final referee review applied
+
+The review (kept outside the repository) had 28 points. Mohamed approved them with changes; no result,
+raw file, registration or pass criterion moved, and nothing was simulated or measured for it.
+
+| decision | chosen | what it costs, or leaves open |
+|---|---|---|
+| **Which runs count** (A2) | A long run is one complete planned sequence of windows. **Twelve** aimed at the ratio: five gave it, W1f was valid but did not determine it, six are void (W1g, W1h's two attempts, W1n session 1, W1aa: balance; W1ab: the adapter left the cell). The mean of the eight ratios (3.29) is a check made afterwards | The build now checks each void run by its own registered reason (`paper_numbers.VOID_RUNS`, `tests/test_long_runs.py`); the old check passed on W1ab for the wrong reason |
+| **The published schemes** (A1) | TESLA with four records per frame is a row of the table: 141.3 nodes, more than AUTHBC, but 23 % of its records in time and no non-repudiation. One record per frame is said to be our choice, not the sources' | A MAC tag with four records per frame was not simulated, and the paper says so |
+| **The model's range** (A4) | Below an occupancy of 0.82. Above it the model is optimistic, by 7.7 % in one stored case. 71 further stored cells were scored afterwards and are labelled so | The model is not recommended above 0.82 |
+| **Eq. (8) and its sources** | Roberts and Virtamo 1991: the exact queue, and that a Poisson assumption can overestimate. Norros *et al.* 1991, Eq. (3.4): the approximation. Replacing (1 − ρ)/ρ by 1 − ρ, and the normalisation, are **our** changes. Mohamed read both papers; neither PDF is in the repository | The support for R at our loads is ns-3, not the reference |
+| **Eq. (B4)** (A12) | Stays: it is the registered, scored form. The exact tie probability is a later remark | Its range above an occupancy of 0.5 has not been established |
+| **Symbols** (A26) | Paper only: ℓ payload, q signatures per frame, β = (N − 1)fT. The thesis keeps its symbols and says once that its contention model is the paper's event simulation | — |
+
 ## Decision → downstream frozen artifacts (blast-radius map)
 Use this whenever a decision changes, to know exactly what to re-run + re-freeze + re-validate.
 - **BLS size** → `e4_crossover.csv`, `e4_bytes.csv`, `framesizes.csv`, E5 (`g_a` dict). *(F1: E4 was the missed one.)*

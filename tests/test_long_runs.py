@@ -24,7 +24,7 @@ class TestEveryLongRunIsCountedForItsOwnReason:
 
     def test_the_counts_add_up(self) -> None:
         n = self.NUMBERS
-        assert (n["hwLongRuns"], n["hwValidRuns"], n["hwVoidRuns"]) == ("twelve", "5", "6")
+        assert (n["hwLongRuns"], n["hwValidRuns"], n["hwVoidRuns"]) == ("twelve", "five", "six")
         assert (n["hwVoidBalance"], n["hwVoidRate"], n["hwVoidLeft"]) == ("five", "two", "one")
         assert len(gen.VALID_RUNS) + 1 + len(gen.VOID_RUNS) == 12
 

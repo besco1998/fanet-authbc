@@ -769,7 +769,7 @@ def _excluded_runs() -> dict[str, str]:
             ratios.append(float(one(t, what="ratio")["measured"]))
     if len(ratios) != 3:
         raise ValueError("the text says three excluded runs gave a ratio")
-    return {"hwVoidRuns": str(len(VOID_RUNS)), "hwVoidBalance": WORDS[balance],
+    return {"hwVoidRuns": WORDS[len(VOID_RUNS)], "hwVoidBalance": WORDS[balance],
             "hwVoidRate": WORDS[rate], "hwVoidLeft": WORDS[left],
             "hwVoidRatios": ", ".join(f(r, 2) for r in ratios[:2]) + " and " + f(ratios[2], 2),
             "_ratios": ratios}
@@ -853,7 +853,7 @@ def hardware_sessions() -> dict[str, str]:
     if not float(band["band_lo"]) < count < float(band["band_hi"]):
         raise ValueError("the text says a count of airtime lies inside the registered band too")
     out = excluded | _uncorrected_ratio(ratio) | {
-           "hwValidRuns": str(len(valid)),
+           "hwValidRuns": WORDS[len(valid)],
            "hwLongRuns": WORDS[len(valid) + 1 + len(VOID_RUNS)],
            "hwEightRuns": WORDS[len(eight)], "hwEightRatio": f(st.mean(eight), 2),
            "hwEightSD": f(st.stdev(eight), 3),
@@ -2716,7 +2716,7 @@ def referee_lora_gateway() -> dict[str, str]:
     if len({tuple(r[k] for k in same) for r in one_channel + eu}) != 1:
         raise ValueError("the text compares two gateways at one payload and period")
     lo, hi = json.loads(head["n_max_ci95"])
-    return {"loraEuNmax": head["n_max_mean_criterion"], "loraEuCi": f"[{lo},\\,{hi}]"}
+    return {"loraEuNmax": WORDS[int(head["n_max_mean_criterion"])], "loraEuCi": f"[{lo},\\,{hi}]"}
 
 
 def referee_batch_rule() -> dict[str, str]:
@@ -2973,7 +2973,7 @@ def unified_model() -> dict[str, str]:
         "umModelRelDesign": f(float(one(cmp, cell="RD")["ours_root_g25"]), 1),
         "umModelRelRatio": f(float(one(cmp, cell="RD")["ours_root_g25"])
                              / float(one(cmp, cell="RC")["ours_root_g25"]), 2),
-        "umOptimistic": str(sum(e > 0 for e in ours)),
+        "umOptimistic": WORDS[sum(e > 0 for e in ours)],
         # The correction's stated limit (prereg-UG25H): past this occupancy, without capture.
         "umHighOcc": f(min(float(r["occupancy_at_ns3"]) for r in high), 2),
         "umHighLo": signed(min(float(r["g25_err_pct"]) for r in high)),

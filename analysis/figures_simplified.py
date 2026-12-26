@@ -47,8 +47,8 @@ TICKS_IN = {"xtick.direction": "in", "ytick.direction": "in", "xtick.top": True,
 # The labels name what Table C2 of the paper (tab:ladder, rows 5-8) names: the shared-frame rung
 # already codes delta records and the one-signature rung does not (2026-12-11: the earlier labels
 # left both out, so the third bar read as one change from the second).
-LADDER = (("C", "sign every record,\none per frame"),
-          ("F", "sign every record, share\nthe frame (delta records)"),
+LADDER = (("C", "per-record signing"),
+          ("F", "shared frame, one signature\nper record (delta records)"),
           ("H", "one signature per frame,\nno delta coding"),
           ("D", "+ delta records\n(AUTHBC)"))
 
@@ -116,7 +116,7 @@ def fig_ladder() -> None:
     for yi, v in zip(y, cap, strict=True):
         b.text(v + 4, yi, f"{v:.1f}", va="center", fontsize=figstyle.NOTE)
     b.set_yticks(y, labels)
-    b.set_xlabel(r"Nodes at 95 % delivery, $N_{\max}$")
+    b.set_xlabel(r"Nodes at 95 % delivery (crossing)")
     b.set_xlim(0, 150)
     b.set_title("(b) Capacity in ns-3, 95 % intervals", loc="left")
     for ax in (a, b):

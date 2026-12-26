@@ -13,6 +13,10 @@ writing [`PROJECT_GUIDE.md`](PROJECT_GUIDE.md).*
 
 **What was done on 2026-12-26** (Mohamed approved the outline): one final version of the paper on `paper-final` — new title, topic headings, the names *capacity model* / *event simulation* / *ns-3*, a hostile review (25 issues, 22 fixed) — recorded in `DECISIONS.md` and the status board. Open: E-SK (below).
 
+**Also on 2026-12-26:** the final referee review (28 points) and the corrections to Eq. (8) are applied to
+the paper and the thesis on `paper-final`; what was chosen is in `DECISIONS.md`. Open from it: E-TAM
+(below) and Mohamed's choice between two introductions.
+
 **What was done on 2026-12-20** (Mohamed: "apply the patch and run the two ns-3 checks"): the model's
 corrections are in the paper and the thesis, and U-W1 and U-T1 were registered, run and held (F151,
 F152; `LOGBOOK.md`, top entry). New for Mohamed: the wording of appendix B's rows for UW1 and UT1.
@@ -114,6 +118,7 @@ index in `predictions/README.md`).
 | U8 | **The unified model and this phase's results into the thesis and the paper (Mohamed, 2026-11-23).** Placement approved: a new chapter, "A closed-form model of the channel", between ch. 8 and ch. 9 (model doc §1–5, 7, 8, 10, then §6, §9 and UG25, U-F, UF2, UG25H, U-CAP2); ch. 8's eq:line and eq:why kept as the path taken; W1p, W1q, W1r, W1s in ch. 9, negative results and limits included. Paper: (G25) and capture as validated, the one-collision-domain scope, the hardware capture finding; the window and the Pi 3's timing one line each in the limitations; its derivation rebased on (G5). **Starts only after `p13-sending-pattern` is merged into `main`; all edits on `main`.** p13 merged 2026-11-23; **PAUSED (Mohamed, 2026-11-23) until the frame-level campaign reports** | agent; Mohamed approves the text | `docs/DECISIONS.md` 2026-11-23 |
 | U9 | **The hardware-matched model (2026-11-29; accepted 2026-11-30 with two amendments).** The radios' window cannot be set (`iw` 5.19 sets only queue limits; `brcmfmac` has no `set_txq_params`; closed firmware), so the model takes each radio's measured rule as input. Four readings (draw H-post/H-all × countdown legacy/early). The development check (75 cells, development evidence, not validation) found a bug in the event simulation (fixed, LOGBOOK 2026-11-30) and two limits, recorded with no tolerance change: H-all many-station optimistic by up to 8 % at 10–30 stations; few-station optimistic by up to 14 % at N = 3, u ≥ 0.45, every reading. **U-M1 held 64 of 64** (registered `97708268`, `predictions/UM1.md`). **Next, in order:** C2's plan draft (`docs/revision/2026-11-30_c2_plan_draft.md`) for Mohamed's approval → C2 → V1b at new loads | agent (U-M1); Mohamed (C2 plan) | `docs/reports/2026-11-29_matched_model/matched_model.pdf`; `docs/DECISIONS.md` 2026-11-29, 2026-11-30 |
 | E-SK | **`tests/test_session_kit.py::TestTheSentLog` fails intermittently** (IndexError, 2 of 5 runs under load on 2026-12-22; it passed in the 2026-12-26 suite). Cause not found. Mohamed, 2026-12-26: do not loosen, skip or retry it to get a green run; find the cause in a separate session | agent (separate session) | this row |
+| E-TAM | **The Tamarin proofs were not run again in the review of 2026-12-26.** Their models were read and what they leave out is now stated in the paper (Appendix D.7) and the thesis (ch. 3), but the verdicts are the stored ones | agent, on Mohamed's word | `DECISIONS.md` 2026-12-26 |
 
 ## 2a. The main open items: the work's weaknesses (set by Mohamed, 2026-11-04)
 
