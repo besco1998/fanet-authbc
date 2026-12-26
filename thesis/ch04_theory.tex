@@ -399,7 +399,7 @@ therefore costs a receiver a decode, not a verification, and the rule costs no b
 
 While GNSS time is lost each node's crystal drifts, by up to $20$ parts per million, so two
 clocks part by up to \rpDrift\,ms an hour. A window widened by that drift keeps working, its
-bound growing at the same rate; a fixed window of $250$\,ms outlasts \rpHolds\,min of outage
+bound growing at the same rate; a fixed window of $250$\,ms holds for \rpHolds\,min of outage
 (\Cref{tab:security}). Beyond a set limit the receiver stops applying the rule and marks what it
 accepts as unverified in time, falling back on sequence numbers alone.
 

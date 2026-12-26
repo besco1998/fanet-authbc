@@ -298,7 +298,7 @@ class TestTheClosedFormIsQuotedFromTheGeneratedNumbers:
         assert "Solved for $p = 0.05$ with nothing fitted, Eq.~\\eqref{eq:closed} gives the " \
                "\\modelCells{} simulated capacities within \\closedWorst\\% (mean " \
                "\\closedMean\\%)" in paper
-        assert "\\rho\\left[1-\\left(1-\\tfrac{1}{W}\\right)^{\\rho/(1-\\rho)}\\right]" in paper
+        assert "\\beta\\left[1-\\left(1-\\tfrac{1}{W}\\right)^{\\beta/(1-\\beta)}\\right]" in paper
 
 
 class TestTheReviewOfTheTwentySeventhOfOctober:

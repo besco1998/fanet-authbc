@@ -50,7 +50,9 @@ receiver core spent verifying at $\Nmax$. $^\dagger$~size is a sum of measured p
 confounds two things --- sharing a frame, and sharing a signature --- so rows~2 and~6 separate
 them. The corrected figures are \bprFirstDesign\,B per record in the record-linked format,
 \saveFirst\% below its baseline, and \bprLeanDesign\,B in the frame-linked format, \saveLean\% below its
-own.
+own. The two record-linked rows use two record codings: rows~1--3 use the plain CBOR record of
+\recPlain\,B with its link, and row~4 the later coding with key and delta records. Against the
+\bprFirstKeyed\,B that the later coding gives for row~1, row~4 saves \saveFirstKeyed\%.
 
 \begin{remark}[Report the decomposition, never the bare authentication ratio]
 The cut in authentication bytes alone is $75.0\%$, and it is tempting to lead with it. It must not
@@ -484,7 +486,7 @@ yardstick.
 \end{remark}
 
 
-\subsection{How the traffic source was chosen}
+\subsection{How the traffic source was chosen}\label{sec:traffic-source}
 
 Each simulated node sends one frame per period at an instant drawn uniformly within the period.
 That choice was not the first one, and how it was reached is part of the result.
@@ -509,6 +511,11 @@ phase every period. Two of the predictions made along the way failed, and both f
 recorded with the data: a jitter of $1$\,ms was predicted to halve the spread and did so at two
 test points of four, and a phase sweep was predicted to bring it under $0.004$ and reached
 $0.003$--$0.006$.
+
+Capacity and delay therefore come from two send rules. The drawn instant gives the mean delivery of
+many swarms, but it can hold a full frame for up to one more frame period, which the $100$\,ms
+deadline does not allow. The freshness of \Cref{tab:fresh} assumes a frame sent as soon as it fills.
+Such a swarm keeps its phases, so a single one can do clearly better or worse than the mean.
 
 \begin{remark}[``Within tolerance'' is not ``zero'']
 When all six cells had been run under both sources, the mean delivered fraction was higher with
@@ -591,6 +598,9 @@ All of this is one autopilot, in simulation, with no radio and no serial link.
 \end{remark}
 
 \subsection{Why the crossing is where it is}\label{sec:why}
+
+The \emph{contention model} of this thesis is what the paper drawn from it calls the \emph{event
+simulation}.
 
 The line of \Cref{eq:line} describes the crossings; it does not explain them, and its one
 constant was fitted. An explanation needs no more than the access rule.
@@ -794,8 +804,9 @@ a Poisson process. Periodic senders with random phases wait together less often.
 equal period at load $\rho$ the queue is the $n{\cdot}D/D/1$ queue. The distribution of its length
 is known exactly, and a Poisson assumption can overestimate the buffer it needs significantly,
 especially at heavy load~\cite{roberts1991periodic}. Norros et al.\ approximate the tail of its
-backlog by a Brownian bridge~\cite[Eq.~(3.4)]{norros1991superposition}: in frame times,
-$P(Q>x) \sim \exp\{-2x(x/n + (1-\rho)/\rho)\}$. Two changes to it are this thesis's own and not the
+backlog by a Brownian bridge~\cite[Eq.~(3.4)]{norros1991superposition}: the probability that it
+exceeds $x$, in frame times, is $v(x) \sim \exp\{-2x(x/S + (1-\rho)/\rho)\}$ with $\rho = S/D$, where
+$S$ is the number of senders, here $n$, and $D$ the period in frame times. Two changes to it are this thesis's own and not the
 source's. The drift $(1-\rho)/\rho$ is replaced by $1-\rho$, its value near $\rho = 1$, and the mean
 is divided by its own many-sender limit $1/(2(1-\rho))$, the mean wait of a frame that finds a
 Poisson (M/D/1) server busy. At the moderate loads used here the first change is not small: for
@@ -835,15 +846,30 @@ k \sim \mathrm{Bin}\!\left(m, \frac{\bar K'}{m}\right),\qquad
 \end{equation}
 At $N = 2$ only the detection window remains; as $N$ grows the binomial tends to a Poisson count of
 mean $\bar K$, and \Cref{eq:loss-full} is recovered to first order in $\bar K/W$. Registered against
-ns-3 at three to five stations, it held at every point.
+ns-3 at three to five stations and occupancies of \ufsOccLo{} and \ufsOccHi, it held in all \ufsCells{}
+cells, within \ufsLo{} to \ufsHi\%. Its range above \ufsOccHi{} has not been established.
+
+\begin{remark}[Noticed after the test]
+For a given $k$ the tie probability is $1-(1-1/W)^k$ exactly; \Cref{eq:finite} has $k/(W+k)$, the average
+over a geometric $k$. At three stations, where $k$ is zero or one, the exact form raises the tie term by
+$1/W$, some $3\%$ at 802.11b, against a shortfall of \vaBelowLo--\vaBelowHi\% on three radios
+(\Cref{sec:closed-hw}). \Cref{eq:finite} is the registered form and the one scored; the verdict does
+not change.
+\end{remark}
 
 \paragraph{Against ns-3.} On \umCells{} single-class cells, \umUgCells{} of them registered before
 they were simulated at 802.11a and 802.11b, the root lies within \umErrLo{} to \umErrHi\% of
-ns-3, mean absolute error \umMeanAbs\%, and below it on all but \umOptimistic: it errs on the
-side of fewer nodes. In a swarm that mixes both designs it held on all \umMixCells{} registered
+ns-3, mean absolute error \umMeanAbs\%, and below it on all but \umOptimistic. On these cells it thus gives slightly
+fewer nodes than ns-3. This is not general: for per-record signing at 802.11b, with $50$ frames/s per
+node, it gives \umFiveModel{} nodes against \umFiveNs, \umFiveErr\% more. In a swarm that mixes both designs it held on all \umMixCells{} registered
 cells (\umMixLo{} to \umMixHi\%). The published model of Hassan, Vu and
 Sakurai~\cite{hassan2011dsrc}, adapted to one collision domain and evaluated on the same cells,
 lies within $5\%$ on \umHvsHeld{} of \umCells{} (mean absolute error \umHvsMeanAbs\%).
+
+Of these \umScenarios{} scenarios only \umNewCells{} were registered before they were simulated, and all
+of them have an occupancy below \umHighOcc{} at capacity. Further single-class capacities, stored for
+other questions, were scored afterwards and were not registered. On all \umExtraN{} of them below that
+occupancy the root lies within \umExtraLo{} to \umExtraHi\% of ns-3.
 
 \paragraph{Where it failed.} The registrations of \Cref{tab:prereg-late} found four limits, each
 reported as it came out.
@@ -862,7 +888,10 @@ reported as it came out.
       expression says, because those frames contend together; spread over the period, they
       agree with it.
 \item Above an occupancy of \umHighOcc{} the correction turns optimistic, by \umHighLo{} to
-      \umHighHi\%.
+      \umHighHi\% on the registered cells. Of the stored capacities scored afterwards, \umAboveN{} above
+      it lie within \umAboveLo{} to \umAboveHi\%, and one, per-record signing at 802.11b with a $10\%$
+      loss target, is \umFullErr\% optimistic at an occupancy of \umFullOcc{} (\umFullModel{} nodes
+      against \umFullNs{} in ns-3). The expression is not recommended there.
 \item On three radios the finite-station form failed at all \vaPoints{} registered points, on
       the optimistic side: its loss lay \vaBelowLo--\vaBelowHi\% below the measured loss.
       ns-3 with the standard's rule missed alike, so the cause is the radios' own access rule,
@@ -973,9 +1002,10 @@ thirty seeds per point. The design keeps its advantage: the ratio of the crossin
 \spHiddenPct\% of the interferers of a frame cannot hear its sender.
 
 What spreading changes is what a capacity counts. Counted in neighbours within reach, it falls,
-to \spNeighbours{} at $1$\,km, because a receiver contends with every node in its carrier-sensing
-range~\cite{hu2020hidden}, not only with those it counts. Counted in nodes over the area, it rises
-to \spArea. Hidden stations are a minority of the interferers: the registered prediction that
+to \spMidNeighbours{} at $300$\,m and \spNeighbours{} at $1$\,km, because a receiver contends with every node in its carrier-sensing
+range~\cite{hu2020hidden}, not only with those it counts. Counted in nodes over the area, it first falls,
+to \spMidArea{} at $300$\,m (\spMidAreaBase{} for per-record signing), and then rises to \spArea{} at
+$1$\,km. Hidden stations are a minority of the interferers: the registered prediction that
 spreading would cost capacity \emph{because} of them overstated their part.
 
 With every node on its own Gauss--Markov path at up to $15$\,m/s~\cite{bujari2017fanet}, delivery
@@ -1107,8 +1137,9 @@ BLS, worst observed & \frFill & \frChMax & \frVerBls & \frTotBls & \frMarBls \\
 
 The freshness model of \Cref{ch:theory} was fill time plus airtime. \Cref{tab:fresh} adds the two
 terms it left out: channel-access delay, which had been measured and never added, and
-verification time. Fill time dominates; the oldest record is verified within \frTotMax\,ms of
-being generated. A fifth record would need a fill time of $100$\,ms by itself, which is why the
+verification time. Fill time dominates; the total is at most \frTotMax\,ms. It counts the whole filling period $b/\Lambda$,
+\frFill\,ms, of which the oldest record waits $60$\,ms for the frame and $20$\,ms is one sampling
+interval. The terms are added; they were not simulated together. A fifth record would need a fill time of $100$\,ms by itself, which is why the
 batch stops at four.
 
 \paragraph{Other rates and deadlines.} The batch of four belongs to $50$~records/s and
@@ -1198,7 +1229,8 @@ are modelled.
 The two pairs of rows are compared with two different models. For the record-linked format the model
 composes separately measured times with one processor power, and that power is the median over
 the metered runs of July themselves (\Cref{sec:hardware-method}). That comparison tests the
-times, not the power: the model is \enDesignGap--\enBaseGap\% low, the gap being frame assembly
+times, not the power: the meter reads \enDesignGap--\enBaseGap\% above the model, the gap being frame
+assembly
 in an interpreted prototype. For the frame-linked format the model is the time of one whole frame on
 the board (\leanSendMs\,ms for four records) at that same power, written down before the meter
 was read; the meter is within $5\%$ of it, on the low side. One busy core adds $0.72$ to

@@ -120,8 +120,11 @@ chain link kept off the air each recover some of them, and \Cref{tab:t6relax} sa
 
 The capacities are computed in one collision domain of static nodes. A separate scenario spread
 the nodes over discs of up to $1$\,km, with capture, Nakagami fading and hidden stations, and
-moved them on independent paths at up to $15$\,m/s (\Cref{sec:spread-swarm}): the gain held, and
-what a capacity counts changed. That scenario has one propagation model, no Doppler and no
+moved them on independent paths at up to $15$\,m/s (\Cref{sec:spread-swarm}): the gain held, and what a capacity counts changed. At a radius of
+$300$\,m the channel carries \spMidArea{} nodes of the design, fewer than the \nmaxLeanDesign{} of one
+collision domain, and each has \spMidNeighbours{} others within reach. Capacity and delay were
+evaluated with two send rules, so no single simulation shows \nmaxLeanDesign{} nodes and the
+$100$\,ms deadline together (\Cref{sec:traffic-source}). The spread scenario has one propagation model, no Doppler and no
 time-correlated fading. On the low-rate arm mobility moves collision-limited delivery by nothing
 measurable (\Cref{sec:lora-mobility}); that is not a statement that mobility is harmless to a
 link. Loss in the verifiability experiments is generated at the frame level --- independent,

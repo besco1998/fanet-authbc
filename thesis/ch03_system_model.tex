@@ -207,7 +207,15 @@ gigabyte of memory per lemma. The registered model settled three of its nine lem
 were then keyed by a session identifier and the receiver given a start rule, and both changes
 are recorded with the registration (\Cref{app:prereg}). That the properties carry from the
 smaller models to the full protocol is an argument --- the smaller model's receiver checks less
-and so accepts a superset --- and not a proof. Canonical encoding is injective on the records:
+and so accepts a superset --- and not a proof.
+
+The models are simpler than the protocol in other ways too. A frame is one unit in them. In the model
+of the chain its link is the hash of the whole previous frame, while the link of the protocol is the
+hash of that frame's last record. Continuity is therefore proven between frames; that it holds between
+records follows only because the signature covers all records of a frame. Each key has one session, so a
+sender that restarts must continue its sequence numbers or change its key. The sequence number counts
+frames, where the protocol numbers records. Key and delta records, the rebuilding of the records and the
+group MAC are not modelled. Canonical encoding is injective on the records:
 two different sets of records never encode to the same bytes, which is proven, with property
 tests, in the artifact.
 
@@ -234,7 +242,8 @@ delayed frame & GNSS-time window $\Delta$ & Tamarin, model with the clock & acce
   window, refused with it \\
  & & simulated clocks, \rpFrames{} honest frames per setting & with $\Delta = 150$\,ms no honest
   frame refused at clock errors up to $10$\,ms; every frame held $250$\,ms or more refused; a
-  $250$\,ms window outlasts \rpHolds\,min without GNSS \\
+  $250$\,ms window holds for \rpHolds\,min without GNSS, with \rpHoldRefused{} of \rpFrames{} honest
+  frames refused \\
 flooding by outsiders & $8$\,B group MAC & UDP flood, \flSenders{} senders on one core &
   $V = \flOutsiderV$ at $3\,000$ forged frames/s; the tag costs \flTagCostPct\% of capacity \\
 flooding by a member & none & same & $V < 0.95$ from \flInsiderRate{} forged frames/s \\

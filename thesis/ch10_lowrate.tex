@@ -160,8 +160,8 @@ from the air and they fit with ordinary $64$\,B signatures. That row is arithmet
 implemented format: without the link a receiver that has missed a frame cannot rebuild the next
 one, so removing it trades the exclusion for the dependence that \Cref{thm:t3prime} counts.
 
-\textbf{A three-byte miss is not an exclusion.} The smallest standardised signature is a $48$\,B
-BLS12-381 point in the minimal-signature-size variant~\cite{cfrg_bls}, which targets $126$-bit
+\textbf{A three-byte miss is not an exclusion.} The smallest signature considered is a $48$\,B BLS12-381 point in the minimal-signature-size variant,
+which an Internet-Draft specifies~\cite{cfrg_bls} and which targets $126$-bit
 security. It fits a $51$\,B payload and leaves three bytes. At $115$\,B a frame of zeros would
 fit (\exFloorBls\,B) while the smallest frame of this telemetry is \exLoBls\,B. That margin is
 within reach of a format change or a different payload, so the artifact grades it separately and
