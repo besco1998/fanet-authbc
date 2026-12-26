@@ -11,6 +11,8 @@ writing [`PROJECT_GUIDE.md`](PROJECT_GUIDE.md).*
 
 ## 1. Where the work is, and what to do next (state on 2026-11-01)
 
+**What was done on 2026-12-26** (Mohamed approved the outline): one final version of the paper on `paper-final` — new title, topic headings, the names *capacity model* / *event simulation* / *ns-3*, a hostile review (25 issues, 22 fixed) — recorded in `DECISIONS.md` and the status board. Open: E-SK (below).
+
 **What was done on 2026-12-20** (Mohamed: "apply the patch and run the two ns-3 checks"): the model's
 corrections are in the paper and the thesis, and U-W1 and U-T1 were registered, run and held (F151,
 F152; `LOGBOOK.md`, top entry). New for Mohamed: the wording of appendix B's rows for UW1 and UT1.
@@ -72,7 +74,7 @@ Every document: [`README.md`](README.md).
   `docs/reports/2026-11-29_matched_model/`, from a logged survey (440 works, 38 included). Its
   registered test is U-M1; its development check (75 cells) is not validation. See U9.
 
-**The gate.** `make all` = lint + mypy + 3709 fast tests + the 45-test frozen gate. The paper has
+**The gate.** `make all` = lint + mypy + 3710 fast tests + the 45-test frozen gate. The paper has
 References **58** rendered (88 in the shared bibliography).
 
 **How to edit the paper.** Edit `paper/main.tex` directly. Every number is a macro from
@@ -111,6 +113,7 @@ index in `predictions/README.md`).
 | U7 | **F's next steps after U-F (Mohamed, 2026-11-21):** (a) (G23) with (G22a)'s half-duplex factor, a fresh check on new placements and seeds at occupancy ≤ 0.78 (`UF2`); (b) the every-sender criterion as two labelled statistics, the pooled per-sender rate against (G24) and the per-window worst sender against (G24a) (`UF2`); (c) (G25) past occupancy 0.78 at 802.11b stated as a limit, its error quantified once at 0.80–0.90 without capture (`UG25H`); (d) **the model is limited to swarms where every station hears every other** (F141), no hidden-station term. **Done:** (c) `prereg-UG25H` 2026-11-21 ((G25) +1.2…+2.4 % optimistic at 0.82–0.87); (a), (b) `prereg-UF2` 2026-11-22, **24 of 24 held, every one conservative** ((a) −0.12…−0.86 %; (G24a) −1.30…−4.79 %; (G24) pooled −0.15…−1.41 %; the factor not separated from its absence, −0.69…+1.42 % without it). **CLOSED** | agent | `docs/DECISIONS.md` 2026-11-21; `docs/revision/unified_closed_form_model.md` §8 |
 | U8 | **The unified model and this phase's results into the thesis and the paper (Mohamed, 2026-11-23).** Placement approved: a new chapter, "A closed-form model of the channel", between ch. 8 and ch. 9 (model doc §1–5, 7, 8, 10, then §6, §9 and UG25, U-F, UF2, UG25H, U-CAP2); ch. 8's eq:line and eq:why kept as the path taken; W1p, W1q, W1r, W1s in ch. 9, negative results and limits included. Paper: (G25) and capture as validated, the one-collision-domain scope, the hardware capture finding; the window and the Pi 3's timing one line each in the limitations; its derivation rebased on (G5). **Starts only after `p13-sending-pattern` is merged into `main`; all edits on `main`.** p13 merged 2026-11-23; **PAUSED (Mohamed, 2026-11-23) until the frame-level campaign reports** | agent; Mohamed approves the text | `docs/DECISIONS.md` 2026-11-23 |
 | U9 | **The hardware-matched model (2026-11-29; accepted 2026-11-30 with two amendments).** The radios' window cannot be set (`iw` 5.19 sets only queue limits; `brcmfmac` has no `set_txq_params`; closed firmware), so the model takes each radio's measured rule as input. Four readings (draw H-post/H-all × countdown legacy/early). The development check (75 cells, development evidence, not validation) found a bug in the event simulation (fixed, LOGBOOK 2026-11-30) and two limits, recorded with no tolerance change: H-all many-station optimistic by up to 8 % at 10–30 stations; few-station optimistic by up to 14 % at N = 3, u ≥ 0.45, every reading. **U-M1 held 64 of 64** (registered `97708268`, `predictions/UM1.md`). **Next, in order:** C2's plan draft (`docs/revision/2026-11-30_c2_plan_draft.md`) for Mohamed's approval → C2 → V1b at new loads | agent (U-M1); Mohamed (C2 plan) | `docs/reports/2026-11-29_matched_model/matched_model.pdf`; `docs/DECISIONS.md` 2026-11-29, 2026-11-30 |
+| E-SK | **`tests/test_session_kit.py::TestTheSentLog` fails intermittently** (IndexError, 2 of 5 runs under load on 2026-12-22; it passed in the 2026-12-26 suite). Cause not found. Mohamed, 2026-12-26: do not loosen, skip or retry it to get a green run; find the cause in a separate session | agent (separate session) | this row |
 
 ## 2a. The main open items: the work's weaknesses (set by Mohamed, 2026-11-04)
 
