@@ -396,21 +396,25 @@ class TestTheSniffer:
 
 class TestTheSentLog:
     """`bcast_tx.py --sendlog` (2026-11-23): one row per frame, its number and the time just before
-    `sendto`, on loopback; without the option, no file and the same summary."""
+    `sendto`, on loopback; without the option, no file and the same summary.
+
+    The gaps are measured over 30 s because the development machine stalls as a whole for up to
+    10.5 s (seen 2026-12-27): in 0.3 s, one stall after the first frame left no gap to measure, and
+    the frames sent late after a stall must stay fewer than half for the median to hold."""
 
     @staticmethod
-    def _send(tmp_path: Path, sendlog: bool) -> tuple[dict, Path]:
+    def _send(tmp_path: Path, sendlog: bool, seconds: str = "0.3") -> tuple[dict, Path]:
         out, log = tmp_path / "tx.json", tmp_path / "txlog.csv"
         cmd = [sys.executable, str(CHANNEL / "bcast_tx.py"), "--dest", "127.0.0.1",
-               "--port", "9", "--rate", "100", "--seconds", "0.3", "--bytes", "40",
+               "--port", "9", "--rate", "100", "--seconds", seconds, "--bytes", "40",
                "--out", str(out)]
         if sendlog:
             cmd += ["--sendlog", str(log)]
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, timeout=20)
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, timeout=60)
         return json.loads(out.read_text()), log
 
     def test_every_frame_has_its_number_and_a_rising_time(self, tmp_path: Path) -> None:
-        got, log = self._send(tmp_path, True)
+        got, log = self._send(tmp_path, True, seconds="30")
         rows = list(csv.DictReader(log.open()))
         assert [int(r["seq"]) for r in rows] == list(range(got["sent"]))
         t = [int(r["t_ns"]) for r in rows]
