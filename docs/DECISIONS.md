@@ -449,7 +449,7 @@ raw file, registration or pass criterion moved, and nothing was simulated or mea
 | **The exclusion's fourth condition** | p > 1 − √(1 − ε), 2.53 % at ε = 0.05, replaces ε ≤ p in the paper, in Theorem 4.4 and wherever the argument needs that two frames are not allowed | ε ≤ p stays where it concerns a frame that depends on its predecessor. `docs/02` and `docs/PROJECT_GUIDE.md` still print the older, sufficient condition |
 | **Sign of the PHY table** | Positive means more nodes than ns-3, as in the model-check table. Flipped in `paper_numbers.py` only; the artifacts keep ns-3 against the model | The error is relative to the event simulation's own value |
 | **The ledger audit's time** | One core of a desktop PC (Core i5-14400F), one run | — |
-| **Not applied** | The IJDSN article number: the registry gives another one (155014771773819). RFC 9575's editor as first author: it needs a second entry in the fixed list of name exceptions of `tests/test_citations.py` | Open for Mohamed |
+| **Not applied** | The IJDSN article number: the registry gives another one (155014771773819). RFC 9575's editor as first author: it needs a second entry in the fixed list of name exceptions of `tests/test_citations.py` "Three to four times too high" stays in the thesis: the two old times are in `hw/BENCH_SESSION.md` and `tests/test_bench_session_hw.py` checks the ratio | Open for Mohamed |
 
 ## Decision → downstream frozen artifacts (blast-radius map)
 Use this whenever a decision changes, to know exactly what to re-run + re-freeze + re-validate.
