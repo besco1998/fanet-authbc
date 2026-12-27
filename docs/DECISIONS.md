@@ -437,7 +437,8 @@ raw file, registration or pass criterion moved, and nothing was simulated or mea
 | **The 35 of 40** | Kept, in the paper's appendix only, as a check made afterwards. On the 24 cells known when our form was chosen both forms hold on all; on the 16 registered cells ours holds on 16 and the published form on 11 | It is not an independent validation, and the text says so |
 | **LoRa, EU gateway preset** | The paper gives 8 nodes [5, 8] with the gateway's downlinks and 8 [5, 10] without them (`u5_lora.csv`) | — |
 | **Above occupancy 0.82** | One range everywhere: -0.3 to +7.7 % on nine cells, positive on all but one | Replaces "turns optimistic" |
-| **The intermittent tests** | Neither is changed. The cause of `TestTheSentLog` is in `OPEN_ITEMS.md` (E-SK) | Whether to change the test is Mohamed's |
+| **The intermittent tests** | `TestTheSentLog` sends for 30 s instead of 0.3 s (Mohamed's approval, 2026-12-27); its checks are unchanged. The delta round-trip test is not changed | The machine's stalls reach 10.5 s (`OPEN_ITEMS.md`, E-SK) |
+| **Security wording** | Paper and thesis name each proven property with its Tamarin model, and list the unfinished lemmas once (App. D.7; thesis §3.4.3) | An unfinished lemma is neither proven nor refuted |
 
 ## Decision → downstream frozen artifacts (blast-radius map)
 Use this whenever a decision changes, to know exactly what to re-run + re-freeze + re-validate.
