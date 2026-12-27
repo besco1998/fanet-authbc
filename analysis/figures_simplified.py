@@ -201,6 +201,77 @@ def fig_mixed() -> None:
     save(fig, "fig_s7_mixed_swarm")
 
 
+def _delivery_axis(ax: plt.Axes, title: str, floor: float) -> None:
+    ax.set_title(title, loc="left")
+    ax.set_xlabel("Number of nodes $N$")
+    ax.set_ylim(floor, 1.0)
+
+
+def _two_designs(ax: plt.Axes, cells: tuple[str, str], jitters: tuple[str, str]) -> None:
+    """Delivered fraction of per-record signing and AUTHBC at one operating point."""
+    for cell, jit, col, mk, name in zip(cells, jitters, (GREY, BLUE), ("s", "o"),
+                                        ("per-record", "AUTHBC"), strict=True):
+        x = final_crossing(cell)
+        fps = float(x["lambda_rec_per_s"]) / int(x["batch"])
+        tf = uc.airtime_s(phy.OFDM_20MHZ_6M, int(x["frame_bytes"]))
+        ns, m, h = ns3_points(cell, jit)
+        grid = np.linspace(2, ns.max() * 1.08, 300)
+        ax.plot(grid, [1 - pc.loss_periodic(n, fps, tf, uc.A80211A) for n in grid], "-",
+                color=col, label=f"model, {name}")
+        ax.errorbar(ns, m, yerr=h, fmt=mk, ms=3, mfc="white", mec=col, ecolor=col,
+                    elinewidth=0.6, capsize=1.5, label=f"ns-3, {name}")
+    ax.axhline(0.95, color="0.5", lw=0.5, ls=":")
+    ax.set_xlim(left=0)
+
+
+def _mixed_swarm(ax: plt.Axes, std: str) -> None:
+    """Delivered fraction of a swarm of both designs, at 25 % and 75 % per-record signers."""
+    import umix
+    for share, col, mk in ((0.25, BLUE, "o"), (0.75, RED, "s")):
+        cs = [c for c in umix.cells() if c.standard == std and c.share_heavy == share]
+        cls, acc = cs[0].classes(), cs[0].acc
+        pts: dict[int, list[float]] = {}
+        for c in cs:
+            for r in rows(RAW / f"umix_{c.name.lower()}_runs.csv"):
+                pts.setdefault(int(r["n_nodes"]), []).append(float(r["delivered_frac"]))
+        ns = np.array(sorted(pts))
+        m = np.array([st.mean(pts[n]) for n in ns])
+        e = np.array([1.96 * st.stdev(pts[n]) / math.sqrt(len(pts[n])) for n in ns])
+        grid = np.linspace(max(2.5, ns.min() - 3), ns.max() + 3, 200)
+        pct = int(share * 100)
+        ax.plot(grid, [1 - _mixed_total(n, cls, acc) for n in grid], "-", color=col,
+                label=f"model, {pct} % per-record")
+        ax.errorbar(ns, m, yerr=e, fmt=mk, ms=3, mfc="white", mec=col, ecolor=col,
+                    elinewidth=0.6, capsize=1.5, label=f"ns-3, {pct} % per-record")
+    for target in (0.95, 0.98):
+        ax.axhline(target, color="0.5", lw=0.5, ls=":")
+
+
+def _panel_pair(name: str, cells: tuple[str, str], jitters: tuple[str, str], std: str,
+                titles: tuple[str, str]) -> None:
+    fig, (a, b) = plt.subplots(1, 2, figsize=(W, 3.1))
+    _two_designs(a, cells, jitters)
+    _mixed_swarm(b, std)
+    _delivery_axis(a, titles[0], 0.90)
+    _delivery_axis(b, titles[1], 0.92)
+    a.set_ylabel("Fraction of frames delivered")
+    for ax in (a, b):
+        ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.24), fontsize=figstyle.NOTE,
+                  handlelength=1.6)
+    save(fig, name)
+
+
+@figstyle.paper_figure
+@matplotlib.rc_context(TICKS_IN)
+def fig_capacity_panels() -> None:
+    """Fig. 3 of the restructured paper (plan of 2026-12-27): both designs at 50 records/s, and
+    the mixed swarm at 802.11a. The other operating point and 802.11b are the supplement's."""
+    _panel_pair("fig_capacity_panels", ("C", "D"), ("20", "80"), "80211a",
+                ("(a) 50 records/s, 100 ms", "(b) mixed swarm, 802.11a"))
+    _panel_pair("fig_capacity_panels_supplement", ("RC", "RD"), ("50", "200"), "80211b",
+                ("(a) 20 records/s, 250 ms", "(b) mixed swarm, 802.11b"))
+
+
 @figstyle.paper_figure
 @matplotlib.rc_context(TICKS_IN)
 def fig_window() -> None:
@@ -231,7 +302,9 @@ def main() -> None:
     fig_model_vs_ns3()
     fig_mixed()
     fig_window()
-    print("wrote fig_s2_ladder, fig_s6_model_vs_ns3, fig_s7_mixed_swarm, fig_sB1_window")
+    fig_capacity_panels()
+    print("wrote fig_s2_ladder, fig_s6_model_vs_ns3, fig_s7_mixed_swarm, fig_sB1_window, "
+          "fig_capacity_panels, fig_capacity_panels_supplement")
 
 
 if __name__ == "__main__":

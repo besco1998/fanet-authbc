@@ -376,7 +376,21 @@ $\delta$ & \textbf{Per-record} & \textbf{AUTHBC} & \textbf{Ratio} \\
 \end{tabular}
 \end{table}
 
-\section{Per-run capacity and further runs}\label{sec:otherpoints}
+\section{The other operating point, further runs and per-run capacity}\label{sec:otherpoints}
+
+\runin{Relaxed Point and Mixed Swarm at 802.11b}\label{sec:mixed} Fig.~\ref{fig:panels-other} gives the two cases that Fig.~\ref*{M:fig:nmax} leaves
+out: both designs at 20~records/s and 250\,ms, and the mixed swarm at 802.11b. At the relaxed point
+the capacity model gives \umModelRelBase{} and \umModelRelDesign{} nodes, a ratio of
+\umModelRelRatio, against \nmaxRelLeanBase{} and \nmaxRelLeanDesign{} in ns-3, the largest $N$ that
+passes (\ratioRelLean).
+
+\begin{figure}[tbp]\centering
+\includegraphics{fig_capacity_panels_supplement.png}
+\caption{Fraction of frames delivered against the number of nodes: the capacity model (curves) and
+ns-3 (points, 95\% intervals). (a)~Per-record signing and AUTHBC at the relaxed point, 802.11a.
+(b)~A swarm of both at 802.11b, 25\% or 75\% of it per-record signers. Dotted: loss targets.}
+\label{fig:panels-other}
+\end{figure}
 
 \runin{Per-Run Capacity}\label{sec:perrun} The capacities of Section~\ref*{M:sec:capacity} require the mean over runs to reach the 0.95 target.
 Requiring that 95\% of individual runs reach it gives \nrunLeanBase{} and \nrunLeanDesign{} nodes

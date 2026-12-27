@@ -6,7 +6,9 @@
 % labels, defines \figoverviewref before it inputs this file (`make thesis` copies it there).
 % A document may also define \figoverviewref<key> for one box, and \figoverviewchannel for the
 % body of the Channel box: the paper points that box to its capacity model, the thesis to its
-% airtime line.
+% airtime line. A document that shows the system without the results defines
+% \figoverviewresult to drop its argument; by default the results are drawn.
+\providecommand{\figoverviewresult}[1]{#1}
 \providecommand{\figoverviewref}[1]{\ifcsname figoverviewref#1\endcsname
   \csname figoverviewref#1\endcsname\else Eq.~\eqref{eq:#1}\fi}
 \providecommand{\figoverviewchannel}{$N_{\max} \approx \dfrac{0.05}{f(\alpha T{+}c)}$\\[1pt]%
@@ -61,7 +63,7 @@
 
 % ---------------------------------------------------------------- the frame, to scale
 % 0.0312 cm per byte: H_f 23, link 35, key record 24, three delta records of 9, signature 64
-\node[font=\figsmall] at (6.51, -1.15) {self-verifying frame, $b = 4$: \frmLeanDesign\,B};
+\node[font=\figsmall] at (6.51, -1.15) {self-verifying frame, $b = 4$\figoverviewresult{: \frmLeanDesign\,B}};
 \node[field, fill=gray!25, minimum width=0.72cm]  (fh)  at (3.81, -1.65) {$H_f$};
 \node[field, fill=orange!30, minimum width=1.09cm] (fl)  at (fh.east)   {link};
 \node[field, fill=green!25, minimum width=0.75cm]  (fk)  at (fl.east)   {key};
@@ -80,14 +82,14 @@
    IEEE 802.11a DCF: $N$ nodes,\\
    one collision domain, no ACK\\
    frame rate $f = \Lambda/b$\\
-   fixed cost $\approx$\,\fixedCost\,$\mu$s per frame\\
+   \figoverviewresult{fixed cost $\approx$\,\fixedCost\,$\mu$s per frame\\}
    LoRaWAN EU863-870:\\
    payload limit $M$ per data rate\endgraf};
 \draw[link] (6.51, -2.27) -- (chan.north);
 % right of centre, to clear the sender's riser
-\node[align=center, font=\figsmall] (sum) at (6.60, -5.55)
+\figoverviewresult{\node[align=center, font=\figsmall] (sum) at (6.60, -5.55)
   {per-record signing: \bprLeanBase\,B/record, $N_{\max} = \nmaxLeanBase$\\
-   AUTHBC: \textbf{\bprLeanDesign\,B/record}, $\boldsymbol{N_{\max} = \nmaxLeanDesign}$ (ns-3)};
+   AUTHBC: \textbf{\bprLeanDesign\,B/record}, $\boldsymbol{N_{\max} = \nmaxLeanDesign}$ (ns-3)};}
 
 % sender -> frame -> channel -> receiver
 \draw[link] (ssig.east) -- ++(0.32, 0) |- (fh.west);
@@ -95,13 +97,13 @@
 
 % ---------------------------------------------------------------- constraints
 \foreach \x/\name/\eq/\body [count=\k] in {
-    1.33/Freshness/fresh/{$b/\Lambda + T_{ch} + t_v$\\$\le D_{\max}$\\[1pt]$\Rightarrow b \le 4$},
-    3.92/Verifiability/v/{$V(r,p) \ge 1 - \epsilon$\\[1pt]$\Rightarrow r = 1$:\\%
-      a key record\\in every frame},
+    1.33/Freshness/fresh/{$b/\Lambda + T_{ch} + t_v$\\$\le D_{\max}$\figoverviewresult{\\[1pt]$\Rightarrow b \le 4$}},
+    3.92/Verifiability/v/{$V(r,p) \ge 1 - \epsilon$\figoverviewresult{\\[1pt]$\Rightarrow r = 1$:\\%
+      a key record\\in every frame}},
     6.51/Channel/line/{\figoverviewchannel},
-    9.10/Receiver CPU/cpu/{$N_{\mathrm{cpu}}$ per core\\[1pt]$\Rightarrow$ BLS excluded},
-    11.69/Payload/excl/{$M \ge H_f + L$\\${} + \ba + s_k$\\[1pt]%
-      $\Rightarrow$ \exclCount{} of 12\\LoRaWAN rates\\excluded}}
+    9.10/Receiver CPU/cpu/{$N_{\mathrm{cpu}}$ per core\figoverviewresult{\\[1pt]$\Rightarrow$ BLS excluded}},
+    11.69/Payload/excl/{$M \ge H_f + L$\\${} + \ba + s_k$\figoverviewresult{\\[1pt]%
+      $\Rightarrow$ \exclCount{} of 12\\LoRaWAN rates\\excluded}}}
   \node[cons] (c\k) at (\x, -8.75) {\textbf{\name}\\\figoverviewref{\eq}\\[1pt]\body\endgraf};
 \begin{scope}[on background layer]
   \node[panel, inner sep=3pt, fit=(c1) (c5)] (cpanel) {};
@@ -109,6 +111,10 @@
 \node[font=\figmain\bfseries, below=2pt of cpanel.south]
   {Five constraints for the joint selection of $(b,$ signature placement, scheme, $r)$};
 \draw[hint] (cpanel.north -| spanel.south) -- (spanel.south);
-\draw[hint] (cpanel.north -| sum.south) -- (sum.south);
+\ifcsname pgf@sh@ns@sum\endcsname
+  \draw[hint] (cpanel.north -| sum.south) -- (sum.south);
+\else
+  \draw[hint] (cpanel.north -| chan.south) -- (chan.south);
+\fi
 \draw[hint] (cpanel.north -| rpanel.south) -- (rpanel.south);
 \end{tikzpicture}%

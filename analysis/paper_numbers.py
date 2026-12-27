@@ -3060,6 +3060,74 @@ def _model_table(cmp: list[dict[str, str]]) -> dict[str, str]:
     return out
 
 
+def capacity_conditions() -> dict[str, str]:
+    """Table tab:conditions: the capacity ratio under other conditions, and the crossings the
+    other tables lack. A crossing here is where mean delivery falls to the target, interpolated.
+
+    The cells of `ns3_nmax_direct_runs.csv` take the expanded interval of `review_crossings`,
+    from the runs. The other rows print the interval their artifact stores, a plain percentile
+    interval for the spread swarm, the PHY rates and Falcon-512, as the table notes say. The 3 %
+    loss row and the drawn instant at 802.11b have no stored interval.
+    """
+    import run_nmax_direct as drv  # ns3/ is put on the path by nmax_airtime_line
+
+    from authbc.bench.stats import interpolated_crossing, interpolated_crossing_ci
+    runs = rows(RAW / "ns3_nmax_direct_runs.csv")
+
+    def ci(lo: float | str, hi: float | str) -> str:
+        return f"[{f(lo, 1)},\\,{f(hi, 1)}]"
+
+    def ratio(design: float | str, base: float | str) -> str:
+        return f(float(design) / float(base), 2)
+
+    out: dict[str, str] = {}
+    cross: dict[str, float] = {}
+    for tag, cell in (("Main", "D"), ("MainBase", "C"), ("Inline", "F"), ("Keys", "H"),
+                      ("Rel", "RD"), ("RelBase", "RC")):
+        row, per_n = _direct(cell, runs)
+        x = interpolated_crossing({n: st.mean(v) for n, v in per_n.items()}, 0.95)
+        got = interpolated_crossing_ci(per_n, threshold=0.95, seed=drv.BOOTSTRAP_SEED,
+                                       expanded=True)
+        if x is None or got is None or got[2] < 0.99:
+            raise ValueError(f"cell {cell}: the grid does not bracket the 0.95 crossing")
+        if abs(x - float(row["n_cross_interp"])) > 0.005 + 1e-9:
+            raise ValueError(f"cell {cell}: the runs no longer give the crossing the summary holds")
+        cross[tag] = x
+        if not tag.startswith("Main"):                 # crossDesign and crossSig hold those two
+            out |= {f"cross{tag}": f(x, 1), f"crossCi{tag}": ci(got[0], got[1])}
+    out |= {"capRatioMain": ratio(cross["Main"], cross["MainBase"]),
+            "capRatioRel": ratio(cross["Rel"], cross["RelBase"])}
+    tight = {r["cell"]: r["ns3_crossing"] for r in rows(RAW / "capacity_97.csv")}
+    out["capRatioTight"] = ratio(tight["D"], tight["C"])
+    capture = {r["cell"]: r["ns3_crossing"] for r in rows(RAW / "spread_capacity.csv")
+               if r["radius_m"] == "100"}
+    out["capRatioFar"] = ratio(capture["D"], capture["C"])
+    sc = rows(RAW / "spatial_capacity.csv")
+    for word, scenario in (("Mid", "s1-r300"), ("Wide", "s1-r1000")):
+        for role, config in (("Base", "base"), ("Design", "design")):
+            r = one(sc, scenario=scenario, config=config)
+            out |= {f"cap{word}{role}": f(r["n_cross"], 1),
+                    f"cap{word}Ci{role}": ci(r["n_cross_lo"], r["n_cross_hi"])}
+        out[f"capRatio{word}"] = f(one(sc, scenario=scenario, config="design")["ratio_to_base"], 2)
+    phy_rows = rows(RAW / "phy_links.csv")
+    for word, std, rate in (("Atwelve", "80211a", "12"), ("Atwenty", "80211a", "24"),
+                            ("Pthree", "80211p", "3"), ("Psix", "80211p", "6"),
+                            ("Ptwelve", "80211p", "12")):
+        for role, name in (("Base", "base"), ("Design", "design")):
+            r = one(phy_rows, standard=std, rate_mbps=rate, role=name)
+            out[f"phy{word}Ci{role}"] = ci(r["ns3_lo"], r["ns3_hi"])
+    pq = rows(RAW / "pq_capacity.csv")
+    base, design = one(pq, cell="PQ1"), one(pq, cell="PQ4")
+    out |= {"pqCiBase": ci(base["ns3_lo"], base["ns3_hi"]),
+            "pqCiDesign": ci(design["ns3_lo"], design["ns3_hi"]),
+            "capRatioPq": ratio(design["ns3_crossing"], base["ns3_crossing"])}
+    strict = rows(RAW / "ut1_scored.csv")
+    for claim, role in (("T1", "Base"), ("T2", "Design")):
+        r = one(strict, source="FZ", claim=claim)
+        out[f"tmFrozenCi{role}"] = ci(r["ci_lo"], r["ci_hi"])
+    return out
+
+
 SECTIONS = (frames, ladder, loss, stream, freshness, phy, energy, timings, flight_logs,
             validation, four_radios, on_air, exclusion, low_rate, source_study, capacity_rule,
             capacity_model, sitl,
@@ -3069,7 +3137,7 @@ SECTIONS = (frames, ladder, loss, stream, freshness, phy, energy, timings, fligh
             ledger_audit, other_links, intervals, receiver_costs, airframe_table, phy_table,
             links_table, margin_rule, margin_admits, dsss_detection_sensitivity,
             capacity_with_margin, unified_model, hardware_sessions, hardware_models,
-            four_boards_as_stations, frames_met, who_waited, strict_timers)
+            four_boards_as_stations, frames_met, who_waited, strict_timers, capacity_conditions)
 
 
 def macros() -> dict[str, str]:

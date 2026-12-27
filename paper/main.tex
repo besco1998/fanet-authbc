@@ -266,6 +266,8 @@ Appendix~\ref{app:frame} lists the notation.
 \newcommand{\figoverviewrefline}{Eqs.~\eqref{eq:loss}--\eqref{eq:periodic}}%
 \newcommand{\figoverviewchannel}{$p(N_{\max}) = \epsilon$\\[1pt]%
   fewer frames\\$\Rightarrow$ more nodes}%
+\newcommand{\figoverviewresult}[1]{}% the system only, without results
+
 \input{fig_overview_tikz}
 \caption{System overview: the sender pipeline, the four-record frame with its field sizes in
 bytes, the shared channel, the receiver pipeline and the five design constraints.}
@@ -601,6 +603,36 @@ Ledger audit & signed frames uploaded & \auUavs{} UAVs, one flight hour, \auFram
 \end{tabular}
 \end{table}
 
+\begin{table}[tbp]\centering
+\caption{Cost at a node, on one Raspberry~Pi~4: nodes that one receiver core serves by
+Eq.~\eqref{eq:cpu}, metered sender energy (median of five repetitions), and bytes on air with an
+explicit certificate.}
+\label{tab:cost}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l r r@{}}
+\toprule
+ & \textbf{Per-record} & \textbf{AUTHBC} \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Nodes served by one receiver core}} \\
+cryptography only, Ed25519 & \ncpuInline & \ncpuBatch \\
+cryptography only, BLS12-381 & -- & \ncpuBls \\
+whole receiver, Python & -- & \rxPyNodes \\
+whole receiver, Rust & -- & \rxRustNodes \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Sender energy per record} ($\mu$J)} \\
+Python & \enLeanOneMeas & \enLeanMeas \\
+Rust & \enRustOneMeas & \enRustMeas \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Bytes per record with certificates}} \\
+certificate in every fifth frame & \certLeanBase & \certLeanDesign \\
+certificate every \certIntervalMs\,ms & \certTLeanBase & \certTLeanDesign \\
+\bottomrule
+\end{tabular}
+\footnotetext{A dash: not timed.}
+\end{table}
+
+Table~\ref{tab:cost} gives what a node pays for the frame.
+
 \runin{Costs at the Receiver and the Sender} By Eq.~\eqref{eq:cpu}, one Raspberry~Pi~4 core
 verifies the signatures of \ncpuBatch{} nodes with one Ed25519 signature per frame. Counting
 decoding as well, the Python receiver serves \ncpuProto{} nodes per core and a Rust receiver
@@ -764,7 +796,7 @@ freshness is evaluated with send-at-fill timing.
 \runin{Statistics} A run lasts 20\,s, and each point comprises \seeds{} runs. $N_{\max}$ is the
 largest simulated $N$ whose mean delivered fraction is at least 0.95, with every smaller simulated
 $N$ also passing. Its interval is the 2.5--97.5 percentile of that quantity over 10\,000 bootstrap
-resamples of the seeds. The figures, Table~\ref{tab:stream} and Supplementary Table~\ref*{S:tab:phy} give the \emph{crossing} instead: the
+resamples of the seeds. This whole number is the capacity quoted in the text. The figures and tables give the \emph{crossing} instead: the
 number of nodes at which mean delivery falls to 0.95, interpolated between the two simulated sizes
 around it. From the same runs it is
 \crossDesign{} \crossCiDesign{} for AUTHBC and \crossSig{} \crossCiSig{} for per-record signing.
@@ -776,34 +808,53 @@ time, and these intervals \covFixedLo--\covFixedHi\%. Misses of registered predi
 \subsection{Capacity}\label{sec:capresult}
 
 \begin{figure}[tbp]\centering
-\includegraphics{fig_s6_model_vs_ns3.png}
-\caption{Fraction of frames delivered against the number of nodes, per-record signing and AUTHBC, at both operating points: the capacity model of Eqs.~\eqref{eq:loss}--\eqref{eq:periodic} (curves) and ns-3 (points, 95\% intervals). The capacity is where delivery crosses 95\%.}
-\label{fig:nmax}
+\includegraphics{fig_capacity_panels.png}
+\caption{Fraction of frames delivered against the number of nodes at 802.11a: the capacity model
+of Eqs.~\eqref{eq:loss}--\eqref{eq:periodic} (curves) and ns-3 (points, 95\% intervals).
+(a)~Per-record signing and AUTHBC. (b)~A swarm of both, 25\% or 75\% of it per-record signers.
+Dotted: loss targets.}
+\label{fig:nmax}\label{fig:mixed}
 \end{figure}
 
 \begin{table}[tbp]\centering
-\caption{Capacity $N_{\max}$ of per-record signing and AUTHBC (frame-linked format): ns-3
-(\seeds{} seeds, 95\% intervals) and the capacity model of
-Eqs.~\eqref{eq:loss}--\eqref{eq:periodic}.}
-\label{tab:capacity}
+\caption{Capacity of per-record signing and AUTHBC under other conditions: the number of nodes at
+95\% delivery in ns-3, with its 95\% interval where one was computed. Each row changes the first
+row only as it names.}
+\label{tab:conditions}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{l r r r}
+\begin{tabular}{@{}l r r r@{}}
 \toprule
- & \textbf{Per-record} & \textbf{AUTHBC} & \textbf{Ratio} \\
+\textbf{Condition} & \textbf{Per-record} & \textbf{AUTHBC} & \textbf{Ratio} \\
 \midrule
-\multicolumn{4}{l}{\emph{50 records/s, 100\,ms}} \\
-ns-3 & \nmaxLeanBase\ \ciLeanBase & \nmaxLeanDesign\ \ciLeanDesign & \ratioLean$\times$ \\
-capacity model & \umModelBase & \umModelDesign & \umModelRatio$\times$ \\
+\textbf{802.11a, 6\,Mb/s, 50 records/s, 100\,ms} & \crossSig\ \crossCiSig & \crossDesign\ \crossCiDesign & \capRatioMain \\
+20 records/s, 250\,ms & \crossRelBase\ \crossCiRelBase & \crossRel\ \crossCiRel & \capRatioRel \\
+3\% loss instead of 5\% & \nmaxTightC & \nmaxTightD & \capRatioTight \\
+unequal power, capture, 100\,m disc & \sprFarBase\ \sprCiFarBase & \sprFarDesign\ \sprCiFarDesign & \capRatioFar \\
+300\,m disc, fading and capture\footnotemark[1] & \capMidBase\ \capMidCiBase & \capMidDesign\ \capMidCiDesign & \capRatioMid \\
+1\,km disc, fading and capture\footnotemark[1] & \capWideBase\ \capWideCiBase & \capWideDesign\ \capWideCiDesign & \capRatioWide \\
+contention windows of commercial cards & up to $-$\winFall\% & up to $-$\winFall\% & \winRatioQuarter--\winRatioHalf \\
 \midrule
-\multicolumn{4}{l}{\emph{20 records/s, 250\,ms}} \\
-ns-3 & \nmaxRelLeanBase\ \ciRelLeanBase & \nmaxRelLeanDesign\ \ciRelLeanDesign & \ratioRelLean$\times$ \\
-capacity model & \umModelRelBase & \umModelRelDesign & \umModelRelRatio$\times$ \\
+802.11a, 12\,Mb/s\footnotemark[1] & \phyAtwelveBase\ \phyAtwelveCiBase & \phyAtwelveDesign\ \phyAtwelveCiDesign & \phyAtwelveRatio \\
+802.11a, 24\,Mb/s\footnotemark[1] & \phyAtwentyBase\ \phyAtwentyCiBase & \phyAtwentyDesign\ \phyAtwentyCiDesign & \phyAtwentyRatio \\
+802.11p, 3\,Mb/s\footnotemark[1] & \phyPthreeBase\ \phyPthreeCiBase & \phyPthreeDesign\ \phyPthreeCiDesign & \phyPthreeRatio \\
+802.11p, 6\,Mb/s\footnotemark[1] & \phyPsixBase\ \phyPsixCiBase & \phyPsixDesign\ \phyPsixCiDesign & \phyPsixRatio \\
+802.11p, 12\,Mb/s\footnotemark[1] & \phyPtwelveBase\ \phyPtwelveCiBase & \phyPtwelveDesign\ \phyPtwelveCiDesign & \phyPtwelveRatio \\
+802.11b, 1\,Mb/s, instant drawn at random & \nsDsssBase & \nsDsssDesign & \nsDsssRatio \\
+802.11b, 1\,Mb/s, strictly periodic\footnotemark[1] & \tmFrozenBase\ \tmFrozenCiBase & \tmFrozenDesign\ \tmFrozenCiDesign & \tmFrozenRatio \\
+\midrule
+Falcon-512 signature\footnotemark[1] & \pqBase\ \pqCiBase & \pqDesign\ \pqCiDesign & \capRatioPq \\
+records of 15 fields\footnotemark[2] & -- & -- & \afRatioFifteen \\
+records of 25 fields\footnotemark[2] & -- & -- & \afRatioTwentyFive \\
+largest records of the schema\footnotemark[2] & -- & -- & \recLargestRatio \\
 \bottomrule
 \end{tabular}
+\footnotetext{The 3\% row is read at 97\% delivery.}
+\footnotetext[1]{Plain percentile bootstrap interval; the other intervals are expanded
+(Section~\ref{sec:sim}).}
+\footnotetext[2]{Event simulation; only the ratio is given.}
 \end{table}
 
-Fig.~\ref{fig:nmax} shows delivery falling as nodes are added, and Table~\ref{tab:capacity} gives
-the resulting capacity; Table~\ref{tab:ladder} gives it for every step.
+Fig.~\ref{fig:nmax} shows delivery falling as nodes are added, and Table~\ref{tab:conditions} gives the crossings; Table~\ref{tab:ladder} gives it for every step.
 \begin{enumerate}
 \item \runin{Capacity Gain} Per-record signing holds \nmaxLeanBase{}
 nodes at 95\% delivery and AUTHBC \nmaxLeanDesign{} (\ratioLean$\times$). 
@@ -812,7 +863,7 @@ Section~\ref{sec:related}. Row~2, which shares the frame but not the signature, 
 \nmaxLeanInline{} (\stepShareLean$\times$ per-record signing); sharing the signature as well adds
 \stepSignLean$\times$. Each frame pays the fixed cost of Section~\ref{sec:related}, so removing three frames in four saves more channel time
 than the bytes it removes.
-\item \runin{Stability Across Operating Points} At the relaxed point the ratio hardly moves: \ratioLean$\times$ and \ratioRelLean$\times$.
+\item \runin{Stability Across Operating Points} At the relaxed point (Table~\ref{tab:conditions}) the ratio hardly moves: \ratioLean$\times$ and \ratioRelLean$\times$.
 \end{enumerate}
 
 \runin{Capacity With a Loss Margin} These capacities sit at 5\% frame loss, where $V$ meets
@@ -892,7 +943,7 @@ schemes reduce the verifier's work and are compared by bytes in Supplementary Se
 The capacity model lies within 5\% of ns-3 in all \umScenarios{} scenarios; only \umNewCells{} of
 them were registered before they were simulated. At 50~records/s it gives \umModelBase{} and
 \umModelDesign{} nodes, \umBaseErr{} and \umDesignErr\% from ns-3, and a ratio of \umModelRatio{}
-against \ratioLean{} simulated (Table~\ref{tab:capacity}). Table~\ref{tab:modelcheck} scores it on
+against \ratioLean{} simulated (Fig.~\ref{fig:nmax}). Table~\ref{tab:modelcheck} scores it on
 \umCells{} single-class cells. Of these, \umKnownCells{} had been simulated before the correction
 was written and are a consistency check; \umUgCells{} were registered before they were simulated,
 at 802.11a and 802.11b, with frames of 120--900\,B, 15--30 frames/s per node and loss targets of 2
@@ -900,7 +951,7 @@ and 5\%. On all \umCells{} cells the model lies within \umErrLo{} to \umErrHi\% 
 \umMeanAbs\%), below it on all but \umOptimistic. On these cells it thus gives slightly fewer nodes than ns-3. This
 is not general: for per-record signing at 802.11b, with 50 frames/s per node, it gives
 \umFiveModel{} nodes against \umFiveNs, \umFiveErr\% more. In a swarm that mixes both designs, in \umMixCells{} further cells registered before they were simulated, it
-lies within \umMixLo{} to \umMixHi\% (Appendix~\ref{sec:mixed}).
+lies within \umMixLo{} to \umMixHi\% (Appendix~\ref{sec:mixedmain}).
 
 \begin{table}[tbp]\centering
 \caption{The capacity model of Eqs.~\eqref{eq:loss}--\eqref{eq:periodic} and the model of
@@ -1517,16 +1568,7 @@ cells of Table~\ref{tab:modelcheck}.
 Batches of two, three and eight, which deadlines of 60, 80 and 180\,ms would admit, were predicted
 before they were simulated. Their capacities are \batNsTwo, \batNsThree{} and \batNsEight{} nodes,
 within \batLineWorst\% of the rule of thumb and \batModelWorst\% of the event simulation.
-Fig.~\ref{fig:deadline} places them on the rule of thumb: it shows what a deadline buys at this
-record rate, and at 40\,ms it buys nothing.
-
-\begin{figure}[tbp]\centering
-\includegraphics{fig_capacity_vs_deadline_paper.png}
-\caption{Nodes AUTHBC serves at 50~records/s, by batch size and the smallest deadline
-that admits it: simulated capacities and the airtime rule of thumb. At 40\,ms the batch is one
-record and nothing is gained; longer deadlines buy capacity as the rule of thumb predicts.}
-\label{fig:deadline}
-\end{figure}
+At 40\,ms the batch is one record, and the deadline buys nothing.
 
 \subsection{From the first-order form to Eq.~(\ref{eq:loss})}\label{sec:derivation}
 
@@ -1638,26 +1680,7 @@ standard library; blspy v\verBlspy{} for BLS12-381; and ns-3.48~\cite{nsnam} for
 IEEE~802.11a and 802.11p and, with its LoRaWAN module, the low-rate links. A second receiver and
 sender in Rust, with ed25519-dalek, is byte-identical to the Python codec on \rustIdFrames{}
 frames. Each signature scheme is checked against published test vectors (for Ed25519, those
-of~\cite{rfc8032}). Table~\ref{tab:platforms} lists the two platforms; the board runs with the
-\texttt{\pfPiGovernor} frequency governor.
-
-\begin{table}[tbp]\centering
-\caption{The two experimental platforms.}
-\label{tab:platforms}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{l l l}
-\toprule
-\textbf{Parameter} & \textbf{Simulation Host} & \textbf{Embedded Board} \\
-\midrule
-Platform & \pfHostCpu & \pfPiModel \\
-CPU & x86-64 & \pfPiCpu, \pfPiCores{} cores, \pfPiGhz\,GHz \\
-OS & \pfHostOs & \pfPiOs \\
-libc & \pfHostLibc & \pfPiLibc \\
-Python & \pfHostPython & \pfPiPython \\
-Role & simulation, analysis & timing, energy, radio \\
-\bottomrule
-\end{tabular}
-\end{table}
+of~\cite{rfc8032}). Simulation and analysis run on an \pfHostCpu{} (x86-64, \pfHostOs, \pfHostLibc, Python \pfHostPython); timing, energy and radio runs on a \pfPiModel{} (\pfPiCpu, \pfPiCores{} cores, \pfPiGhz\,GHz, \pfPiOs, \pfPiLibc, Python \pfPiPython) with the \texttt{\pfPiGovernor} frequency governor.
 
 \runin{Telemetry Workload}\label{sec:workload} Records come from a seeded random-walk generator:
 \seeds{} seeds of 1000 records at 50\,ms spacing, that of the relaxed point. The delta record sits
@@ -1697,20 +1720,19 @@ Table~\ref{tab:ladder} gives every step from per-record signing to AUTHBC.
 
 \begin{table}[tbp]\centering
 \caption{Step-by-step comparison at 50~records/s and $D_{\max}=100$\,ms: frame size, bytes per
-record with and without certificates, saturation bound $N_{\mathrm{sat}}$, simulated capacity
-$N_{\max}$ with its 95\% interval, and receiver CPU share.}
+record with and without certificates, saturation bound $N_{\mathrm{sat}}$, number of nodes at 95\% delivery in ns-3 with its 95\% interval, and receiver CPU share.}
 \label{tab:ladder}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}r >{\raggedright\arraybackslash}p{69pt} r r r r r r r r@{}}
 \toprule
  & & & & & \multicolumn{2}{c}{\textbf{With certificates}} & & & \\
 \cmidrule(lr){6-7}
- & \textbf{Configuration} & $\boldsymbol{b}$ & \stackhead{Frame}{(B)} & \stackhead{B/}{record} & \stackhead{one per}{5 frames} & \stackhead{one per}{\certIntervalMs\,ms} & $\boldsymbol{N_{\mathrm{sat}}}$ & $\boldsymbol{N_{\max}}$ & \textbf{CPU}\footnotemark[2] \\
+ & \textbf{Configuration} & $\boldsymbol{b}$ & \stackhead{Frame}{(B)} & \stackhead{B/}{record} & \stackhead{one per}{5 frames} & \stackhead{one per}{\certIntervalMs\,ms} & $\boldsymbol{N_{\mathrm{sat}}}$ & \textbf{Crossing} & \textbf{CPU}\footnotemark[2] \\
 \midrule
-1 & per-record signing & 1 & \frmLeanBase & \bprLeanBase & \certLeanBase & \certTLeanBase & \nsatLeanBase & \nmaxLeanBase\ \ciLeanBase & \cpuLeanBase\% \\
-2 & shared frame, one signature per record (delta records) & 4 & \frmLeanInline & \bprLeanInline & \certLeanInline & \certTLeanInline & \nsatLeanInline & \nmaxLeanInline\ \ciLeanInline & \cpuLeanInline\% \\
-3 & one signature per frame, no delta coding\footnotemark[1] & 4 & \frmLeanKeys & \bprLeanKeys & \certLeanKeys & \certTLeanKeys & \nsatLeanKeys & \nmaxLeanKeys\ \ciLeanKeys & \cpuLeanKeys\% \\
-4 & one signature per frame, delta records \textbf{(AUTHBC)} & 4 & \textbf{\frmLeanDesign} & \textbf{\bprLeanDesign} & \certLeanDesign & \certTLeanDesign & \nsatLeanDesign & \textbf{\nmaxLeanDesign}\ \ciLeanDesign & \cpuLeanDesign\% \\
+1 & per-record signing & 1 & \frmLeanBase & \bprLeanBase & \certLeanBase & \certTLeanBase & \nsatLeanBase & \crossSig\ \crossCiSig & \cpuLeanBase\% \\
+2 & shared frame, one signature per record (delta records) & 4 & \frmLeanInline & \bprLeanInline & \certLeanInline & \certTLeanInline & \nsatLeanInline & \crossInline\ \crossCiInline & \cpuLeanInline\% \\
+3 & one signature per frame, no delta coding\footnotemark[1] & 4 & \frmLeanKeys & \bprLeanKeys & \certLeanKeys & \certTLeanKeys & \nsatLeanKeys & \crossKeys\ \crossCiKeys & \cpuLeanKeys\% \\
+4 & one signature per frame, delta records \textbf{(AUTHBC)} & 4 & \textbf{\frmLeanDesign} & \textbf{\bprLeanDesign} & \certLeanDesign & \certTLeanDesign & \nsatLeanDesign & \textbf{\crossDesign}\ \crossCiDesign & \cpuLeanDesign\% \\
 \bottomrule
 \end{tabular}
 \footnotetext[1]{Size estimated from measured components; the other rows are measured frames.}
@@ -1773,13 +1795,7 @@ and clock checks less than the full receiver, so it accepts a superset of what t
 accepts. Canonical encoding is injective on the records: two different sets of records never
 encode to the same bytes (a proof and property tests are in the artifact).
 
-\subsection{A swarm of both designs}\label{sec:mixed}
-
-\begin{figure}[tbp]\centering
-\includegraphics{fig_s7_mixed_swarm.png}
-\caption{Fraction of all frames delivered against the number of nodes in a swarm of per-record signers and AUTHBC nodes, with 25\% and 75\% per-record signers: the capacity model (curves) and ns-3 (points, 95\% intervals). Dotted: the registered targets, 98\% and 95\% delivery.}
-\label{fig:mixed}
-\end{figure}
+\subsection{A swarm of both designs}\label{sec:mixedmain}
 
 A swarm in transition mixes nodes that sign every record with AUTHBC nodes. The capacity model sums
 the terms of Eq.~\eqref{eq:loss} class by class, and Eq.~\eqref{eq:periodic} counts the senders by

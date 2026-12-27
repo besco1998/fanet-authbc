@@ -131,8 +131,8 @@ class TestNoTypedResults:
             "typed results in the paper; define them in analysis/paper_numbers.py instead")
 
     def test_tables_hold_macros_not_numbers(self) -> None:
-        for label in ("tab:ladder", "tab:ladder-all", "tab:loss", "tab:fresh", "tab:capacity",
-                      "tab:capacityall", "tab:energy", "tab:excl", "tab:phy"):
+        for label in ("tab:ladder", "tab:ladder-all", "tab:loss", "tab:fresh", "tab:conditions",
+                      "tab:capacityall", "tab:cost", "tab:energy", "tab:excl", "tab:phy"):
             start = PRINTED.index(f"\\label{{{label}}}")
             table = PRINTED[start:PRINTED.index("\\end{tabular}", start)]
             rows = [ln for ln in table.splitlines() if "&" in ln and ln.rstrip().endswith("\\\\")]
