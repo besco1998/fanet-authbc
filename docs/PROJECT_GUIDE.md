@@ -486,7 +486,7 @@ items 5–6).
 | **Aggregate signatures** (BLS, CLAS schemes) | combine many signatures into one | they reduce the **verifier's work**, not what each signer sends (583–859 B per message in published CLAS schemes); BLS verification on the Pi serves only 10 drones per core | `paper/main.tex` §1.1, §3.6, §3.12; Table 16 |
 | **Larger batches** (more records per frame) | amortise the signature further | the freshness deadline caps the batch at **4** at 50 records/s and 100 ms. The 1500 B MTU would allow 151 | `paper/main.tex` §2.3, Eq. (2) |
 | **Dependent frames** (key record only every *r* frames) | save a few bytes per record | after a loss, the next frames cannot be decoded. At p = 0.05, r = 4 verifies only **0.876** of records, below 0.95; the most it could ever save is 3.5 B per record | `paper/main.tex` §3.2; Table 6 (`results/raw/e3_codec_loss.csv`) |
-| **One signature split across several frames** (fragmentation) | fit a big signature on a small link | a unit spread over n frames verifies with probability (1 − p)ⁿ; with ε ≤ p only n = 1 passes | `paper/main.tex` §2.3, "Verifiability"; `docs/02_MATHEMATICAL_FOUNDATIONS.md:231` |
+| **One signature split across several frames** (fragmentation) | fit a big signature on a small link | a unit spread over n frames verifies with probability (1 − p)ⁿ; with p > 1 − √(1 − ε), 2.53 % at ε = 0.05, two frames no longer pass | `paper/main.tex` §2.3, "Verifiability"; `docs/02_MATHEMATICAL_FOUNDATIONS.md:231` |
 | **Block aggregate with fragmentation** (original placement D) | one signature over a block spanning several frames | the same (1 − p)ⁿ argument (thesis Theorem "Fragmentation is foreclosed") | `src/authbc/placement/block_agg.py`; `thesis/ch04_theory.tex` (label `thm:t3`) |
 
 ### 4.2 The chosen design

@@ -70,9 +70,9 @@ Implemented as `optimizer.binding_constraint` / `effective_amplification`. **Val
 records (loss-locality). Block-level (D): b_D records span n(b_D) = ⌈(b_D·s+g_a+H_f)/M⌉
 frames with one signature over all ⇒ V_D = (1−p)^n.
 **Claim (i).** The verifiability constraint V ≥ 1−ε admits at most
-n_max = ⌊ln(1−ε)/ln(1−p)⌋ frames; if ε ≤ p then n_max = 1 and block-level is infeasible
-beyond a single frame — i.e., **whenever the robustness target is at least as strict as
-the loss rate, frame-level batching is forced**.
+n_max = ⌊ln(1−ε)/ln(1−p)⌋ frames; if p > 1 − √(1 − ε) (2.53 % at ε = 0.05) then n_max ≤ 1 and
+block-level is infeasible beyond a single frame — i.e., **whenever two frames would miss the
+robustness target, frame-level batching is forced**. This covers every p ≥ ε.
 **Claim (ii).** Even when n>1 is feasible, D's byte saving over B is bounded:
 ω(b_B_max) − ω(b_D) ≤ (g_a+H_f)/b_max(s) = (g_a+H_f)·s/(M−H_f−g_a) bytes/record
 (≤ 8.8 B for CBOR), while verifiability degrades geometrically. On the (bytes, V) plane,
@@ -232,8 +232,8 @@ frames one telemetry stream happened to produce.
    link, not an originator; schemes that sign once per several frames trade this bound for the
    one in T3′.
 3. *No loss recovery.* Retransmission or coding across frames changes what "arrives" means.
-4. *ε ≤ p.* This is what closes fragmentation: a unit spanning n frames verifies with probability
-   (1 − p)^n, so V ≥ 1 − ε requires n ≤ ⌊ln(1 − ε)/ln(1 − p)⌋, which is 1 exactly when ε ≤ p.
+4. *p > 1 − √(1 − ε), 2.53 % at ε = 0.05.* This is what closes fragmentation: a unit spanning n frames verifies with probability
+   (1 − p)^n, so V ≥ 1 − ε requires n ≤ ⌊ln(1 − ε)/ln(1 − p)⌋, which is below 2 exactly under this condition.
    At p = 0.01 and ε = 0.05 a unit may span five frames and a signature *can* be split.
 5. *The frame is this format.* The signature tier holds in any format: 64 B does not fit 51 B.
    The 115 B rates are different. A signature and a SHA-256 value are 96 B and leave **19 B**;
@@ -1051,9 +1051,9 @@ on a unicast link. For contrast, TS 22.125 Table 7.2-1 sets 99.9 % reliability (
 managed C2 links *with* retransmission — so our grid is deliberately one to two orders of magnitude
 more pessimistic, which is conservative for every claim that depends on it.
 
-**T6 does not depend on the particular value.** Its no-fragmentation step needs only **ε ≤ p**, not
-p = 0.05: whenever the verifiability target is no looser than the loss rate, n_max = 1. Every
-exclusion in T6 therefore holds across the whole grid.
+**T6 does not depend on the particular value.** Its no-fragmentation step needs only
+**p > 1 − √(1 − ε)**, 2.53 % at ε = 0.05: then n_max ≤ 1. At ε = 0.05 it therefore holds at p = 0.05
+and p = 0.10 but not at p = 0.02, where a unit may span two frames.
 
 ## 7. Energy and latency models
 Energy/record: **E = P_c·(t_enc + t_sg/b + t_ver_amort(b)) + P_r·T_air(frame)/b**, where

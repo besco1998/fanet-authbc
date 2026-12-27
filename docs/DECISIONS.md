@@ -450,6 +450,7 @@ raw file, registration or pass criterion moved, and nothing was simulated or mea
 | **Sign of the PHY table** | Positive means more nodes than ns-3, as in the model-check table. Flipped in `paper_numbers.py` only; the artifacts keep ns-3 against the model | The error is relative to the event simulation's own value |
 | **The ledger audit's time** | One core of a desktop PC (Core i5-14400F), one run | — |
 | **Not applied** | The IJDSN article number: the registry gives another one (155014771773819). RFC 9575's editor as first author: it needs a second entry in the fixed list of name exceptions of `tests/test_citations.py` "Three to four times too high" stays in the thesis: the two old times are in `hw/BENCH_SESSION.md` and `tests/test_bench_session_hw.py` checks the ratio | Open for Mohamed |
+| **RFC 9575's editor, and the older condition in two documents** (approved later the same day) | The editor is printed first, as on the RFC's title page; the registry omits the name, so the entry is the second in the citation test's list of name exceptions, backed by the stored official text. `docs/02` and `docs/PROJECT_GUIDE.md` now use p > 1 − √(1 − ε) where two frames must not be allowed | At ε = 0.05 and p = 0.02 a unit may span two frames; `docs/02` said the exclusion held there too |
 
 ## Decision → downstream frozen artifacts (blast-radius map)
 Use this whenever a decision changes, to know exactly what to re-run + re-freeze + re-validate.
