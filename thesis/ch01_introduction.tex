@@ -141,8 +141,11 @@ radios:
       design map over record rate and deadline gives the batch each pair admits, checked in ns-3
       at \dmCells{} cells within \dmWorst\% (\Cref{ch:codesign}).
 
-\item \textbf{A formal model and two defences.} The protocol's properties are proven in the
-      Tamarin prover, in three models; a window on GNSS time refuses frames an attacker holds
+\item \textbf{Three formal models and two defences.} In the Tamarin prover, a model without the chain
+      and the clock proves origin and integrity, the refusal of replays, that evidence of an
+      equivocation implies a revealed key, and the detection of a skipped frame; a model with the
+      chain proves continuity between frames; and a model with the clock proves a bound on the age
+      of an accepted frame. No single model proves them all; a window on GNSS time refuses frames an attacker holds
       back; and an $8$\,B group MAC stops a flood from outside the swarm, while a flood from a
       member is shown not to be stopped (\Cref{ch:sysmodel,ch:codesign}).
 

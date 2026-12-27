@@ -119,9 +119,11 @@ chain link per four records cut the bytes per record by \saveLean\% and raise th
 capacity of one 802.11a collision domain from \nmaxLeanBase{} to \nmaxLeanDesign{} nodes.
 Freshness, not the Maximum Transmission Unit (MTU), caps the batch at
 four records, and every frame starts with a key record, one that holds full values and not differences, so that it
-verifies alone. The security
-properties are proven in the Tamarin prover, in three separate models that simplify the protocol
-(Appendix~\ref{sec:formal}). Where one frame does not fit, on \exclCount{} of the twelve EU863-870 LoRaWAN data rates, no batch helps
+verifies alone. Security properties are proven in the Tamarin prover in three separate models, each
+simpler than the protocol: origin and integrity, the refusal of replays, that evidence of an
+equivocation implies a revealed key, and the detection of a skipped frame in the first; continuity
+of the chain between frames in the second; and a bound on the age of an accepted frame in the
+third. No single model proves them all (Appendix~\ref{sec:formal}). Where one frame does not fit, on \exclCount{} of the twelve EU863-870 LoRaWAN data rates, no batch helps
 (Section~\ref{sec:lowrate}).
 \item \textbf{A hardware measurement of the capacity ratio} (Section~\ref{sec:hardware}). On four
 802.11b radios, the ratio of the two capacities measured \hwPooledRatio{} over \hwValidRuns{} valid
@@ -316,10 +318,12 @@ Key distribution, revocation and admission are assumed: receivers hold the publi
 senders, and the bytes of delivering certificates are charged separately
 (Appendix~\ref{sec:certs}). Senders are not anonymous.
 
-\runin{Formal Analysis} Properties (i)--(iv) and the detection of gaps are proven in the Tamarin
-prover~\cite{tamarin} for unboundedly many frames, and (v) is shown to hold with the window and
-to fail without it. The proofs use three separate models, which are not composed
-(Appendix~\ref{sec:formal}).
+\runin{Formal Analysis} The proofs use the Tamarin prover~\cite{tamarin}, for unboundedly many
+frames, and three separate models, which are not composed. The model without chain and clock proves
+(i), (ii), that evidence of an equivocation (iii) implies a revealed key, and that a skipped frame is
+detected. The model with the chain proves continuity (iv) between frames. The model with the clock
+proves (v) with the window, and shows that it fails without it. Appendix~\ref{sec:formal} states
+each property as proven, and the lemmas that did not finish.
 
 \runin{Verifiability Metric} $V$ is the probability that a record a UAV generates is received,
 decoded and verified by a given neighbor. We require $V \geq 1-\epsilon$ and take
@@ -574,7 +578,7 @@ processes, the trace and a measurement of loss on air; Section~\ref{sec:limits} 
 of loss that grows with frame length.
 
 \subsection{Security evaluation}\label{sec:security}
-Every property of Section~\ref{sec:model} is proven or measured (Table~\ref{tab:security}). The
+Table~\ref{tab:security} gives the evidence for each property of Section~\ref{sec:model}. The
 proofs hold for three separate models that are not composed; the measurements cover delayed frames
 on simulated clocks, floods against one Raspberry~Pi~4 receiver core and an audit of one flight
 hour (Appendix~\ref{sec:formal}--\ref{sec:delayflood}).
@@ -592,10 +596,10 @@ Tamarin proofs, simulated clocks and floods against one Raspberry~Pi~4 receiver 
 (i) Origin and integrity & signature over the frame & Tamarin, model without chain and clock & proven \\
 (ii) Replay & increasing sequence numbers & same model & proven \\
 (i) and (ii) together & both & same model & injective agreement proven \\
-(iii) Equivocation & both frames kept & same model & proven: it implies a revealed key \\
-Gap in a sender's frames & sequence numbers & same model & detection proven \\
-(iv) Continuity & chain link per frame & Tamarin, model with the chain & proven \\
-(v) Delayed frame & timestamp window $\Delta$ & Tamarin, model with the clock & accepted without the window, refused with it \\
+(iii) Equivocation & both frames kept & same model & proven: evidence of it implies a revealed key \\
+Gap in a sender's frames & sequence numbers & same model & detection of a skipped frame proven \\
+(iv) Continuity & chain link per frame & Tamarin, model with the chain & proven between frames \\
+(v) Delayed frame & timestamp window $\Delta$ & Tamarin, model with the clock & refused with the window (proven), accepted without it (trace found) \\
  & & simulated clocks, \rpFrames{} honest frames per setting & with $\Delta = 150$\,ms no honest frame refused at clock errors up to 10\,ms; every frame held 250\,ms or more refused; a 250\,ms window holds for \rpHolds\,min without GNSS, with \rpHoldRefused{} of \rpFrames{} honest
 frames refused \\
 Flooding by outsiders & 8\,B group MAC & UDP flood, \flSenders{} senders on one core & $V = \flOutsiderV$ at 3\,000 forged frames/s (Fig.~\ref{fig:flood}); the MAC costs \flTagCostPct\% of capacity \\
@@ -1963,8 +1967,32 @@ against \enBaseEndToEnd\,$\mu$J when every record is signed.
 
 \subsection{Formal analysis}\label{sec:formal}
 The proofs of Section~\ref{sec:model} use three separate models, because one model with both the
-chain and the clock did not terminate. The first covers origin, replay, equivocation and gaps, the
-second the chain, and the third the timestamp window.
+chain and the clock did not finish. A lemma counts as proven only when Tamarin completes its proof.
+
+\runin{What Is Proven} Each statement holds for unboundedly many frames, as long as the key of the
+sender is not revealed.
+\begin{itemize}
+\item \emph{Model without chain and clock.} Origin and integrity: every accepted frame was sent
+earlier, with the same content, by the sender it names. Replay: a receiver accepts a sequence number of a
+sender at most once. Both together: injective agreement. Equivocation: a receiver holds two valid
+frames with one sequence number only if the key of their sender was revealed. Gaps: a receiver that accepts
+frames $n$ and $n+2$ of a sender, and never $n+1$, records a gap. Every lemma of this model is proven.
+\item \emph{Model with the chain.} Continuity: when a receiver accepts two frames with consecutive
+sequence numbers one after the other, the second carries the hash of the first, as the sender computed it.
+\item \emph{Model with the clock.} Bounded-delay freshness: with the window, an accepted frame was
+sent at most one clock tick earlier. Without the window, Tamarin finds a trace in which a frame that the
+attacker held back is accepted.
+\end{itemize}
+
+\runin{What Did Not Finish} The search for each lemma was limited to 1\,GB of memory and ten minutes.
+A lemma that did not finish is neither proven nor refuted. Of the nine lemmas of the model with the chain, three finished:
+continuity, origin and integrity, and that evidence of an equivocation can arise at all. Six did
+not: that two frames can be accepted in order, replay, injective agreement, equivocation, the
+detection of a gap, and whether a delayed frame can be accepted. With the window added to that model, one
+of ten finished: no delayed frame is accepted. The combined model of chain and clock did not finish
+either: origin and integrity, injective agreement, equivocation, continuity, gap detection and the
+freshness bound are unfinished in it. Its replay lemma rests on a helper lemma that is itself unfinished,
+so it is not counted, and no proof in this paper is taken from the combined model.
 
 \runin{What a Link Covers} In both formats the ledger links records: \texttt{prev\_hash} is the hash
 of the record before. The formats differ in what travels. In the record-linked format every record

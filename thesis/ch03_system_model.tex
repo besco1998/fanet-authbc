@@ -196,15 +196,26 @@ what is held before any is stored.
 The frame protocol is modelled in the Tamarin prover~\cite{tamarin}: a sender that signs
 frames with increasing sequence numbers and a link to its previous record, a receiver that
 accepts in the order of \Cref{sec:protocol}, and an attacker that is the network. Origin and
-integrity, the rejection of replays, their combination as injective agreement, the evidence of
-an equivocation (which implies a revealed key) and the detection of a skipped frame are proven
+integrity, the rejection of replays, their combination as injective agreement, that evidence of
+an equivocation implies a revealed key, and the detection of a skipped frame (a receiver that accepts
+frames $n$ and $n+2$, and never $n+1$, records a gap) are proven
 for unboundedly many frames in a model without the chain and the clock. Continuity is proven in
-a model with the chain. The time window is shown in a model with the clock: without it, a frame
-held back by the attacker is accepted, and with it no such trace exists.
+a model with the chain: when a receiver accepts two frames with consecutive sequence numbers, the second
+carries the hash of the first, as the sender computed it. The time window is shown in a model with the
+clock: with it, an accepted frame was sent at most one clock tick earlier, which is proven; without it,
+a frame held back by the attacker is accepted.
 
-Three models, not one. A single model with the chain and the clock did not terminate within a
-gigabyte of memory per lemma. The registered model settled three of its nine lemmas; the counters
-were then keyed by a session identifier and the receiver given a start rule, and both changes
+Three models, not one, because not every lemma finished. The search for each was limited to a gigabyte of
+memory and ten minutes, and a lemma that did not finish is neither proven nor refuted. The registered
+model, which has the chain, finished three of its nine lemmas: continuity, origin and integrity, and that
+evidence of an equivocation can arise at all. It did not finish the other six: that two frames can be
+accepted in order, the rejection of replays, injective agreement, equivocation, the detection of a
+skipped frame, and whether a delayed frame can be accepted. With the window added to it, one of ten finished: no
+delayed frame is accepted. The combined model of chain and clock did not finish either: origin and
+integrity, injective agreement, equivocation, continuity, the detection of a skipped frame and the freshness
+bound are unfinished in it. Its replay lemma rests on a helper lemma that is itself unfinished, so it is
+not counted, and no proof in this thesis is taken from that model. For the smaller models, the counters
+were keyed by a session identifier and the receiver given a start rule, and both changes
 are recorded with the registration (\Cref{app:prereg}). That the properties carry from the
 smaller models to the full protocol is an argument --- the smaller model's receiver checks less
 and so accepts a superset --- and not a proof.
@@ -235,11 +246,11 @@ property or threat & mechanism & evidence & result \\
 origin and integrity & signature over the frame & Tamarin, model without chain and clock & proven \\
 replay & increasing sequence numbers & same model & proven \\
 both together & both & same model & injective agreement proven \\
-equivocation & both frames kept & same model & proven: it implies a revealed key \\
-a gap in a sender's frames & sequence numbers & same model & detection proven \\
-continuity & chain link per frame & Tamarin, model with the chain & proven \\
-delayed frame & GNSS-time window $\Delta$ & Tamarin, model with the clock & accepted without the
-  window, refused with it \\
+equivocation & both frames kept & same model & proven: evidence of it implies a revealed key \\
+a gap in a sender's frames & sequence numbers & same model & detection of a skipped frame proven \\
+continuity & chain link per frame & Tamarin, model with the chain & proven between frames \\
+delayed frame & GNSS-time window $\Delta$ & Tamarin, model with the clock & refused with the
+  window (proven), accepted without it (trace found) \\
  & & simulated clocks, \rpFrames{} honest frames per setting & with $\Delta = 150$\,ms no honest
   frame refused at clock errors up to $10$\,ms; every frame held $250$\,ms or more refused; a
   $250$\,ms window holds for \rpHolds\,min without GNSS, with \rpHoldRefused{} of \rpFrames{} honest
