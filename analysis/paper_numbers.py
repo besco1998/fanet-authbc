@@ -232,6 +232,11 @@ def ladder() -> dict[str, str]:
               f"nmax{tag}": whole(r["n_max_v95"], what),
               f"ci{tag}": interval(r["n_max_v95_ci_lo"], r["n_max_v95_ci_hi"], what),
               f"cpu{tag}": f(r["cpu_pct_at_n_v95"], 0)}
+    with_cert = {k: [float(one(lad, op="adopted", format="lean", rung=RUNGS[t][1],
+                               scheme="ed25519")[column]) for t in ("LeanDesign", "LeanBase")]
+                 for k, column in (("certSave", "bytes_per_rec_with_cert"),
+                                   ("certTSave", "bytes_per_rec_with_cert_timed"))}
+    m |= {k: f(100 * (1 - design / base), 1) for k, (design, base) in with_cert.items()}
     m |= {"saveLean": f(100 * (1 - bpr["LeanDesign"] / bpr["LeanBase"]), 1),
           "saveFirst": f(100 * (1 - bpr["FirstDesign"] / bpr["FirstBase"]), 1),
           "leanVsFirstPct": f(100 * (1 - bpr["LeanDesign"] / bpr["FirstDesign"]), 0)}
@@ -2830,7 +2835,12 @@ def airframe_table() -> dict[str, str]:
 
 
 def phy_table() -> dict[str, str]:
-    """Table tab:phy (A11, A15): capacity on six 802.11 PHYs and rates, and with Falcon-512."""
+    """Table tab:phy (A11, A15): capacity on six 802.11 PHYs and rates, and with Falcon-512.
+
+    The artifacts store how far ns-3 lies from the event simulation; the table prints the event
+    simulation's error, the opposite sign, so that positive means more nodes than ns-3 as in
+    tab:modelcheck (Mohamed, 2026-12-27).
+    """
     t = rows(RAW / "phy_links.csv")
     names = {("80211a", "6"): "Asix", ("80211a", "12"): "Atwelve", ("80211a", "24"): "Atwenty",
              ("80211p", "3"): "Pthree", ("80211p", "6"): "Psix", ("80211p", "12"): "Ptwelve"}
@@ -2844,11 +2854,11 @@ def phy_table() -> dict[str, str]:
         out |= {f"phy{word}Us": f(design["frame_time_us"], 0),
                 f"phy{word}Base": f(base["ns3_crossing"], 1),
                 f"phy{word}Design": f(design["ns3_crossing"], 1),
-                f"phy{word}Ratio": f(design["ns3_ratio"], 2), f"phy{word}Gap": signed(worst)}
+                f"phy{word}Ratio": f(design["ns3_ratio"], 2), f"phy{word}Gap": signed(-worst)}
     pq = rows(RAW / "pq_capacity.csv")
     worst = max((float(one(pq, cell=c)["vs_model_pct"]) for c in ("PQ1", "PQ4")), key=abs)
     return out | {"pqUs": thousands(round(float(one(pq, cell="PQ4")["frame_time_us"]))),
-                  "pqGap": signed(worst)}
+                  "pqGap": signed(-worst)}
 
 
 def margin_rule() -> dict[str, str]:

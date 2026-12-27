@@ -69,7 +69,8 @@ A ledger is audited from the uploads alone. One pass over the frames of a missio
 public keys of the senders and nothing else, finds every equivocation and every frame that does
 not verify, and the auditor signs a Merkle root of what it accepted. For \auUavs{} UAVs over a
 flight hour, \auFrames{} frames, a planted equivocation and a planted forgery were both found,
-with no false finding, in \auMinutes{} minutes of one core. Keeping the frames costs \auKept\,B
+with no false finding, in \auMinutes{} minutes of one core of a desktop PC (Intel Core
+i5-14400F; one run). Keeping the frames costs \auKept\,B
 per record.
 
 \section{Traffic and the two arrival rates}
@@ -169,7 +170,7 @@ outsiders' floods & the frame of a node outside the swarm is refused before it i
 \end{center}
 
 \begin{remark}[What the receiver keeps, and what it did not]
-The last two rows are properties of the frame on air. They become evidence only where the frame
+The rows on non-repudiation and on equivocation evidence are properties of the frame on air. They become evidence only where the frame
 is kept: one signature covers a frame, so a record cannot be checked without the other records
 of its frame and the signature. Until 2026-10-09 the receiver of this prototype kept verified
 records and discarded the frame; the pair it retained on an equivocation was a pair of records,
@@ -210,8 +211,9 @@ memory and ten minutes, and a lemma that did not finish is neither proven nor re
 model, which has the chain, finished three of its nine lemmas: continuity, origin and integrity, and that
 evidence of an equivocation can arise at all. It did not finish the other six: that two frames can be
 accepted in order, the rejection of replays, injective agreement, equivocation, the detection of a
-skipped frame, and whether a delayed frame can be accepted. With the window added to it, one of ten finished: no
-delayed frame is accepted. The combined model of chain and clock did not finish either: origin and
+skipped frame, and whether a delayed frame can be accepted. In a second version of that model, with the timestamp window
+added, one of ten lemmas finished: no delayed frame is accepted. A further model of chain and clock
+together did not finish either: origin and
 integrity, injective agreement, equivocation, continuity, the detection of a skipped frame and the freshness
 bound are unfinished in it. Its replay lemma rests on a helper lemma that is itself unfinished, so it is
 not counted, and no proof in this thesis is taken from that model. For the smaller models, the counters
@@ -259,7 +261,7 @@ flooding by outsiders & $8$\,B group MAC & UDP flood, \flSenders{} senders on on
   $V = \flOutsiderV$ at $3\,000$ forged frames/s; the tag costs \flTagCostPct\% of capacity \\
 flooding by a member & none & same & $V < 0.95$ from \flInsiderRate{} forged frames/s \\
 ledger audit & signed frames uploaded & \auUavs{} UAVs, one flight hour, \auFrames{} frames &
-  both planted faults found, no false finding, in \auMinutes\,min of one core \\
+  both planted faults found, no false finding, in \auMinutes\,min of one PC core (one run) \\
 \bottomrule
 \end{tabularx}
 \end{table}

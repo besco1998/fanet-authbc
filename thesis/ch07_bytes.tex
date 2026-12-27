@@ -8,14 +8,14 @@ Thirty seeds of one thousand seeded telemetry records per encoding, inline place
 \centering
 \caption{Measured record size and authentication fraction. Compression moves the bottleneck.}
 \label{tab:e1}
-\begin{tabular}{lrrl}
+\begin{tabular}{lrr>{\raggedright\arraybackslash}p{6.2cm}}
 \toprule
 encoding & mean bytes & $\varphi$ at $\ga{=}64$ & role \\
 \midrule
 JSON        & 191.09 & 25.1\% & naive baseline \\
 CBOR        & 66.25  & 49.1\% & compression-only baseline \\
 MessagePack & 65.16  & 49.6\% & --- \\
-\textbf{delta-CBOR} & \textbf{45.00} & \textbf{58.7\%} & smallest; the encoding the design uses \\
+\textbf{delta-CBOR} & \textbf{45.00} & \textbf{58.7\%} & smallest of the record-linked encodings; the frame-linked design codes records more compactly (\Cref{tab:fields}) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -159,7 +159,7 @@ The remark above names what Experiment~10 does not validate: the loss process. I
 simulator's own loss was traced, link by link, at the capacity crossing --- \trLinks{} neighbour
 links in a spread and in a moving swarm. Consecutive frames of one link are lost independently:
 bursts average \trBurst{} frames, against \trBurstIid{} for independent loss at the same rate.
-\Cref{thm:t3} for independent loss is therefore the model of $V$ at the crossing, and the
+\Cref{thm:t3prime}, with its independent loss, is therefore the model of $V$ at the crossing, and the
 pessimistic one wherever loss is bursty.
 
 The budget then needs a margin. \Cref{fig:margin} runs the design through five loss processes

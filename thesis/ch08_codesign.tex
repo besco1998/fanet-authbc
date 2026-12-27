@@ -170,7 +170,7 @@ reached its process for free. $N_{\mathrm{cpu}}$ and the CPU column of
 
 Both times came in under what had been written down for them ($1.0$--$2.5$\,ms and
 $2$--$5$\,ms). The ranges had been scaled from a desktop figure taken while that machine was
-busy with simulations, which was three to four times too high; the board is in fact six to
+busy with simulations, which was too high; the board is in fact six to
 seven times slower than the desktop on this interpreted code, against three times on a
 signature.
 \end{remark}
@@ -650,7 +650,8 @@ of rate $(N-1)f$, an approximation to assumption 5 for many stations that \Cref{
 corrects for periodic senders.
 \end{description}
 \Cref{sec:spread} relaxes assumptions 1 and 2; on the radios of \Cref{sec:hardware}, assumptions 2 and 7 do not hold,
-and the loss on air of \Cref{sec:loss-air} departs from assumption 3. Under assumptions 1--7 a frame is lost in
+and the loss on air of \Cref{sec:loss-air} departs from assumption 3. Under assumptions 1--7, and with a frame
+that arrives during a DIFS drawing a backoff as in the event model below, a frame is lost in
 exactly two ways.
 
 \begin{enumerate}
@@ -784,7 +785,8 @@ medium busy and drawn a backoff. They are derived as follows.
       $\bar K/(W+\bar K)$ exactly. The geometric law, which allows for frames waiting in clusters,
       is an assumption of the expression, not a result.
 \item \emph{The inter-frame space.} A frame that arrives during the DIFS after a busy period
-      (probability $\gamma$) is sent when the DIFS ends, without a backoff. It collides with a
+      (probability $\gamma$) is sent when the DIFS ends, without a backoff. This is closer
+      to ns-3 than the event model of \Cref{sec:why}, which makes such a frame draw a counter. It collides with a
       newly deferred frame that drew counter zero ($a/W$) or with another such frame ($\gamma$);
       the same pairs counted from the deferred frame's side give the factor 2 on $a/W$. Of
       $\gamma(2a/W+\gamma)$, the part $2a\gamma/W$ has one frame that waited and $\gamma^2$ none.
@@ -1075,8 +1077,7 @@ An ML-DSA signature of $2\,420$\,B does not fit a frame at any batch.
 
 \begin{table}[htbp]\centering
 \caption{Nodes served at $95\%$ delivery in ns-3 on other PHYs and with a post-quantum
-signature, and the contention model's error (negative: optimistic; the larger of the two
-rows). Frame: the design's, on air.}
+signature, and the contention model's error relative to the model's own value (positive: more nodes than ns-3; the larger of the two rows). Frame: the design's, on air.}
 \label{tab:phy}
 \begin{tabular}{lrrrrr}
 \toprule
@@ -1163,7 +1164,7 @@ ns-3, for per-record signing, the design or both; hatched: no batch meets the de
 \label{fig:map}
 \end{figure}
 
-\section{Certificates}
+\section{Certificates}\label{sec:certificates}
 
 The rows so far assume that receivers already hold the senders' public keys. Vehicular practice
 sends a full certificate in every fifth message and an eight-octet digest in the
@@ -1193,8 +1194,8 @@ value from which the key is derived with the issuer's root certificate; the sour
 accounting follows gives a signed message of at most $226$\,B with an implicit certificate
 against $330$\,B with an explicit one~\cite{ndss2024pqv2v}. Implicit certificates are not priced
 here, so both columns are upper bounds on what certificates cost either design. Pricing them is
-future work; it would lower both rows and leave the comparison between them where it is, since
-whichever certificate is used is paid once per frame.
+future work; it would lower both rows and bring the saving in both columns closer to the
+\saveLean\% without certificates.
 
 \begin{remark}[Why the order of this work matters]
 The certificate term was added to the byte model \emph{before} the published figures it is

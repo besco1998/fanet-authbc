@@ -208,8 +208,9 @@ do until a review of 2026-10-09 (\Cref{sec:threat}).
 \begin{description}
 \item[Pricing implicit certificates.] The certificate accounting charges an explicit certificate
 periodically. Implicit (ECQV) certificates are the standard smaller alternative and were never
-modelled. The current charge is an upper bound, which cuts against this work's own comparison ---
-so the gap is safe but should be closed.
+modelled. The current charge is an upper bound on both designs. Its effect on the comparison
+depends on how it is charged: the saving is \certSave\% per frame and \certTSave\% per
+\certIntervalMs\,ms, against \saveLean\% without certificates (\Cref{sec:certificates}).
 
 \item[Telemetry at the operating rate.] Public flight logs carry position at 5\,Hz, and the
 delta record at 20\,ms spacing rests on the generator and on simulated flights of one autopilot.
@@ -220,8 +221,8 @@ A public log recorded at $50$\,Hz on a real vehicle, if one appears, would settl
 
 \begin{description}
 \item[An analytical channel-access delay.] The constraint that \emph{sets} the batch counts fill
-time and airtime. \Cref{tab:fresh} adds the channel-access delay as simulated at the
-capacity point --- under a millisecond on average and \frChMax\,ms at worst, against a fill time
+time, airtime and verification, and takes the channel access as simulated. \Cref{tab:fresh} gives that
+delay at the capacity point --- under a millisecond on average and \frChMax\,ms at worst, against a fill time
 of \frFill\,ms --- so the batch is not affected; but the figure exists only where a simulation
 was run. An access-delay term from the model of \Cref{sec:why} would let the constraint be
 evaluated at any load.

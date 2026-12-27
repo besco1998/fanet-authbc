@@ -603,7 +603,7 @@ Gap in a sender's frames & sequence numbers & same model & detection of a skippe
 frames refused \\
 Flooding by outsiders & 8\,B group MAC & UDP flood, \flSenders{} senders on one core & $V = \flOutsiderV$ at 3\,000 forged frames/s (Fig.~\ref{fig:flood}); the MAC costs \flTagCostPct\% of capacity \\
 Flooding by a member & none & same & $V < 0.95$ from \flInsiderRate{} forged frames/s \\
-Ledger audit & signed frames uploaded & \auUavs{} UAVs, one flight hour, \auFrames{} frames & both planted faults found, no false finding, in \auMinutes\,min of one core \\
+Ledger audit & signed frames uploaded & \auUavs{} UAVs, one flight hour, \auFrames{} frames & both planted faults found, no false finding, in \auMinutes\,min of one PC core (one run) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -905,7 +905,7 @@ lies within \umMixLo{} to \umMixHi\% (Appendix~\ref{sec:mixed}).
 \begin{table}[tbp]\centering
 \caption{The capacity model of Eqs.~\eqref{eq:loss}--\eqref{eq:periodic} and the model of
 Hassan, Vu and Sakurai (HVS)~\cite{hassan2011dsrc} against the capacity in ns-3: cells within 5\%,
-and the range of the error in percent (negative: fewer nodes than ns-3).}
+and the range of the error in percent (positive: more nodes than ns-3).}
 \label{tab:modelcheck}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}l r r r r r@{}}
@@ -1531,8 +1531,9 @@ the frames' tendency to wait in clusters, the average is $\bar K/(W+\bar K)$ exa
 geometric law is an assumption of the expression, not a result.
 
 \emph{The inter-frame space.} A frame that arrives during the DIFS after a busy period
-(probability $\gamma$) is sent when the DIFS ends, without a backoff. It collides with a newly
-deferred frame that drew counter zero (probability $a/W$) or with another such frame (probability
+(probability $\gamma$) is sent when the DIFS ends, without a backoff. The event
+simulation instead lets such a frame draw a backoff; its capacities still lie within \modelWorst\% of
+those of ns-3. It collides with a newly deferred frame that drew counter zero (probability $a/W$) or with another such frame (probability
 $\gamma$). The same pairs counted from the deferred frame's side give the factor 2 on $a/W$:
 $\gamma(2a/W+\gamma)$, of which $2a\gamma/W$ has one frame that waited and $\gamma^2$ none.
 
@@ -1993,11 +1994,11 @@ attacker held back is accepted.
 A lemma that did not finish is neither proven nor refuted. Of the nine lemmas of the model with the chain, three finished:
 continuity, origin and integrity, and that evidence of an equivocation can arise at all. Six did
 not: that two frames can be accepted in order, replay, injective agreement, equivocation, the
-detection of a gap, and whether a delayed frame can be accepted. With the window added to that model, one
-of ten finished: no delayed frame is accepted. The combined model of chain and clock did not finish
-either: origin and integrity, injective agreement, equivocation, continuity, gap detection and the
+detection of a gap, and whether a delayed frame can be accepted. In a second version of that
+model, with the timestamp window added, one of ten lemmas finished: no delayed frame is accepted. A
+further model of chain and clock together did not finish either: origin and integrity, injective agreement, equivocation, continuity, gap detection and the
 freshness bound are unfinished in it. Its replay lemma rests on a helper lemma that is itself unfinished,
-so it is not counted, and no proof in this paper is taken from the combined model.
+so it is not counted, and no proof in this paper is taken from that model.
 
 \runin{What a Link Covers} In both formats the ledger links records: \texttt{prev\_hash} is the hash
 of the record before. The formats differ in what travels. In the record-linked format every record
@@ -2022,7 +2023,7 @@ encode to the same bytes (a proof and property tests are in the artifact).
 One pass over the frames of a mission, with the public keys of the senders, finds every
 equivocation and every frame that does not verify. For \auUavs{} UAVs over a flight hour, a planted
 equivocation and a planted forgery were both found, with no false finding, in \auMinutes{} minutes
-of one core. The audit covers the \auSent{} frames the UAVs sent and the \auHeld{} verified copies
+of one core of a desktop PC (Intel Core i5-14400F; one run). The audit covers the \auSent{} frames the UAVs sent and the \auHeld{} verified copies
 they kept of each other's frames over links losing \auLossPct\%, \auFrames{} frames in all. Keeping
 the frames costs \auKept\,B per record. That is slightly less than the \bprLeanDesign\,B of
 Table~\ref{tab:ladder}: the mission's sender identifiers and sequence numbers are smaller than the
@@ -2176,7 +2177,7 @@ Ed25519 verifies.
 
 \begin{table}[tbp]\centering
 \caption{Capacity in ns-3 on other PHYs and with a post-quantum signature, and the error of
-the event simulation (negative values: the event simulation is optimistic).}
+the event simulation, relative to its own value (positive: more nodes than ns-3).}
 \label{tab:phy}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{l r r r r r}

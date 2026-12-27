@@ -34,7 +34,7 @@ configurations can run at all}.
 This thesis answers the second question. It searches four design axes jointly --- record
 \emph{encoding}, authentication \emph{placement}, signature \emph{scheme} and \emph{batch} size ---
 against a byte model, an NS-3-validated IEEE 802.11 broadcast channel model, and energy measured
-on Raspberry~Pi~4 hardware. Three results follow, ordered by how durable they are.
+on Raspberry~Pi~4 hardware. The main results follow, ordered by how durable they are.
 
 \textbf{An exclusion.} A frame that verifies alone must carry a header, a chain link, a
 signature and one record that decodes without its predecessor. A link whose payload cannot hold
@@ -54,7 +54,10 @@ target at its own loss rate.
 
 \textbf{Capacity.} Simulated directly, with a bootstrap interval, one 802.11a collision domain
 of \nmaxLeanDesign{} nodes still delivers 95\% of frames with the design, against
-\nmaxLeanBase{} nodes with per-record signing.
+\nmaxLeanBase{} nodes with per-record signing. A closed form for the capacity, with nothing fitted,
+lies within \umErrLo{} to \umErrHi\% of ns-3 on \umCells{} cells. On four 802.11b radios the ratio
+of the two capacities measured \hwPooledRatio{} over \hwValidRuns{} valid sessions, against
+\hwModelRatio{} predicted by an event simulation.
 
 In the byte model the axes were first searched with, only placement and batching interact, by
 exactly $\ga(1-1/b)$; in the frame as built, delta coding is conditional on batching too, since a

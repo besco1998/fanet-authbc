@@ -1,7 +1,7 @@
 \chapter{Predictions Registered Before Their Data}\label{app:prereg}
 
 Where a run tests a prediction, the prediction was committed to the repository before the data
-existed, as a commit of its own. The table lists every such registration, including one whose experiment has not yet been run: the commit that holds
+existed, as a commit of its own. The table lists every such registration, including those whose experiment was not run: the commit that holds
 it, what it said, and what happened. Commits are those of the public repository history; each
 registration is an ancestor of the commit that holds its data, which a reader can check with
 \texttt{git log}.
@@ -59,12 +59,13 @@ doubled; $2\%$ and $10\%$ loss --- within $\pm 3\%$ of the contention model & he
 \texttt{b69e08e} 8~Oct & on the Raspberry~Pi~4, per four-record frame: frame-linked sender
 $1.0$--$2.5$\,ms, frame-linked receiver $2$--$5$\,ms; Ed25519 in a batch of $64$ at $0.45$--$0.60$ of
 the cost of one at a time & both times \textbf{failed}, on the fast side (\leanSendMs{} and
-\leanRecvMs\,ms): the desktop figure they were scaled from was three to four times too high.
+\leanRecvMs\,ms): the desktop figure they were scaled from was too high.
 The batch held (\edBatchRatio) \\
 \texttt{456a4e7} 9~Oct & contention on real radios: loss among two to five boards at three
 loads; with two boards, within $0.6$--$1.4$ times the contention model's & run with two
 boards: held at two loads, \textbf{failed} at the third ($\hwContHighRatio$ times the model's
-loss). Three to five boards: not run (\Cref{sec:contention-hw}) \\
+loss). Three to five boards: not run under this registration; three and four were run later at
+802.11b under their own (\Cref{sec:four-radios}) \\
 \texttt{06f1bfa} 9~Oct & a vendor mode of the radio explains that miss: with frame burst off,
 one sender takes $2.070$--$2.095$\,ms per frame, two boards fall inside the bands and lose at
 least $1.5$ times what they lose with it on, and a repeat with it on agrees with the first run &
@@ -185,7 +186,7 @@ Ed25519 \\
 \texttt{baeb1d2} 20~Oct & ledger audit: both planted faults found; about $1.3$\,GB stored per hour
 for $124$ neighbours; \emph{no other finding; $7$--$10$ minutes of a core} & detection held, no
 false finding; the storage figure failed, less being stored, since frames are kept, not records;
-\emph{the time failed, faster}: \auMinutes\,min \\
+\emph{the time failed, faster}: \auMinutes\,min of one PC core (one run) \\
 \texttt{fd128fd} 20~Oct & other broadcast systems: the accounting gives no reason to batch at
 their rates and deadlines & held \\
 \end{longtable}

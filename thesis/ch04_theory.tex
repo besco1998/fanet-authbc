@@ -92,7 +92,7 @@ convention behind the fill time). With $b_{\mathrm{fresh}} = 4$ the boundary ris
 $1392/5 = 278.4$\,B and the conclusion is unchanged.
 
 On a low-rate link ($M = 242$) the same boundary falls to $s \leq 134/6 = 22.3$\,B ($134/5 = 26.8$\,B
-with $b_{\mathrm{fresh}} = 4$), below every encoding studied, so there the frame size binds and
+with $b_{\mathrm{fresh}} = 4$), below every record-linked encoding of \Cref{tab:e1}, so in that format the frame size binds and
 $A = 242/134 = 1.81$ is operative.
 \textbf{The leverage that motivates compression is exclusive to the low-rate arm}, which
 strengthens that chapter's motivation.
@@ -321,7 +321,8 @@ claimed exclusion does not exist, and a ``$50\%$ ceiling'' derived from it was a
 wrong threshold.
 
 A second structural error compounded the first: the theorem assumed overload manifests as delay. It
-does not. Broadcast has no ARQ and no queue buildup, so excess load is dropped, not queued --- mean
+does not. Broadcast has no retransmission and its contention window never grows, so excess load shows up
+as collisions rather than as delay --- mean
 delay at nine times saturation is still under $\SI{3}{\milli\second}$. \textbf{Any capacity
 argument here must be made in $V$, not in $D$.}
 
@@ -340,7 +341,7 @@ Running it first would have prevented the claim.
 \section{Freshness, and a convention that had to be derived}\label{sec:freshness-convention}
 
 The freshness of the oldest record in a batch is modelled as
-$D(b) = b/\Lambda_i + T_{\mathrm{air}} + W_q$ and enforced as a hard constraint.
+$D(b) = b/\Lambda_i + T_{\mathrm{air}} + W_q + t_v$ and enforced as a hard constraint.
 
 \begin{remark}[Which quantity $b/\Lambda_i$ is]
 With periodic arrivals, $b/\Lambda_i$ is the \emph{batch-window duration} --- open to transmit ---
@@ -360,8 +361,8 @@ The retained quantity has a name in the literature on timeliness. The \emph{age 
 information} at a receiver is the time since the newest update it holds was generated, and its
 \emph{peak}, reached the instant before the next update arrives, is the delay of the previous
 update plus the interval between deliveries~\cite{yates2021aoi}. With one frame every
-$b/\Lambda_i$ and a frame's newest record delayed by $T_{\mathrm{air}} + W_q$, that peak is
-$b/\Lambda_i + T_{\mathrm{air}} + W_q$: the $D(b)$ above, exactly, when no frame is lost. The
+$b/\Lambda_i$ and a frame's newest record delayed by $T_{\mathrm{air}} + W_q + t_v$, that peak is
+$b/\Lambda_i + T_{\mathrm{air}} + W_q + t_v$: the $D(b)$ above, exactly, when no frame is lost. The
 constraint of this thesis is therefore a bound on peak age, where that literature mostly
 minimises an average; the survey lists the probability that the peak age exceeds a threshold as
 a metric of its own. This reading was found on 2026-10-09, after the convention had been
@@ -373,7 +374,7 @@ chosen. It does not change the convention; it says what the convention bounds.
 The bound holds for a frame that arrives. A lost frame adds one frame period, $P = b/\Lambda_i$,
 to the age of the update after it: after $k$ consecutive losses the peak age is $(k+1)P$ plus the
 delay of the frame that does arrive. With independent loss $p$ the number of periods between
-deliveries is geometric, and the mean peak age is $P/(1-p) + T_{\mathrm{air}} + W_q$. At the
+deliveries is geometric, and the mean peak age is $P/(1-p) + T_{\mathrm{air}} + W_q + t_v$. At the
 design's $b = 4$ and $50$~records/s, simulated frame by frame through the codec at $p = 0.05$,
 the mean peak age is \aoiPeakMean\,ms, within $D_{\max}$, but its 99th percentile is
 \aoiPeakPnn\,ms: one lost frame is enough to break the deadline, and \aoiOverPct\% of updates do,
