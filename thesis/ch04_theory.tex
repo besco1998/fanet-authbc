@@ -105,17 +105,18 @@ so $V_D = (1-p)^n$.
 
 \begin{theorem}[Fragmentation is foreclosed]\label{thm:t3}
 The constraint $V \geq 1-\varepsilon$ admits at most
-$n_{\max} = \lfloor \ln(1-\varepsilon)/\ln(1-p) \rfloor$ frames. If $\varepsilon \leq p$ then
-$n_{\max} \leq 1$: block-level authentication is infeasible beyond a single frame. At
-$\varepsilon = p$, $n_{\max} = 1$; at $\varepsilon < p$, $n_{\max} = 0$ and not even one frame
-meets the target. Two frames are admitted exactly when $p \leq 1-\sqrt{1-\varepsilon}$,
-\fragTwoPmax\% at $\varepsilon = 0.05$.
+$n_{\max} = \lfloor \ln(1-\varepsilon)/\ln(1-p) \rfloor$ frames. If $p > 1-\sqrt{1-\varepsilon}$, \fragTwoPmax\% at $\varepsilon = 0.05$, then
+$n_{\max} \leq 1$: block-level authentication is infeasible beyond a single frame. Otherwise two
+frames are admitted. The condition covers every $p \geq \varepsilon$: at $\varepsilon = p$,
+$n_{\max} = 1$; at $\varepsilon < p$, $n_{\max} = 0$ and not even one frame meets the target.
 \end{theorem}
 
 \begin{proof}
 Solve $(1-p)^n \geq 1-\varepsilon$ for $n$: since $\ln(1-p) < 0$, $n \leq
-\ln(1-\varepsilon)/\ln(1-p)$. If $\varepsilon \leq p$ the right-hand side is at most one, and
-it is one exactly at $\varepsilon = p$. With $n = 2$ the inequality is $(1-p)^2 \geq 1-\varepsilon$.
+\ln(1-\varepsilon)/\ln(1-p)$. With $n = 2$ the inequality is
+$(1-p)^2 \geq 1-\varepsilon$, that is $p \leq 1-\sqrt{1-\varepsilon}$, so for larger $p$ no $n \geq 2$
+meets it. Since $1-\sqrt{1-\varepsilon} < \varepsilon$, this includes $p \geq \varepsilon$, where the
+right-hand side is at most one, and one exactly at $\varepsilon = p$.
 \end{proof}
 
 \begin{theorem}[Robustness to correlated loss]\label{thm:t3c}
@@ -251,7 +252,8 @@ $M - \Hf - \ga = \smax$ for 802.15.4/NDN, and the post-quantum literature report
 as incompatible with 5G SIB1's $372$\,B limit. That a fragmented unit delivers with $(1-p)^n$ is
 likewise standard in 6LoWPAN. \Cref{thm:t6} is therefore a \emph{synthesis} of two known facts, presented as
 an applied threshold. What has not been found stated elsewhere is the \emph{composition}: that the
-sliced-signature workaround the literature proposes is foreclosed whenever $\varepsilon \leq p$.
+sliced-signature workaround the literature proposes is foreclosed whenever
+$p > 1-\sqrt{1-\varepsilon}$.
 This check was run \emph{before} publication precisely because an earlier novelty claim in this
 project was not.
 \end{remark}
@@ -267,8 +269,8 @@ each term taken at its smallest, and no choice of batch size, encoding of later 
 aggregation changes this: those decide only how the space \emph{above} the floor is used.
 \end{theorem}
 
-Fragmentation does not escape it, by \Cref{thm:t3}: at $\varepsilon \leq p$ the entire
-verifiability budget is spent on the first frame, so a signed unit may not span two.
+Fragmentation does not escape it, by \Cref{thm:t3}: when $p > 1-\sqrt{1-\varepsilon}$ the
+verifiability budget does not cover two frames, so a signed unit may not span two.
 
 \begin{remark}[The statement this replaces]
 Until October 2026 the theorem read $\smax(M) = M - \Hf - \ga \geq \smin$, with $\smin$ the
@@ -300,9 +302,9 @@ for all twelve EU863-870 data rates and tabulates what each relaxation buys.
 
 \subsection{Scope}
 
-The theorem is conditional, and \Cref{ch:lowrate} states its four conditions in full: the payload
+The theorem holds under four conditions, which \Cref{ch:lowrate} states in full: the payload
 limit is that of the link layer in use; every frame carries a public-key signature; there is no
-loss recovery; and $\varepsilon \leq p$. A fifth belongs to the instantiation and not to the
+loss recovery; and $p > 1-\sqrt{1-\varepsilon}$. A fifth belongs to the instantiation and not to the
 theorem: how many data rates it excludes depends on the header of the frame format, for
 \exclFmtCount{} of the \exclCount.
 

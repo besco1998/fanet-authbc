@@ -262,7 +262,8 @@ and run on simulated links, and a record was counted only if it verified within 
 intervals. Against a $100$\,ms deadline only three schemes reach $0.95$: the MAVLink~2 tag at
 \sdMav{} nodes, Wong--Lam at \sdWl, and TESLA with a disclosure delay of two intervals of at most
 $20$\,ms at \sdTeslaLo--\sdTeslaHi. Gennaro--Rohatgi, every EMSS variant and TESLA with four
-records a frame never do: a packet that waits for a later one to verify misses the deadline.
+records a frame never do. In Gennaro--Rohatgi one lost packet breaks the chain for every packet
+after it; in the other two a packet waits for a later one to verify and misses the deadline.
 None of the three reaches the design's \strNmaxDesign, and two of them give up
 non-repudiation. The table's schemes hold one record per frame, a choice made for the comparison,
 so it shows mainly the effect of sharing the frame. That step helps a shorter authenticator too: with
@@ -898,8 +899,8 @@ reported as it came out.
       against \umFullNs{} in ns-3). The expression is not recommended there.
 \item On three radios the finite-station form failed at all \vaPoints{} registered points, on
       the optimistic side: its loss lay \vaBelowLo--\vaBelowHi\% below the measured loss.
-      ns-3 with the standard's rule missed alike, so the cause is the radios' own access rule,
-      not the expression. \Cref{sec:closed-hw} follows it.
+      ns-3 with the standard's rule missed alike, which points to the radios' own access rule and
+      not to the expression. \Cref{sec:closed-hw} follows it.
 \end{itemize}
 
 \paragraph{The detection time at 802.11b.} The model's $\delta = 4$\,\si{\micro\second}{} is the simulator's

@@ -426,7 +426,7 @@ frames a source sends per record, whether a frame verifies without any other, no
 Per-message signature~\cite{etsi_ts103097} & -- & 1 & yes & yes & -- \\
 Per-message MAC tag~\cite{mavlink2signing,rotta2024telemetrybroadcast} & bytes, work & 1 & yes & no & -- \\
 Relay aggregation~\cite{rotta2024telemetrybroadcast} & frames, at relays & 1 & yes & no & relay \\
-Hash chain~\cite{gennaro1997streams} & bytes, work & 1 & no & yes & receiver \\
+Hash chain~\cite{gennaro1997streams} & bytes, work & 1 & no & yes & sender \\
 EMSS~\cite{perrig2000emss} & work & $>1$ & no & yes & receiver \\
 Erasure-coded block~\cite{pannetrat2003multicast} & bytes, work & 1 & no & yes & either \\
 Hash tree~\cite{wong1999flows} & signing & 1 & yes & yes & sender \\

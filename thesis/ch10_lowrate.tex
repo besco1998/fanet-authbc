@@ -101,7 +101,7 @@ still does not fit, by one byte --- too thin a margin to lean on, which is why i
 and not offered as a second argument.
 \end{remark}
 
-\subsection{Scope}
+\subsection{Scope}\label{sec:excl-scope}
 
 The exclusion is a statement about a particular kind of system. It holds under five conditions,
 and each is necessary.
@@ -117,10 +117,11 @@ and each is necessary.
       (\Cref{sec:bg-drip}) --- and so lies outside this result by construction.
       Retransmission or coding across frames changes what it
       means for a frame to arrive.
-\item \textbf{$\varepsilon \leq p$.} This is what forbids spreading a signature over several
+\item \textbf{$p > 1-\sqrt{1-\varepsilon}$, \fragTwoPmax\% at $\varepsilon = 0.05$.} This is what forbids spreading a signature over several
       frames: a unit spanning $n$ frames verifies with probability $(1-p)^n$, so
       $V \geq 1-\varepsilon$ needs $n \leq \lfloor \ln(1-\varepsilon)/\ln(1-p) \rfloor$, which is
-      at most $1$ when $\varepsilon \leq p$ (exactly $1$ at $\varepsilon = p$). At $p = 0.01$ and $\varepsilon = 0.05$ a signed unit
+      below $2$ exactly under this condition. It covers $\varepsilon \leq p$ and also part of the range
+      that the margin rule of \Cref{sec:margin} recommends, $\fragTwoPmax\% < p \leq 3\%$. At $p = 0.01$ and $\varepsilon = 0.05$ a signed unit
       may span five frames, and the exclusion no longer holds as stated.
 \item \textbf{The frame is this thesis's format.} \exclSigCountCap{} of the \exclCount{} rates
       are excluded by the signature alone and would be in any format. The other

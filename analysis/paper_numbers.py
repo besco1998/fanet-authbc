@@ -924,6 +924,7 @@ def hardware_models() -> dict[str, str]:
     # _sweep_below_the_crossing
     own = sum(r["note_run"].startswith("hs2_") for r in scored)
     other = _v1a_other_models(v1a)
+    event = [float(r["event_standard"]) for r in rows(RAW / "v1a_predictions.csv")]
     # V1a records the same two comparisons twice, in its predictions file and beside each scored
     # point; the text quotes one, so the two must agree
     if (other["vaEqBelowLo"], other["vaEqBelowHi"], other["vaNsBelowLo"],
@@ -943,6 +944,12 @@ def hardware_models() -> dict[str, str]:
             "hsOneHeld": str(sum(r["held"] == "True" for r in hs1)), "hsOnePoints": str(len(hs1)),
             "hsTwoHeld": str(len(scored)), "hsTwoOwn": str(own),
             "hsTwoFromFive": str(len(scored) - own), "hsTwoRatioLo": f(min(share), 2),
+            # what the three-radio test measured, and the event simulation's loss there and at the
+            # sweep's lightest scored point: the two tests cover different loads
+            "vaLossLo": f(100 * min(float(r["loss"]) for r in v1a), 1),
+            "vaLossHi": f(100 * max(float(r["loss"]) for r in v1a), 1),
+            "vaEventLo": f(100 * min(event), 2), "vaEventHi": f(100 * max(event), 2),
+            "hsTwoModelLo": f(100 * min(float(r["predicted"]) for r in scored), 2),
             "hsTwoRatioHi": f(max(share), 2)}
 
 
@@ -994,8 +1001,6 @@ def _sweep_below_the_crossing(scored: list[dict[str, str]],
     expected = model_checks.capture_slope(0.5)
     if f(st.mean(kappa), 1) != "0.5" or abs(slope - expected) > 0.05:
         raise ValueError("the text says a survival of one half gives nearly the fitted slope")
-    alone = [100 * float(r["measured"]) for r in rows(RAW / "v1a_v1a_2026-11-28.csv")
-             if r["what"] in ("background b", "link loss alone")]
     bands = {(f(float(r["band_lo"]) / float(r["predicted"]), 1),
               f(float(r["band_hi"]) / float(r["predicted"]), 1)) for r in scored}
     if len(bands) != 1:
@@ -1004,7 +1009,7 @@ def _sweep_below_the_crossing(scored: list[dict[str, str]],
     return {"hsTwoBandLo": lo, "hsTwoBandHi": hi, "hsTwoAbove": WORDS[above],
             "hsTwoInside": WORDS[inside], "hsTwoSlope": f(slope, 2),
             "hsTwoOffset": f(100 * offset, 2),
-            "capSlope": f(expected, 2), "aloneLo": f(min(alone), 2), "aloneHi": f(max(alone), 2)}
+            "capSlope": f(expected, 2)}
 
 
 def four_boards_as_stations() -> dict[str, str]:

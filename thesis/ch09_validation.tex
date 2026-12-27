@@ -314,9 +314,9 @@ contention model & & \hwModelCrossA & \hwModelCrossP & \hwModelRatio \\
 \end{tabular}
 \end{table}
 
-Every crossing lies above the model's, by \hwAllAboveLo--\hwAllAboveHi\%. Capture lowers loss on
-real radios and so raises each design's capacity; the simulated capacities are, in that respect,
-conservative. Capture raises both alike: every session's ratio lies below the model's by only
+Every crossing lies above the model's, by \hwAllAboveLo--\hwAllAboveHi\%. That is consistent with capture, which lowers loss on real
+radios and which the model leaves out; it was not tested as the cause. Both designs shift nearly
+alike: every session's ratio lies below the model's by only
 \hwAllShortLo--\hwAllShortHi\%. A second run of the contention model gave \emPairBoards, and the
 sessions lie on both sides of that, so this is not evidence of a systematic difference. The sessions
 lie at \hwAllRatioLo{} to \hwAllRatioHi, and the five pool to \hwPooledRatio{} (standard deviation
@@ -384,8 +384,11 @@ scored the finite-station form that replaces it, \Cref{eq:finite}. It failed at 
 points, on the optimistic side: its loss lay \vaBelowLo--\vaBelowHi\% below the measured loss. The
 many-sender form, \Cref{eq:loss-full,eq:periodic-full}, recorded beside it, lay
 \vaEqBelowLo--\vaEqBelowHi\% below, and ns-3 with the standard's rule \vaNsBelowLo--\vaNsBelowHi\%
-below, so the radios lose more than the standard's access rule gives: the cause is their access
-timing. A simulation calibrated with the timing of the two calibrations then held at \vbHeld{} of
+below, so in this test, at light loads where \vaLossLo--\vaLossHi\% of the frames were lost, the radios
+lost more than the standard's access rule gives, which points to their access timing. In the
+four-radio sessions of \Cref{sec:ratio-hw,sec:hs2-hw} they lost less than the contention model near the
+crossing, consistent with capture. The sign of the error was not the same in the two tests, which
+differed in both load and number of radios, so the cause of the difference is not established. A simulation calibrated with the timing of the two calibrations then held at \vbHeld{} of
 \vbHeld{} new points of the loss test and at \hsOneHeld{} of the \hsOnePoints{} scored points of a
 three-radio delivery sweep, every miss on the pessimistic side. Diagnosing the misses
 showed that the agreement is two errors of opposite sign: a third radio still receives many
@@ -441,11 +444,11 @@ it cannot separate the shortfall below from no shortfall at all. The measured lo
 about what the model says at light load and less as collisions become frequent. The intervals say
 more: at the \hsTwoAbove{} points above $1\%$ loss the whole $95\%$ interval lies below the model's
 value, and at the other \hsTwoInside{} it contains it. The measured loss follows
-$\hsTwoSlope\,p + \hsTwoOffset\%$, with $p$ the loss of the model. Three of these radios had shown
-two numbers close to these. The third radio received one of two colliding frames nearly always, so
-that each survived at it about half the time, which gives four boards a slope of \capSlope; and
-without contention they lost \aloneLo--\aloneHi\%. Capture, which the model leaves out, is
-consistent with most of the difference. This reading was made after the sessions; the sweep did not
+$\hsTwoSlope\,p + \hsTwoOffset\%$, with $p$ the loss of the model. The slope is consistent with capture, which the
+model leaves out: when three of these radios were tested before, the third received one of two
+colliding frames nearly always, so that each survived at it about half the time, which would give
+four boards a slope of \capSlope. The offset is unexplained: the radios' loss without contention had
+already been subtracted before the fit. This reading was made after the sessions; the sweep did not
 test the cause.
 
 \begin{figure}[ht]
@@ -477,12 +480,12 @@ points are joined to one another only.}
       all \hsTwoHeld{} points of the sweep, the radios losing \hsTwoRatioLo--\hsTwoRatioHi{} of the
       model's loss.
 \item \textbf{The closed form did not hold on three radios}: it failed at all \vaPoints{} points,
-      on the optimistic side, because the radios do not follow the standard's access rule. A
+      on the optimistic side. The radios do not follow the standard's access rule. A
       simulation calibrated with their measured timing held, but by two errors of opposite sign.
 \item \textbf{The ratio of the two capacities was measured on four radios} in \hwValidRuns{}
       sessions, \hwAllRatioLo--\hwAllRatioHi{} against \hwModelRatio{} predicted, pooled
-      \hwPooledRatio. Capture puts both crossings \hwAllAboveLo--\hwAllAboveHi\% above the model's
-      and leaves their ratio \hwAllShortLo--\hwAllShortHi\% below it.
+      \hwPooledRatio. Both crossings lie \hwAllAboveLo--\hwAllAboveHi\% above the model's,
+      consistent with capture, and their ratio \hwAllShortLo--\hwAllShortHi\% below it.
 \item \textbf{Loss was measured on air}, on three links through walls, from one sender
       (\Cref{sec:loss-air}). The design lost only its own frames, and its frame's length penalty
       matched the bit-error model within its interval.

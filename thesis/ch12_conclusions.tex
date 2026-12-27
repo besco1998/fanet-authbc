@@ -22,7 +22,9 @@ the cost of that is small.
 
 \item \exclCountCap{} of the twelve EU863-870 data rates cannot carry one signed, hash-chained
 frame: five because a $64$\,B signature does not fit a $51$\,B payload, three because header,
-chain link and signature fill a $115$\,B payload. The result holds under four stated conditions.
+chain link and signature fill a $115$\,B payload. The result holds under the
+five conditions of \Cref{sec:excl-scope}; the fifth, the frame format, matters for \exclFmtCount{} of the
+\exclCount{} rates.
 
 \item Built as one frame format and simulated directly, the design carries \bprLeanDesign\,B per
 record where per-record signing carries \bprLeanBase\,B (\saveLean\% fewer), and sustains
@@ -56,16 +58,16 @@ not stopped, and is stated (\Cref{ch:sysmodel,ch:codesign}).
 
 \item On four real radios, at 802.11b, the ratio of the two designs' capacities was measured at
 \hwAllRatioLo--\hwAllRatioHi{} in \hwValidRuns{} sessions (pooled \hwPooledRatio), against
-\hwModelRatio{} predicted by the contention model. Capture puts both capacities
-\hwAllAboveLo--\hwAllAboveHi\% above the model's, so the simulated ones are conservative, and it
-leaves the ratio \hwAllShortLo--\hwAllShortHi\% below the model's (\Cref{sec:ratio-hw}). Below
+\hwModelRatio{} predicted by the contention model. Both measured capacities lie
+\hwAllAboveLo--\hwAllAboveHi\% above the model's, consistent with capture, and the ratio
+\hwAllShortLo--\hwAllShortHi\% below it (\Cref{sec:ratio-hw}). Below
 the crossing the radios lost \hsTwoRatioLo--\hsTwoRatioHi{} of the model's loss, less as the load
 rose (\Cref{sec:hs2-hw}).
 
 \item A closed form for the capacity, with nothing fitted, lies within \umErrLo{} to \umErrHi\% of
 ns-3 on \umCells{} cells, \umUgCells{} of them registered before they were simulated
 (\Cref{sec:closed-form}). Put to three radios it failed at all three points, on the optimistic
-side, because the radios do not follow the standard's access rule (\Cref{sec:closed-hw}).
+side; the radios do not follow the standard's access rule (\Cref{sec:closed-hw}).
 
 \item Loss measured on air, at 802.11b through walls, was no harder on the design than the loss
 processes it was evaluated under. The design lost only its own frames; a dependent design did no
@@ -85,7 +87,7 @@ chain link inside the record is counted as authentication material (\Cref{ch:byt
 
 \item[RQ2 --- which placement?] One signature over the records of one frame. It verifies with
 probability $1-p$ whatever the batch, where a signed unit spread over $n$ frames verifies with
-$(1-p)^n$ and is infeasible beyond one frame once $\varepsilon \leq p$, as at the capacity point
+$(1-p)^n$ and is infeasible beyond one frame once $p > 1-\sqrt{1-\varepsilon}$, as at the capacity point
 (\Cref{thm:t3,thm:t3c}); and the frame must also decode alone there (\Cref{thm:t3prime}). With a
 loss margin both relax: two frames are admitted at $p \leq \fragTwoPmax\%$, and a key record
 every second frame at $p \leq \keyTwoPmax\%$ ($\varepsilon = 0.05$). The design keeps both at one
@@ -107,8 +109,11 @@ against \nmaxLeanBase. The saturation model of the broadcast channel survives si
 simulation; a model of the access rule alone then reproduced the simulated capacities within
 \modelWorst\% and predicted \modelPredCases{} unseen ones within \modelPredWorst\%. On two
 radios the access rule was observed within $6\%$ where contention can be isolated; a registered
-prediction of their loss below saturation held at two loads and failed at the third; no
-capacity was measured (\Cref{ch:codesign,ch:validation}).
+prediction of their loss below saturation held at two loads and failed at the third. On
+four radios at 802.11b the ratio of the two capacities was measured at \hwPooledRatio{} over
+\hwValidRuns{} valid sessions, against \hwModelRatio{} predicted by the contention model. A closed form
+with nothing fitted lies within \umErrLo{} to \umErrHi\% of ns-3 on \umCells{} cells
+(\Cref{ch:codesign,ch:validation}).
 
 \item[RQ5 --- where can the frame not be sent at all?] On \exclCount{} of the twelve
 EU863-870 LoRaWAN data rates, under five conditions, the fifth being this frame format for
@@ -176,7 +181,8 @@ confidence interval is a knife edge.
 \subsection{The boundary itself}
 
 The exclusion is conditional: on LoRaWAN's regional payload limits, on a public-key signature in
-every frame, on no loss recovery, on a verifiability target no looser than the loss rate, and,
+every frame, on no loss recovery, on a loss rate too high for a signature to span
+two frames, and,
 for \exclFmtCount{} of its \exclCount{} data rates, on the frame format of this thesis. It was
 also stated wrongly twice before reaching its present form (\Cref{sec:excl-history}), and
 narrowed a third time when a review of 2026-10-09 separated what belongs to the problem from

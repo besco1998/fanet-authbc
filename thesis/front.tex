@@ -39,7 +39,8 @@ on Raspberry~Pi~4 hardware. Three results follow, ordered by how durable they ar
 \textbf{An exclusion.} A frame that verifies alone must carry a header, a chain link, a
 signature and one record that decodes without its predecessor. A link whose payload cannot hold
 those admits no such telemetry at any batch size, and packet loss forecloses fragmentation as an
-escape whenever the verifiability target is no looser than the loss rate. On LoRaWAN this removes
+escape whenever the loss rate is too high for two frames to meet the target (above \fragTwoPmax\% for a
+$95\%$ target). On LoRaWAN this removes
 \exclCount{} of the twelve EU863-870 data rates: five because a $64$\,B signature alone overflows
 a $51$\,B payload, and three because this format's header, link and signature fill a $115$\,B
 payload before any record. The conditions under which that holds, and what each relaxation buys, are stated with

@@ -45,16 +45,15 @@ Authenticated Telemetry on One Channel}
 College}, \orgaddress{\city{Cairo}, \country{Egypt}}}
 
 \abstract{Unmanned Aerial Vehicles (UAVs) that broadcast signed, hash-chained telemetry spend
-more bytes on authentication than on data: a 64\,B signature and a 32\,B chain link per \keyLean\,B record. AUTHBC signs one frame of $b$ records, with one chain link, instead of
+more bytes on authentication than on data: a 64\,B signature and 32\,B chain link per \keyLean\,B record. AUTHBC signs one frame of $b$ records, with one chain link, instead of
 every record, and every frame verifies alone. At 50~records/s, a 100\,ms deadline caps the batch
 at four: AUTHBC sends \bprLeanDesign\,B per record against \bprLeanBase\,B for per-record
 signing. In ns-3, one 802.11a channel at 6\,Mb/s carries \nmaxLeanDesign{} UAVs instead of
 \nmaxLeanBase{} at 95\% delivery when all hear one another; the deadline was checked separately. A closed-form capacity model
-with nothing fitted lies within 5\% of ns-3 in \umScenarios{} scenarios, at channel
-occupancies below \umHighOcc; only \umNewCells{} were registered (prediction fixed) before they
-were simulated. On four 802.11b radios the capacity ratio measured \hwPooledRatio{} over
-\hwValidRuns{} valid sessions, against \hwModelRatio{} predicted by our event simulation; for separate nodes, about \emCarried. The agreement concerns the ratio; on radios the model
-underestimates absolute loss. Batching gains nothing unless a deadline holds more than two records,
+with nothing fitted lies within 5\% of ns-3 in \umScenarios{} scenarios, at occupancies below \umHighOcc; only \umNewCells{} were registered (prediction fixed)
+beforehand. On four 802.11b radios the capacity ratio measured \hwPooledRatio{} over
+\hwValidRuns{} valid sessions, against \hwModelRatio{} from our event simulation; for separate nodes, about \emCarried. The agreement concerns the ratio; in a
+three-radio test at losses below 1\%, the model underestimated absolute loss. Batching gains nothing unless a deadline holds more than two records,
 and \exclCount{} of twelve LoRaWAN data rates cannot carry one such frame.}
 
 \keywords{FANET, UAV telemetry, broadcast authentication, digital signatures, hash chain,
@@ -164,7 +163,7 @@ without any other, non-repudiation (NR), and who waits.}
 Per-message signature~\cite{etsi_ts103097} & -- & 1 & yes & yes & -- \\
 Per-message MAC tag~\cite{mavlink2signing,rotta2024telemetrybroadcast} & bytes, work & 1 & yes & no & -- \\
 Relay aggregation~\cite{rotta2024telemetrybroadcast} & frames, at relays & 1 & yes & no & relay \\
-Hash chain~\cite{gennaro1997streams} & bytes, work & 1 & no & yes & receiver \\
+Hash chain~\cite{gennaro1997streams} & bytes, work & 1 & no & yes & sender \\
 EMSS~\cite{perrig2000emss} & work & $>1$ & no & yes & receiver \\
 Erasure-coded block~\cite{pannetrat2003multicast} & bytes, work & 1 & no & yes & either \\
 Hash tree~\cite{wong1999flows} & signing & 1 & yes & yes & sender \\
@@ -883,8 +882,8 @@ frame period.}
 capacity from \crossSig{} to \crossMav{} nodes and gives up non-repudiation, since any holder of
 the shared key can produce any message. TESLA gives up non-repudiation as well, and its packets
 verify only after a later key disclosure. Gennaro--Rohatgi and EMSS keep non-repudiation, but a
-packet does not verify alone; counting a record only if it verifies within $D_{\max}$, they never
-reach 95\%, because a record waits for packets sent after it. The hash tree of Wong and Lam is the one published scheme compared that keeps both properties a
+packet does not verify alone; counting a record only if it verifies within $D_{\max}$, they never reach 95\%: in Gennaro--Rohatgi one lost packet breaks the chain for every packet after it, and
+in EMSS a record waits for a signature packet sent later. The hash tree of Wong and Lam is the one published scheme compared that keeps both properties a
 ledger needs, a frame that verifies alone and
 non-repudiation; it reaches \crossWl. AUTHBC reaches \crossDesign. Certificateless aggregate
 schemes reduce the verifier's work and are compared by bytes in Appendix~\ref{sec:clas}.
@@ -1100,10 +1099,15 @@ of many swarms, but it can hold a full frame for up to one more frame period, wh
 does not allow. A real swarm sends when the frame fills and keeps its phases, so it can do clearly
 better or worse than that mean (Section~\ref{sec:sim}).
 
-\runin{The Model on Radios} In a registered three-radio test of absolute loss, the capacity equations were \vaEqBelowLo--\vaEqBelowHi\% below
+\runin{The Model on Radios} In a registered three-radio test of absolute loss, at light
+loads where \vaLossLo--\vaLossHi\% of the frames were lost, the capacity equations were \vaEqBelowLo--\vaEqBelowHi\% below
 the measurement and the few-station form \vaBelowLo--\vaBelowHi\% below, both outside the
 $\pm$\vaTolPct\% pass criterion, which was registered for the few-station form
-(Appendix~\ref{sec:hwthree}).
+(Appendix~\ref{sec:hwthree}). In the four-radio sessions of Section~\ref{sec:hardware} the sign was
+the opposite: the radios lost less than the event simulation, which places their capacities
+\hwAllAboveLo--\hwAllAboveHi\% above it. The two tests differed in both load and number of radios, so
+the cause of the difference is not established. The model is therefore not claimed to predict
+absolute loss on radios at any load.
 
 \runin{Telemetry Is Synthetic} Record sizes come from a generator. The check against flight logs
 covers twelve logs of one autopilot at 5\,Hz position resolution, and simulated flights of that
@@ -1172,8 +1176,8 @@ format (condition~v below).
 \runin{Scope} The result holds under five conditions. (i)~The limits are the regional parameters
 of LoRaWAN; the LoRa PHY itself carries 255\,B~\cite{semtech_sx1276} and is not excluded.
 (ii)~Every frame carries a public-key signature. (iii)~There is no loss recovery.
-(iv)~$\epsilon \leq p$, which by Eq.~\eqref{eq:v} forbids spreading a signature over several
-frames; at $p=0.01$ and $\epsilon=0.05$ a signed unit may span five frames, and the exclusion no
+(iv)~$p > 1-\sqrt{1-\epsilon}$, \fragTwoPmax\% at $\epsilon = 0.05$, so that a signature cannot be spread
+over two frames (Section~\ref{sec:constraints}); at $p=0.01$ and $\epsilon=0.05$ a signed unit may span five frames, and the exclusion no
 longer holds as stated. (v)~The frame is the format of Section~\ref{sec:frame}. The
 \exclSigCount{} rates of 50 and 51\,B are excluded by the signature alone, whatever the format.
 At 115\,B a signature and a 32\,B hash leave \exRoomAfterCrypto\,B, which the header and framing
@@ -1277,8 +1281,9 @@ helps.
 
 \emph{Does it hold on radios?} Over \hwValidRuns{} valid sessions, four 802.11b radios measured the
 capacity ratio at \hwPooledRatio, against \hwModelRatio{} predicted by an event simulation of the
-four boards; for separate nodes the measurement corresponds to about \emCarried. The agreement concerns the capacity ratio; the model underestimates the absolute loss on radios
-(Section~\ref{sec:limits}).
+four boards; for separate nodes the measurement corresponds to about \emCarried. The agreement concerns the
+capacity ratio; the model is not claimed to predict absolute loss on radios, which it underestimated
+in the three-radio test (Section~\ref{sec:limits}).
 
 This accounting should carry over to other broadcast systems whose records are small beside
 their authenticator (Appendix~\ref{sec:links-detail}), although this paper evaluates it for UAV
@@ -2285,8 +2290,9 @@ Wong--Lam (\sdWl) lies above its delivery crossing (\crossWl) by sampling alone,
 interval \crossCiWl.
 
 When a record counts only if it verifies within the 100\,ms deadline, only
-MAVLink~2, Wong--Lam and TESLA with a short disclosure delay reach 95\%. Gennaro--Rohatgi, every variant of EMSS and TESLA with four records per frame never do, because a
-record waits for packets sent after it. The hash tree
+MAVLink~2, Wong--Lam and TESLA with a short disclosure delay reach 95\%. Gennaro--Rohatgi, every variant of EMSS and TESLA with four records per frame never do. In
+Gennaro--Rohatgi one lost packet breaks the chain for every packet after it; in the other two a
+record waits for a packet sent later. The hash tree
 of Wong and Lam is the one scheme that keeps what a ledger requires --- every packet verifies alone, and its
 origin can be shown to a third party --- and it pays \strAuthWl\,B per packet for it. These schemes
 amortize the cost of signing; on a contended channel, the larger gain comes from sharing the frame.
@@ -2335,14 +2341,15 @@ wide: it was set to catch a gross error, and it cannot separate the shortfall be
 shortfall at all. The intervals say more. Sorted instead by loss, at the \hsTwoAbove{} points with more
 than 1\% loss the whole 95\% interval lies below the event simulation's value, and at the other \hsTwoInside{} it
 contains it. The measured loss follows $\hsTwoSlope\,p + \hsTwoOffset$\%, with $p$ the loss of the
-event simulation. Both numbers are near what three of these radios had shown before. There, the
-third radio received one of two colliding frames nearly always, so that each survived at it about
-half the time, which gives a slope of \capSlope; and their loss without contention was
-\aloneLo--\aloneHi\%. Capture is thus consistent with most of the difference, but it was not tested
-as the cause in these sessions. This reading was made after the sessions and was not registered.
+event simulation. The slope is consistent with capture, which the event simulation leaves out: when three of
+these radios were tested before, the third received one of two colliding frames nearly always, so
+that each survived at it about half the time, which would give a slope of \capSlope. Capture was not
+tested as the cause in these sessions. The offset is unexplained: the radios' loss without
+contention had already been subtracted before the fit. This reading was made after the sessions
+and was not registered.
 
 \runin{Where the Radios Depart from the Event Simulation} The ratio holds on the radios; the
-absolute numbers do not, for three reasons. (i)~\emph{Capture}: a radio often keeps the stronger of
+absolute numbers do not. Three effects can contribute. (i)~\emph{Capture}: a radio often keeps the stronger of
 two colliding frames, which the event simulation does not; it was measured on three radios
 (above). With nodes spread in a disc and capture simulated, ns-3 gives \sprGainLo--\sprGainHi\%
 more nodes than at equal power, and the ratio stays \sprRatioNear$\times$
@@ -2386,9 +2393,8 @@ three points, on the optimistic side: its loss lay \vaBelowLo--\vaBelowHi\% belo
 loss, and below the lower end of the measurement's 95\% interval at every point (Fig.~\ref{fig:hw3}).
 Equations~\eqref{eq:loss}--\eqref{eq:periodic}, recorded beside it and not scored, lay
 \vaEqBelowLo--\vaEqBelowHi\% below, also outside $\pm$\vaTolPct\%; ns-3 with the standard's access
-rule lay \vaNsBelowLo--\vaNsBelowHi\% below. The radios therefore lose more than the standard's
-rule gives, which places the cause in their access timing rather than in the algebra of the
-capacity model. A frame-level capture of the radios' timing showed backoff draws unlike the
+rule lay \vaNsBelowLo--\vaNsBelowHi\% below. In this test the radios therefore lost more than the standard's
+rule gives, which points to their access timing, not to the algebra of the capacity model. A frame-level capture of the radios' timing showed backoff draws unlike the
 standard's, which no single window fitted on all three radios. A simulation calibrated to that
 timing then held at all \vbHeld{} new points and at \hsOneHeld{} of \hsOnePoints{} points of a
 delivery sweep, every miss on the pessimistic side. Diagnosing the misses showed the agreement to
@@ -2396,6 +2402,11 @@ be two errors of opposite sign: the radios capture collided frames, which the si
 not, and the simulation counts too few collisions. Neither the capacity model nor the calibrated
 simulation is therefore claimed as a model of these radios; the capacity model is validated
 against ns-3 (Section~\ref{sec:modelcheck}).
+
+The four-radio sweep of Appendix~\ref{sec:hwdetail} gave the opposite sign. It was scored where the event
+simulation loses \hsTwoModelLo\% or more; this test ran where, with the standard's rule, it loses
+\vaEventLo--\vaEventHi\%. The number of radios differed as well, so the cause of the difference is
+not established.
 
 \subsection{The exclusion in detail}\label{sec:excl-detail}
 \begin{table}[tbp]\centering
