@@ -429,6 +429,16 @@ raw file, registration or pass criterion moved, and nothing was simulated or mea
 | **Eq. (B4)** (A12) | Stays: it is the registered, scored form. The exact tie probability is a later remark | Its range above an occupancy of 0.5 has not been established |
 | **Symbols** (A26) | Paper only: ℓ payload, q signatures per frame, β = (N − 1)fT. The thesis keeps its symbols and says once that its contention model is the paper's event simulation | — |
 
+## Decided by Mohamed, 2026-12-27 — the introduction, and five corrections
+
+| decision | chosen | what it costs, or leaves open |
+|---|---|---|
+| **The introduction** | It leads with the capacity model; title and section order stay. One commit (`e029fa78`), so that it can be reverted. The second contribution is "The design and its accounting" and not "the design it leads to": the records show that the design came first (July) and the model later (November) | The order of the contributions differs from the order of the sections. "The cost that binds is the frame" is now 2.2x from sharing the frame and 1.6x from one signature per frame |
+| **The 35 of 40** | Kept, in the paper's appendix only, as a check made afterwards. On the 24 cells known when our form was chosen both forms hold on all; on the 16 registered cells ours holds on 16 and the published form on 11 | It is not an independent validation, and the text says so |
+| **LoRa, EU gateway preset** | The paper gives 8 nodes [5, 8] with the gateway's downlinks and 8 [5, 10] without them (`u5_lora.csv`) | — |
+| **Above occupancy 0.82** | One range everywhere: -0.3 to +7.7 % on nine cells, positive on all but one | Replaces "turns optimistic" |
+| **The intermittent tests** | Neither is changed. The cause of `TestTheSentLog` is in `OPEN_ITEMS.md` (E-SK) | Whether to change the test is Mohamed's |
+
 ## Decision → downstream frozen artifacts (blast-radius map)
 Use this whenever a decision changes, to know exactly what to re-run + re-freeze + re-validate.
 - **BLS size** → `e4_crossover.csv`, `e4_bytes.csv`, `framesizes.csv`, E5 (`g_a` dict). *(F1: E4 was the missed one.)*
