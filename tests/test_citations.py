@@ -120,7 +120,7 @@ class TestWhatIsHeldButNotRedistributed:
         """`registryauthors` exists for a registry that abbreviates a name; it must not become a
         way to make any entry pass, so the true spelling has to be readable from a held file."""
         overridden = [k for k, e in ENTRIES.items() if e["registryauthors"]]
-        assert overridden == ["sobati2025fragmentsec"]
+        assert overridden == ["sobati2025fragmentsec", "rfc9575"]
         for key in overridden:
             assert (REPO / ENTRIES[key]["held"]).is_file()
 

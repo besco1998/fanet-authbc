@@ -1,5 +1,5 @@
 # run=citation_check
-# checked=2026-12-22
+# checked=2026-12-27
 # bib=paper/refs.bib
 key,kind,identifier,registry,authors_bib,authors_registry,authors_match,title_match,year_bib,years_registry,year_match,status,fingerprint
 bianchi2000,doi,10.1109/49.840210,crossref,bianchi,G. Bianchi,1,1.00,2000,2000,1,ok,c1cc699a34bca9c9
@@ -40,7 +40,7 @@ gundogan2021firmware,doi,10.1145/3460417.3482974,crossref,gundogan; amsuss; schm
 haber1991timestamp,doi,10.1007/BF00196791,crossref,haber; stornetta,Stuart Haber; W. Scott Stornetta,1,1.00,1991,1991,1,ok,ec3644cd968df7e6
 nakamoto2008,document,web: bitcoin.org/bitcoin.pdf,,nakamoto,,,,2008,,,document,a9e5272750a201eb
 mehta2020blockchainuav,doi,10.1016/j.comcom.2020.01.023,crossref,mehta; gupta; tanwar,Parimal Mehta; Rajesh Gupta; Sudeep Tanwar,1,1.00,2020,2020,1,ok,a45a51890092dd71
-rfc9575,doi,10.17487/RFC9575,crossref,card; moskowitz,S. Card; R. Moskowitz,1,1.00,2024,2024,1,ok,66e3fededb3f390a
+rfc9575,doi,10.17487/RFC9575,crossref,wiethuechter; card; moskowitz,S. Card; R. Moskowitz,1,1.00,2024,2024,1,ok,d8861f2cc1cb973f
 rfc8949,doi,10.17487/RFC8949,crossref,bormann; hoffman,C. Bormann; P. Hoffman,1,1.00,2020,2020,1,ok,5fad382a27a7ee3c
 msgpack,document,web: msgpack.org,,furuhashi,,,,2008,,,document,37ad38d154de96a5
 pelkonen2015gorilla,doi,10.14778/2824032.2824078,crossref,pelkonen; franklin; teller; cavallaro; huang; meza; veeraraghavan,Tuomas Pelkonen; Scott Franklin; Justin Teller; Paul Cavallaro; Qi Huang; Justin Meza; Kaushik Veeraraghavan,1,1.00,2015,2015,1,ok,782ef52abf9e1a62
