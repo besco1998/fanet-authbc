@@ -80,38 +80,49 @@ Signature Algorithm (ECDSA) signature occupies 64\,B, and a SHA-256 chain link 3
 radio channel these bytes become airtime, and each frame also costs a fixed channel time,
 whatever its length. Airtime decides how many UAVs can share the channel.
 
-Published schemes reduce the signer's work, the verifier's work or the authenticator's bytes.
-Sharing one frame among several messages is a known step: IEEE 802.11n aggregates frames to cut
-the overhead each one carries~\cite{skordoulis2008aggregation}, and relays in a UAV swarm
-aggregate the telemetry of several sources~\cite{rotta2024telemetrybroadcast}. Four questions remain open for authenticated telemetry. What must a frame carry to be verified
-without any other frame? Which constraint limits the batch? On which links of a real band does such a
-frame not fit? How many more nodes do the saved bytes allow on a contended channel?
+How many UAVs can share the channel is a question about lost frames. Broadcast frames are not
+acknowledged, and at the loads of telemetry the channel is busy but not saturated, so models of
+saturated broadcast~\cite{machen2007,machen2008} do not describe it. Below saturation, the model of
+Hassan, Vu and Sakurai for vehicular safety messages~\cite{hassan2011dsrc} takes arrivals as
+Poisson, while a telemetry timer is regular. Adapted to one collision domain, a channel on which all
+nodes hear one another, it lies within 5\% of ns-3 on \umHvsHeld{} of the \umCells{} cases of this
+paper with one design.
 
-This paper presents AUTHBC (AUTHenticated telemetry for BlockChain-style ledgers): a frame format,
-a sender and a receiver, implemented and measured. Its central claim is that on a contended
-broadcast channel the cost that binds is the frame, not the authenticator. Signing one frame of
-four records instead of every record lets about \ratioLean{} times as many UAVs share a channel,
-and a closed-form model predicts how many. The paper makes three contributions.
+This paper gives a closed-form model of that loss, and a design for signed telemetry whose capacity
+the model predicts. The design, AUTHBC (AUTHenticated telemetry for BlockChain-style ledgers), is a
+frame format, a sender and a receiver, implemented and measured. It signs one frame of four records
+instead of every record. In ns-3, with 802.11a at 6\,Mb/s, about \ratioLean{} times as many UAVs then
+share a channel. The larger part, \stepShareLean$\times$, comes from sharing the frame. That is a
+known step: IEEE 802.11n aggregates frames to cut the overhead each one
+carries~\cite{skordoulis2008aggregation}, and relays in a UAV swarm aggregate the telemetry of
+several sources~\cite{rotta2024telemetrybroadcast}. One signature per frame, instead of one per
+record in it, adds \stepSignLean$\times$. Both steps matter, and sharing the frame matters
+more. The paper makes three contributions.
 \begin{enumerate}
+\item \textbf{A closed-form capacity model} (Section~\ref{sec:capmodel}). It predicts how many nodes
+a broadcast channel carries at a loss target, from the frame length and the frame rate, the timing
+constants of the PHY and MAC, and the contention window. Nothing is fitted. Several parts come from
+earlier work: the tie of two frames that waited and drew the same backoff
+slot~\cite{ma2009dsrc,bazzi2016beaconing,cao2021dsrc}, the vulnerable period of carrier
+sensing~\cite{kleinrock1975csma}, the factor for the medium time that two colliding frames
+share~\cite{hassan2011dsrc}, and the queue approximation behind the correction for senders on a
+regular clock~\cite{norros1991superposition}. Ours are the sorting of collisions into three kinds
+(both frames had waited for the channel, one had, or neither had), the one expression that sums
+them (Eq.~\eqref{eq:loss}), and the form in which the queue approximation enters it
+(Eq.~\eqref{eq:periodic}). The model lies within 5\% of ns-3 in all \umScenarios{} scenarios scored,
+at channel occupancies below \umHighOcc; only \umNewCells{} of them were registered before they
+were simulated. It is validated against ns-3 only. In its one registered test on radios, of absolute
+loss with three nodes, the result was outside the pass criterion: the radios lost more frames than
+predicted (Section~\ref{sec:limits}).
 \item \textbf{The design and its accounting} (Section~\ref{sec:design}). One signature and one
 chain link per four records cut the bytes per record by \saveLean\% and raise the simulated
-capacity of one 802.11a collision domain, a channel on which all nodes hear one another, from
-\nmaxLeanBase{} to \nmaxLeanDesign{} nodes. The
-larger step is the known one, sharing the frame (\stepShareLean$\times$); one signature per frame
-adds \stepSignLean$\times$. Freshness, not the Maximum Transmission Unit (MTU), caps the batch at
+capacity of one 802.11a collision domain from \nmaxLeanBase{} to \nmaxLeanDesign{} nodes.
+Freshness, not the Maximum Transmission Unit (MTU), caps the batch at
 four records, and every frame starts with a key record, one that holds full values and not differences, so that it
 verifies alone. The security
 properties are proven in the Tamarin prover, in three separate models that simplify the protocol
 (Appendix~\ref{sec:formal}). Where one frame does not fit, on \exclCount{} of the twelve EU863-870 LoRaWAN data rates, no batch helps
 (Section~\ref{sec:lowrate}).
-\item \textbf{A closed-form capacity model} (Section~\ref{sec:capmodel}).
-Equation~\eqref{eq:loss} gives the loss of a broadcast frame. It sorts collisions into three kinds:
-both frames had waited for the channel, one had, or neither had. Equation~\eqref{eq:periodic}
-corrects it for senders on a regular clock. Nothing is fitted. The capacity it predicts lies within 5\% of ns-3 in all \umScenarios{} scenarios scored, at
-channel occupancies below \umHighOcc; on the \umCells{} of them with one design, the model of Hassan, Vu and
-Sakurai~\cite{hassan2011dsrc} does so on \umHvsHeld{} (Section~\ref{sec:capacity}). The model is validated against ns-3 only. In its one registered test on radios, of absolute loss with
-three nodes, the result was outside the pass criterion: the radios lost more frames than predicted
-(Section~\ref{sec:limits}).
 \item \textbf{A hardware measurement of the capacity ratio} (Section~\ref{sec:hardware}). On four
 802.11b radios, the ratio of the two capacities measured \hwPooledRatio{} over \hwValidRuns{} valid
 sessions, against \hwModelRatio{} predicted for the four boards by an event simulation of the
@@ -121,7 +132,7 @@ contention.
 \end{enumerate}
 
 Batching several records under one signature is not new, and AUTHBC introduces no new
-cryptographic primitive; what it adds is the accounting above, a model that predicts it and a
+cryptographic primitive; what this paper adds is the model, the accounting of the design and a
 measured implementation. Each result states whether it is measured, simulated or modeled. A test is called \emph{registered}
 when its prediction was fixed and recorded before the experiment ran.
 Section~\ref{sec:related} places AUTHBC among published schemes, Section~\ref{sec:design} presents
@@ -1239,12 +1250,19 @@ loss at least 0.02 below it, since at $p = \epsilon$ the target is met with no m
 (Fig.~\ref{fig:margin}). (6)~\emph{Outsiders}: an 8\,B group MAC, at \flTagCostPct\% of capacity.
 
 \subsection{Conclusion}
-On a contended broadcast channel the cost that binds is the frame, not the authenticator. At
+On a contended broadcast channel both the frame and the authenticator cost capacity: in ns-3,
+sharing the frame among four records gives \stepShareLean$\times$ the nodes, and one
+signature per frame a further \stepSignLean$\times$. At
 802.11a and 6\,Mb/s, a frame costs about \fixedCost\us{} of channel time before its first payload
 byte, the reason IEEE 802.11n aggregates frames~\cite{skordoulis2008aggregation}. The schemes we compared reduce the signer's work, the verifier's work or the authenticator's bytes;
 with one record per frame, they gain little. A shorter authenticator gains less than a shared frame; and a post-quantum signature that fits a
 frame leaves the gain of batching unchanged. This work prices a shared frame, with one signature
 per frame, for authenticated telemetry. Its three contributions answer three questions.
+
+\emph{Can the capacity be predicted?} A closed-form capacity model with no fitted constant lies within 5\% of ns-3 in the \umScenarios{}
+scenarios scored, at channel occupancies below \umHighOcc; only \umNewCells{} of them were
+registered before they were simulated, swarms of both designs among them; on the \umCells{} cells with one design, a
+published model of broadcast below saturation does so on \umHvsHeld.
 
 \emph{What does the design save?} One signature and one chain link per four records cut the bytes
 per record by \saveLean\% (\bprLeanDesign\,B against \bprLeanBase\,B) and let one
@@ -1252,11 +1270,6 @@ simulated 802.11a channel, on which all nodes hear one another, carry \nmaxLeanD
 batch is capped by freshness, not by the MTU, and every frame starts with a key record. Where the
 frame does not fit, on \exclCount{} of the twelve EU863-870 LoRaWAN data rates, no batch size
 helps.
-
-\emph{Can the capacity be predicted?} A closed-form capacity model with no fitted constant lies within 5\% of ns-3 in the \umScenarios{}
-scenarios scored, at channel occupancies below \umHighOcc; only \umNewCells{} of them were
-registered before they were simulated, swarms of both designs among them; on the \umCells{} cells with one design, a
-published model of broadcast below saturation does so on \umHvsHeld.
 
 \emph{Does it hold on radios?} Over \hwValidRuns{} valid sessions, four 802.11b radios measured the
 capacity ratio at \hwPooledRatio, against \hwModelRatio{} predicted by an event simulation of the
@@ -2248,7 +2261,7 @@ MAVLink~2, Wong--Lam and TESLA with a short disclosure delay reach 95\%. Gennaro
 record waits for packets sent after it. The hash tree
 of Wong and Lam is the one scheme that keeps what a ledger requires --- every packet verifies alone, and its
 origin can be shown to a third party --- and it pays \strAuthWl\,B per packet for it. These schemes
-amortize the cost of signing; on a contended channel, the cost that binds is the frame.
+amortize the cost of signing; on a contended channel, the larger gain comes from sharing the frame.
 
 \runin{Aggregate Signatures} The nearest published comparators are certificateless aggregate
 signature schemes for vehicular broadcast. Table~\ref{tab:clas} lists what one signer sends per
