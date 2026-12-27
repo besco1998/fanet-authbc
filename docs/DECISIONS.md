@@ -440,6 +440,17 @@ raw file, registration or pass criterion moved, and nothing was simulated or mea
 | **The intermittent tests** | `TestTheSentLog` sends for 30 s instead of 0.3 s (Mohamed's approval, 2026-12-27); its checks are unchanged. The delta round-trip test is not changed | The machine's stalls reach 10.5 s (`OPEN_ITEMS.md`, E-SK) |
 | **Security wording** | Paper and thesis name each proven property with its Tamarin model, and list the unfinished lemmas once (App. D.7; thesis §3.4.3) | An unfinished lemma is neither proven nor refuted |
 
+## Decided by Mohamed, 2026-12-27 — the review of the 61-page paper and the 176-page thesis
+
+| decision | chosen | what it costs, or leaves open |
+|---|---|---|
+| **Loss on radios** | No claim that the model predicts absolute loss on radios at any load. The three-radio test (losses 0.3–0.7 %) lost more than the model, the four-radio sessions less; the two differ in load **and** in the number of radios | The cause of the difference is not established |
+| **The sweep's line, 0.69 p + 0.18 %** | The slope is *consistent with* capture, which was not tested. The offset is unexplained | Corrects an error: the text set the offset beside the loss without contention, which `dsss_hs2.py` had already subtracted before the fit |
+| **The exclusion's fourth condition** | p > 1 − √(1 − ε), 2.53 % at ε = 0.05, replaces ε ≤ p in the paper, in Theorem 4.4 and wherever the argument needs that two frames are not allowed | ε ≤ p stays where it concerns a frame that depends on its predecessor. `docs/02` and `docs/PROJECT_GUIDE.md` still print the older, sufficient condition |
+| **Sign of the PHY table** | Positive means more nodes than ns-3, as in the model-check table. Flipped in `paper_numbers.py` only; the artifacts keep ns-3 against the model | The error is relative to the event simulation's own value |
+| **The ledger audit's time** | One core of a desktop PC (Core i5-14400F), one run | — |
+| **Not applied** | The IJDSN article number: the registry gives another one (155014771773819). RFC 9575's editor as first author: it needs a second entry in the fixed list of name exceptions of `tests/test_citations.py` | Open for Mohamed |
+
 ## Decision → downstream frozen artifacts (blast-radius map)
 Use this whenever a decision changes, to know exactly what to re-run + re-freeze + re-validate.
 - **BLS size** → `e4_crossover.csv`, `e4_bytes.csv`, `framesizes.csv`, E5 (`g_a` dict). *(F1: E4 was the missed one.)*
