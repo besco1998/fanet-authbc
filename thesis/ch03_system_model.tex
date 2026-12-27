@@ -329,16 +329,14 @@ consistently, and it makes BLS lose the byte comparison outside multi-signer agg
 
 Encodings are JSON (baseline), canonical CBOR, MessagePack, and delta-CBOR. In the record-linked format
 the delta encoder emits a key record every $K = 16$ records, a value that was fixed and never
-optimised. The frame-linked format makes the interval a parameter --- one self-contained frame in every
-$r$ --- and \Cref{sec:e7} evaluates it; the design uses $r = 1$.
+optimised. The frame-linked format makes the interval a parameter --- one frame in every $r$ starts with a key
+record --- and \Cref{sec:e7} evaluates it; the design uses $r = 1$.
 
 \section{Two frame formats}\label{sec:formats}
 
-The thesis reports two formats side by side, and the reason is historical. The \emph{first}
-format is the one implemented at the start: canonical CBOR with text keys, and in every record its
+The thesis reports two formats side by side, and the reason is historical. The \emph{record-linked} format is the one implemented at the start: canonical CBOR with text keys, and in every record its
 own chain link, sender identifier and sequence number. It is frozen, and every artifact of
-chapters~\ref{ch:bytes}--\ref{ch:validation} that predates October 2026 was produced with it. The
-\emph{lean} format was built after an external review pointed out that the design the results
+chapters~\ref{ch:bytes}--\ref{ch:validation} that predates October 2026 was produced with it. The \emph{frame-linked} format was built after an external review pointed out that the design the results
 headlined --- delta records under one signature in a short header --- had never existed as one
 object: it was a sum of sizes measured in three places (\Cref{ch:reproducibility}). The frame-linked
 format is that design as code, with a sender and a receiver. The sizes reported for its design
@@ -353,7 +351,7 @@ hour into a 50\,Hz flight (smaller values earlier in a flight in parentheses).}
 \label{tab:fields}
 \begin{tabular}{llrr}
 \toprule
-field & content & first & lean \\
+field & content & record-linked & frame-linked \\
 \midrule
 (map) & CBOR map header & \fldFirstMap & \fldLeanMap \\
 \texttt{v}, \texttt{t} & version; frame type & \fldFirstVT & \fldLeanVT \\

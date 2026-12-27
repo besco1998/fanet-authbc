@@ -68,12 +68,16 @@ now verified exhaustively rather than assumed.
 
 \section{Hardware}\label{sec:hardware}
 
-Two Raspberry Pi 4 boards in ad hoc mode on a $5$\,GHz channel, broadcasting $1400$\,B frames at
-$6$\,Mb/s. Four things were measured on them: the loss of the link, how one radio spaces its
+\Cref{sec:link,sec:spacing,sec:contention-hw,sec:saturated-hw} use two Raspberry Pi 4 boards in
+ad hoc mode on a $5$\,GHz channel, broadcasting $1400$\,B frames at $6$\,Mb/s; from
+\Cref{sec:four-radios} on, up to four radios are used at $2.4$\,GHz. Four things were measured on the
+two boards: the loss of the link, how one radio spaces its
 own frames, the loss when both send at a set load, and the loss when both always have a frame
 to send. The second and the fourth were not planned. They are what the third made necessary.
 
-\subsection{The link}
+\subsection{The link}\label{sec:link}
+
+
 
 With one transmitter at $100$ frames/s, \hwLossFrames{} frames of \hwSentFrames{} were lost in
 August 2026 ($p = \hwLoss$), and none of \hwSentFrames{} when the same session was repeated in
@@ -548,18 +552,20 @@ power estimate was given.
 \paragraph{The outcome.} It fails. With the scenario exactly as published (1080 runs):
 
 \begin{center}
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{llrrr}
 \toprule
 configuration & frame, rate & ceiling & direct (interpolated) & deviation \\
 \midrule
-first, sign every record & 174\,B, 50/s & 31 & 31.0 & $-0.1\%$ \\
-first, batched design & 300\,B, 12.5/s & 97 & 87.8 & $-9.5\%$ \\
-lean, sign every record & 146\,B, 50/s & 34 & 32.4 & $-4.7\%$ \\
-lean, batched design & 173\,B, 12.5/s & 142 & 118.3 & $\mathbf{-16.7\%}$ \\
-first, shared frame & 565\,B, 12.5/s & 49 & 54.7 & $+11.7\%$ \\
-lean, shared frame & 372\,B, 12.5/s & 80 & 74.8 & $-6.6\%$ \\
+record-linked, sign every record & 174\,B, 50/s & 31 & 31.0 & $-0.1\%$ \\
+record-linked, batched design & 300\,B, 12.5/s & 97 & 87.8 & $-9.5\%$ \\
+frame-linked, sign every record & 146\,B, 50/s & 34 & 32.4 & $-4.7\%$ \\
+frame-linked, batched design & 173\,B, 12.5/s & 142 & 118.3 & $\mathbf{-16.7\%}$ \\
+record-linked, shared frame & 565\,B, 12.5/s & 49 & 54.7 & $+11.7\%$ \\
+frame-linked, shared frame & 372\,B, 12.5/s & 80 & 74.8 & $-6.6\%$ \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{center}
 
 The ceiling overstates the capacity of short frames sent by many nodes and understates that of

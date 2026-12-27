@@ -48,8 +48,7 @@ it.
 
 \textbf{Bytes.} Built as one frame format with a sender and a receiver, the design puts
 \bprLeanDesign\,B per record on air where per-record signing puts \bprLeanBase\,B
-(\saveLean\% fewer), at an operating point compliant with 3GPP TS~22.125. Every frame carries one
-self-contained record: a frame that depends on its predecessor does not meet the verifiability
+(\saveLean\% fewer), at an operating point compliant with 3GPP TS~22.125. Every frame starts with a key record, which decodes alone: a frame that depends on its predecessor does not meet the verifiability
 target at its own loss rate.
 
 \textbf{Capacity.} Simulated directly, with a bootstrap interval, one 802.11a collision domain

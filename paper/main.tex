@@ -49,12 +49,12 @@ more bytes on authentication than on data: a 64\,B signature and 32\,B chain lin
 every record, and every frame verifies alone. At 50~records/s, a 100\,ms deadline caps the batch
 at four: AUTHBC sends \bprLeanDesign\,B per record against \bprLeanBase\,B for per-record
 signing. In ns-3, one 802.11a channel at 6\,Mb/s carries \nmaxLeanDesign{} UAVs instead of
-\nmaxLeanBase{} at 95\% delivery when all hear one another; the deadline was checked separately. A closed-form capacity model
+\nmaxLeanBase{} at 95\% delivery when all hear one another (deadline checked separately). A closed-form capacity model
 with nothing fitted lies within 5\% of ns-3 in \umScenarios{} scenarios, at occupancies below \umHighOcc; only \umNewCells{} were registered (prediction fixed)
 beforehand. On four 802.11b radios the capacity ratio measured \hwPooledRatio{} over
 \hwValidRuns{} valid sessions, against \hwModelRatio{} from our event simulation; for separate nodes, about \emCarried. The agreement concerns the ratio; in a
 three-radio test at losses below 1\%, the model underestimated absolute loss. Batching gains nothing unless a deadline holds more than two records,
-and \exclCount{} of twelve LoRaWAN data rates cannot carry one such frame.}
+and \exclCount{} of the twelve EU863-870 LoRaWAN data rates cannot carry one such frame.}
 
 \keywords{FANET, UAV telemetry, broadcast authentication, digital signatures, hash chain,
 batching, frame aggregation, age of information, formal verification, IEEE 802.11 DCF, LoRaWAN,
@@ -871,7 +871,8 @@ per-record signing and AUTHBC, a frame verifies when it arrives; sent as it fill
 deadline (Section~\ref{sec:fresh}), so in time is set equal to the crossing and was not simulated
 separately.}
 \footnotetext[1]{No non-repudiation.}
-\footnotetext[2]{A packet does not verify alone.}
+\footnotetext[2]{A packet does not verify alone. The EMSS total includes its share of the periodic
+signature packets.}
 \footnotetext[3]{The delay after which TESLA discloses a key was set by us: two intervals of 10 or
 20\,ms, the best of the six settings simulated.}
 \footnotetext[4]{\sdTbPct\% of records in time. Disclosure delay of one interval of 80\,ms, the

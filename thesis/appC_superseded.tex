@@ -10,7 +10,7 @@ able to see what changed.
 
 The search over encoding, scheme, placement and batch was first reported as returning
 $72.0$\,B per record against $174.3$\,B for the compression-only baseline, a reduction of
-$58.7\%$ (\Cref{fig:e5}). That frame amortised one self-contained record over four frames and
+$58.7\%$ (\Cref{fig:e5}). That frame amortised one key record over four frames and
 so verified $0.881$ of its records at the loss rate it was specified for, not $0.95$. The
 corrected figures are in \Cref{tab:ladder}.
 
@@ -77,7 +77,7 @@ quantity, and they moved.
 
 On the low-rate arm, carrying the chain link once per frame was first reported to raise the
 sustainable record rate by a factor of $3.0$ (\Cref{fig:lorachain}). The figure sized every
-record from a delta measured with records $50$\,ms apart and carried no self-contained record.
+record from a delta measured with records $50$\,ms apart and carried no key record.
 At the spacing the batch itself implies, and with every frame decoding alone, the factor is
 about $2.1$ in the record-linked format (\Cref{sec:perframe}).
 

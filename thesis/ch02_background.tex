@@ -317,9 +317,9 @@ which stores delta-of-delta timestamps and XOR-folded values for roughly a $10\t
 The variant used here differs in one respect the link forces. Gorilla is a database and can chain
 deltas indefinitely. On a lossy broadcast link a record coded against one the receiver never got
 cannot be decoded, and a frame that cannot be decoded cannot be verified (\Cref{thm:t3prime}).
-The first design of this work re-anchored on a self-contained record every $K = 16$ records, and
+The first design of this work re-anchored on a key record every $K = 16$ records, and
 missed its own verifiability target for that reason; the design reported here starts
-\emph{every frame} with a self-contained record and codes only the records behind it in the same
+\emph{every frame} with a key record and codes only the records behind it in the same
 frame (\Cref{sec:e7}).
 
 \section{Channel models for IEEE 802.11}

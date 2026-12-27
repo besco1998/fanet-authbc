@@ -17,7 +17,7 @@ On low-rate links the frame size binds and the leverage is real. \textbf{The reg
 in kind.}
 
 \item A delta-coded frame that depends on its predecessor does not meet a verifiability target
-equal to the loss rate. Every frame of the design therefore carries a self-contained record, and
+equal to the loss rate. Every frame of the design therefore carries a key record, and
 the cost of that is small.
 
 \item \exclCountCap{} of the twelve EU863-870 data rates cannot carry one signed, hash-chained
@@ -102,7 +102,7 @@ one core cannot verify it above $200$ records per second (\Cref{ch:codesign}). I
 links on which airtime is orders of magnitude dearer than computation.
 
 \item[RQ4 --- the end-to-end configuration, and do the models survive?] Delta coding, Ed25519,
-one signature and one chain link per frame, four records, a self-contained record at the head of
+one signature and one chain link per frame, four records, a key record at the head of
 every frame: \bprLeanDesign\,B per record against \bprLeanBase\,B, and \nmaxLeanDesign{} nodes
 against \nmaxLeanBase. The saturation model of the broadcast channel survives simulation, within
 \valBcast\%. The single utilisation ceiling built on it did not, and was replaced by direct

@@ -291,7 +291,7 @@ tier & condition & what could fix it \\
 \textbf{signature}  & $M < \ga$ & a smaller authentication object \emph{only} \\
 \textbf{header}     & $\ga \leq M < \ga + \Hf$ & a leaner frame header \\
 \textbf{chain link} & $\ga + \Hf \leq M < \ga + \Hf + L$ & taking the link off the air \\
-\textbf{record}     & $\ga + \Hf + L \leq M < \ga + \Hf + L + s_k$ & a smaller self-contained record \\
+\textbf{record}     & $\ga + \Hf + L \leq M < \ga + \Hf + L + s_k$ & a smaller key record \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -408,7 +408,7 @@ accepts as unverified in time, falling back on sequence numbers alone.
 
 \subsection{A loss budget with a margin}\label{sec:margin}
 
-With one self-contained frame in every frame, $V = 1-p$, so a target $V \geq 1-\epsilon$ is met
+With one key record in every frame, $V = 1-p$, so a target $V \geq 1-\epsilon$ is met
 with no margin at $\epsilon = p$: half of all runs fall below it by chance. The deployment rule
 of this thesis sets the budget at least $0.02$ above the expected loss, $\epsilon \geq p + 0.02$.
 \Cref{fig:margin} tests it under five loss processes of one mean.

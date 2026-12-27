@@ -220,7 +220,8 @@ for a frame of that size, with its 95\% bootstrap interval.
 $^\dagger$ no non-repudiation: a third party cannot be shown who sent a record;
 $^\ddagger$ a packet does not verify alone, so $\Nmax$ --- frames delivered --- is an upper
 bound on records verified; the last column counts a record only if it verifies within
-$D_{\max}$. $^\S$ disclosure delay of two intervals of at most $20$\,ms.}
+$D_{\max}$. $\Nmax$ is the largest whole number of nodes that meets the target; ``in time'' is an
+interpolated crossing. $^\S$ disclosure delay of two intervals of at most $20$\,ms.}
 \label{tab:stream}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{lrrrrlr}
@@ -336,7 +337,7 @@ model had predicted both within \tightPredWorst\% (\Cref{tab:prereg-revision}).
 \begin{remark}[Do not round this to one number]
 The advantage of the design is not one number. It hardly moves with the operating point ---
 \ratioLean$\times$ and \ratioRelLean$\times$ in the frame-linked format, \ratioFirst$\times$ and
-\ratioRelFirst$\times$ in the first --- and it depends on the format, because the record-linked format's
+\ratioRelFirst$\times$ in the record-linked one --- and it depends on the format, because the record-linked format's
 records each carry a chain link that no batch amortises. Quote it with its format. An earlier
 draft said ``$\approx 3\times$ holds across readings''; the four ratios it rested on came from
 the single load ceiling, ran from $1.9$ to $3.2$, and are superseded with it.
@@ -387,13 +388,13 @@ the line and from the single load ceiling.}
 \toprule
 configuration & frame, rate & line & simulated & vs line & vs ceiling \\
 \midrule
-first, one signature per frame & 373\,B, 12.5/s & \linePG & \lineMG & \lineDG\% & \lineCG\% \\
-lean, one signature, no delta & 218\,B, 12.5/s & \linePH & \lineMH & \lineDH\% & \lineCH\% \\
-first, design as first specified & 288\,B, 12.5/s & \linePI & \lineMI & \lineDI\% & \lineCI\% \\
-relaxed: first, per-record signing & 174\,B, 20/s & \linePRA & \lineMRA & \lineDRA\% & \lineCRA\% \\
-relaxed: first, design & 300\,B, 5/s & \linePRB & \lineMRB & \lineDRB\% & \lineCRB\% \\
-relaxed: lean, per-record signing & 146\,B, 20/s & \linePRC & \lineMRC & \lineDRC\% & \lineCRC\% \\
-relaxed: lean, design & 173\,B, 5/s & \linePRD & \lineMRD & \lineDRD\% & \lineCRD\% \\
+record-linked, one signature per frame & 373\,B, 12.5/s & \linePG & \lineMG & \lineDG\% & \lineCG\% \\
+frame-linked, one signature, no delta & 218\,B, 12.5/s & \linePH & \lineMH & \lineDH\% & \lineCH\% \\
+record-linked, design as first specified & 288\,B, 12.5/s & \linePI & \lineMI & \lineDI\% & \lineCI\% \\
+relaxed: record-linked, per-record signing & 174\,B, 20/s & \linePRA & \lineMRA & \lineDRA\% & \lineCRA\% \\
+relaxed: record-linked, design & 300\,B, 5/s & \linePRB & \lineMRB & \lineDRB\% & \lineCRB\% \\
+relaxed: frame-linked, per-record signing & 146\,B, 20/s & \linePRC & \lineMRC & \lineDRC\% & \lineCRC\% \\
+relaxed: frame-linked, design & 173\,B, 5/s & \linePRD & \lineMRD & \lineDRD\% & \lineCRD\% \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
