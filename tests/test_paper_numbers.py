@@ -54,8 +54,8 @@ SUPPLEMENT = _uncommented(SUPPLEMENT_TEX)
 PRINTED = BODY + "\n" + SUPPLEMENT
 # Topic headings (Mohamed, 2026-12-26, replacing the format decision L-01 of 2026-10-27): the
 # related-work and limitations sections are named for what they hold
-RELATED = "Prior Work and the Cost of a Frame"
-LIMITS = "Where the Result Does Not Hold"
+RELATED = "Prior Work"
+LIMITS = "Limits of the evidence"
 
 
 def _ci_index(text: str, needle: str) -> int:
@@ -239,7 +239,7 @@ class TestWhatTheReviewAskedForIsInTheText:
         assert "255" in low                       # the LoRa PHY itself is not excluded
 
     def test_the_capacity_model_cites_the_broadcast_model_not_the_unicast_one(self) -> None:
-        constraints = _section("Constraints")
+        constraints = _section("Metrics and constraints")
         label = "\\runin{Channel}" if "\\runin{Channel}" in constraints else "\\textbf{Channel.}"
         channel = constraints[constraints.index(label):]
         assert "machen2008" in channel[:900]
@@ -330,3 +330,31 @@ class TestWhatTheReviewAskedForIsInTheText:
         for macro in ("\\loraSimBytes", "\\loraSimRecs", "\\loraSimRate", "222"):
             assert macro in carry, macro
         assert carry.index("\\loraSimRate") < carry.index("\\loraAgg")
+
+
+class TestTheCaveatsStayInTheMainText:
+    """The caveats that the plan of 2026-12-27 keeps, each in the section it names. A move to the
+    supplement or a cut while shortening fails here."""
+
+    @pytest.mark.parametrize(("section", "needles"), [
+        ("The capacity model against ns-3",
+         ("only \\umNewCells{} of them were registered before they were simulated",
+          "mostly optimistic", "\\umHighOcc")),
+        ("Absolute loss", ("\\vaBelowLo--\\vaBelowHi", "\\vaEqBelowLo--\\vaEqBelowHi",
+                           "outside the $\\pm$\\vaTolPct\\% pass criterion")),
+        ("What the ratio tests", ("This is wide: it also admits a plain count of airtime",
+                                  "\\hwCountRatio")),
+        ("Setup", ("\\hwLongRuns{} long runs", "valid but did not determine it",
+                   "\\hwVoidRuns{} were excluded")),
+        ("Limits of the evidence", ("Capacity and delay come from two send rules, and no single "
+                                    "simulation", "\\airPenalty{} times as often",
+                                    "Telemetry Is Synthetic",
+                                    "a sensor never checked against a reference load")),
+        ("Security", ("three separate models that are not composed",)),
+    ])
+    def test_caveat(self, section: str, needles: tuple[str, ...]) -> None:
+        start = BODY.index(f"section{{{section}}}")
+        end = BODY.find("section{", start + 10)
+        text = " ".join(BODY[start:end].split())
+        for needle in needles:
+            assert needle in text, (section, needle)

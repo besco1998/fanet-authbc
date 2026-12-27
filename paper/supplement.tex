@@ -70,7 +70,7 @@ identifier and sequence number. The format of the paper, with integer keys and o
 record-linked format are partly estimated and are marked wherever they appear
 (Appendix~\ref*{M:app:frame}).
 
-\runin{Its Header and Sizes} The record-linked header is \hdrFirst\,B, of which
+\runin{Its Header and Sizes} Table~\ref{tab:fields-all} gives both formats field by field. The record-linked header is \hdrFirst\,B, of which
 \keyNamesFirst\,B are key names. That format is implemented. Its sizes in this paper are
 estimated from separately measured components, and its frames with delta records were not
 produced.
@@ -204,23 +204,6 @@ costs at $b = 4$.
 
 \section{Loss processes and loss on air}\label{sec:lossdetail}
 
-\begin{table}[tbp]\centering
-\caption{Verifiability at frame loss $p=0.05$ when one frame in $r$ starts with a key record
-($b=4$, frame-linked format; \seeds{} seeds, 95\% intervals).}
-\label{tab:loss}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{r r l r c}
-\toprule
-$\boldsymbol{r}$ & \textbf{B/record} & $\boldsymbol{V}$ \textbf{measured} & \textbf{Eq.~(\ref*{M:eq:v})} & $\boldsymbol{V \geq 0.95}$ \\
-\midrule
-1 & \lossBprOne & \lossVOne\ \lossCiOne & \lossThOne & yes \\
-2 & \lossBprTwo & \lossVTwo\ \lossCiTwo & \lossThTwo & no \\
-4 & \lossBprFour & \lossVFour\ \lossCiFour & \lossThFour & no \\
-16 & \lossBprSixteen & \lossVSixteen\ \lossCiSixteen & \lossThSixteen & no \\
-\bottomrule
-\end{tabular}
-\end{table}
-
 \begin{figure}[tbp]\centering
 \includegraphics{fig_margin.png}
 \caption{Records verified by AUTHBC ($b=4$, $r=1$) against frame loss under five loss
@@ -256,8 +239,25 @@ and bursty at the lowest, so the dependent design ($r=4$) verified \airVdep{} of
 \airLenRatio{} times as often as one-record frames (95\% lower bound \airLenRatioLo), against
 \airLenModel{} by the bit-error model. At AUTHBC's length the ratio was \airPenalty{}
 (\airPenaltyLo--\airPenaltyHi, resampling paired windows) against \airPenaltyModel: the penalty of
-Section~\ref*{M:sec:limits} is real on air, at about its modeled size. On the link nearest 5\% loss,
+Section~\ref*{M:sec:evidence} is real on air, at about its modeled size. On the link nearest 5\% loss,
 AUTHBC's frame was lost \airNearP\% of the time and \airNearV{} of its records verified.
+
+\begin{table}[tbp]\centering
+\caption{Verifiability at frame loss $p=0.05$ when one frame in $r$ starts with a key record
+($b=4$, frame-linked format; \seeds{} seeds, 95\% intervals).}
+\label{tab:loss}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{r r l r c}
+\toprule
+$\boldsymbol{r}$ & \textbf{B/record} & $\boldsymbol{V}$ \textbf{measured} & \textbf{Eq.~(\ref*{M:eq:v})} & $\boldsymbol{V \geq 0.95}$ \\
+\midrule
+1 & \lossBprOne & \lossVOne\ \lossCiOne & \lossThOne & yes \\
+2 & \lossBprTwo & \lossVTwo\ \lossCiTwo & \lossThTwo & no \\
+4 & \lossBprFour & \lossVFour\ \lossCiFour & \lossThFour & no \\
+16 & \lossBprSixteen & \lossVSixteen\ \lossCiSixteen & \lossThSixteen & no \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Delay budget}\label{sec:delaybudget}
 
@@ -677,6 +677,19 @@ against \enBaseEndToEnd\,$\mu$J when every record is signed.
 
 \section{Certificateless aggregate signatures}\label{sec:clas}
 
+\runin{Aggregate Signatures} The nearest published comparators are certificateless aggregate
+signature schemes for vehicular broadcast. Table~\ref{tab:clas} lists what one signer sends per
+message; every further message costs as much again, since each carries its own identity, key and
+signature components. Aggregation acts afterwards, at a roadside unit: it reduces the work of the
+verifier and what the unit forwards --- in the one scheme read at source, 388\,B for a single
+signature and 784\,B for the aggregate of a hundred~\cite{wang2022clas}. Batching acts before, on
+a sender's own records. The two act on different links, and the table should not be read as
+a ranking: those schemes provide conditional privacy, which AUTHBC does not; their group elements
+are 128\,B where our signature is 64\,B; and their values are for a different message. What the
+comparison does show is that per-message authentication of this kind costs several hundred
+bytes, and that aggregation alone does not change that. Message chaining, with a TESLA variant,
+still saves more than 65\% of the signature verifications at 20\% loss~\cite{cominetti2022chaining}.
+
 \begin{table}[tbp]\centering
 \caption{Bytes per message of certificateless aggregate schemes as reported
 in~\cite{li2025clas} (67\,B message), and per record of AUTHBC with certificates charged per
@@ -698,19 +711,6 @@ AUTHBC (row~8), with certificates & \certLeanDesign \\
 \multicolumn{2}{l}{$^\ast$ total per message as reported in~\cite{li2025clas}.}
 \end{tabular}
 \end{table}
-
-\runin{Aggregate Signatures} The nearest published comparators are certificateless aggregate
-signature schemes for vehicular broadcast. Table~\ref{tab:clas} lists what one signer sends per
-message; every further message costs as much again, since each carries its own identity, key and
-signature components. Aggregation acts afterwards, at a roadside unit: it reduces the work of the
-verifier and what the unit forwards --- in the one scheme read at source, 388\,B for a single
-signature and 784\,B for the aggregate of a hundred~\cite{wang2022clas}. Batching acts before, on
-a sender's own records. The two act on different links, and the table should not be read as
-a ranking: those schemes provide conditional privacy, which AUTHBC does not; their group elements
-are 128\,B where our signature is 64\,B; and their values are for a different message. What the
-comparison does show is that per-message authentication of this kind costs several hundred
-bytes, and that aggregation alone does not change that. Message chaining, with a TESLA variant,
-still saves more than 65\% of the signature verifications at 20\% loss~\cite{cominetti2022chaining}.
 
 \section{Details of the radio tests}\label{sec:radiodetail}
 
@@ -798,6 +798,8 @@ not established.
 
 \section{Payload by LoRaWAN data rate}\label{sec:excl-detail}
 
+Fig.~\ref{fig:excl} compares the smallest frame of Section~\ref*{M:sec:lowrate} with the payload limits.
+
 \begin{figure}[tbp]\centering
 \includegraphics{fig_t6_exclusion.png}
 \caption{Payload limit of each EU863-870 data rate against the smallest frame-linked
@@ -805,8 +807,6 @@ frame and the one-record frames of this telemetry, with a 64\,B signature. \excl
 twelve data rates cannot carry one frame.}
 \label{fig:excl}
 \end{figure}
-
-Fig.~\ref{fig:excl} compares the smallest frame of Section~\ref*{M:sec:lowrate} with the payload limits.
 
 \runin{The Floor Frame} The header of the smallest frame of Section~\ref*{M:sec:lowrate} is
 \exFloorHdr\,B, one byte less than in Table~\ref*{M:tab:fields}: its record stream is a single
