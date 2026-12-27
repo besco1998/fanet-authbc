@@ -50,16 +50,18 @@ Authenticated Telemetry on One Channel}
 College}, \orgaddress{\city{Cairo}, \country{Egypt}}}
 
 \abstract{Unmanned Aerial Vehicles (UAVs) that broadcast signed, hash-chained telemetry spend
-more bytes on authentication than on data: a 64\,B signature and 32\,B chain link per \keyLean\,B record. AUTHBC signs one frame of $b$ records, with one chain link, instead of
-every record, and every frame verifies alone. At 50~records/s, a 100\,ms deadline caps the batch
-at four: AUTHBC sends \bprLeanDesign\,B per record against \bprLeanBase\,B for per-record
-signing. In ns-3, one 802.11a channel at 6\,Mb/s carries \nmaxLeanDesign{} UAVs instead of
-\nmaxLeanBase{} at 95\% delivery when all hear one another (deadline checked separately). A closed-form capacity model
-with nothing fitted lies within 5\% of ns-3 in \umScenarios{} scenarios, at occupancies below \umHighOcc; only \umNewCells{} were registered (prediction fixed)
-beforehand. On four 802.11b radios the capacity ratio measured \hwPooledRatio{} over
-\hwValidRuns{} valid sessions, against \hwModelRatio{} from our event simulation; for separate nodes, about \emCarried. The agreement concerns the ratio; in a
-three-radio test at losses below 1\%, the model underestimated absolute loss. Batching gains nothing unless a deadline holds more than two records,
-and \exclCount{} of the twelve EU863-870 LoRaWAN data rates cannot carry one such frame.}
+more bytes on authentication than on data: a 64\,B signature and a 32\,B chain link per
+\keyLean\,B record. AUTHBC signs one frame of several records instead of every record, and every
+frame verifies alone. At 50~records/s, a 100\,ms deadline allows four records per frame. This cuts
+the cost from \bprLeanBase{} to \bprLeanDesign\,B per record. In ns-3, one 802.11a channel at
+6\,Mb/s then carries \nmaxLeanDesign{} UAVs instead of \nmaxLeanBase{} at 95\% delivery when all hear
+one another (deadline checked separately). A closed-form capacity model with nothing fitted lies
+within 5\% of ns-3 in \umScenarios{} scenarios, at occupancies below \umHighOcc; only
+\umNewCells{} were registered (prediction fixed) beforehand. On four 802.11b radios, the capacity
+ratio measured \hwPooledRatio, against \hwModelRatio{} from our event simulation; for separate nodes,
+about \emCarried. The radios confirm the ratio only: in a three-radio test at losses below 1\%, the
+model underestimated absolute loss. Batching gains nothing unless a deadline holds more than two
+records, and \exclCount{} of the twelve EU863-870 LoRaWAN data rates cannot carry one such frame.}
 
 \keywords{FANET, UAV telemetry, broadcast authentication, digital signatures, hash chain,
 batching, frame aggregation, age of information, formal verification, IEEE 802.11 DCF, LoRaWAN,
@@ -69,92 +71,58 @@ ns-3}
 
 \section{Introduction}\label{sec:intro}
 Flying Ad-hoc Networks (FANETs) let swarms of Unmanned Aerial Vehicles (UAVs) coordinate without
-central infrastructure. Each vehicle broadcasts its position, velocity and status to its
-neighbors many times per second. When these reports must later serve as evidence of where each
-vehicle was and of what it claimed, every report must be attributable to its sender, and the
-sequence must be tamper-evident. Such a sequence is a ledger: a store in which each record is linked
-to the one before it. The standard construction signs every record and links it to its
-predecessor by a hash.
+central infrastructure: each vehicle broadcasts its position, velocity and status many times per
+second. When these reports must later serve as evidence of where a vehicle was and of what it
+claimed, each must be attributable to its sender, and their sequence must be tamper-evident. The
+standard construction signs every record and links it to its predecessor by a hash. The result is a
+ledger: a store in which each record is linked to the one before it.
 
 Once the record is compact, the protection is larger than the data it protects. Canonical Concise
 Binary Object Representation (CBOR) reduces an 18-field telemetry message from 358\,B in
 JavaScript Object Notation (JSON) to 130\,B~\cite{farouk2026encoding}, and the position, velocity
 and status record of this work occupies about \keyLean\,B. An Ed25519 or Elliptic Curve Digital
 Signature Algorithm (ECDSA) signature occupies 64\,B, and a SHA-256 chain link 32\,B. On a shared
-radio channel these bytes become airtime, and each frame also costs a fixed channel time,
-whatever its length. Airtime decides how many UAVs can share the channel.
+radio channel these bytes become airtime, each frame also costs a fixed channel time whatever its
+length, and airtime decides how many UAVs can share the channel. At the
+loads of telemetry the channel is busy but not saturated, so models of saturated
+broadcast~\cite{machen2007,machen2008} do not describe it. Below saturation, the model of Hassan,
+Vu and Sakurai~\cite{hassan2011dsrc} takes arrivals as Poisson, while a telemetry timer is regular.
 
-How many UAVs can share the channel is a question about lost frames. Broadcast frames are not
-acknowledged, and at the loads of telemetry the channel is busy but not saturated, so models of
-saturated broadcast~\cite{machen2007,machen2008} do not describe it. Below saturation, the model of
-Hassan, Vu and Sakurai for vehicular safety messages~\cite{hassan2011dsrc} takes arrivals as
-Poisson, while a telemetry timer is regular. Adapted to one collision domain, a channel on which all
-nodes hear one another, it lies within 5\% of ns-3 on \umHvsHeld{} of the \umCells{} cases of this
-paper with one design.
-
-This paper gives a closed-form model of that loss, and a design for signed telemetry whose capacity
-the model predicts. The design, AUTHBC (AUTHenticated telemetry for BlockChain-style ledgers), is a
-frame format, a sender and a receiver, implemented and measured. It signs one frame of four records
-instead of every record. In ns-3, with 802.11a at 6\,Mb/s, about \ratioLean{} times as many UAVs then
-share a channel. The larger part, \stepShareLean$\times$, comes from sharing the frame. That is a
-known step: IEEE 802.11n aggregates frames to cut the overhead each one
-carries~\cite{skordoulis2008aggregation}, and relays in a UAV swarm aggregate the telemetry of
-several sources~\cite{rotta2024telemetrybroadcast}. One signature per frame, instead of one per
-record in it, adds \stepSignLean$\times$. Both steps matter, and sharing the frame matters
-more. The paper makes three contributions.
+This paper presents AUTHBC (AUTHenticated telemetry for BlockChain-style ledgers), which signs one
+frame of four records instead of every record, and a model that predicts its capacity. It makes
+three contributions.
 \begin{enumerate}
 \item \textbf{The design and its accounting} (Section~\ref{sec:design}). One signature and one
-chain link per four records cut the bytes per record by \saveLean\% and raise the simulated
-capacity of one 802.11a collision domain from \nmaxLeanBase{} to \nmaxLeanDesign{} nodes.
-Freshness, not the Maximum Transmission Unit (MTU), caps the batch at
-four records, and every frame starts with a key record, one that holds full values and not differences, so that it
-verifies alone. Security properties are proven in the Tamarin prover in three separate models, each
-simpler than the protocol: origin and integrity, the refusal of replays, that evidence of an
-equivocation implies a revealed key, and the detection of a skipped frame in the first; continuity
-of the chain between frames in the second; and a bound on the age of an accepted frame in the
-third. No single model proves them all (Appendix~\ref{sec:formal}). Where one frame does not fit, on \exclCount{} of the twelve EU863-870 LoRaWAN data rates, no batch helps
-(Section~\ref{sec:lowrate}).
-\item \textbf{A closed-form capacity model} (Section~\ref{sec:capmodel}). It predicts how many nodes
-a broadcast channel carries at a loss target, from the frame length and the frame rate, the timing
-constants of the PHY and MAC, and the contention window. Nothing is fitted. Several parts come from
-earlier work: the tie of two frames that waited and drew the same backoff
-slot~\cite{ma2009dsrc,bazzi2016beaconing,cao2021dsrc}, the vulnerable period of carrier
-sensing~\cite{kleinrock1975csma}, the factor for the medium time that two colliding frames
-share~\cite{hassan2011dsrc}, and the queue approximation behind the correction for senders on a
-regular clock~\cite{norros1991superposition}. Ours are the sorting of collisions into three kinds
-(both frames had waited for the channel, one had, or neither had), the one expression that sums
-them (Eq.~\eqref{eq:loss}), and the form in which the queue approximation enters it
-(Eq.~\eqref{eq:periodic}). The model lies within 5\% of ns-3 in all \umScenarios{} scenarios scored,
-at channel occupancies below \umHighOcc; only \umNewCells{} of them were registered before they
-were simulated. It is validated against ns-3 only. In its one registered test on radios, of absolute
-loss with three nodes, the result was outside the pass criterion: the radios lost more frames than
-predicted (Section~\ref{sec:hwabs}).
+chain link per four records cut the bytes per record by \saveLean\%. In ns-3, they raise the
+capacity of one collision domain, a channel on which all nodes hear one another, from
+\nmaxLeanBase{} to \nmaxLeanDesign{} nodes (802.11a, 6\,Mb/s). A freshness deadline, not the
+Maximum Transmission Unit (MTU), caps the batch, and every frame verifies alone. The frame format,
+a sender and a receiver are implemented.
+\item \textbf{A closed-form capacity model} (Section~\ref{sec:capmodel}). It predicts how many
+nodes a broadcast channel carries at a loss target, from the frame length, the frame rate and the
+constants of the standard. Nothing is fitted. The model lies within 5\% of ns-3 in all
+\umScenarios{} scenarios scored; only \umNewCells{} of them were registered before they were
+simulated. In its one registered test on radios, it underestimated the loss
+(Section~\ref{sec:hwabs}).
 \item \textbf{A hardware measurement of the capacity ratio} (Section~\ref{sec:hardware}). On four
-802.11b radios, the ratio of the two capacities measured \hwPooledRatio{} over \hwValidRuns{} valid
-sessions, against \hwModelRatio{} predicted for the four boards by an event simulation of the
-standard's access rule. Converted to $N$ separate nodes with a factor from the same event
-simulation, it corresponds to about \emCarried, where the capacity model gives \eqDsssRatio. This mainly confirms the airtime accounting of the design and only weakly tests the modelling of
-contention.
+802.11b radios, the ratio of the two capacities measured \hwPooledRatio, against \hwModelRatio{}
+predicted for the four boards. This mainly confirms the airtime accounting of the design.
 \end{enumerate}
 
 Batching several records under one signature is not new, and AUTHBC introduces no new
-cryptographic primitive; what this paper adds is the model, the accounting of the design and a
-measured implementation. Each result states whether it is measured, simulated or modeled. A test is called \emph{registered}
-when its prediction was fixed and recorded before the experiment ran.
-Section~\ref{sec:related} places AUTHBC among published schemes. Section~\ref{sec:system} defines
-the system, the metrics and the constraints, Section~\ref{sec:design} presents the design and
-Section~\ref{sec:capmodel} the capacity model. Section~\ref{sec:evaluation} evaluates both in
-simulation and on radios, and Section~\ref{sec:limits} states when to use the design and when not.
+cryptographic primitive. What this paper adds is the model, the accounting of the design and a
+measured implementation. The gain needs a deadline that holds more than two records and a link
+whose payload holds a signed frame, which \exclCount{} of the twelve EU863-870 LoRaWAN data rates
+do not offer (Section~\ref{sec:limits}). Each result states whether it is measured, simulated or
+modeled. A test is called \emph{registered} when its prediction was fixed and recorded before the
+experiment ran.
 
 \section{Prior Work}\label{sec:related}
 
 The schemes compared in this paper reduce the signer's work, the verifier's work or the
-authenticator's bytes, and in each of them every packet carries its own authentication data. A
-sender that puts one record in each packet therefore pays the fixed channel time of a frame for
-every record. Sharing one frame among several messages spreads that cost over them; it is a known
-step.
-Table~\ref{tab:position} sets the families side by side as the cited sources describe them, and
-Section~\ref{sec:vsprior} simulates the main ones on the same channel as AUTHBC.
+authenticator's bytes, and in each of them every packet carries its own authentication data
+(Table~\ref{tab:position}). Sharing one frame among several messages reduces the number of frames
+instead. Section~\ref{sec:vsprior} simulates the main schemes on the same channel as AUTHBC.
 
 \begin{table}[tbp]\centering
 \caption{Families of broadcast authentication, as the cited sources describe them: what each
@@ -183,47 +151,39 @@ AUTHBC & frames, bytes, work & $1/b$ & yes & yes & sender \\
 
 \runin{Per-Message Authentication} MAVLink~2 signing appends a link identifier, a 48-bit
 timestamp and a 48-bit truncated SHA-256 tag computed with a shared
-secret~\cite{mavlink2signing}. Any holder of the key can produce any message, so a record cannot
-later be attributed to one vehicle. Rotta and Mykytyn attach a keyed hash (HMAC) and a timestamp
-to each broadcast telemetry message of a swarm, and let relays aggregate messages of several
-sources into one IEEE 802.11 frame, each keeping its tag~\cite{rotta2024telemetrybroadcast}: the
-frame is shared, the authenticator is not. Vehicular broadcast signs each message with ECDSA and
-carries the signer's certificate in some messages and an eight-octet digest of it in the
-others~\cite{etsi_ts103097,ndss2024pqv2v}. We adopt this trust model, and its per-message cost is
-the baseline of our evaluation.
+secret~\cite{mavlink2signing}. Rotta and Mykytyn attach a keyed hash (HMAC) and a timestamp to
+each broadcast telemetry message of a swarm~\cite{rotta2024telemetrybroadcast}. Vehicular
+broadcast signs each message with ECDSA and carries the signer's certificate in some messages and
+an eight-octet digest of it in the others~\cite{etsi_ts103097,ndss2024pqv2v}. We adopt this trust
+model, and its per-message cost is the baseline of our evaluation.
 
 \runin{Stream Signing} Gennaro and Rohatgi sign the first packet of a stream and chain the others
-by hashes, so one lost packet breaks the chain~\cite{gennaro1997streams}. Wong and Lam sign a hash
-tree over a block of packets, and every packet carries the signature and the hashes that reach the
-root~\cite{wong1999flows}. EMSS carries several hashes per packet and a periodic signature packet;
-TESLA replaces the signature by a MAC whose key is disclosed later~\cite{perrig2000emss,
-perrig2002tesla}, and TBRD applies it to UAS Remote ID~\cite{veara2025tbrd}. Erasure codes spread
-the hashes and the signature of a block over its packets~\cite{pannetrat2003multicast}. Each of
-these schemes spreads one authenticator over several packets. In all but the hash tree, a packet
-then depends on other packets or on a later one; the hash tree instead makes every packet carry
-the path to the signed root. AUTHBC places several records in one packet, which a small telemetry
-record allows: each frame stays self-verifying, and the cost moves to latency at the sender. TESLA
-instead delays verification at the receiver, and a disclosed MAC key gives no non-repudiation,
-which a ledger requires.
+by hashes~\cite{gennaro1997streams}. Wong and Lam sign a hash tree over a block of packets, and
+every packet carries the signature and the hashes that reach the root~\cite{wong1999flows}. EMSS
+carries several hashes per packet and a periodic signature packet; TESLA replaces the signature by
+a MAC whose key is disclosed later~\cite{perrig2000emss,perrig2002tesla}, and TBRD applies it to
+UAS Remote ID~\cite{veara2025tbrd}. Erasure codes spread the hashes and the signature of a block
+over its packets~\cite{pannetrat2003multicast}. Each of these schemes spreads one authenticator
+over several packets. AUTHBC places several records in one packet, which a small telemetry record
+allows: each frame verifies alone, and the cost moves to latency at the sender.
 
 \runin{Aggregate and Batch Verification} BLS signatures aggregate~\cite{bls2001,bgls2003}, and
 certificateless aggregate signature (CLAS) schemes for vehicular networks build on such
-constructions~\cite{li2025clas}. Zhang \emph{et al.} verify many signatures at once at a roadside
-unit~\cite{zhang2008batch}, and Rajasekaran \emph{et al.} batch-authenticate a group of drones at a
-communication cost that grows linearly with the group~\cite{rajasekaran2022batchfanet}. Cominetti
-\emph{et al.} let each V2X message carry the hashes of one to three predecessors, so that one
-verified signature validates the messages it links: about 90\% fewer verifications on a reliable
-channel, for 16--48\,B more per message~\cite{cominetti2022chaining}. The certificateless schemes send 583 to 859\,B per message in the comparison of~\cite{li2025clas}, and
-Supplementary Section~\ref*{S:sec:clas} sets these bytes beside ours.
-All of these reduce the
-\emph{work} of the verifier; each message still carries its own signature material as its signer
-sends it, and chaining adds to it.
+constructions. They send 583 to 859\,B per message in the comparison of~\cite{li2025clas}
+(Supplementary Section~\ref*{S:sec:clas}). Zhang \emph{et al.} verify many signatures at once at a
+roadside unit~\cite{zhang2008batch}, and Rajasekaran \emph{et al.} batch-authenticate a group of
+drones at a communication cost that grows linearly with the
+group~\cite{rajasekaran2022batchfanet}. Cominetti \emph{et al.} let each V2X message carry the
+hashes of one to three predecessors, so that one verified signature validates the messages it
+links: about 90\% fewer verifications on a reliable channel, for 16--48\,B more per
+message~\cite{cominetti2022chaining}. All of these reduce the \emph{work} of the verifier; each
+message still carries its own signature material.
 
 \runin{Sharing a Frame} Frame aggregation in IEEE 802.11n, whose aggregates are addressed to one
 receiver and exclude broadcast~\cite{skordoulis2008aggregation}, puts several frames into one
-transmission to cut the overhead each one carries. Relays in a swarm put the authenticated messages of
-several sources into one frame~\cite{rotta2024telemetrybroadcast}. The price of sharing is known in
-kind: records wait for the frame to fill, and a lost frame loses all of
+transmission to cut the overhead each one carries. Relays in a swarm put the messages of several
+sources into one frame, each with its own tag~\cite{rotta2024telemetrybroadcast}. The price of
+sharing is known in kind: records wait for the frame to fill, and a lost frame loses all of
 them~\cite{skordoulis2008aggregation}. That a signature crowds a small frame is known as
 well~\cite{gundogan2021firmware}. AUTHBC takes this known step at the sender and adds one
 signature and one chain link per frame.
@@ -231,18 +191,18 @@ signature and one chain link per frame.
 \runin{Hash-Linked Records} Linking each record to the hash of its predecessor to make a sequence
 tamper-evident is due to Haber and Stornetta~\cite{haber1991timestamp}; blockchain applications on
 UAVs are surveyed in~\cite{mehta2020blockchainuav}. We take the chain as given and quantify what it
-costs on air. The last paragraph of this section gives the cases of Remote ID, ADS-B and 5G broadcast, and the compact encodings that the AUTHBC frame builds on.
+costs on air.
 
 \runin{Channel Models} Broadcast frames are not acknowledged, and their contention window never
 doubles, so the saturation model of Bianchi for the IEEE 802.11 Distributed Coordination Function
 (DCF)~\cite{bianchi2000} does not apply as it stands. Ma and Chen model saturated
-broadcast~\cite{machen2007,machen2008}. For broadcast below saturation, Hassan, Vu and Sakurai
-give the delivery of safety messages~\cite{hassan2011dsrc}, and Bazzi \emph{et al.} invert such a
-model numerically for the highest beacon rate at a loss target~\cite{bazzi2016beaconing}. For LoRa,
-Haxhibeqiri \emph{et al.} model single-gateway scalability~\cite{haxhibeqiri2017lora}, and Zirak
-\emph{et al.} report air-to-air delivery against range on hardware~\cite{zirak2021swarm}. These
-models describe the channel alone; our evaluation applies them to each authentication
-configuration at its own frame size and frame rate.
+broadcast~\cite{machen2007,machen2008}. Below saturation, Hassan, Vu and Sakurai give the delivery
+of safety messages~\cite{hassan2011dsrc}, and Bazzi \emph{et al.} invert such a model numerically
+for the highest beacon rate at a loss target~\cite{bazzi2016beaconing}. For LoRa, Haxhibeqiri
+\emph{et al.} model single-gateway scalability~\cite{haxhibeqiri2017lora}, and Zirak \emph{et al.}
+report air-to-air delivery against range on hardware~\cite{zirak2021swarm}. These
+models describe the channel alone; our evaluation applies them to each authentication configuration
+at its own frame size and frame rate.
 
 \runin{Small Payloads} G{\"u}ndo{\u{g}}an \emph{et al.} find 9\,B of application data left beside
 an Ed25519 signature in an IEEE 802.15.4 frame~\cite{gundogan2021firmware}. Post-quantum
@@ -253,19 +213,15 @@ spreading and recovery that our scope excludes. Automatic Dependent Surveillance
 public-key authentication there distribute one signature over several messages that receivers
 buffer~\cite{strohmeier2015adsb}. Compact encodings~\cite{rfc8949} and delta coding of time
 series~\cite{pelkonen2015gorilla} are established, and our earlier evaluation found canonical
-CBOR byte-identical across 10\,000 trials~\cite{farouk2026encoding}; the AUTHBC frame is a
-canonical CBOR map.
+CBOR byte-identical across 10\,000 trials~\cite{farouk2026encoding}.
 
 \section{System, Metrics and Constraints}\label{sec:system}
-
-This section defines the network, the record and the adversary, the channel time that a frame costs,
-and the metrics and constraints that select the design.
 
 \subsection{System and threat model}\label{sec:model}
 
 Fig.~\ref{fig:system} gives an overview. Each UAV codes, chains and signs its records into frames
 and broadcasts them on a shared channel. Each receiver decodes, verifies and stores the frames of
-the others. Five constraints fix the design parameters (Section~\ref{sec:constraints}).
+the others.
 
 \begin{figure}[tbp]\centering
 \newcommand{\figoverviewrefline}{Eqs.~\eqref{eq:loss}--\eqref{eq:periodic}}%
@@ -280,51 +236,49 @@ bytes, the shared channel, the receiver pipeline and the five design constraints
 \end{figure}
 
 \runin{Network and Traffic} $N$ UAVs share one channel and all hear one another: one collision
-domain of $N$ nodes. Each UAV produces $\Lambda$ telemetry records per second and broadcasts them,
+domain of $N$ nodes. Each produces $\Lambda$ telemetry records per second and broadcasts them,
 without acknowledgments or retransmissions. The primary operating point is
-$\Lambda = 50$~records/s with a freshness deadline $D_{\max} = 100$\,ms. This rate is the
-companion-computer stream rate of PX4~\cite{px4_mavlink_streams}. The pair lies within the 3GPP
-requirements for direct UAV-to-UAV broadcast: at least 10 messages per second and an end-to-end
-latency of at most 100\,ms (TS~22.125, R-5.2.2-010 and R-5.2.2-011~\cite{3gpp_ts22125}). A
-relaxed point of 20~records/s and 250\,ms is reported for comparison.
+$\Lambda = 50$~records/s, the companion-computer stream rate of PX4~\cite{px4_mavlink_streams},
+with a freshness deadline $D_{\max} = 100$\,ms. The pair lies within the 3GPP requirements for
+direct UAV-to-UAV broadcast: at least 10 messages per second and an end-to-end latency of at most
+100\,ms (TS~22.125, R-5.2.2-010 and R-5.2.2-011~\cite{3gpp_ts22125}). A relaxed point of
+20~records/s and 250\,ms is reported for comparison.
 
-\runin{Telemetry Record} Each record carries nine fixed-point integer fields: the timestamp
+\runin{Record and Ledger} Each record carries nine fixed-point integer fields: the timestamp
 \texttt{ts} in milliseconds, latitude and longitude in degrees$\times 10^{7}$, altitude in
-centimeters, three velocity components in cm/s, the battery level in percent and the flight mode
-(Appendix~\ref{app:frame}). In the ledger, each record also carries the identifier of its sender,
-its sequence number and the hash of its predecessor.
-
-\runin{Ledger} Each UAV keeps an append-only chain of its own records,
-$\mathit{prev\_hash}_{i} = \mathrm{SHA\mbox{-}256}(\mathit{rec}_{i-1})$, and stores the verified
-records it hears from others. No consensus layer is included; the subject of this paper is
-authenticated dissemination. A ledger can be audited from the uploaded frames alone, with the
-public keys of the senders (Section~\ref{sec:security}).
+centimeters, three velocity components in cm/s, the battery level in percent and the flight mode.
+In the ledger, each record also carries the identifier of its sender, its sequence number and the
+hash of its predecessor, $\mathit{prev\_hash}_{i} = \mathrm{SHA\mbox{-}256}(\mathit{rec}_{i-1})$.
+Each UAV keeps an append-only chain of its own records and stores the verified records it hears
+from others. No consensus layer is included; the subject of this paper is authenticated
+dissemination.
 
 \runin{Adversary} The adversary controls the radio: it reads, injects, replays, modifies, delays
 and drops frames, and may operate many radios. It holds no private key of an honest UAV.
 
 \runin{What Is Protected} (i)~\emph{Origin and integrity:} a stored record was produced by the
-UAV it names and was not altered; a public-key signature is checked before anything is stored.
-(ii)~\emph{Replay:} sequence numbers strictly increase per sender, so a repeated frame is
-refused. (iii)~\emph{Equivocation:} two validly signed records for one sequence number are
-detected, and the two frames that carried them are kept. The signature covers a frame, so a
-record is evidence only with its frame; a third party checks the pair with the sender's public
-key alone. Since only a holder of the sender's key can sign either record, an equivocation
-identifies a misbehaving or compromised UAV. (iv)~\emph{Continuity:} omission or reordering
-within what a receiver holds is detected through the chain. (v)~\emph{Bounded-delay freshness:}
-while GNSS time is available, a receiver refuses a frame whose timestamp is more than $\Delta$
-older than its own clock (Supplementary Section~\ref*{S:sec:delay}).
+UAV it names and was not altered. (ii)~\emph{Replay:} a repeated frame is refused, since sequence
+numbers strictly increase per sender. (iii)~\emph{Equivocation:} two validly signed records for
+one sequence number are detected. Only a holder of the sender's key can sign either, so the pair
+identifies a misbehaving or compromised UAV. The signature covers a frame, so a record is evidence
+only with its frame; a third party checks the pair with the sender's public key alone. The receiver
+therefore keeps every accepted frame, at its on-air length for every $b$ records held.
+(iv)~\emph{Continuity:} omission or reordering within what a receiver holds is detected through
+the chain. (v)~\emph{Bounded-delay freshness:} while GNSS time is available, a receiver refuses a
+frame whose timestamp is more than $\Delta$ older than its own clock. In an outage it does so for
+as long as the clocks hold the window: \rpHoldsShort{} minutes for a 150\,ms window with clocks of
+20\,ppm, and longer with a more stable oscillator (Supplementary Section~\ref*{S:sec:delay}).
 
-\runin{What Is Not Protected} Telemetry is sent in clear. Jamming is not resisted: loss appears
-as the robustness measure $V$ below, not as a security property. Flooding is resisted only from
-outside the swarm. An 8\,B group MAC, under a key that all members hold, refuses an outsider's
-frame before it is decoded. A member holding that key can still make a receiver verify forged
-frames (Supplementary Section~\ref*{S:sec:flooding}). A frame delayed by less than $\Delta$ is accepted, authentic
-and in order, and so is a later one once GNSS time has been lost for longer than the window
-allows. A UAV with a valid key can sign false data; only inconsistent falsehood is detectable.
-Key distribution, revocation and admission are assumed: receivers hold the public keys of the
-senders, and the bytes of delivering certificates are charged separately
-(Supplementary Section~\ref*{S:sec:certs}). Senders are not anonymous.
+\runin{What Is Not Protected} Telemetry is sent in clear, and senders are not anonymous. Jamming is
+not resisted: loss appears as the metric $V$ below, not as a security property. Flooding is
+resisted only from outside the swarm: an 8\,B group MAC, under a key that all members hold, refuses
+an outsider's frame before it is decoded, but a member holding that key can still make a receiver
+verify forged frames (Supplementary Section~\ref*{S:sec:flooding}). A frame delayed by less than
+$\Delta$ is accepted, authentic and in order, and so is a later one once an outage has
+outlasted the window. A UAV with a valid key can sign false data; only
+inconsistent falsehood is detectable. Key distribution, revocation and admission are assumed:
+receivers hold the public keys of the senders, and the bytes of delivering certificates are charged
+separately (Section~\ref{sec:nodecost}).
 
 \subsection{Airtime and the cost of a frame}\label{sec:airtime}
 
@@ -344,35 +298,31 @@ $W = 32$ at 802.11b; and $\delta = 4$\us, the preamble-detection time of ns-3, a
 of per-record signing and AUTHBC, of \umFrameBase{} and \umFrameDesign\,B, last \umTfBase{} and
 \umTfDesign\us{} at 802.11a.
 
-\runin{The Cost of a Frame} At IEEE~802.11a and 6\,Mb/s, a broadcast frame costs about
-\fixedCost\us{} of channel time before its first payload byte. The cost has four parts: the PHY
-preamble and SIGNAL field (\fixedPreambleUs\us); the \macOvhBytes\,B of LLC/SNAP header, MAC header
-and frame check sequence, with the SERVICE and tail bits of the PHY (\fixedOvhUs\us); the DCF
-inter-frame space DIFS (\fixedDifsUs\us); and the mean backoff of a contention window of $W = 16$
-slots of 9\us{}, which is $(W-1)/2$ slots (\fixedBackoffUs\us). This is \fixedSharePct\% of what a
-one-record frame of per-record signing costs the channel. A sender that puts one record in each
-frame pays it for every record, whatever the size of its authenticator.
+\runin{The Cost of a Frame} At 802.11a and 6\,Mb/s, a broadcast frame costs about \fixedCost\us{}
+of channel time before its first payload byte: \fixedPreambleUs\us{} of preamble and SIGNAL field,
+\fixedOvhUs\us{} for the \macOvhBytes\,B of overhead with the SERVICE and tail bits,
+\fixedDifsUs\us{} of DIFS, and \fixedBackoffUs\us{} of mean backoff, $(W-1)/2$ slots. This is
+\fixedSharePct\% of what a one-record frame of per-record signing costs the channel. A sender that
+puts one record in each frame pays it for every record, whatever the size of its authenticator.
 
 \subsection{Metrics and constraints}\label{sec:constraints}
 
-\runin{Verifiability Metric} $V$ is the probability that a record a UAV generates is received,
-decoded and verified by a given neighbor. We require $V \geq 1-\epsilon$ and take
-$\epsilon = 0.05$ throughout.
-
-The selection minimizes bytes on air, subject to five constraints: freshness, verifiability,
-channel capacity and receiver CPU select the configuration, and payload decides where a frame can
-be sent at all.
+The verifiability $V$ is the probability that a record a UAV generates is received, decoded and
+verified by a given neighbor. We require $V \geq 1-\epsilon$ and take $\epsilon = 0.05$ throughout.
+The selection minimizes bytes on air subject to five constraints: freshness, verifiability, channel
+capacity and receiver CPU select the configuration, and payload decides where a frame can be sent
+at all.
 
 \runin{Bytes} With header $H_f$, link field $L$, signature \ba, key record $s_k$ and delta record
-$s_\delta$, a self-verifying frame of $b$ records with one signature costs, per record,
+$s_\delta$ (Section~\ref{sec:frame}), a frame of $b$ records with one signature costs, per record,
 \begin{equation}
 B(b) = \frac{H_f + L + \ba + s_k + (b-1)\,s_\delta}{b}.
 \label{eq:bytes}
 \end{equation}
 $B(1)$ is per-record signing: one record, one signature, one frame. Signing each record of a
-shared frame replaces \ba{} by $b\,\ba$. With one signature per frame, Eq.~\eqref{eq:bytes} is exact to within a byte of CBOR length prefix;
-each further signature adds about 2\,B of prefix. For the frame-linked format we report the lengths of frames produced by the
-implementation.
+shared frame replaces \ba{} by $b\,\ba$. With one signature per frame, Eq.~\eqref{eq:bytes} is
+exact to within a byte of CBOR length prefix; each further signature adds about 2\,B of prefix. We
+report the lengths of frames produced by the implementation.
 
 \runin{Freshness} The oldest record in a frame waits for the frame to fill. Adding the
 channel-access and airtime delay $T_{ch}$ and the verification time $t_v$,
@@ -380,15 +330,14 @@ channel-access and airtime delay $T_{ch}$ and the verification time $t_v$,
 D(b) = \frac{b}{\Lambda} + T_{ch} + t_v \;\leq\; D_{\max}.
 \label{eq:fresh}
 \end{equation}
-Fill time dominates. At both operating points $\Lambda D_{\max} = 5$: five records fill exactly
-$D_{\max}$ and leave nothing for the channel, so $b \leq 4$ whatever the encoding or the
-scheme. Equation~\eqref{eq:fresh} counts the whole filling period $b/\Lambda$, since a record
-may describe a state up to one sampling interval old. With $b/\Lambda$, the bound is on the
-\emph{peak age} of information~\cite{yates2021aoi} at a receiver that loses no frame: the delay
-of the newest record of a frame plus the interval to the next frame. Counting only the oldest
-record's wait, $(b-1)/\Lambda$, instead of the full fill time would admit $b=5$ and
-\bprLeanFive\,B per record. The 1500\,B MTU would admit \mtuRecsLean{} records. Because the whole sampling
-interval is counted, even one record misses the deadline when $\Lambda D_{\max} \leq 1$.
+The fill time $b/\Lambda$ counts the whole filling period, since a record may describe a state up to
+one sampling interval old. With it, the bound is on the \emph{peak age} of
+information~\cite{yates2021aoi} at a receiver that loses no frame: the delay of the newest record of
+a frame plus the interval to the next frame. At both operating points $\Lambda D_{\max} = 5$: five
+records fill exactly $D_{\max}$ and leave nothing for the channel, so $b \leq 4$ whatever the
+encoding or the scheme. Counting only the oldest record's wait, $(b-1)/\Lambda$, would admit $b=5$
+and \bprLeanFive\,B per record; the 1500\,B MTU would admit \mtuRecsLean{} records. When
+$\Lambda D_{\max} \leq 1$, even one record misses the deadline.
 
 \runin{Verifiability} If one frame in $r$ is self-verifying, frame $j$ of a group verifies only if
 it and the $j-1$ frames before it arrive. With independent frame loss $p$,
@@ -396,25 +345,20 @@ it and the $j-1$ frames before it arrive. With independent frame loss $p$,
 V(r,p) = \frac{1}{r}\sum_{j=1}^{r}(1-p)^{j},
 \label{eq:v}
 \end{equation}
-which equals $1-p$ at $r=1$ and is smaller for every $r>1$. At the capacity point, where frames
-are lost with probability $p=\epsilon$, a target $V \geq 1-\epsilon$ therefore admits $r=1$
-only (and for $p>\epsilon$ no $r$ meets it). Below capacity a longer interval can meet the target:
-at $\epsilon = 0.05$, $V(2,p) \geq 0.95$ for $p \leq \keyTwoPmax\%$. The same argument applies to
-splitting a signed unit over several frames, all of which must then arrive: two frames meet the
-target only if $p \leq 1-\sqrt{1-\epsilon}$, \fragTwoPmax\% at
-$\epsilon = 0.05$. AUTHBC keeps a key record and one signed unit in every frame, so that every
-frame verifies alone whatever the loss.
+which equals $1-p$ at $r=1$ and is smaller for every $r>1$. At $p=\epsilon$, the target therefore
+admits $r=1$ only, and for $p>\epsilon$ no $r$ meets it. Below that loss a longer interval can meet
+it: at $\epsilon = 0.05$, $V(2,p) \geq 0.95$ for $p \leq \keyTwoPmax\%$. The same argument applies
+to splitting a signed unit over several frames, all of which must arrive: two frames meet the
+target only if $p \leq 1-\sqrt{1-\epsilon}$, \fragTwoPmax\% at $\epsilon = 0.05$.
 
-\runin{Channel} For a configuration --- a frame size and a frame rate per node --- the
-\emph{capacity} $N_{\max}$ is the largest collision domain in which the mean delivered fraction
-of frames is at least $1-\epsilon$. As a conservative companion we report $N_{\mathrm{sat}}$, the
-largest $N$ whose offered frame rate does not exceed the saturation throughput of the broadcast
-DCF model~\cite{machen2008}. Section~\ref{sec:sim} describes
-the three tools that give $N_{\max}$. The \emph{capacity ratio} is the $N_{\max}$ of AUTHBC divided by
-that of per-record signing.
+\runin{Channel} For a frame size and a frame rate per node, the \emph{capacity} $N_{\max}$ is the
+largest collision domain in which the mean delivered fraction of frames is at least $1-\epsilon$.
+The \emph{capacity ratio} is the $N_{\max}$ of AUTHBC divided by that of per-record signing. As a
+conservative companion we report $N_{\mathrm{sat}}$, the largest $N$ whose offered frame rate does
+not exceed the saturation throughput of the broadcast DCF model~\cite{machen2008}.
 
-\runin{Receiver CPU} A receiver verifies the frames of every neighbor. With $q$ signatures per frame, verification time $t_v$ and hash time $t_h$, one neighbor costs
-$(\Lambda/b)\,q\,t_v + \Lambda\,t_h$ seconds of CPU per second, and one core serves
+\runin{Receiver CPU} A receiver verifies the frames of every neighbor. With $q$ signatures per
+frame, verification time $t_v$ and hash time $t_h$, one core serves
 \begin{equation}
 N_{\mathrm{cpu}} = 1 + \left\lfloor \frac{1}{(\Lambda/b)\,q\,t_v + \Lambda\,t_h} \right\rfloor
 \label{eq:cpu}
@@ -429,25 +373,19 @@ M \;\geq\; H_f + L + \ba + s_k .
 
 \section{The AUTHBC Design}\label{sec:design}
 
-AUTHBC puts $b$ records in one frame with one signature, one chain link and a key record, so that
-every frame verifies alone. At the operating point, freshness caps $b$ at four, which cuts the
-bytes per record by \saveLean\% against per-record signing. This section gives the
-frame, the reasons for four records and for a key record in every frame, and the evidence for the
-security of the design. Appendix~\ref{app:frame} lists the notation.
-
 \subsection{The AUTHBC frame}\label{sec:frame}
 
-\runin{Frame Structure} A frame is one canonical CBOR map~\cite{rfc8949} with integer keys
-(Table~\ref{tab:fields}, Fig.~\ref{fig:system}); Appendix~\ref{app:frame} gives the complete
-layout. The fields \texttt{src} and \texttt{base\_seq} name the sender and the sequence number of
-the first record. The field \texttt{link} is the hash of the record before it, \texttt{recs} is
-the record stream, and \texttt{auth} is one signature. A record in the stream consists of nine
-variable-length integers. The first record of a frame is a \emph{key record}, carrying absolute
-values (\keyLean\,B on average). Each later one is a \emph{delta record}, the difference from the
-record before it (\deltaLean\,B, the floor of the format, at the 20 and 50\,ms spacings of our two
-operating points). The sender identifier and sequence number are not repeated in the records. A
-frame that can be decoded and verified without any other frame is \emph{self-verifying}; every
-AUTHBC frame is.
+\runin{Frame Structure} AUTHBC puts $b$ records in one frame, a canonical CBOR map~\cite{rfc8949}
+with integer keys (Table~\ref{tab:fields}; complete layout in Appendix~\ref{app:frame}). The fields
+\texttt{src} and \texttt{base\_seq} name the sender and the sequence number of the first record,
+\texttt{link} is the hash of the record before it, \texttt{recs} is the record stream, and
+\texttt{auth} is one signature. The first record is a \emph{key record}, nine variable-length
+integers with absolute values (\keyLean\,B on average). Each later one is a \emph{delta record},
+the difference from the record before it (\deltaLean\,B, the floor of the format, at the 20 and
+50\,ms spacings of our two operating points). A frame that can be decoded and verified without any
+other frame is \emph{self-verifying}; every AUTHBC frame is. We call this format, with one chain
+link per frame, \emph{frame-linked}; an earlier one, \emph{record-linked}, carries a link in every
+record and is compared with it in Supplementary Section~\ref*{S:sec:recordlinked}.
 
 \begin{table}[tbp]\centering
 \caption{Byte budget of a frame, field by field.}
@@ -476,83 +414,69 @@ AUTHBC frame is.
 \end{tabular}
 \end{table}
 
-\runin{Signed Content and Verification} The signature covers not the record stream but the
-canonical ledger records, each with its own \texttt{prev\_hash}. The receiver first rebuilds
-them: the first \texttt{prev\_hash} is \texttt{link}, and each later one is the hash of the
-record just rebuilt. Only then does it check the signature. A frame that cannot be decoded
-therefore cannot be verified, and nothing unverified is stored. Each verified record is offered
-to the ledger store. The store refuses a sequence number that is not newer, keeps an
-equivocating pair as evidence, and flags a link that contradicts a record it holds. The decoding
-state advances only after a frame has been verified and stored, so a replayed frame cannot
-desynchronize a stream. Flipping any single bit of a frame makes verification fail; all
-\bitflips{} positions of a four-record frame were tried.
-
-\runin{Behavior Under Frame Loss} When a frame is lost, the next one still decodes and verifies,
-because it starts with a key record. Its \texttt{link} then names a record that this receiver
-does not hold. The gap shows in the sequence numbers, and the link is stored unchecked, to be
-checked by any party that holds the missing record. A late copy of the lost frame is refused,
-since sequence numbers must increase; the gap is not repaired.
+\runin{Verification} The signature covers not the record stream but the canonical ledger records,
+each with its own \texttt{prev\_hash}. The receiver first rebuilds them: the first
+\texttt{prev\_hash} is \texttt{link}, and each later one is the hash of the record just rebuilt.
+Only then does it check the signature, and nothing unverified is stored. The ledger store refuses a
+sequence number that is not newer, keeps an equivocating pair as evidence, and flags a link that
+contradicts a record it holds. The decoding state advances only after a frame has been verified and
+stored, so a replayed frame cannot desynchronize a stream. Flipping any single bit of a frame makes
+verification fail; all \bitflips{} positions of a four-record frame were tried.
 
 \runin{One Chain Link per Frame} The ledger still chains every record, but only the first link of
-a frame travels; the receiver recomputes the others. Inside a frame, the order and content of
-records therefore rest on the frame signature alone. In the record-linked format of Supplementary Section~\ref*{S:sec:recordlinked}, every record also carries its own hash on air. A frame is signed and accepted as a unit, so those
-hashes are redundant and a receiver loses no check. However, this leaves one protection
-mechanism inside a frame instead of two.
+a frame travels. Inside a frame, the order and content of records therefore rest on the frame
+signature alone: one protection mechanism where a link in every record would give two. A frame is
+signed and accepted as a unit, so a receiver loses no check.
 
-\runin{Name of the Format} The format described above, with integer keys and one chain link per
-frame, is the \emph{frame-linked format}. An earlier one, the \emph{record-linked format}, is
-compared with it in Supplementary Section~\ref*{S:sec:recordlinked}.
+\runin{Behavior Under Frame Loss} When a frame is lost, the next one still decodes and verifies,
+because it starts with a key record. The gap shows in the sequence numbers, and the \texttt{link} of
+the next frame is stored unchecked, to be checked by any party that holds the missing record. A late
+copy of the lost frame is refused, since sequence numbers must increase; the gap is not repaired.
 
-\runin{Design Parameters} A configuration is defined by four parameters: the \emph{batch size}
-$b$, the number of records in a frame; the \emph{signature placement}, one signature per record (\texttt{auth} is then an array of $b$ signatures) or one over the whole
-frame; the \emph{signature scheme}, Ed25519~\cite{ed25519} or ECDSA
+\runin{Design Parameters} Four parameters define a configuration: the \emph{batch size} $b$; the
+\emph{signature placement}, one signature over the whole frame or one per record (\texttt{auth} is
+then an array of $b$ signatures); the \emph{signature scheme}, Ed25519~\cite{ed25519} or ECDSA
 P-256~\cite{fips186} at 64\,B, or BLS12-381~\cite{bls2001} at 96\,B in the library used; and the
 \emph{key-record interval} $r$: one frame in $r$ starts with a key record, and the others start
-with a delta record against the previous frame. Throughout, \emph{AUTHBC} denotes the
-frame-linked format with $b=4$, one signature per frame, delta records and $r=1$.
-\emph{Per-record signing} denotes the baseline: one record per frame ($b=1$), with its own signature.
-Four records that share a frame but keep a signature each are called a shared frame with one signature
-per record.
+with a delta record against the previous frame. Throughout, \emph{AUTHBC} denotes $b=4$, one
+signature per frame, delta records and $r=1$. \emph{Per-record signing} denotes the baseline: one
+record per frame ($b=1$), with its own signature. Four records that share a frame but keep a
+signature each are called a shared frame with one signature per record.
 
 \subsection{Why four records, and a key record in every frame}\label{sec:fresh}\label{sec:loss}
 
-With the frame sent as soon as it fills, the delay $D(b)$ of a four-record frame is at most
-\frTotMax\,ms, leaving \frMarMax\,ms of the 100\,ms budget. This is the peak-age count of
-Eq.~\eqref{eq:fresh}: its term $b/\Lambda$ is \frFill\,ms, of which the oldest record waits 60\,ms
-for the frame and 20\,ms is one sampling interval. Channel access and airtime add \frChMean\,ms on average and \frChMax\,ms at worst in
-ns-3 at the heaviest load that still delivers 95\% of frames, and one Ed25519 verification adds \frVerEd\,ms (Supplementary Table~\ref*{S:tab:fresh}). The three parts are added; they were not simulated together
-(Section~\ref{sec:evidence}).
+\runin{Four Records} With the frame sent as soon as it fills, the delay $D(b)$ of a four-record
+frame is at most \frTotMax\,ms, leaving \frMarMax\,ms of the 100\,ms budget. The fill time is
+\frFill\,ms, of which the oldest record waits 60\,ms for the frame and 20\,ms is one sampling
+interval. Channel access and airtime add \frChMean\,ms on average and \frChMax\,ms at worst in ns-3
+at the heaviest load that still delivers 95\% of frames, and one Ed25519 verification adds
+\frVerEd\,ms (Supplementary Table~\ref*{S:tab:fresh}). The three parts are added; they were not
+simulated together (Section~\ref{sec:evidence}). A lost frame adds one frame period to the age of
+the next update. At $p = 0.05$ the mean peak age is \aoiPeakMean\,ms, within $D_{\max}$, but its
+99th percentile is \aoiPeakPnn\,ms. Thus \aoiOverPct\% of updates exceed the deadline, about the
+same share that $V$ loses.
 
-\runin{Age Under Loss} A lost frame adds one frame period, $b/\Lambda$, to the age of the next
-update. At $p = 0.05$ the mean peak age is \aoiPeakMean\,ms, within $D_{\max}$, but its 99th
-percentile is \aoiPeakPnn\,ms. Thus \aoiOverPct\% of updates exceed the deadline, about the same
-share that $V$ loses.
-
-\runin{The Key Record} A key record in every frame ($r=1$) is the only key-record interval that meets $V \geq 0.95$ at
-the loss for which the system is specified, and a lost frame then takes only its own records. With
-the codec in the loop, \lossFrames{} frames per cell pass through the sender, an independent loss
-process and the receiver (Supplementary Table~\ref*{S:tab:loss}).
-\begin{enumerate}
-\item \runin{Dependent Frames Miss the Target} At $p = 0.05$, $r=4$ verifies \lossVFour{} of
-records, not 0.95, and Eq.~\eqref{eq:v} predicts the measurement at every $r$. Under bursty loss a
-dependent design loses less --- a Gilbert process with the same mean and bursts of four frames
-gives \lossVFourBurst{} at $r=4$ --- but it still does not reach $1-p$.
-\item \runin{Limited Gain} A cleaner link would admit a longer interval ($r=4$ at $p=0.02$, $r=8$
-at $p=0.01$), but even a key record in only one frame of 16 saves \lossPrize\,B per record.
-\end{enumerate}
-AUTHBC is sized for the loss budget and therefore uses $r=1$: each frame starts with a key record,
-costs \bprLeanDesign\,B per record and loses only its own records when it is lost. In ns-3 at
-capacity, \trLinks{} neighbor links lose frames independently of one another, so
-Eq.~\eqref{eq:v} is the model of $V$ at capacity. Supplementary Section~\ref*{S:sec:lossdetail} gives five loss
-processes, the trace and a measurement of loss on air; Section~\ref{sec:evidence} states the effect
-of loss that grows with frame length.
+\runin{The Key Record} AUTHBC is sized for the loss budget, $p = \epsilon$, at which only $r=1$
+meets the target (Section~\ref{sec:constraints}). With the codec in the loop, \lossFrames{} frames
+per cell pass through the sender, an independent loss process and the receiver (Supplementary
+Table~\ref*{S:tab:loss}). At $p = 0.05$, $r=4$ verifies \lossVFour{} of records, and
+Eq.~\eqref{eq:v} predicts the measurement at every $r$. Under bursty loss a dependent design loses
+less --- a Gilbert process with the same mean and bursts of four frames gives \lossVFourBurst{} at
+$r=4$ --- but it still does not reach $1-p$. A cleaner link would admit a longer interval ($r=4$ at
+$p=0.02$, $r=8$ at $p=0.01$), but even a key record in only one frame of 16 saves \lossPrize\,B per
+record. In ns-3 at capacity, \trLinks{} neighbor links lose frames independently of one another, so
+Eq.~\eqref{eq:v} is the model of $V$ there. Supplementary Section~\ref*{S:sec:lossdetail} gives five
+loss processes, the trace and a measurement of loss on air.
 
 \subsection{Security}\label{sec:security}
 
-Table~\ref{tab:security} gives the evidence for each property of Section~\ref{sec:model}. The
-proofs hold for three separate models that are not composed; the measurements cover delayed frames
-on simulated clocks, floods against one Raspberry~Pi~4 receiver core and an audit of one flight
-hour (Appendix~\ref{sec:formal}, Supplementary Section~\ref*{S:sec:audit} and Supplementary Section~\ref*{S:sec:delayflood}).
+Table~\ref{tab:security} gives the evidence for each property of Section~\ref{sec:model}. The proofs
+use the Tamarin prover~\cite{tamarin}, for unboundedly many frames, and hold for three separate
+models that are not composed: one without chain and clock, one with the chain and one with the
+clock. Each is simpler than the protocol; Appendix~\ref{sec:formal} states each property as proven,
+what the models leave out and the lemmas that did not finish. The measurements cover delayed frames
+on simulated clocks, floods against one Raspberry~Pi~4 receiver core and an audit of one flight hour
+(Supplementary Section~\ref*{S:sec:delayaudit}).
 
 \begin{table}[tbp]\centering
 \caption{Security properties and threats, with the mechanism and the evidence for each:
@@ -580,39 +504,33 @@ Ledger audit & signed frames uploaded & \auUavs{} UAVs, one flight hour, \auFram
 \end{tabular}
 \end{table}
 
-\runin{Formal Analysis} The proofs use the Tamarin prover~\cite{tamarin}, for unboundedly many
-frames, and three separate models, which are not composed. The model without chain and clock proves
-(i), (ii), that evidence of an equivocation (iii) implies a revealed key, and that a skipped frame is
-detected. The model with the chain proves continuity (iv) between frames. The model with the clock
-proves (v) with the window, and shows that it fails without it. Appendix~\ref{sec:formal} states
-each property as proven, and the lemmas that did not finish.
-
 \section{A Closed-Form Capacity Model}\label{sec:capmodel}
 
-The capacity model predicts $N_{\max}$ from the frame length and the frame rate, given the timing
-constants of the PHY and MAC and the contention window. Collisions are sorted into three kinds: both frames had waited for the channel, one had, or neither
-had. Equation~\eqref{eq:loss} gives the loss of a frame through all three, Eq.~\eqref{eq:periodic} corrects it for senders on a regular clock, and $N_{\max}$
-is the root of $p(N) = \epsilon$; nothing is fitted. The model holds for one collision domain under
-the assumptions below; Section~\ref{sec:modelcheck} tests it against ns-3.
+The capacity model predicts $N_{\max}$ from the frame length, the frame rate, the timing constants
+of the PHY and MAC and the contention window; nothing is fitted. Equation~\eqref{eq:loss} gives the
+loss $p$ of a frame, Eq.~\eqref{eq:periodic} corrects it for senders on a regular clock, and
+$N_{\max}$ is the root of $p(N) = \epsilon$. Several parts come from earlier work and are cited where
+they enter. Ours are the sorting of collisions into three kinds, the one expression that sums them,
+and the form of the correction.
 
 \subsection{Assumptions}\label{sec:assumptions}
 
-The derivation in Appendix~\ref{app:mechanism}, the event simulation and the simulated capacities of Section~\ref{sec:evaluation} rest on the same assumptions. Published analyses of IEEE 802.11
-broadcast make them too~\cite{bazzi2016beaconing,sepulcre2022analytical}.
+The model, the event simulation and the simulated capacities of Section~\ref{sec:evaluation} rest on
+the same assumptions, which published analyses of IEEE 802.11 broadcast make
+too~\cite{bazzi2016beaconing,sepulcre2022analytical}.
 \begin{itemize}
 \item[1.] One collision domain: every node senses every other, so there are no hidden nodes.
 \item[2.] A frame that overlaps another is lost at every receiver: equal received power, no
 capture.
 \item[3.] No bit errors: frames are lost only by collision.
 \item[4.] Broadcast access: no acknowledgement, no retransmission, and a contention window of
-$W = \mathrm{CW}_{\min}+1$ slots that never grows: $W = 16$ at 802.11a, $W = 32$ at 802.11b.
+$W = \mathrm{CW}_{\min}+1$ slots that never grows.
 \item[5.] Each of $N$ nodes sends one frame per period $1/f$, at an instant drawn uniformly in
 the period.
 \item[6.] Every frame holds the medium for the same time $T$, its airtime and DIFS.
 \item[7.] A node cannot sense a transmission during its first $\delta = 4$\us, the
-preamble-detection time of the simulator. The simulator uses this value at 802.11b too; the
-standard allows a DSSS receiver up to 15\us{} to assess the channel, so at 802.11b $\delta$ is the
-simulator's value, not the standard's.
+preamble-detection time of the simulator. At 802.11b the standard allows a DSSS receiver up to
+15\us, so there $\delta$ is the simulator's value, not the standard's.
 \item[8.] For Lemma~2 of Appendix~\ref{sec:firstorder} and Eq.~\eqref{eq:loss}, the starts of the other $N-1$ nodes are taken as
 a Poisson process of rate $(N-1)f$. This approximates assumption 5 for many nodes;
 Eq.~\eqref{eq:periodic} corrects it for periodic senders.
@@ -629,7 +547,7 @@ Let $\nu = (N-1)f$ be the rate at which the other $N-1$ nodes start frames. Thre
 a = \nu\,(T_f-\delta)\left(1-\tfrac{p}{2}\right), \qquad \gamma = \nu\,\mathrm{DIFS}, \qquad
 \eta = \nu\,\sigma\,\tfrac{W-1}{2}.
 \end{equation*}
-Here $a$ is the probability that a frame finds the medium busy. Two colliding frames occupy the
+Here $a$ is the probability that a frame finds the medium busy; two colliding frames occupy the
 medium once, which gives the factor $1-p/2$~\cite{hassan2011dsrc}. The derivation of $\bar K$ also
 uses $a$ as the mean number of frames that arrive during one busy period; the two are equal to first
 order. $\gamma$ is the probability that a frame arrives in the inter-frame space after a busy period, and
@@ -644,14 +562,14 @@ p = \underbrace{\frac{a\,\bar K}{W+\bar K}}_{\text{both waited}}
 \end{equation}
 The three parts sort the collisions by whether each frame had found the medium busy and waited. If
 both had, they collide by a tie: they draw the same backoff slot, a mechanism known from analyses
-of vehicular broadcast~\cite{ma2009dsrc,bazzi2016beaconing,cao2021dsrc}; $\bar K$ is the mean
-number of frames with which a deferred frame shares its contention. If only one had waited, there are two cases. The other frame started within $\delta$ of it; or the
-other arrived in the inter-frame space, was sent when that space ended, and met a waiting frame that
-had drawn slot zero. If neither had, the two started within $\delta$ of each other or
-arrived in the same inter-frame space. A start within $\delta$ is the vulnerable period of carrier
-sensing~\cite{kleinrock1975csma}, with the detection time in place of the propagation delay; the
-broadcast analyses above omit it. Since $a$ contains $p$, Eq.~\eqref{eq:loss} is solved as a fixed
-point.
+of vehicular broadcast~\cite{ma2009dsrc,bazzi2016beaconing,cao2021dsrc}. $\bar K$ is the mean
+number of frames with which a deferred frame shares its contention. If only one had waited, either
+the other frame started within $\delta$ of it, or the other arrived in the inter-frame space, was
+sent when that space ended, and met a waiting frame that had drawn slot zero. If neither had, the
+two started within $\delta$ of each other or arrived in the same inter-frame space. A start within
+$\delta$ is the vulnerable period of carrier sensing~\cite{kleinrock1975csma}, with the detection
+time in place of the propagation delay; the broadcast analyses above omit it. Since $a$ contains
+$p$, Eq.~\eqref{eq:loss} is solved as a fixed point.
 
 \subsection{Senders on a regular clock}\label{sec:periodic}
 
@@ -673,97 +591,93 @@ $z = \frac{1-\rho}{\rho}\sqrt{n/2}$.
 
 \runin{Our Two Changes} We replace $(1-\rho)/\rho$ by $1-\rho$, and we divide the mean by its value
 for many senders, $1/(2(1-\rho))$, which is the mean wait, in frame times, of a frame that finds a
-Poisson (M/D/1) server busy. Both changes are ours and not the source's. The result is the factor
-that scales $\bar K$:
+Poisson (M/D/1) server busy. The result is the factor that scales $\bar K$:
 \begin{equation}
 \bar K \leftarrow R(N-1,\,a+\gamma)\,\bar K, \quad
 R(n,\rho) = 2(1-\rho)\sqrt{\frac{\pi n}{8}}\;e^{z^2}\operatorname{erfc}(z), \quad
 z = (1-\rho)\sqrt{\frac{n}{2}}.
 \label{eq:periodic}
 \end{equation}
-$R$ tends to one for many senders, where the Poisson form is recovered. The first change is close
-only when the channel is nearly full. Our loads are moderate, and there the difference is not small (Appendix~\ref{sec:derivation}). The capacity $N_{\max}$ is
-the root of $p(N) = \epsilon$, with $p = \epsilon$ inside $a$. For the two frames of Section~\ref{sec:airtime} at 802.11a, it is \umModelBase{} and \umModelDesign{} nodes at
-50~records/s, with $f = \Lambda/b$, and \umModelRelBase{} and \umModelRelDesign{} at
-20~records/s.
+$R$ tends to one for many senders, where the Poisson form is recovered. In the root of
+$p(N) = \epsilon$, $p = \epsilon$ inside $a$.
 
-\runin{Accuracy of the Correction} The source calls its approximation good for heavy traffic, but
-possibly too inaccurate for dimensioning at moderate loads~\cite{norros1991superposition}. Its
-caution is about tail probabilities, while we use the mean. The support for $R$ at our loads is
-therefore the comparison with ns-3, not the reference. $R$ was fixed in this form before it was
-registered against ns-3. It is also checked on the quantity it scales: the number of frames a
-deferred frame meets while it waits. Against that number, counted at \metPoints{} operating points
-of the event simulation, $R\bar K$ is off by \metLo{} to \metHi\% (mean \metMean\%).
-Appendix~\ref{sec:derivation} compares the two forms further. 
-
-Appendix~\ref{sec:mechanism} derives from the model's first-order form an airtime rule of thumb,
-which gives the capacity at 5\% loss as a line in airtime.
+\runin{Accuracy of the Correction} The first change is close only when the channel is nearly full;
+our loads are moderate, and there the difference is not small. The source, too, calls its
+approximation good for heavy traffic but possibly too inaccurate for dimensioning at moderate
+loads~\cite{norros1991superposition}; its caution is about tail probabilities, while we use the
+mean. The support for $R$ is therefore the comparison with ns-3, against which it was registered in
+this form (Section~\ref{sec:modelcheck}). It is also checked on the quantity it scales, the number
+of frames a deferred frame meets while it waits. Against that number, counted at \metPoints{}
+operating points of the event simulation, $R\bar K$ is off by \metLo{} to \metHi\% (mean
+\metMean\%). Appendix~\ref{sec:derivation} compares the two forms of $R$, and
+Appendix~\ref{sec:mechanism} derives an airtime rule of thumb, which gives the capacity at 5\% loss
+as a line in airtime.
 
 \section{Evaluation}\label{sec:evaluation}\label{sec:capacity}
 
-In ns-3, with 802.11a at 6\,Mb/s, 50~records/s and 95\% delivery, one collision domain carries
-\nmaxLeanDesign{} AUTHBC nodes against \nmaxLeanBase{} per-record signers, \ratioLean{} times as
-many. AUTHBC's batch of four is the one that a 100\,ms deadline admits (Section~\ref{sec:fresh}).
-The capacity model lies within 5\% of ns-3 on the \umScenarios{} scenarios scored.
-Both results hold for one collision domain of static nodes at equal received power.
+This section tests the design and the model, first in simulation and then on radios. Unless stated,
+the results hold for one collision domain of static nodes at equal received power.
 
 \subsection{Method}\label{sec:sim}\label{sec:stats}
 
-\runin{Three Tools} Three tools give $N_{\max}$, each under one name throughout: the
-network simulator \emph{ns-3}; the \emph{capacity model}, the
-closed-form equations of Section~\ref{sec:capmodel}; and the \emph{event simulation}, our
-simulation of the DCF access procedure alone, with nothing fitted and none of the code of ns-3
-(described below).
+Three tools give $N_{\max}$: the network simulator \emph{ns-3}; the \emph{capacity model} of
+Section~\ref{sec:capmodel}; and the \emph{event simulation}, our simulation of the DCF access
+procedure alone.
 
-\runin{Simulation in ns-3} The channel is simulated in ns-3.48~\cite{nsnam}: IEEE~802.11a at 6\,Mb/s, ad hoc mode and
-broadcast frames, with all nodes in range at equal received power, so there is no capture and no
-hidden node. Each node sends one frame every $b/\Lambda$ seconds, at an instant drawn uniformly
-within each period, so that the relative phases of the nodes change from frame to frame.
+\runin{Simulation in ns-3} The channel is simulated in ns-3.48~\cite{nsnam}: IEEE~802.11a at
+6\,Mb/s, ad hoc mode and broadcast frames, with all nodes in range at equal received power, so there
+is no capture and no hidden node. Each node sends one frame every $b/\Lambda$ seconds, at an instant
+drawn uniformly within each period.
 
-\runin{Why the Send Instant Is Drawn} A strictly periodic source --- one that sends each frame as
-soon as it fills, as Eq.~\eqref{eq:fresh} assumes --- freezes every phase for a whole run: a run
-then samples one phase configuration, in which a few nodes may collide in every period while the
+\runin{Why the Send Instant Is Drawn} A strictly periodic source, which sends each frame as soon as
+it fills, freezes every phase for a whole run: a few nodes may then collide in every period while the
 others lose nothing. At 802.11a and 6\,Mb/s the two sources deliver the same on average: over
 \srcPoints{} points and \srcFreshRuns{} runs, the means differ by \srcFreshD{} $\pm$ \srcFreshSe,
-and the strictly periodic source varies \srcSpreadLo--\srcSpreadHi{} times more from run to run.
-At 802.11b and 1\,Mb/s, where about ten per-record signers fill the channel, the sources differ, as
-the event simulation predicts: strictly periodic senders reach \tmFrozenBase{} nodes instead of
-\nsDsssBase{} with per-record signing and \tmFrozenDesign{} instead of \nsDsssDesign{} with
-AUTHBC, so that the ratio is \tmFrozenRatio{} instead of \nsDsssRatio{} (\tmJitterRatio{} with a
-tenth of a millisecond of jitter). Capacities are therefore simulated with the drawn instant, and
-freshness is evaluated with send-at-fill timing.
+and the strictly periodic source varies \srcSpreadLo--\srcSpreadHi{} times more from run to run. At
+802.11b and 1\,Mb/s, where about ten per-record signers fill the channel, the sources differ, as the
+event simulation predicts: strictly periodic senders give a capacity ratio of \tmFrozenRatio{}
+instead of \nsDsssRatio{} (\tmJitterRatio{} with a tenth of a millisecond of jitter;
+Section~\ref{sec:conditions}). Capacities are therefore simulated with the drawn instant, and freshness
+is evaluated with send-at-fill timing.
 
 \runin{Statistics} A run lasts 20\,s, and each point comprises \seeds{} runs. $N_{\max}$ is the
 largest simulated $N$ whose mean delivered fraction is at least 0.95, with every smaller simulated
-$N$ also passing. Its interval is the 2.5--97.5 percentile of that quantity over 10\,000 bootstrap
-resamples of the seeds. This whole number is the capacity quoted in the text. The figures and tables give the \emph{crossing} instead: the
-number of nodes at which mean delivery falls to 0.95, interpolated between the two simulated sizes
-around it. From the same runs it is
-\crossDesign{} \crossCiDesign{} for AUTHBC and \crossSig{} \crossCiSig{} for per-record signing.
-An interval of a mean over seeds is a Student-$t$ interval, and an interval of an interpolated
-capacity is an expanded percentile bootstrap interval~\cite{hesterberg2015bootstrap}. With a known
-truth and \seeds{} seeds, the plain percentile interval covered \covPlainLo--\covPlainHi\% of the
-time, and these intervals \covFixedLo--\covFixedHi\%. Misses of registered predictions are reported as misses.
+$N$ also passing. This whole number is the capacity quoted in the text. The figures and tables give
+the \emph{crossing} instead: the number of nodes at which mean delivery falls to 0.95, interpolated
+between the two simulated sizes around it. The interval of $N_{\max}$ is its 2.5--97.5 percentile
+over 10\,000 bootstrap resamples of the seeds, that of a mean over seeds is a Student-$t$ interval,
+and that of a crossing is an expanded percentile bootstrap
+interval~\cite{hesterberg2015bootstrap}. With a known truth and \seeds{} seeds, the plain percentile
+interval covered \covPlainLo--\covPlainHi\% of the time, and these intervals
+\covFixedLo--\covFixedHi\%. Misses of registered predictions are reported as misses.
 
-\runin{The Event Simulation}\label{sec:eventsim} The event simulation simulates the DCF access procedure of $N$ nodes under assumptions 1--7,
-without the first-order steps of the derivation, with nothing fitted and none of the code of
-ns-3. It reproduces all \modelCells{} simulated capacities within \modelWorst\%, and it predicted
+\runin{The Event Simulation}\label{sec:eventsim} It follows $N$ nodes under assumptions 1--7,
+without the first-order steps of the derivation, with nothing fitted and none of the code of ns-3.
+It reproduces all \modelCells{} simulated capacities within \modelWorst\%. It predicted
 all \modelPredCases{} cases that had not been simulated --- the contention window doubled, and
 loss levels of 2\% and 10\% --- within \modelPredWorst\%, and the two capacities at 3\% loss
-within \tightPredWorst\% (Section~\ref{sec:conditions}). Doubling the contention window moves the
-capacity of per-record signing only from \modelBaseC{} to \modelNsWindowC{} nodes (predicted
-\modelPredWindowC): nodes that count down for longer wait together more often. For the boards of
-Section~\ref{sec:hardware}, each board is simulated with its own queue, which holds the frames of
-the several nodes it stands for. The saturated broadcast model~\cite{machen2008} matches saturated
-ns-3 runs within $\pm\valBcast$\% over $N=5$--50 (\seeds{} seeds). The broadcast models of Ma, Chen and
-Refai~\cite{ma2009dsrc} and of Sepulcre et al.~\cite{sepulcre2022analytical} are not compared:
-our implementations of them did not reproduce their published figures.
+within \tightPredWorst\%. Doubling the contention window moves the capacity of per-record signing
+only from \modelBaseC{} to \modelNsWindowC{} nodes (predicted \modelPredWindowC): nodes that count
+down for longer wait together more often. For the boards of Section~\ref{sec:hardware}, each board
+is simulated with its own queue, which holds the frames of the several nodes it stands for.
 
 \subsection{Bytes and capacity, step by step}\label{sec:bytes}\label{sec:capresult}
 
-One signature per frame of four records costs \bprLeanDesign\,B per record, \saveLean\% below
-per-record signing, and most of the capacity it buys comes from sharing the frame.
-Fig.~\ref{fig:ladder} separates the steps that per-record signing combines; the rows below are those of Table~\ref{tab:ladder}.
+AUTHBC costs \textbf{\bprLeanDesign\,B per record, \saveLean\% below per-record signing}
+(\bprLeanBase\,B), and one collision domain carries \nmaxLeanDesign{} AUTHBC nodes against
+\nmaxLeanBase{} per-record signers, \ratioLean{} times as many. Fig.~\ref{fig:ladder} separates the
+steps, and Table~\ref{tab:ladder} in Appendix~\ref{sec:tables-design} gives every value.
+Fig.~\ref{fig:nmax}(a) shows delivery falling as nodes are added.
+\begin{enumerate}
+\item \runin{Sharing the Frame} When four records share a frame but each keeps its signature, the
+bytes fall to \bprLeanInline\,B per record: the header and the chain link are paid once per four
+records, and the three records after the first are delta records. Capacity rises
+\stepShareLean$\times$, to \nmaxLeanInline{} nodes. This is the larger step, and a known one
+(Section~\ref{sec:related}): each frame pays the fixed cost of Section~\ref{sec:airtime}, so
+removing three frames in four saves more channel time than the bytes it removes.
+\item \runin{Sharing the Signature} One signature per frame adds \stepSignLean$\times$. Without
+delta coding, the same frame costs \bprLeanKeys\,B per record.
+\end{enumerate}
 
 \begin{figure}[tbp]\centering
 \includegraphics{fig_s2_ladder.png}
@@ -771,41 +685,17 @@ Fig.~\ref{fig:ladder} separates the steps that per-record signing combines; the 
 \label{fig:ladder}
 \end{figure}
 
-\begin{enumerate}
-\item \runin{Sharing the Frame} When four records share a frame but each keeps its signature
-(row 2), the bytes fall from \bprLeanBase\,B per record to
-\bprLeanInline\,B. The header and the chain link are paid once per four records, and the three
-records after the first are delta records. Capacity rises \stepShareLean$\times$.
-\item \runin{Sharing the Signature} One signature per frame yields \textbf{\bprLeanDesign\,B,
-\saveLean\% below per-record signing}, and capacity rises \stepSignLean$\times$ more; the two steps together give \ratioLean$\times$. Row~3 is
-the same frame without delta coding, at \bprLeanKeys\,B.
-\end{enumerate}
-
-An exhaustive search over placement, batch sizes 1--12 and key-record interval returns row~4 as the
-byte-minimal configuration that meets the freshness, verifiability and MTU constraints.
-
 \runin{Joint Selection} The parameters are selected jointly because they are not independent. One
 signature per frame saves $\ba(1-1/b)$ per record. Delta coding saves $(1-1/b)$ of the difference
-between a key record and a delta record, since each frame must start with a key record. Both
-savings vanish at $b=1$, where row~1 cannot be improved. Batching is the choice on which
-the other two gains depend, and the deadline sets it.
+between a key record and a delta record. Both savings vanish at $b=1$, so the other two gains depend
+on batching, and the deadline sets it. An exhaustive search over placement, batch sizes 1--12 and
+key-record interval returns AUTHBC as the byte-minimal configuration that meets the freshness,
+verifiability and MTU constraints.
 
-\runin{Signature Scheme} Among the 64\,B schemes, the signature scheme cannot change the bytes or
-the capacities of these rows: Ed25519 and ECDSA produce frames of one size. They differ in
-verification time (Ed25519: \tVerEd\us{} vs.\ ECDSA: \tVerEc\us), which enters Eq.~\eqref{eq:cpu}
-only. BLS adds 32\,B per frame and fails on CPU (Section~\ref{sec:nodecost}).
-
-Fig.~\ref{fig:nmax} shows delivery falling as nodes are added, and Table~\ref{tab:ladder} gives the crossing at every step.
-\begin{enumerate}
-\item \runin{Capacity Gain} Per-record signing holds \nmaxLeanBase{}
-nodes at 95\% delivery and AUTHBC \nmaxLeanDesign{} (\ratioLean$\times$). 
-\item \runin{Dominant Step} The larger step is sending a quarter as many frames, the known step of
-Section~\ref{sec:related}. Row~2, which shares the frame but not the signature, already reaches
-\nmaxLeanInline{} (\stepShareLean$\times$ per-record signing); sharing the signature as well adds
-\stepSignLean$\times$. Each frame pays the fixed cost of Section~\ref{sec:airtime}, so removing three frames in four saves more channel time
-than the bytes it removes.
-\item \runin{Stability Across Operating Points} At the relaxed point (Section~\ref{sec:conditions}) the ratio hardly moves: \ratioLean$\times$ and \ratioRelLean$\times$.
-\end{enumerate}
+\runin{Signature Scheme} Among the 64\,B schemes, the choice cannot change the bytes or the
+capacity: Ed25519 and ECDSA produce frames of one size. They differ in verification time (Ed25519:
+\tVerEd\us{} vs.\ ECDSA: \tVerEc\us), which enters Eq.~\eqref{eq:cpu} only. BLS adds 32\,B per frame
+and fails on CPU (Section~\ref{sec:nodecost}).
 
 \begin{figure}[tbp]\centering
 \includegraphics{fig_capacity_panels.png}
@@ -819,21 +709,12 @@ Dotted: loss targets.}
 \subsection{Published schemes on the same channel}\label{sec:vsprior}
 
 On the same channel and with one record per frame, the schemes compared serve fewer nodes than
-AUTHBC. The comparison therefore shows mainly the effect of sharing the frame. Each scheme was
-implemented in the same frame-linked frame with its own authenticator in place of the signature and
-simulated in ns-3 as the steps of Table~\ref{tab:ladder} were (Table~\ref{tab:stream}). One record
-per frame is our choice for this comparison; the sources authenticate packets and do not say how many
-records a packet holds. Each scheme then sends \strFpsSig~frames/s per node against AUTHBC's
-\strFpsDesign, and so pays the fixed channel time of a frame for every record, whatever the size of
-its authenticator.
-
-\runin{Sharing the Frame Helps Others Too} TESLA, whose authenticator is shorter than a signature,
-was also simulated with four records per frame. It then delivers to \crossTb{} nodes, more than
-AUTHBC. Only \sdTbPct\% of its records verify within 100\,ms, however, and it gives no
-non-repudiation. The key that checks a frame travels in the next frame, 80\,ms later, so only the
-newest record of each frame can verify in time. A MAC tag with four records per frame was not
-simulated. Among the configurations tested that meet the deadline and give non-repudiation, a shared
-frame with one signature per record included, AUTHBC carries the most nodes.
+AUTHBC (Table~\ref{tab:stream}). Each was implemented in the frame of Section~\ref{sec:frame} with
+its own authenticator in place of the signature, and simulated in ns-3. One record per frame is our
+choice; the sources authenticate packets and do not say how many records a packet holds. Each scheme
+then sends \strFpsSig~frames/s per node (\strFpsEmss{} for EMSS, with its signature packets) against
+AUTHBC's \strFpsDesign, and pays the fixed channel time of a frame for every record. The comparison
+therefore shows mainly the effect of sharing the frame.
 
 \begin{table}[tbp]\centering
 \caption{Published schemes at 50~records/s, one record per frame unless stated, simulated as in
@@ -870,55 +751,36 @@ signature packets.}
 frame period.}
 \end{table}
 
-\runin{What Each Scheme Gives Up} The shortest authenticator, the 13\,B tag of MAVLink~2, raises the
-capacity from \crossSig{} to \crossMav{} nodes and gives up non-repudiation, since any holder of
-the shared key can produce any message. TESLA gives up non-repudiation as well, and its packets
-verify only after a later key disclosure. Gennaro--Rohatgi and EMSS keep non-repudiation, but a
-packet does not verify alone; counting a record only if it verifies within $D_{\max}$, they never reach 95\%: in Gennaro--Rohatgi one lost packet breaks the chain for every packet after it, and
-in EMSS a record waits for a signature packet sent later. The hash tree of Wong and Lam is the one published scheme compared that keeps both properties a
-ledger needs, a frame that verifies alone and
-non-repudiation; it reaches \crossWl. AUTHBC reaches \crossDesign. Certificateless aggregate
-schemes reduce the verifier's work and are compared by bytes in Supplementary Section~\ref*{S:sec:clas}.
+\runin{What Each Scheme Gives Up}\label{sec:streamdetail} The shortest authenticator, the 13\,B tag of
+MAVLink~2, raises the capacity from \crossSig{} to \crossMav{} nodes and gives up non-repudiation,
+since any holder of the shared key can produce any message. TESLA gives it up as well, and its
+packets verify only after a later key disclosure; with a short disclosure delay they still meet the
+deadline. Gennaro--Rohatgi and EMSS keep non-repudiation, but a packet does not verify alone, and
+within the 100\,ms deadline neither reaches 95\%: in the first, one lost packet breaks the chain for
+every packet after it, and in every variant of EMSS a record waits for a signature packet sent
+later. The hash tree of Wong and Lam is the one published scheme compared that keeps what a ledger
+requires: every packet verifies alone, and its origin can be shown to a third party. It pays
+\strAuthWl\,B per packet for this and reaches \crossWl{} nodes. Two schemes of
+Section~\ref{sec:related} are quoted from their sources only: TBRD has about half the overhead of
+signatures~\cite{veara2025tbrd}, and erasure codes let a block verify when enough of its packets
+arrive, for 10\,B per packet in blocks of sixteen at 5\% loss and a latency of one
+block~\cite{pannetrat2003multicast}, computed for 1024-bit RSA signatures and MD5 hashes.
 
-\label{sec:streamdetail}\runin{Stream Signing} Of the schemes of Section~\ref{sec:related}, the hash tree of Wong and
-Lam lets each packet verify alone and amortizes the signing cost, but not the
-bytes~\cite{wong1999flows}. TBRD has about half the overhead of signatures~\cite{veara2025tbrd}.
-Erasure codes spread the hashes and the signature of a block over its packets, so that the
-block verifies when enough of them arrive, for 10\,B per packet in blocks of sixteen at 5\% loss
-and a latency of one block~\cite{pannetrat2003multicast}, computed for 1024-bit RSA signatures and MD5
-hashes. Table~\ref{tab:stream} places the
-schemes at our operating point. Each was implemented and run in ns-3 in the frame-linked one-record frame, with its own
-authenticator in place of the signature. In that form each sends a frame per record --- \strFpsSig~frames/s per node (\strFpsEmss{} for EMSS, with its signature packets),
-where AUTHBC sends \strFpsDesign{} --- so the fixed channel time of a frame is paid for every
-record, whatever the size of the authenticator. A 13\,B tag in place of a 64\,B signature raises
-the crossing from \crossSig{} to \crossMav{} nodes but gives up non-repudiation; four records in a
-frame raise it to \crossDesign. In-time delivery is counted on the
-20 sender--receiver pairs traced in each run and delivery on all pairs, so the in-time crossing of
-Wong--Lam (\sdWl) lies above its delivery crossing (\crossWl) by sampling alone, inside the
-interval \crossCiWl.
-
-When a record counts only if it verifies within the 100\,ms deadline, only
-MAVLink~2, Wong--Lam and TESLA with a short disclosure delay reach 95\%. Gennaro--Rohatgi, every variant of EMSS and TESLA with four records per frame never do. In
-Gennaro--Rohatgi one lost packet breaks the chain for every packet after it; in the other two a
-record waits for a packet sent later. The hash tree
-of Wong and Lam is the one scheme that keeps what a ledger requires --- every packet verifies alone, and its
-origin can be shown to a third party --- and it pays \strAuthWl\,B per packet for it. These schemes
-amortize the cost of signing; on a contended channel, the larger gain comes from sharing the frame.
+\runin{Sharing the Frame Helps Others Too} TESLA was also simulated with four records per frame. It
+then delivers to \crossTb{} nodes, more than AUTHBC, because its authenticator is shorter than a
+signature. However, the key that checks a frame travels in the next frame, 80\,ms later, so only the
+newest record of each frame can verify in time, \sdTbPct\% of all records. A MAC tag with four
+records per frame was not simulated. Among the configurations tested that meet the deadline and give
+non-repudiation, a shared frame with one signature per record included, AUTHBC carries the most
+nodes.
 
 \subsection{The capacity model against ns-3}\label{sec:modelcheck}
 
 The capacity model lies within 5\% of ns-3 in all \umScenarios{} scenarios; only \umNewCells{} of
-them were registered before they were simulated. At 50~records/s it gives \umModelBase{} and
-\umModelDesign{} nodes, \umBaseErr{} and \umDesignErr\% from ns-3, and a ratio of \umModelRatio{}
-against \ratioLean{} simulated (Fig.~\ref{fig:nmax}). Table~\ref{tab:modelcheck} scores it on
-\umCells{} single-class cells. Of these, \umKnownCells{} had been simulated before the correction
-was written and are a consistency check; \umUgCells{} were registered before they were simulated,
-at 802.11a and 802.11b, with frames of 120--900\,B, 15--30 frames/s per node and loss targets of 2
-and 5\%. On all \umCells{} cells the model lies within \umErrLo{} to \umErrHi\% of ns-3 (mean absolute error
-\umMeanAbs\%), below it on all but \umOptimistic. On these cells it thus gives slightly fewer nodes than ns-3. This
-is not general: for per-record signing at 802.11b, with 50 frames/s per node, it gives
-\umFiveModel{} nodes against \umFiveNs, \umFiveErr\% more. In a swarm that mixes both designs, in \umMixCells{} further cells registered before they were simulated, it
-lies within \umMixLo{} to \umMixHi\%.
+them were registered before they were simulated (Table~\ref{tab:modelcheck}). The other
+\umKnownCells{} had been simulated before the correction was written and are a consistency check.
+At 50~records/s the model gives \umModelBase{} and \umModelDesign{} nodes, \umBaseErr{} and
+\umDesignErr\% from ns-3, and a ratio of \umModelRatio{} (Fig.~\ref{fig:nmax}(a)).
 
 \begin{table}[tbp]\centering
 \caption{The capacity model of Eqs.~\eqref{eq:loss}--\eqref{eq:periodic} and the model of
@@ -940,23 +802,35 @@ mixed swarm, registered & \umMixCells & \umMixCells & \umMixLo{} to \umMixHi & -
 \end{tabular}
 \end{table}
 
-\runin{Other Stored Cases} The project had simulated further one-design capacities for other
-questions. They were scored against the model afterwards, for this check, and were not registered.
-They cover faster rates and 802.11p, other contention windows and loss targets, Falcon-512
-signatures and batches of up to 64 records. On all \umExtraN{} of them with an occupancy below
-\umHighOcc, the model lies within \umExtraLo{} to \umExtraHi\% of ns-3. Above it, \umAboveN{} of
-the stored cases lie within \umAboveLo{} to \umAboveHi\%, and one, discussed below, at \umOverHi\%: with the four registered cells there, a range of \umOverLo{} to
-\umOverHi\%, mostly optimistic.
+\runin{One Design per Swarm} On the \umCells{} cells with one design, the error lies between
+\umErrLo{} and \umErrHi\% (mean absolute error \umMeanAbs\%). The \umUgCells{} registered ones cover 802.11a and 802.11b, frames of 120--900\,B,
+15--30 frames/s per node and loss targets of 2 and 5\%. The model gives slightly fewer nodes than
+ns-3 on all \umCells{} cells but \umOptimistic. This is not general: for per-record signing at
+802.11b, with 50 frames/s per node, it gives \umFiveModel{} nodes against \umFiveNs, \umFiveErr\%
+more. Without the correction of Eq.~\eqref{eq:periodic}, the root lies \umPoisLo{} to \umPoisHi\%
+from ns-3, always below it. The project had simulated further one-design capacities for other
+questions: faster rates and 802.11p, other contention windows and loss targets, Falcon-512
+signatures and batches of up to 64 records. They were scored afterwards and were not registered. On
+all \umExtraN{} of them with an occupancy below \umHighOcc, the model lies within \umExtraLo{} to
+\umExtraHi\% of ns-3.
 
-\runin{Against a Published Model}\label{sec:hvs} Hassan, Vu and Sakurai model broadcast below
-saturation, with Poisson arrivals at each node~\cite{hassan2011dsrc}. Adapted to one collision
-domain with equal received power and evaluated on the same cells, it lies within 5\% on
-\umHvsHeld{} of \umCells{} (mean absolute error \umHvsMeanAbs\%, worst \umHvsWorst\%). It is close
-on this paper's own designs at 802.11a, nearer than ours on \umHvsNearer{} of \umStoredCells{}
-cells, but lies \umTRegHvsLo{} to \umTRegHvsHi\% from ns-3 on the registered cells, with longer
-frames and at 802.11b. The saturated model of Ma and Chen~\cite{machen2008} has no frame-rate
-input and is not compared; it matches saturated ns-3 runs within $\pm\valBcast$\%
-(Section~\ref{sec:eventsim}).
+\runin{A Swarm of Both Designs} In a swarm that mixes per-record signers with AUTHBC nodes, the
+model sums the terms of Eq.~\eqref{eq:loss} class by class, and Eq.~\eqref{eq:periodic} counts the
+senders by their share of the load. In \umMixCells{} registered cells --- 25\% and 75\% per-record
+signers, 802.11a and 802.11b, targets of 2\% and 5\% --- its capacity lies within \umMixLo{} to
+\umMixHi\% of ns-3 (Fig.~\ref{fig:mixed}(b) and Supplementary Fig.~\ref*{S:fig:panels-other}(b)). In
+all eight, the AUTHBC nodes lose more of their frames, in ns-3 as in the model, because their longer
+frames are more exposed. They therefore reach the loss target first and set the capacity.
+
+\runin{Range of the Model} The correction is a many-sender approximation, checked for eight or more
+other senders. Let the occupancy be $N f T_f$, the airtime of all frames sent per second. On all
+scenarios scored here it is below \umHighOcc{} at capacity. Above that, \umOverN{} cells were
+simulated, and the error ranges from \umOverLo{} to \umOverHi\%, mostly optimistic: it is positive on
+all but one cell. Four of the cells were registered to test the model there (\umHighLo{} to
+\umHighHi\%), and \umAboveN{} are stored cases (\umAboveLo{} to \umAboveHi\%). The last, also stored,
+has the largest error: per-record signing at 802.11b with a 10\% loss target and an occupancy of
+\umFullOcc{} (\umFullModel{} nodes by the model, \umFullNs{} in ns-3). We do not recommend the model
+above \umHighOcc.
 
 \runin{Each Part of the Loss Equation} Each of the three parts of Eq.~\eqref{eq:loss} was scored
 against the collisions of ns-3, sorted by who had waited. On four cells simulated for this test, at
@@ -964,36 +838,27 @@ twelve loads, \wwHeldA{} of \wwOfA{} shares at 802.11a and \wwHeldB{} of \wwOfB{
 within 10\% of ns-3's or inside its 95\% interval, the criterion fixed before the runs, and the
 total loss lay \wwTotLo{} to \wwTotHi\% from ns-3's. The part where only one frame had waited is
 the least accurate: it lies \wwOneLo{} to \wwOneHi\% from ns-3's, and all \wwMisses{} misses are in
-it, up to \wwMissWorst\% short when some twenty nodes with long frames fill the channel.
-Supplementary Section~\ref*{S:sec:partsdetail} gives the same comparison on further runs.
+it, up to \wwMissWorst\% short when some twenty nodes with long frames fill the channel
+(Supplementary Section~\ref*{S:sec:partsdetail} gives further runs).
 
-\runin{Range of the Model} The correction is a many-sender approximation, checked for eight or more
-other senders. Let the occupancy be $N f T_f$, the airtime of all frames sent per second. On all
-scenarios scored here it is below \umHighOcc{} at capacity. Above that, on the
-\umOverN{} cells simulated there, the error ranges from \umOverLo{} to \umOverHi\% and is mostly
-optimistic: it is positive on all but one cell. Four of the cells were registered to test the model
-there (\umHighLo{} to \umHighHi\%). The largest error is for per-record signing at 802.11b with a
-10\% loss target, where the occupancy is \umFullOcc{} (\umFullModel{} nodes by the model,
-\umFullNs{} in ns-3). We do not recommend the model there.
-
-\runin{The Poisson Form} Without the correction, the root lies \umPoisLo{} to \umPoisHi\% from ns-3 on the cells of Table~\ref{tab:modelcheck}, always below it.
-
-\runin{A Swarm of Both Designs} A swarm in transition mixes nodes that sign every record with AUTHBC nodes. The capacity model sums
-the terms of Eq.~\eqref{eq:loss} class by class, and Eq.~\eqref{eq:periodic} counts the senders by
-their share of the load. In \umMixCells{} cells registered before they were simulated --- 25\% and
-75\% per-record signers, 802.11a and 802.11b, targets of 2\% and 5\% --- its capacity lies within
-\umMixLo{} to \umMixHi\% of ns-3 (Fig.~\ref{fig:mixed}(b) and Supplementary Fig.~\ref*{S:fig:panels-other}(b)). In all eight, the AUTHBC nodes lose more
-of their frames than the per-record signers, in ns-3 as in the model: their longer frames are
-more exposed. In a mixed swarm the AUTHBC nodes therefore reach the loss target first and set the
-capacity.
+\runin{Against Published Models}\label{sec:hvs} The model of Hassan, Vu and
+Sakurai~\cite{hassan2011dsrc}, adapted to one collision domain with equal received power, lies
+within 5\% on \umHvsHeld{} of the \umCells{} cells (mean absolute error \umHvsMeanAbs\%, worst
+\umHvsWorst\%). On this paper's own designs at 802.11a it is nearer than ours on \umHvsNearer{} of
+\umStoredCells{} cells, but it lies \umTRegHvsLo{} to \umTRegHvsHi\% from ns-3 on the registered
+cells, with longer frames and at 802.11b. The saturated model of Ma and Chen~\cite{machen2008} has no
+frame-rate input and is not compared; it matches saturated ns-3 runs within $\pm\valBcast$\% over
+$N=5$--50. The broadcast models of Ma, Chen and Refai~\cite{ma2009dsrc} and of Sepulcre
+et al.~\cite{sepulcre2022analytical} are not compared either: our implementations of them did not
+reproduce their published figures.
 
 \subsection{The capacity ratio on radios}\label{sec:hardware}
 
 On four IEEE~802.11b radios, AUTHBC carried \hwPooledRatio{} times as many nodes as per-record
-signing at $V = 0.95$. This is the mean capacity ratio of \hwValidRuns{} valid sessions, which
-ranged from \hwAllRatioLo{} to \hwAllRatioHi{} (standard deviation \hwPooledSD;
-Table~\ref{tab:hw}). The event simulation, run for these four boards, predicted \hwModelRatio{}
-before each session. Four boards stand in for $N$ separate nodes; converted to $N$ separate nodes, the measured ratio corresponds to about \emCarried.
+signing at $V = 0.95$, against \hwModelRatio{} predicted by the event simulation. This is the mean of
+\hwValidRuns{} valid sessions, which ranged from \hwAllRatioLo{} to \hwAllRatioHi{} (standard
+deviation \hwPooledSD; Table~\ref{tab:hw}). For $N$ separate nodes in place of four boards, it
+corresponds to about \emCarried.
 
 \begin{table}[tbp]
 \caption{Capacity at $V=0.95$ on four 802.11b radios, in equivalent nodes: the five valid
@@ -1017,25 +882,25 @@ event simulation & & \hwModelCrossA & \hwModelCrossP & \hwModelRatio \\
 \subsubsection{Setup}\label{sec:hwsetup}
 
 Three Raspberry~Pi radios and a USB adapter, on a BeagleBone Blue in sessions 1--3 and on a
-Raspberry~Pi~3~B+ in sessions 4 and 5, shared one 802.11b ad hoc cell at 1\,Mb/s. Four radios
-cannot be thirty nodes, so each board sends the frames of $(N-1)/3$ nodes of either design: the
-other three then offer it the load that $N-1$ neighbors would. As in the simulations, each frame's
-instant is drawn anew in its period, and the crossing of $V=0.95$ is interpolated from the
-measured curve (Fig.~\ref{fig:hw4}). Kumar \emph{et al.} let each of two 802.11p transmitters
-send for a hundred vehicles in this way, but theirs could not sense each
-other~\cite{kumar2019hidden}; here the senders contend for the channel. The predictions, and the
-conditions under which a session counts, were fixed before each session. The transmit powers, and in
-sessions 4 and 5 the timing of the USB adapter, were set so that the four senders lose about equally
-(Supplementary Section~\ref*{S:sec:hwdetail}). The delivered fraction is corrected for the background loss of
+Raspberry~Pi~3~B+ in sessions 4 and 5, shared one ad hoc cell at 1\,Mb/s. Four radios cannot be
+thirty nodes, so each board sends the frames of $(N-1)/3$ nodes of either design: the other three
+then offer it the load that $N-1$ neighbors would. Kumar \emph{et al.} let each of two 802.11p
+transmitters send for a hundred vehicles in this way, but theirs could not sense each
+other~\cite{kumar2019hidden}; here the senders contend for the channel. As in the simulations, each
+frame's instant is drawn anew in its period, and the crossing of $V=0.95$ is interpolated from the
+measured curve (Fig.~\ref{fig:hw4}). The transmit powers, and in sessions 4 and 5 the timing of the
+USB adapter, were set so that the four senders lose about equally (Supplementary
+Section~\ref*{S:sec:hwdetail}). The delivered fraction is corrected for the background loss of
 \hwBgLo{} to \hwBgHi\%, measured with one sender alone; without this correction the mean ratio is
 also \hwRawRatio.
 
-\runin{Which Runs Count} In all, \hwLongRuns{} long runs aimed at the ratio; a long run is one
-complete planned sequence of windows over the loads of both designs. Of these, \hwValidRuns{} gave
-the ratio. One, the first, was valid but did not determine it, because per-record signing stayed
-above 0.95 over the whole tested range. The other \hwVoidRuns{} were excluded by conditions fixed
-before they ran: in \hwVoidBalance{} the losses of the four senders were not within \hwSpreadMax{}
-times of each other, and in \hwVoidLeft{} the USB adapter left the cell.
+\runin{Which Runs Count} The predictions, and the conditions under which a session counts, were
+fixed before each session. In all, \hwLongRuns{} long runs aimed at the ratio; a long run is one
+complete planned sequence of windows over the loads of both designs. Of these, \hwValidRuns{}
+gave the ratio. One, the first, was valid but did not determine it, because per-record signing
+stayed above 0.95 over the whole tested range. The other \hwVoidRuns{} were excluded: in
+\hwVoidBalance{} the losses of the four senders were not within \hwSpreadMax{} times of each other,
+and in \hwVoidLeft{} the USB adapter left the cell (Appendix~\ref{app:methods}).
 
 \begin{figure}[tbp]\centering
 \includegraphics{fig_hw_four_radios_paper.png}
@@ -1048,66 +913,58 @@ of 0.95.}
 
 \subsubsection{Which model predicts the ratio}\label{sec:hwmodels}
 
-The event simulation, set up for the four boards, predicted \hwModelRatio. The capacity model and
-ns-3 were not used for this prediction. Four boards are not $N$ separate nodes: a board's
-own frames never collide with each other, and its queue holds the frames of several nodes.
-Each board sends for $(N-1)/3$ nodes, so the four send for $4(N-1)/3$, a third more than the $N-1$
-neighbors that one board hears. They fill the
-channel to \emBoardsFill\% at the crossing, where $N$ separate nodes fill it to
+Only the event simulation was used for the prediction. Four boards are not $N$ separate nodes: a
+board's own frames never collide with each other, and its queue holds the frames of several nodes.
+The four send for $4(N-1)/3$ nodes, a third more than the $N-1$ neighbors that one board hears. They
+fill the channel to \emBoardsFill\% at the crossing, where $N$ separate nodes fill it to
 \emStationsFillLo--\emStationsFillHi\%.
 
-The capacity model describes $N$ separate nodes and has no form for boards that queue the frames
-of several nodes. To compare the measurement with it, the measured ratio is converted to $N$
-separate nodes with a factor from the event simulation. In one paired run of it, separate from the
-registered prediction, the ratio is \emPairStations{} for $N$ separate nodes and \emPairBoards{}
-for the four boards; their quotient, \emScale, is the factor. The converted measurement is about \emCarried{}
-(\emCarriedLo--\emCarriedHi{} for detection times of 4 to 15\us). For $N$ separate nodes with the
-same frames and record rate at 802.11b, the capacity model gives \eqDsssRatio{}
-(Supplementary Table~\ref*{S:tab:dsss-delta}), the event simulation \emModelRatio{} in its run registered against
-ns-3, and ns-3 \nsDsssRatio{}
-(\tmFrozenRatio{} with strictly periodic senders, Section~\ref{sec:sim}). The capacity model's
-\eqDsssRatio{} was not the registered prediction.
+The capacity model describes $N$ separate nodes and has no form for such boards. To compare the
+measurement with it, the measured ratio is converted with a factor from the event simulation. In one
+paired run of it, separate from the registered prediction, the ratio is \emPairStations{} for $N$
+separate nodes and \emPairBoards{} for the four boards; their quotient, \emScale, is the factor. The
+converted measurement is about \emCarried{} (\emCarriedLo--\emCarriedHi{} for detection times of 4 to
+15\us). For $N$ separate nodes with the same frames and record rate, the capacity model gives
+\eqDsssRatio{} (Supplementary Table~\ref*{S:tab:dsss-delta}), the event simulation \emModelRatio{}
+in its run registered against ns-3, and ns-3 \nsDsssRatio. The capacity model's \eqDsssRatio{} was
+not the registered prediction.
 
 \subsubsection{What the ratio tests}\label{sec:hwratio}
 
-The agreement is on the capacity ratio. The ratio is set mainly by how many frames each design
-sends and how long each frame holds the channel, and it hardly moves with the details of
-contention. In ns-3 at 802.11a, the smaller contention windows of commercial cards lower both
-capacities by up to \winFall\% but leave the ratio at \winRatioQuarter--\winRatioHalf, against
-\winRatioStd{} with the standard's window; at 802.11b, a detection time of 4 to 15\us{} moves the
-capacity model's ratio only from \dsRatioFour{} to \dsRatioFifteen{} (Supplementary Section~\ref*{S:sec:sens}).
-The hardware ratio therefore mainly confirms the airtime accounting of the design and only weakly
-tests the modelling of contention. The registered criterion was that the ratio lie within $\pm$\hwBandPct\% of the prediction, that is
-between \hwBandLo{} and \hwBandHi. This is wide: it also admits a plain count of airtime. At 1\,Mb/s a one-record frame lasts
-\hwCountTfP\us{} and an AUTHBC frame \hwCountTfA\us{} (Section~\ref{sec:airtime}: preamble and
-header, then the \umFrameBase{} or \umFrameDesign\,B of payload with \macOvhBytes\,B of overhead). With
-one DIFS of \hwCountDifs\us{} per frame, no backoff, and no acknowledgment since the frames are
-broadcast, the channel time of four one-record frames over that of one AUTHBC frame is
+The ratio is set mainly by how many frames each design sends and how long each frame holds the
+channel, and it hardly moves with the details of contention: neither the smaller windows of
+commercial cards (Section~\ref{sec:conditions}) nor a detection time of 4 to 15\us{} at 802.11b
+(\dsRatioFour{} to \dsRatioFifteen{} by the capacity model, Supplementary
+Section~\ref*{S:sec:sens}) changes it much. The hardware ratio therefore mainly confirms the airtime
+accounting of the design and only weakly tests the modelling of contention.
+
+The registered criterion was that the ratio lie within $\pm$\hwBandPct\% of the prediction, that is
+between \hwBandLo{} and \hwBandHi. This is wide: it also admits a plain count of airtime. At
+1\,Mb/s a one-record frame lasts \hwCountTfP\us{} and an AUTHBC frame \hwCountTfA\us{}
+(Section~\ref{sec:airtime}). With one DIFS of \hwCountDifs\us{} per frame and no backoff, the channel
+time of four one-record frames over that of one AUTHBC frame is
 $4\,(\hwCountTfP+\hwCountDifs)/(\hwCountTfA+\hwCountDifs) = \hwCountRatio$. The prediction itself is
 uncertain at the level of the difference: two runs of the event simulation gave \hwModelRatio{} and
-\emPairBoards{} for the four boards. Every measured ratio lies below the first, by \hwAllShortLo--\hwAllShortHi\%, but they lie on
-both sides of the second. That they are all below \hwModelRatio{} is therefore not evidence of a
-systematic difference. The absolute capacities agree less closely: every measured crossing
-lies \hwAllAboveLo--\hwAllAboveHi\% above the event simulation's (Supplementary Section~\ref*{S:sec:hwdetail}). This
-measurement is not a test of the loss that Eqs.~\eqref{eq:loss}--\eqref{eq:periodic} predict
-(Section~\ref{sec:hwabs}).
+\emPairBoards{} for the four boards. Every measured ratio lies below the first, by
+\hwAllShortLo--\hwAllShortHi\%, but they lie on both sides of the second. That they are all below
+\hwModelRatio{} is therefore not evidence of a systematic difference.
 
 \subsubsection{Absolute loss}\label{sec:hwabs}
 
-\runin{The Model on Radios} In a registered three-radio test of absolute loss, at light
-loads where \vaLossLo--\vaLossHi\% of the frames were lost, the capacity equations were \vaEqBelowLo--\vaEqBelowHi\% below
-the measurement and the few-station form \vaBelowLo--\vaBelowHi\% below, both outside the
-$\pm$\vaTolPct\% pass criterion, which was registered for the few-station form
-(Supplementary Section~\ref*{S:sec:hwthree}). In the four-radio sessions of Section~\ref{sec:hardware} the sign was
-the opposite: the radios lost less than the event simulation, which places their capacities
-\hwAllAboveLo--\hwAllAboveHi\% above it. The two tests differed in both load and number of radios, so
-the cause of the difference is not established. The model is therefore not claimed to predict
-absolute loss on radios at any load.
+The model is not claimed to predict absolute loss on radios at any load. In a registered three-radio
+test, at light loads where \vaLossLo--\vaLossHi\% of the frames were lost, the capacity equations
+were \vaEqBelowLo--\vaEqBelowHi\% below the measurement and the few-station form
+\vaBelowLo--\vaBelowHi\% below, both outside the $\pm$\vaTolPct\% pass criterion, which was
+registered for the few-station form (Supplementary Section~\ref*{S:sec:hwthree}). In the four-radio
+sessions the sign was the opposite: the radios lost less than the event simulation, and every
+measured crossing lies \hwAllAboveLo--\hwAllAboveHi\% above the simulated one (Supplementary
+Section~\ref*{S:sec:hwdetail}). The two tests differed in both load and number of radios, so the
+cause of the difference is not established.
 
 \subsection{Does the gain hold elsewhere?}\label{sec:conditions}
 
-Table~\ref{tab:conditions} gives both capacities under other conditions. The ratio stays above three in
-every row but one, the largest records that the schema allows.
+The ratio stays above three in every row of Table~\ref{tab:conditions} but one, the largest records
+that the schema allows. The capacities move more.
 
 \begin{table}[tbp]\centering
 \caption{Capacity of per-record signing and AUTHBC under other conditions: the number of nodes at
@@ -1147,32 +1004,35 @@ largest records of the schema\footnotemark[2] & -- & -- & \recLargestRatio \\
 \footnotetext[2]{Event simulation; only the ratio is given.}
 \end{table}
 
-\runin{Capacity With a Loss Margin} These capacities sit at 5\% frame loss, where $V$ meets
-$1-\epsilon$ with no margin. At 3\% loss, the margin that recommendation~(5) of
-Section~\ref{sec:recommend} keeps for $\epsilon = 0.05$, ns-3 gives \nmaxTightC{} nodes for
-per-record signing and \nmaxTightD{} for AUTHBC (the crossings of 97\% mean delivery), a ratio of
-\ratioTight. The event simulation predicted both before the runs, within \tightPredWorst\%.
-Supplementary Section~\ref*{S:sec:perrun} gives the capacity when 95\% of single runs, not their mean, must reach
-the target.
+\runin{Unequal Power and Contention Windows} Unequal power with capture was simulated separately and
+raises them, by \sprGainLo--\sprGainHi\%. The windows of commercial cards are a half to a quarter of
+the standard's and lower both capacities by up to \winFall\%. The ratio hardly moves in either case
+(Supplementary Sections~\ref*{S:sec:robust} and~\ref*{S:sec:hwdetail}).
+
+\runin{Loss Margin} At 3\% loss, a margin of 0.02 below the loss target, the ratio is again
+\ratioTight. Supplementary Section~\ref*{S:sec:perrun} gives the capacity when 95\% of single runs,
+not their mean, must reach the target.
 
 \runin{A Spread Swarm} When a swarm spreads, the ratio stays between \spRatioLo{} and \mvRatioHi, at
-rest or moving, but the capacities change. Over a disc of 300\,m radius the channel carries
-\spMidArea{} AUTHBC nodes instead of \nmaxLeanDesign{} (\spMidAreaBase{} per-record signers), and
-each has \spMidNeighbours{} others within reach. Over 1\,km it carries \spArea, but each node then
-has only \spNeighbours{} others within reach, against \spNeighboursBase{} with per-record signing.
-The figure of \nmaxLeanDesign{} nodes is therefore the capacity of a swarm in which all nodes hear
-one another, not of any swarm. The channel model has no Doppler and no time-correlated fading
-(Supplementary Section~\ref*{S:sec:robust}).
+rest or moving, but fewer nodes hear one another. Over a disc of 300\,m radius each AUTHBC node has
+\spMidNeighbours{} others within reach. Over 1\,km the channel carries more nodes, but each has only
+\spNeighbours{} others within reach, against \spNeighboursBase{} with per-record signing. The figure
+of \nmaxLeanDesign{} nodes is therefore the capacity of a swarm in which all nodes hear one another,
+not of any swarm. The channel model has no Doppler and no time-correlated fading.
 
-\runin{Post-Quantum Signatures} Falcon-512 fits a frame and leaves the gain of batching unchanged
-(Supplementary Section~\ref*{S:sec:phy}). An ML-DSA signature is 2420\,B~\cite{ndss2024pqv2v} and exceeds the
-1500\,B MTU with any header, so it cannot travel in one frame at any batch size; freshness caps
-the batch at four, so it could not be amortized either. Such a signature would need a design built around fragmentation~\cite{ndss2024pqv2v}, whose fragments
-then need protection of their own~\cite{sobati2025fragmentsec}.
+\runin{Post-Quantum Signatures} Falcon-512 fits a frame and leaves the gain of batching unchanged. An
+ML-DSA signature is 2420\,B~\cite{ndss2024pqv2v} and exceeds the 1500\,B MTU with any header, so it
+cannot travel in one frame at any batch size, and freshness caps the batch at four, so it could not
+be amortized either. It would need a design built around
+fragmentation~\cite{ndss2024pqv2v}, whose fragments then need protection of their
+own~\cite{sobati2025fragmentsec}.
 
 \subsection{Cost at a node}\label{sec:nodecost}
 
-Table~\ref{tab:cost} gives what a node pays for the frame.
+Decoding, not cryptography, limits the Python receiver: it serves fewer nodes than the channel
+carries (Table~\ref{tab:cost}). With a compiled receiver the channel, not the processor, binds. BLS
+is excluded by CPU. An explicit certificate adds bytes to both designs and does not change their
+order. Supplementary Section~\ref*{S:sec:costdetail} gives the measurements behind the table.
 
 \begin{table}[tbp]\centering
 \caption{Cost at a node, on one Raspberry~Pi~4: nodes that one receiver core serves by
@@ -1202,37 +1062,21 @@ certificate every \certIntervalMs\,ms & \certTLeanBase & \certTLeanDesign \\
 \footnotetext{A dash: not timed.}
 \end{table}
 
-\runin{Costs at the Receiver and the Sender} By Eq.~\eqref{eq:cpu}, one Raspberry~Pi~4 core
-verifies the signatures of \ncpuBatch{} nodes with one Ed25519 signature per frame. Counting
-decoding as well, the Python receiver serves \ncpuProto{} nodes per core and a Rust receiver
-\rxRustNodes, so with a compiled receiver the channel, not the processor, binds; BLS is excluded
-by CPU (Supplementary Section~\ref*{S:sec:cpu}). With an explicit certificate in every fifth frame, AUTHBC costs
-\certLeanDesign\,B per record against \certLeanBase\,B for per-record signing
-(Supplementary Section~\ref*{S:sec:certs}), and in Rust the frame-linked sender spends \enRustMeas\,$\mu$J per
-record (Supplementary Section~\ref*{S:sec:energy}).
-
 \section{When to Use It, and When Not}\label{sec:limits}\label{sec:discussion}
 
 The gain of AUTHBC needs a deadline that holds more than two records, a link whose payload holds
-a signed frame, and frame loss that does not grow with frame length; its capacities are simulated
-for one collision domain. This section states each limit once.
+a signed frame, and frame loss that does not grow with frame length.
 
 \subsection{Few records per deadline}\label{sec:few}
 
-\runin{Few Records per Deadline} Batching needs $\Lambda D_{\max} > 2$
-. At 10 or 20~records/s with a 100\,ms deadline nothing is gained, and at
-$\Lambda D_{\max} \leq 1$ even one record misses the deadline under the peak-age convention of
-Eq.~\eqref{eq:fresh}.
-
-\runin{Records per Deadline} The gain depends on how many records a deadline holds,
-$\Lambda D_{\max}$, not on the rate alone. Batching $b$ records requires $\Lambda D_{\max} > b$:
-four records need more than 40~records/s at 100\,ms. At 20~records/s with the same deadline the
-batch is one record and nothing is gained, and at 10~records/s not even one record meets it under
-Eq.~\eqref{eq:fresh}. Other rates and deadlines admit other batches
-(Fig.~\ref{fig:map}). At \dmCells{} combinations of rate and
-deadline, the capacities simulated in ns-3 lie within \dmWorst\% of the event simulation. At
-100~records/s and 100\,ms, where a batch of \dmBatch{} is admitted, AUTHBC serves \dmRatio{} times
-the nodes of per-record signing.
+The gain depends on how many records a deadline holds, $\Lambda D_{\max}$, not on the rate alone
+(Fig.~\ref{fig:map}). By Eq.~\eqref{eq:fresh}, batching $b$ records requires $\Lambda D_{\max} > b$,
+so nothing is gained unless $\Lambda D_{\max} > 2$, and at $\Lambda D_{\max} \leq 1$ even one record
+misses the deadline. At 100\,ms, four records need more than 40~records/s; at 20~records/s the batch
+is one record, and at 10~records/s not even one record meets the deadline. At 100~records/s, where a
+batch of \dmBatch{} is admitted, AUTHBC serves \dmRatio{} times the nodes of per-record signing. At
+\dmCells{} combinations of rate and deadline, the capacities simulated in ns-3 lie within \dmWorst\%
+of the event simulation.
 
 \begin{figure}[tbp]\centering
 \includegraphics{fig_design_map.png}
@@ -1244,36 +1088,33 @@ cells admit none. Batching gains nothing unless $\Lambda D_{\max} > 2$.}
 
 \subsection{Where the frame does not fit: LoRaWAN}\label{sec:lowrate}
 
-\textbf{\exclCountCap{} of twelve LoRaWAN data rates cannot carry one signed, chained frame}, under either of the payload tables of the standard. LoRaWAN limits the payload
-of a frame by data rate, and its EU863-870 plan defines twelve data rates~\cite{lora_rp002}:
-seven LoRa (DR0--DR6), one FSK (DR7) and four LR-FHSS (DR8--DR11). By Eq.~\eqref{eq:excl}, a
-self-verifying frame needs a header, a chain link, a signature and one key record. The smallest
-such frame that the frame-linked format can produce at all --- sender 0, sequence 0, every field
-zero --- is $\exFloorHdr + \linkField + 64 + \exFloorRec = \exFloor$\,B; this frame was produced,
-signed and verified. Header, link and signature alone occupy \exFloorNoRec\,B.
-
-Supplementary Fig.~\ref*{S:fig:excl} compares that floor with the payload limits. Five data rates (DR0--DR2, DR8
-and DR10) allow 50 or 51\,B, and the signature alone does not fit. Three (DR3, DR9 and DR11) allow
-115\,B: header, link and signature fill the payload, and no record fits. Four (DR4--DR7) allow 222
-or 242\,B and can carry a frame. This exclusion bound does not depend on the telemetry, since each
-rate is excluded against the floor of the format; \exclFmtCount{} of the \exclCount{} depend on the
-format (condition~v below).
+\textbf{\exclCountCap{} of twelve LoRaWAN data rates cannot carry one signed, chained frame}, under
+either of the payload tables of the standard. The EU863-870 plan defines twelve data
+rates~\cite{lora_rp002}: seven LoRa (DR0--DR6), one FSK (DR7) and four LR-FHSS (DR8--DR11). The
+smallest frame that the format can produce at all --- sender 0, sequence 0, every field zero --- is
+$\exFloorHdr + \linkField + 64 + \exFloorRec = \exFloor$\,B for header, chain link, signature and key
+record; this frame was produced, signed and verified. Five data rates (DR0--DR2, DR8 and DR10) allow
+50 or 51\,B, and the signature alone does not fit. Three (DR3, DR9 and DR11) allow 115\,B: header,
+link and signature alone occupy \exFloorNoRec\,B, and no record fits. Four (DR4--DR7) allow 222 or 242\,B and can
+carry a frame (Supplementary Fig.~\ref*{S:fig:excl}). The bound does not depend on the telemetry,
+since the floor of the format is what excludes each rate.
 
 \runin{Scope} The result holds under five conditions. (i)~The limits are the regional parameters
 of LoRaWAN; the LoRa PHY itself carries 255\,B~\cite{semtech_sx1276} and is not excluded.
 (ii)~Every frame carries a public-key signature. (iii)~There is no loss recovery.
-(iv)~$p > 1-\sqrt{1-\epsilon}$, \fragTwoPmax\% at $\epsilon = 0.05$, so that a signature cannot be spread
-over two frames (Section~\ref{sec:constraints}); at $p=0.01$ and $\epsilon=0.05$ a signed unit may span five frames, and the exclusion no
-longer holds as stated. (v)~The frame is the format of Section~\ref{sec:frame}. The
-\exclSigCount{} rates of 50 and 51\,B are excluded by the signature alone, whatever the format.
-At 115\,B a signature and a 32\,B hash leave \exRoomAfterCrypto\,B, which the header and framing
-of this format fill exactly. A hand-packed layout would leave part of them for a record, but less
-than the \keyLean\,B that our key record averages. What each relaxation buys --- the link kept off
-the air, a 48\,B BLS signature, a 13\,B tag --- is in Table~\ref{tab:excl}; Supplementary Section~\ref*{S:sec:excl-detail} gives the details.
+(iv)~$p > 1-\sqrt{1-\epsilon}$, so that a signature cannot be spread over two frames
+(Section~\ref{sec:constraints}); at $p=0.01$ and $\epsilon=0.05$ a signed unit may span five frames,
+and the exclusion no longer holds as stated. (v)~The frame is the format of Section~\ref{sec:frame}.
+The \exclSigCount{} rates of 50 and 51\,B are excluded by the signature alone, whatever the format; the
+other \exclFmtCount{} depend on the format.
+At 115\,B a signature and a 32\,B hash leave \exRoomAfterCrypto\,B, which the header and framing of
+this format fill exactly. A hand-packed layout would leave part of them for a record, but less than
+the \keyLean\,B that our key record averages. Table~\ref{tab:excl} gives what each relaxation buys
+(details in Supplementary Section~\ref*{S:sec:excl-detail}).
 
 \begin{table}[tbp]\centering
 \caption{Fit of one self-verifying frame within the EU863-870 payload limits, by
-authenticator (frame-linked format).}
+authenticator.}
 \label{tab:excl}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{l r r c c c}
@@ -1292,79 +1133,49 @@ authenticator (frame-linked format).}
 \end{table}
 
 \runin{What the Feasible Rates Carry} At DR5 under the 1\% duty cycle, a 242\,B frame holds
-\loraRecsLean{} records and sustains \loraRateLean~records/s per node, with records seconds apart
-(Supplementary Section~\ref*{S:sec:excl-detail}). The ns-3 LoRaWAN module carries at most 222\,B, where a frame
-holds \loraSimRecs{} records. Simulated with a \loraSimBytes\,B payload every \loraSimPeriod\,s
-(\loraSimRate~records/s per node), on one channel with one demodulator and no capture, the largest
-collision domain with mean $V \geq 0.95$ is \loraNmax{} nodes (\seeds{} seeds, 95\% interval
-\loraNmaxCi; \loraNmaxRun{} if 95\% of runs must each reach it). More channels raise it. With the
-module's EU gateway preset, three channels and eight demodulation paths, the best estimate is
-\loraEuNmax{} nodes (95\% interval \loraEuCi) when the gateway sends its downlinks, during which it
-receives nothing, and also \loraEuBareNmax{} (\loraEuBareCi) without them. The closed-form model of
-Haxhibeqiri \emph{et al.}~\cite{haxhibeqiri2017lora}, fitted to hardware interference measurements
-and evaluated at the same operating point, gives \loraNmaxExt. Such a collision domain carries
-about \loraAgg~records/s in all, where AUTHBC on 802.11 carries some \wifiAgg. On these links the
-ledger therefore records provenance every few seconds; it is not the 802.11 design at a smaller
-scale.
+\loraRecsLean{} records and sustains \loraRateLean~records/s per node. The ns-3 LoRaWAN module
+carries at most 222\,B, where a frame holds \loraSimRecs{} records. Simulated with a
+\loraSimBytes\,B payload every \loraSimPeriod\,s (\loraSimRate~records/s per node), on one channel
+with one demodulator and no capture, the largest collision domain with mean $V \geq 0.95$ is
+\loraNmax{} nodes. Such a domain carries about \loraAgg~records/s in all, where AUTHBC on 802.11
+carries some \wifiAgg. On these links the ledger records provenance every few seconds; it is not the
+802.11 design at a smaller scale. More channels raise the number of nodes (Supplementary
+Section~\ref*{S:sec:excl-detail}).
 
 \subsection{Limits of the evidence}\label{sec:evidence}
 
-\runin{Length-Dependent Loss} The loss values of Section~\ref{sec:loss} give every frame the same
-loss probability. At a fixed bit error rate, however, a longer frame is lost more often, and a
-batch is a longer frame. On a channel that loses 5\% of the one-record frames of per-record
-signing, an AUTHBC frame is lost with probability \lossBerP. Then \lossBerTh{} of its records are
-expected to verify, below the target, and the measurement, \lossBerV~\lossBerCi, agrees. AUTHBC
-reaches 0.95 only while one-record frames are lost at most \lossBerPmax{} of the time. On air,
-AUTHBC's frame was lost \airPenalty{} times as often as a one-record frame
-(\airPenaltyLo--\airPenaltyHi), against \airPenaltyModel{} by the bit-error model
-(Supplementary Section~\ref*{S:sec:lossdetail}). The capacities of Section~\ref{sec:capacity} are simulated at
-equal, strong received power, where frames are lost by collision and not by bit error, and carry
-that qualification.
-
-\runin{Capacities Are Simulated} The capacities come from ns-3 with one collision domain, equal
-received power and static nodes. Unequal power with capture was simulated separately and raises them,
-by \sprGainLo--\sprGainHi\%; the windows of commercial cards lower them by up to \winFall\%; and the ratio hardly moves (Supplementary Section~\ref*{S:sec:robust}). Batches of two,
-three and eight were simulated for the airtime rule of thumb alone, and nothing else here is
-evaluated at them. On hardware, the ratio
-of the two capacities was measured on four radios only, with 802.11b at 1\,Mb/s and four boards
-standing in for $N$ nodes (Section~\ref{sec:hardware}). A real autopilot's
-timer is more regular than the simulated source: PX4's own stream, in simulation, holds its period
-to about $\pm\sitlJitter$\,ms. At 802.11b, strictly periodic senders lower the ratio to
-\tmFrozenRatio{} from \nsDsssRatio{} (Section~\ref{sec:sim}).
+\runin{Capacities Are Simulated} On hardware, the ratio of the two capacities was measured on four
+radios only, with 802.11b at 1\,Mb/s. Batches of two, three and eight were simulated for the airtime
+rule of thumb alone, and nothing else here is evaluated at them. A real autopilot's timer is more
+regular than the simulated source: PX4's own stream, in simulation, holds its period to about
+$\pm\sitlJitter$\,ms.
 
 \runin{Two Send Rules} Capacity and delay come from two send rules, and no single simulation shows
 \nmaxLeanDesign{} nodes and the 100\,ms deadline together. The drawn instant gives the mean delivery
 of many swarms, but it can hold a full frame for up to one more frame period, which the deadline
 does not allow. A real swarm sends when the frame fills and keeps its phases, so it can do clearly
-better or worse than that mean (Section~\ref{sec:sim}).
+better or worse than that mean.
+
+\runin{Length-Dependent Loss} The capacities are simulated at strong received power, where frames are
+lost by collision and not by bit error. At a fixed bit error rate a longer frame is lost more often.
+On a channel that loses 5\% of the one-record frames, an AUTHBC frame is lost with probability
+\lossBerP. Then \lossBerTh{} of its records are expected to verify, below the target, and the
+experiment with the codec, \lossBerV~\lossBerCi, agrees. AUTHBC reaches 0.95 only while one-record
+frames are lost at most \lossBerPmax{} of the time. On air, AUTHBC's frame was lost \airPenalty{}
+times as often as a one-record frame (\airPenaltyLo--\airPenaltyHi), against \airPenaltyModel{} by
+the bit-error model. Loss was measured on air on three static indoor links from one sender, in one
+evening, at 802.11b and not at the 802.11a rates of the capacities, and it swung several-fold between
+windows of 22\,s.
 
 \runin{Telemetry Is Synthetic} Record sizes come from a generator. The check against flight logs
 covers twelve logs of one autopilot at 5\,Hz position resolution, and simulated flights of that
-autopilot at 50\,Hz, whose navigation-quality fields do not vary (Supplementary Section~\ref*{S:sec:px4}). No
-telemetry within the schema reverses the result: at the largest records the schema allows,
-against per-record signing at its smallest frame, AUTHBC carries \recLargestRatio{} times
-as many nodes in the event simulation.
-
-\runin{Loss Models} The loss experiment uses independent, Gilbert and length-dependent loss
-generated at the frame level, and collision loss traced in ns-3. Loss was measured on air on three
-static indoor links from one sender, in one evening, at 802.11b and not at the 802.11a rates of
-the capacities, and it swung several-fold between windows of 22\,s.
+autopilot at 50\,Hz, whose navigation-quality fields do not vary (Supplementary
+Section~\ref*{S:sec:px4}). No telemetry within the schema reverses the result (last row of
+Table~\ref{tab:conditions}, against per-record signing at its smallest frame).
 
 \runin{Energy and CPU} Only the sender is metered, with a sensor never checked against a
-reference load; receiver and radio energy are modeled. The CPU share of the receiver counts
-verification and hashing, not decoding. Counting both, the Python prototype needs three of the
-four cores of the board for the collision domain of AUTHBC. The Rust receiver was timed alone,
-without a radio or a dispatcher in the path.
-
-\runin{Security Scope} Confidentiality, availability and key management are outside the design
-(Section~\ref{sec:model}). A swarm member holding the group key can still flood, and a delayed
-frame is refused while GNSS time is available and, in an outage, for as long as the clocks hold the
-window: \rpHoldsShort{} minutes for a 150\,ms window with clocks of 20\,ppm, and longer with a more
-stable oscillator. The
-proofs use three separate models that are not composed. With one link per frame, continuity
-inside a frame rests on the frame signature alone, and showing one record to a third party means
-showing its frame. The receiver therefore keeps every accepted frame, at its on-air length for
-every $b$ records held.
+reference load; receiver and radio energy are modeled. The Rust receiver was timed alone, without a
+radio or a dispatcher in the path.
 
 \runin{Multi-Hop} Relayed records are not evaluated. A relay cannot re-sign: it carries the
 signatures of the originators or one BLS aggregate~\cite{bgls2003}. Both are implemented; neither
@@ -1372,11 +1183,10 @@ is measured here.
 
 \subsection{Which configuration to use}\label{sec:recommend}
 
-For high-rate 802.11 swarms, one Ed25519 signature and one chain link per four records, with a key
-record in every frame, is the configuration to use; where a deadline holds two records or fewer,
-or a link carries no frame, it is not. Table~\ref{tab:decision} maps each deployment scenario to
-the configuration that the constraints of Section~\ref{sec:constraints} admit, and to the
-constraint that binds; the capacities behind it are simulated.
+Table~\ref{tab:decision} maps each deployment scenario to the configuration that the constraints of
+Section~\ref{sec:constraints} admit, and to the constraint that binds. Plan for a frame loss at least
+0.02 below the loss target $\epsilon = 0.05$, since at $p = \epsilon$ the target is met with no
+margin (Supplementary Fig.~\ref*{S:fig:margin}).
 
 \begin{table}[tbp]\centering
 \caption{Configuration selection by deployment scenario, with the constraint that binds.}
@@ -1401,61 +1211,30 @@ BLS12-381 & not advised & -- & CPU & \ncpuBls{} nodes per core \\
 simulation; on hardware only the ratio of the two capacities was measured.}
 \footnotetext[2]{Counting only the wait $(b-1)/\Lambda$, a record signed alone meets $D_{\max}$
 (a 10\,Hz V2X message with a 100\,ms deadline, for example). Under the peak-age convention of
-Eq.~\eqref{eq:fresh}, which also counts the whole sampling interval, no frame meets it.}
+Eq.~\eqref{eq:fresh}, which also counts the whole sampling interval, no frame meets it; a deployment
+that tolerates one sample of staleness can count only the wait.}
 \footnotetext[3]{At DR5 with a 242\,B frame under the 1\% duty cycle.}
 \footnotetext[4]{Under the five scope conditions of Section~\ref{sec:lowrate}.}
 \footnotetext[5]{The largest $b$ with $b/\Lambda + T_{ch} + t_v \leq D_{\max}$; just above
 $\Lambda D_{\max} = 2$ it can still be one.}
 \end{table}
 
-(1)~\emph{High-rate 802.11 swarms} ($\Lambda D_{\max} = 5$): one Ed25519 signature and one chain
-link per four records, with a key record in every frame ($r = 1$), at \bprLeanDesign\,B per record
-(per-record signing: \bprLeanBase\,B); with the margin of (5), the capacity is \nmaxTightD{} nodes.
-A key record in every second frame ($r = 2$) meets the target only below \keyTwoPmax\% loss and is
-not recommended. (2)~\emph{Tight deadlines}: per-record signing when $1 < \Lambda D_{\max} \leq 2$,
-since no batch meets the deadline. When $\Lambda D_{\max} \leq 1$ no frame meets it under the
-peak-age convention of Eq.~\eqref{eq:fresh}; a deployment that tolerates one sample of staleness
-can use the wait $(b-1)/\Lambda$ instead. (3)~\emph{LoRaWAN provenance links}: the four feasible
-data rates only, with the batch sized at the record spacing it implies. On the other \exclCount{}
-rates a signed, chained, self-verifying frame cannot be carried; Table~\ref{tab:excl} lists what
-each relaxation buys. (4)~\emph{Constrained receivers}: provision the processor before the
-channel, since the Python receiver serves \ncpuProto{} nodes per core, a Rust one \rxRustNodes,
-and BLS \ncpuBls. (5)~\emph{Loss budget}: keep the target at $\epsilon = 0.05$ and plan for frame
-loss at least 0.02 below it, since at $p = \epsilon$ the target is met with no margin
-(Supplementary Fig.~\ref*{S:fig:margin}). (6)~\emph{Outsiders}: an 8\,B group MAC, at \flTagCostPct\% of capacity.
-
 \section{Conclusion}\label{sec:conclusion}
 
-On a contended broadcast channel both the frame and the authenticator cost capacity: in ns-3,
-sharing the frame among four records gives \stepShareLean$\times$ the nodes, and one
-signature per frame a further \stepSignLean$\times$. At
-802.11a and 6\,Mb/s, a frame costs about \fixedCost\us{} of channel time before its first payload
-byte, the reason IEEE 802.11n aggregates frames~\cite{skordoulis2008aggregation}. The schemes we compared reduce the signer's work, the verifier's work or the authenticator's bytes;
-with one record per frame, they gain little. A shorter authenticator gains less than a shared frame; and a post-quantum signature that fits a
-frame leaves the gain of batching unchanged. This work prices a shared frame, with one signature
-per frame, for authenticated telemetry. Its three contributions answer three questions.
-
-\emph{What does the design save?} One signature and one chain link per four records cut the bytes
-per record by \saveLean\% (\bprLeanDesign\,B against \bprLeanBase\,B) and let one
-simulated 802.11a channel, on which all nodes hear one another, carry \nmaxLeanDesign{} nodes where per-record signing carries \nmaxLeanBase. The
-batch is capped by freshness, not by the MTU, and every frame starts with a key record. Where the
-frame does not fit, on \exclCount{} of the twelve EU863-870 LoRaWAN data rates, no batch size
-helps.
-
-\emph{Can the capacity be predicted?} A closed-form capacity model with no fitted constant lies within 5\% of ns-3 in the \umScenarios{}
-scenarios scored, at channel occupancies below \umHighOcc; only \umNewCells{} of them were
-registered before they were simulated, swarms of both designs among them; on the \umCells{} cells with one design, a
-published model of broadcast below saturation does so on \umHvsHeld.
-
-\emph{Does it hold on radios?} Over \hwValidRuns{} valid sessions, four 802.11b radios measured the
+On a contended broadcast channel, signed telemetry pays for frames as well as for bytes. AUTHBC
+therefore lets four records share one frame and one signature. This cuts the bytes per record by
+\saveLean\% and lets one simulated 802.11a channel, on which all nodes hear one another, carry
+\nmaxLeanDesign{} nodes where per-record signing carries \nmaxLeanBase. A closed-form capacity model
+with no fitted constant lies within 5\% of ns-3 in the \umScenarios{} scenarios scored, only
+\umNewCells{} of them registered before they were simulated. Four 802.11b radios measured the
 capacity ratio at \hwPooledRatio, against \hwModelRatio{} predicted by an event simulation of the
-four boards; for separate nodes the measurement corresponds to about \emCarried. The agreement concerns the
-capacity ratio; the model is not claimed to predict absolute loss on radios, which it underestimated
-in the three-radio test (Section~\ref{sec:hwabs}).
+boards; the agreement concerns the ratio, and the model is not claimed to predict absolute loss on
+radios. The design gains nothing where a deadline holds two records or fewer, or where one signed
+frame does not fit, as on \exclCount{} of the twelve EU863-870 LoRaWAN data rates.
 
-This accounting should carry over to other broadcast systems whose records are small beside
-their authenticator (Supplementary Section~\ref*{S:sec:links-detail}), although this paper evaluates it for UAV
-telemetry only. Future work should address the 5G NR sidelink, the 3GPP link for direct broadcast
+The accounting should carry over to other broadcast systems whose records are small beside their
+authenticator (Supplementary Section~\ref*{S:sec:links-detail}), although this paper evaluates it for
+UAV telemetry only. Future work should address the 5G NR sidelink, the 3GPP link for direct broadcast
 between vehicles, and a variant for post-quantum signatures that do not fit one frame.
 
 \backmatter
@@ -1473,6 +1252,44 @@ between vehicles, and a variant for post-quantum signatures that do not fit one 
 \renewcommand{\theequation}{\thesection\arabic{equation}}
 
 \section{Notation and frame layout}\label{app:frame}
+
+Table~\ref{tab:notation} lists the notation. For reproducibility, the complete layout of the
+format is given here. A frame is one canonical CBOR map with the integer keys 0--7:
+
+\smallskip\noindent\begin{minipage}{\linewidth}\footnotesize
+\begin{verbatim}
+frame = {
+  0: 2,           ; v: format version
+  1: 0 / 1 / 2,   ; t: frame type
+  2: uint,        ; src: sender id (16 bit)
+  3: uint,        ; base_seq (32 bit)
+  4: 1..255,      ; n: records in frame
+  5: bytes(32),   ; link: prev_hash of rec 0
+  6: bytes,       ; recs: record stream
+  7: bytes(64)    ; auth: one signature, or
+     / [n * bytes(64)]     ; one per record
+}
+rec = 9 varints: ts lat lon alt
+      vel_x vel_y vel_z battery mode
+\end{verbatim}
+\end{minipage}
+
+\medskip
+\runin{Key Implementation Notes}
+\begin{itemize}
+\item \emph{Frame Types:} Type 0 carries one signature per record; type 1 carries one
+signature and decodes alone; type 2 carries one signature and codes its first record against
+the last record of the previous frame.
+\item \emph{Record Coding:} A key record carries absolute values, with \texttt{ts},
+\texttt{battery} and \texttt{mode} unsigned and the other fields zig-zag signed; a delta record
+carries zig-zag differences from the record before it. All values are LEB128 variable-length
+integers.
+\item \emph{Derived Fields:} The sender identifier and sequence number of record $i$ are
+\texttt{src} and \texttt{base\_seq}$\,+\,i$. Every \texttt{prev\_hash} after the first is
+recomputed by the receiver and never read from the frame.
+\item \emph{Signed Bytes:} A signature covers the canonical CBOR encoding of the rebuilt
+ledger records, not the record stream.
+\end{itemize}
 
 \begin{table}[tbp]\centering
 \caption{Notation used in this paper.}
@@ -1508,41 +1325,6 @@ $M$ & maximum payload of a link \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-Table~\ref{tab:notation} lists the notation. For reproducibility, the complete layout of the
-frame-linked format is given here. A frame is one canonical CBOR map with the integer keys 0--7:
-{\footnotesize
-\begin{verbatim}
-frame = {
-  0: 2,           ; v: format version
-  1: 0 / 1 / 2,   ; t: frame type
-  2: uint,        ; src: sender id (16 bit)
-  3: uint,        ; base_seq (32 bit)
-  4: 1..255,      ; n: records in frame
-  5: bytes(32),   ; link: prev_hash of rec 0
-  6: bytes,       ; recs: record stream
-  7: bytes(64)    ; auth: one signature, or
-     / [n * bytes(64)]     ; one per record
-}
-rec = 9 varints: ts lat lon alt
-      vel_x vel_y vel_z battery mode
-\end{verbatim}
-}
-\runin{Key Implementation Notes}
-\begin{itemize}
-\item \emph{Frame Types:} Type 0 carries one signature per record; type 1 carries one
-signature and decodes alone; type 2 carries one signature and codes its first record against
-the last record of the previous frame.
-\item \emph{Record Coding:} A key record carries absolute values, with \texttt{ts},
-\texttt{battery} and \texttt{mode} unsigned and the other fields zig-zag signed; a delta record
-carries zig-zag differences from the record before it. All values are LEB128 variable-length
-integers.
-\item \emph{Derived Fields:} The sender identifier and sequence number of record $i$ are
-\texttt{src} and \texttt{base\_seq}$\,+\,i$. Every \texttt{prev\_hash} after the first is
-recomputed by the receiver and never read from the frame.
-\item \emph{Signed Bytes:} A signature covers the canonical CBOR encoding of the rebuilt
-ledger records, not the record stream.
-\end{itemize}
 
 \section{Derivation of the capacity model}\label{app:mechanism}
 
@@ -1762,11 +1544,10 @@ slot and contention window of the Raspberry~Pi~4 radios, with a shorter wait aft
 frame. That timing and the starting powers of session~4 were chosen after losses had been seen;
 session~5 fixed both before it ran and repeated its ratio.
 
-\runin{Excluded Runs} In all, \hwVoidRuns{} long runs were excluded, each by a condition fixed before it ran. In
-\hwVoidBalance, the losses of the four senders at the balance point were not within \hwSpreadMax{}
-times of each other; \hwVoidRate{} of these also failed the rate check of the Raspberry~Pi~3. In the
-sixth, the USB adapter left the cell during the run. None of their ratios is used in the mean. Three
-of them did yield a ratio, \hwVoidRatios. As a check made afterwards, these three agree with the
+\runin{Excluded Runs} Of the \hwVoidBalance{} long runs excluded for unequal losses at the balance
+point (Section~\ref{sec:hwsetup}), \hwVoidRate{} also failed the rate check of the Raspberry~Pi~3. In
+the sixth excluded run, the USB adapter left the cell during the run. None of their ratios is used in
+the mean. Three of the six did yield a ratio, \hwVoidRatios. As a check made afterwards, these three agree with the
 \hwValidRuns{} valid ones: the mean of all \hwEightRuns{} ratios is \hwEightRatio{} (standard
 deviation \hwEightSD), against \hwPooledRatio{} for the valid ones. The other three excluded runs gave
 no ratio. Other sessions ended

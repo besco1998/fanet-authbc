@@ -66,12 +66,11 @@ equation number without the letter S is that of the paper. Every name and symbol
 
 \runin{The Record-Linked Format} For comparison we keep a second format, the
 \emph{record-linked format}: text keys, and in every record its own chain link, sender
-identifier and sequence number. The format of the paper, with integer keys and one chain link per frame, is the \emph{frame-linked format}; it is \leanVsFirstPct\% smaller. Sizes of the
-record-linked format are partly estimated and are marked wherever they appear
-(Appendix~\ref*{M:app:frame}).
+identifier and sequence number. The format of the paper, with integer keys and one chain link per frame, is the \emph{frame-linked format}; it is \leanVsFirstPct\% smaller. The notes
+of the tables below say which sizes of the record-linked format are estimated.
 
 \runin{Its Header and Sizes} Table~\ref{tab:fields-all} gives both formats field by field. The record-linked header is \hdrFirst\,B, of which
-\keyNamesFirst\,B are key names. That format is implemented. Its sizes in this paper are
+\keyNamesFirst\,B are key names. That format is implemented. Its sizes in this supplement are
 estimated from separately measured components, and its frames with delta records were not
 produced.
 
@@ -116,12 +115,9 @@ format.}
 coding \bprFirstDesign\,B, \saveFirst\% below its per-record signing. It ends higher because each
 of its records carries its own 32\,B link, which no batch size amortizes.
 
-Moving the link from the record to the frame alone saves $32\,(1-1/b)$\,B per record, and with a
-link in every record even \curveMaxBatch{} records per frame cost more than the frame-linked
-format at $b=4$ (Fig.~\ref{fig:curve}). An exhaustive
-search over placement, batch sizes 1--12 and key-record interval returns row~8 of Table~\ref{tab:ladder-all} as the
-byte-minimal configuration that meets the freshness, verifiability and MTU constraints, and row~4
-for the record-linked format.
+An exhaustive search over placement, batch sizes 1--12 and key-record interval returns row~8 of
+Table~\ref{tab:ladder-all} as the byte-minimal configuration that meets the freshness, verifiability
+and MTU constraints, and row~4 of the same table for the record-linked format.
 
 \begin{table}[tbp]\centering
 \caption{Step-by-step comparison at 50~records/s and $D_{\max}=100$\,ms: frame size, bytes per
@@ -156,8 +152,8 @@ that this coding gives for row~1, row~4 saves \saveFirstKeyed\% instead of \save
 \end{table}
 
 \runin{Bytes and Capacity} The 1500\,B MTU would admit \mtuRecsFirst{} records of this format in one
-frame, and \mtuRecsLean{} in the frame-linked one. Rows 2 and 6 of Table~\ref{tab:ladder-all} share the frame and not
-the signature, and row~8 is AUTHBC; rows 1 and 5 cannot be improved by coding or by the signature
+frame, and \mtuRecsLean{} in the frame-linked one. In Table~\ref{tab:ladder-all},
+rows 2 and 6 share the frame and not the signature, and row~8 is AUTHBC; rows 1 and 5 cannot be improved by coding or by the signature
 placement alone, since both savings vanish at $b=1$. In the record-linked format the capacities are \nmaxFirstBase{}
 and \nmaxFirstDesign{} nodes (\ratioFirst$\times$). At the relaxed point
 (Table~\ref{tab:capacityall}) the ratio hardly moves: \ratioLean$\times$ and \ratioRelLean$\times$ in
@@ -190,8 +186,7 @@ frame-linked & \nmaxRelLeanBase\ \ciRelLeanBase & \nmaxRelLeanDesign\ \ciRelLean
 \includegraphics{fig_bytes_vs_batch.png}
 \caption{Bytes per record against batch size, by chain-link position (delta records
 throughout); record-linked values are estimated from measured components, frame-linked values
-are measured. With a link in every record, even \curveMaxBatch{} records per frame cost more than
-the frame-linked format at $b=4$.}
+are measured.}
 \label{fig:curve}
 \end{figure}
 
@@ -213,7 +208,8 @@ every process meets the target, intervals included, while $p \leq \epsilon - 0.0
 \end{figure}
 
 \runin{Five Loss Processes} Fig.~\ref{fig:margin} shows AUTHBC under five loss processes with the
-same mean. With $\epsilon = 0.05$ and $p \leq \epsilon - 0.02$, it meets the target under every
+same mean. Independent, bursty and length-dependent loss were generated at the frame level, and
+collision loss was traced in ns-3. With $\epsilon = 0.05$ and $p \leq \epsilon - 0.02$, it meets the target under every
 one of them, intervals included. At a looser budget the margin can be too small: at
 $\epsilon = \mgMissEps$ and $p = \mgMissP$, the interval falls below the target under bursts of
 eight frames and under bit errors, although the mean does not.
@@ -259,7 +255,9 @@ $\boldsymbol{r}$ & \textbf{B/record} & $\boldsymbol{V}$ \textbf{measured} & \tex
 \end{tabular}
 \end{table}
 
-\section{Delay budget}\label{sec:delaybudget}
+\section{Delay budget, delayed frames, flooding and ledger audit}\label{sec:delayaudit}
+
+\subsection{Delay budget}\label{sec:delaybudget}
 
 Table~\ref{tab:fresh} gives the parts of the delay of Section~\ref*{M:sec:fresh}.
 
@@ -280,8 +278,6 @@ BLS, worst observed & \frFill & \frChMax & \frVerBls & \frTotBls & \frMarBls \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\section{Delayed frames, flooding and ledger audit}\label{sec:delayaudit}
 
 \subsection{Delayed frames and flooding}\label{sec:delayflood}
 
@@ -610,7 +606,7 @@ before decoding.}
 
 \subsection{Certificates}\label{sec:certs}
 
-The rows so far assume that receivers already hold the public keys of the senders. Vehicular
+The sizes and capacities of the paper assume that receivers already hold the public keys of the senders. Vehicular
 practice sends a full certificate in every fifth message and an eight-octet digest in the
 others~\cite{ndss2024pqv2v}. Charging that to every frame --- a \certBytes\,B certificate, so
 \certPerFrame\,B per frame on average --- gives the first certificate column of
@@ -659,7 +655,7 @@ times with one power, the median over these same metered runs, so the comparison
 times: the meter reads \enDesignGap--\enBaseGap\% above the model, the gap being frame assembly in the Python
 prototype. The frame-linked sender, whose model is its timed frame (\leanSendMs\,ms for four
 records) at that power, reads \enLeanGap\% and \enLeanOneGap\% against its model. Its rows were
-metered on a second board and sensor, where a control repeating the first row gives
+metered on a second board and sensor, where a control repeating the first row of Table~\ref{tab:energy} gives
 \enCtlMeas\,$\mu$J.
 \item \runin{Bytes Versus Energy} In Python, the order between the formats is the reverse of the
 bytes: the frame-linked sender costs \enLeanOverFirst{} times the energy per record of the
@@ -667,8 +663,8 @@ record-linked one, because its codec, written for the size of the frame, is, in 
 the slower to run. In Rust it costs \enRustMeas\,$\mu$J per record, a factor of \enFirstOverRust{}
 lower than the record-linked format with batching: the order follows the bytes, and the reversal
 was Python's. Its model reads \enRustGap\% and \enRustOneGap\%, because Rust code draws
-\enRustPower\,W above idle, less than the one power of the model. A control repeating the first
-row that day gives \enCtlNewMeas\,$\mu$J.
+\enRustPower\,W above idle, less than the one power of the model. The same control
+repeated that day gives \enCtlNewMeas\,$\mu$J.
 \end{enumerate}
 Receiver and radio energy are modeled, not metered, and for the record-linked format only, the
 radio's power coming from a unicast measurement on another band. Adding one receiver and the
@@ -706,7 +702,7 @@ Cahyadi \emph{et al.}$^\ast$ & 583 \\
 Li \emph{et al.}~\cite{li2025clas} & 583 \\
 \midrule
 per-record signing (row~5 of Table~\ref{tab:ladder-all}), with certificates & \certLeanBase \\
-AUTHBC (row~8), with certificates & \certLeanDesign \\
+AUTHBC (row~8 of Table~\ref{tab:ladder-all}), with certificates & \certLeanDesign \\
 \bottomrule
 \multicolumn{2}{l}{$^\ast$ total per message as reported in~\cite{li2025clas}.}
 \end{tabular}
@@ -818,11 +814,20 @@ twelve data rates cannot carry one frame.}
 the simulated frame); their delta records were sized at the nearest spacing measured,
 \loraSpacing\,s, where one costs \deltaLeanFar\,B, not the \deltaLean\,B it costs at 50\,ms.
 
+\runin{Nodes per Collision Domain at DR5} On one channel with one demodulator and no capture, the
+largest collision domain with mean $V \geq 0.95$ is \loraNmax{} nodes (\seeds{} seeds, 95\% interval
+\loraNmaxCi; \loraNmaxRun{} if 95\% of runs must each reach it). With the EU gateway preset of the
+ns-3 module, three channels and eight demodulation paths, the best estimate is \loraEuNmax{} nodes
+(95\% interval \loraEuCi) when the gateway sends its downlinks, during which it receives nothing, and
+also \loraEuBareNmax{} (\loraEuBareCi) without them. The closed-form model of Haxhibeqiri
+\emph{et al.}~\cite{haxhibeqiri2017lora}, fitted to hardware interference measurements and evaluated
+at the operating point of the one-channel simulation, gives \loraNmaxExt.
+
 \runin{Effect of Each Relaxation} Table~\ref*{M:tab:excl} quantifies what each relaxation buys.
 Taking the chain link off the air frees the three 115\,B rates: they are excluded by the link, not
 by the signature. The smallest signature considered, 48\,B BLS12-381, which an Internet-Draft
 specifies~\cite{cfrg_bls}, fits a 51\,B payload with 3\,B to spare.
-All BLS timings in this paper are of the 96\,B variant of blspy; the 48\,B variant was
+All BLS timings in the paper and in this supplement are of the 96\,B variant of blspy; the 48\,B variant was
 not timed. It verifies with the same two pairings, and to leave the channel as the binding limit
 at \nmaxLeanDesign{} nodes it would have to verify in \blsVerNeedMs\,ms, \blsSpeedup{} times
 faster than the \tVerBls\,ms measured.

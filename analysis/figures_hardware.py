@@ -140,13 +140,16 @@ def four_board_model_all() -> dict[str, dict[float, float]]:
 
 @figstyle.paper_figure
 @matplotlib.rc_context(TICKS_IN)
-def fig_four_radios(names: dict[str, str] = THESIS, name: str = "fig_hw_four_radios") -> None:
-    """Delivered fraction on four radios against the equivalent N: model, HS2, the sessions."""
+def fig_four_radios(names: dict[str, str] = THESIS, name: str = "fig_hw_four_radios",
+                    side_by_side: bool = False) -> None:
+    """Delivered fraction on four radios against the equivalent N: model, HS2, the sessions.
+    The paper sets the two panels side by side (plan of 2026-12-27); the thesis stacks them."""
     pts, cross = hardware()
     below, model = hs2(), four_board_model_all()
     panels = (("P", "(a) Per-record signing, 146 B frames", (2.5, 10.0)),
               ("A", "(b) AUTHBC, 173 B frames", (9.0, 33.0)))
-    fig, axs = plt.subplots(2, 1, figsize=(W, 5.6))
+    fig, axs = (plt.subplots(1, 2, figsize=(W, 2.9), sharey=True) if side_by_side
+                else plt.subplots(2, 1, figsize=(W, 5.6)))
     for ax, (key, title, xlim) in zip(axs, panels, strict=True):
         mx = sorted(model[key])
         ax.plot(mx, [model[key][n] for n in mx], "-", color=GREY, marker="o", ms=2.5, mfc="white",
@@ -172,9 +175,10 @@ def fig_four_radios(names: dict[str, str] = THESIS, name: str = "fig_hw_four_rad
         pred = cross[key][0][1]
         ax.plot([pred], [V], marker="v", ms=4.5, color=GREY, mfc="white", ls="none",
                 label=names["cross"])
-        ax.set_title(title, loc="left")
-        ax.set_xlabel("Equivalent number of nodes $N$")
-        ax.set_ylabel("Fraction of frames delivered")
+        ax.set_title(title.split(",")[0] if side_by_side else title, loc="left")
+        ax.set_xlabel("Equivalent nodes $N$" if side_by_side else "Equivalent number of nodes $N$")
+        if ax is axs[0] or not side_by_side:
+            ax.set_ylabel("Fraction of frames delivered")
         ax.set_xlim(*xlim)
         ax.set_ylim(0.88, 1.0)
     h_, l_ = axs[1].get_legend_handles_labels()
@@ -256,7 +260,7 @@ def fig_three_radios(names: dict[str, str] = THESIS,
 def main() -> None:
     fig_four_radios()
     fig_three_radios()
-    fig_four_radios(PAPER, "fig_hw_four_radios_paper")
+    fig_four_radios(PAPER, "fig_hw_four_radios_paper", side_by_side=True)
     fig_three_radios(PAPER, "fig_hw_three_radios_paper")
     print("wrote fig_hw_four_radios, fig_hw_three_radios and their _paper copies")
 

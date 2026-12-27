@@ -100,7 +100,7 @@ def fig_ladder() -> None:
     lo = cap - np.array([float(x["n_cross_interp_lo"]) for x in cross])
     hi = np.array([float(x["n_cross_interp_hi"]) for x in cross]) - cap
     y = np.arange(len(LADDER))[::-1]
-    fig, (a, b) = plt.subplots(2, 1, figsize=(W, 3.9))
+    fig, (a, b) = plt.subplots(1, 2, figsize=(W, 2.0), sharey=True)
     a.barh(y, bpr, color=[GREY, GREY, GREY, BLUE], height=0.6)
     for yi, v in zip(y, bpr, strict=True):
         # two decimals, rounded half up from the decimal value as numbers.tex rounds them, so the
@@ -108,17 +108,16 @@ def fig_ladder() -> None:
         label = Decimal(str(v)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         a.text(v + 3, yi, str(label), va="center", fontsize=figstyle.NOTE)
     a.set_xlabel("Bytes per record")
-    a.set_xlim(0, 180)
+    a.set_xlim(0, 210)
     a.set_yticks(y, labels)
-    a.set_title("(a) Bytes on air per record", loc="left")
+    a.set_title("(a) Bytes on air", loc="left")
     b.barh(y, cap, xerr=[lo, hi], color=[GREY, GREY, GREY, BLUE], height=0.6,
            error_kw={"elinewidth": 0.6, "capsize": 1.5})
     for yi, v in zip(y, cap, strict=True):
         b.text(v + 4, yi, f"{v:.1f}", va="center", fontsize=figstyle.NOTE)
-    b.set_yticks(y, labels)
-    b.set_xlabel(r"Nodes at 95 % delivery (crossing)")
-    b.set_xlim(0, 150)
-    b.set_title("(b) Capacity in ns-3, 95 % intervals", loc="left")
+    b.set_xlabel(r"Nodes at 95 % delivery")
+    b.set_xlim(0, 180)
+    b.set_title("(b) Capacity in ns-3", loc="left")
     for ax in (a, b):
         ax.tick_params(axis="y", length=0)
     save(fig, "fig_s2_ladder")
