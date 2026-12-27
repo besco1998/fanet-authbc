@@ -317,17 +317,22 @@ contention model & & \hwModelCrossA & \hwModelCrossP & \hwModelRatio \\
 Every crossing lies above the model's, by \hwAllAboveLo--\hwAllAboveHi\%. Capture lowers loss on
 real radios and so raises each design's capacity; the simulated capacities are, in that respect,
 conservative. Capture raises both alike: every session's ratio lies below the model's by only
-\hwAllShortLo--\hwAllShortHi\%, and the five pool to \hwPooledRatio{} (standard deviation
+\hwAllShortLo--\hwAllShortHi\%. A second run of the contention model gave \emPairBoards, and the
+sessions lie on both sides of that, so this is not evidence of a systematic difference. The sessions
+lie at \hwAllRatioLo{} to \hwAllRatioHi, and the five pool to \hwPooledRatio{} (standard deviation
 \hwPooledSD). In all, \hwLongRuns{} long runs aimed at this ratio, a long run being one complete planned
 sequence of windows over the loads of both designs. The first four-radio session was valid but did
 not determine the ratio, because per-record signing stayed above $0.95$ over the tested range. Of
 the others, \hwValidRuns{} were valid and gave it, and \hwVoidRuns{} were void by a condition fixed
 before they ran: \hwVoidBalance{} on the balance of the four senders, the discarded first attempt of
 6 November among them, and \hwVoidLeft{} because the adapter left the cell. Three void runs still
-gave a ratio, \hwVoidRatios; as a check made afterwards, the mean of all \hwEightRuns{} is
-\hwEightRatio{} (standard deviation \hwEightSD). The registered criterion, within
-$\pm\hwBandPct\%$ of the prediction (\hwBandLo--\hwBandHi), also admits a count of airtime alone,
-\hwCountRatio. Every delivered fraction is corrected for the background loss of one sender alone,
+gave a ratio, \hwVoidRatios; as a check made afterwards, they agree with the
+valid ones, the mean of all \hwEightRuns{} being \hwEightRatio{} (standard deviation \hwEightSD). The
+other three void runs gave no ratio. The registered criterion, within
+$\pm\hwBandPct\%$ of the prediction (\hwBandLo--\hwBandHi), also admits a plain count of airtime:
+frames of \hwCountTfP{} and \hwCountTfA\,\si{\micro\second} at $1$\,Mb/s, each with one DIFS of
+\hwCountDifs\,\si{\micro\second}, no backoff and no acknowledgment, give
+$4\,(\hwCountTfP+\hwCountDifs)/(\hwCountTfA+\hwCountDifs) = \hwCountRatio$. Every delivered fraction is corrected for the background loss of one sender alone,
 \hwBgLo--\hwBgHi\%; without that correction the mean ratio is also \hwRawRatio. The other attempts
 ended before a long run (\Cref{tab:prereg-nov,tab:prereg-late}). The rest of this section tells how.
 

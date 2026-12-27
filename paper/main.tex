@@ -49,12 +49,11 @@ more bytes on authentication than on data: a 64\,B signature and a 32\,B chain l
 every record, and every frame verifies alone. At 50~records/s, a 100\,ms deadline caps the batch
 at four: AUTHBC sends \bprLeanDesign\,B per record against \bprLeanBase\,B for per-record
 signing. In ns-3, one 802.11a channel at 6\,Mb/s carries \nmaxLeanDesign{} UAVs instead of
-\nmaxLeanBase{} at 95\% delivery when all hear one another. A closed-form capacity model
-with nothing fitted lies within 5\% of ns-3 on the \umScenarios{} scenarios scored, at channel
+\nmaxLeanBase{} at 95\% delivery when all hear one another; the deadline was checked separately. A closed-form capacity model
+with nothing fitted lies within 5\% of ns-3 in \umScenarios{} scenarios, at channel
 occupancies below \umHighOcc; only \umNewCells{} were registered (prediction fixed) before they
 were simulated. On four 802.11b radios the capacity ratio measured \hwPooledRatio{} over
-\hwValidRuns{} valid sessions, against \hwModelRatio{} predicted by our simulation of the access
-rule; for separate nodes, about \emCarried. The agreement concerns the ratio; on radios the model
+\hwValidRuns{} valid sessions, against \hwModelRatio{} predicted by our event simulation; for separate nodes, about \emCarried. The agreement concerns the ratio; on radios the model
 underestimates absolute loss. Batching gains nothing unless a deadline holds more than two records,
 and \exclCount{} of twelve LoRaWAN data rates cannot carry one such frame.}
 
@@ -605,7 +604,8 @@ by CPU (Appendix~\ref{sec:cpu}). With an explicit certificate in every fifth fra
 record (Appendix~\ref{sec:energy}).
 
 \section{A Closed-Form Capacity Model}\label{sec:capmodel}
-The capacity model predicts $N_{\max}$ from the frame length and the frame rate alone. Collisions are sorted into three kinds: both frames had waited for the channel, one had, or neither
+The capacity model predicts $N_{\max}$ from the frame length and the frame rate, given the timing
+constants of the PHY and MAC and the contention window. Collisions are sorted into three kinds: both frames had waited for the channel, one had, or neither
 had. Equation~\eqref{eq:loss} gives the loss of a frame through all three, Eq.~\eqref{eq:periodic} corrects it for senders on a regular clock, and $N_{\max}$
 is the root of $p(N) = \epsilon$; nothing is fitted. The model holds for one collision domain under
 the assumptions below; Section~\ref{sec:capacity} tests it against ns-3.
@@ -712,10 +712,12 @@ Section~\ref{sec:modelcheck}, always below it.
 
 \runin{Range of the Model} The correction is a many-sender approximation, checked for eight or more
 other senders. Let the occupancy be $N f T_f$, the airtime of all frames sent per second. On all
-scenarios of Section~\ref{sec:modelcheck} it is below \umHighOcc{} at capacity. Above that the model turns
-optimistic: by \umHighLo{} to \umHighHi\% on the four cells registered to test it there, and by
-\umFullErr\% for per-record signing at 802.11b with a 10\% loss target, where the occupancy is
-\umFullOcc{} (\umFullModel{} nodes by the model, \umFullNs{} in ns-3). We do not recommend the model there.
+scenarios of Section~\ref{sec:modelcheck} it is below \umHighOcc{} at capacity. Above that, on the
+\umOverN{} cells simulated there, the error ranges from \umOverLo{} to \umOverHi\% and is mostly
+optimistic: it is positive on all but one cell. Four of the cells were registered to test the model
+there (\umHighLo{} to \umHighHi\%). The largest error is for per-record signing at 802.11b with a
+10\% loss target, where the occupancy is \umFullOcc{} (\umFullModel{} nodes by the model,
+\umFullNs{} in ns-3). We do not recommend the model there.
 
 Appendix~\ref{sec:mechanism} derives from the model's first-order form an airtime rule of thumb,
 which gives the capacity at 5\% loss as a line in airtime.
@@ -910,8 +912,10 @@ mixed swarm, registered & \umMixCells & \umMixCells & \umMixLo{} to \umMixHi & -
 questions. They were scored against the model afterwards, for this check, and were not registered.
 They cover faster rates and 802.11p, other contention windows and loss targets, Falcon-512
 signatures and batches of up to 64 records. On all \umExtraN{} of them with an occupancy below
-\umHighOcc, the model lies within \umExtraLo{} to \umExtraHi\% of ns-3. Above it, \umAboveN{} lie
-within \umAboveLo{} to \umAboveHi\%, and one is the \umFullErr\% of Section~\ref{sec:periodic}.
+\umHighOcc, the model lies within \umExtraLo{} to \umExtraHi\% of ns-3. Above it, \umAboveN{} of
+the stored cases lie within \umAboveLo{} to \umAboveHi\%, and one is the \umOverHi\% of
+Section~\ref{sec:periodic}: with the four registered cells there, a range of \umOverLo{} to
+\umOverHi\%, mostly optimistic.
 
 \runin{Against a Published Model}\label{sec:hvs} Hassan, Vu and Sakurai model broadcast below
 saturation, with Poisson arrivals at each node~\cite{hassan2011dsrc}. Adapted to one collision
@@ -1019,11 +1023,16 @@ capacities by up to \winFall\% but leave the ratio at \winRatioQuarter--\winRati
 capacity model's ratio only from \dsRatioFour{} to \dsRatioFifteen{} (Appendix~\ref{sec:sens}).
 The hardware ratio therefore mainly confirms the airtime accounting of the design and only weakly
 tests the modelling of contention. The registered criterion was that the ratio lie within $\pm$\hwBandPct\% of the prediction, that is
-between \hwBandLo{} and \hwBandHi. This is wide: a count of airtime alone, four one-record frames
-against one AUTHBC frame, gives \hwCountRatio, which it also admits. The prediction itself varies
-between runs of the event simulation, which gave \hwModelRatio{} and \emPairBoards{} for the four
-boards. That every measured ratio lies \hwAllShortLo--\hwAllShortHi\% below \hwModelRatio{}
-therefore carries no meaning. The absolute capacities agree less closely: every measured crossing
+between \hwBandLo{} and \hwBandHi. This is wide: it also admits a plain count of airtime. At 1\,Mb/s a one-record frame lasts
+\hwCountTfP\us{} and an AUTHBC frame \hwCountTfA\us{} (Section~\ref{sec:airtime}: preamble and
+header, then the \umFrameBase{} or \umFrameDesign\,B of payload with \macOvhBytes\,B of overhead). With
+one DIFS of \hwCountDifs\us{} per frame, no backoff, and no acknowledgment since the frames are
+broadcast, the channel time of four one-record frames over that of one AUTHBC frame is
+$4\,(\hwCountTfP+\hwCountDifs)/(\hwCountTfA+\hwCountDifs) = \hwCountRatio$. The prediction itself is
+uncertain at the level of the difference: two runs of the event simulation gave \hwModelRatio{} and
+\emPairBoards{} for the four boards. Every measured ratio lies below the first, by \hwAllShortLo--\hwAllShortHi\%, but they lie on
+both sides of the second. That they are all below \hwModelRatio{} is therefore not evidence of a
+systematic difference. The absolute capacities agree less closely: every measured crossing
 lies \hwAllAboveLo--\hwAllAboveHi\% above the event simulation's (Appendix~\ref{sec:hwdetail}). This
 measurement is not a test of the loss that Eqs.~\eqref{eq:loss}--\eqref{eq:periodic} predict
 (Section~\ref{sec:limits}).
@@ -1164,9 +1173,10 @@ the air, a 48\,B BLS signature, a 13\,B tag --- is quantified in Appendix~\ref{s
 holds \loraSimRecs{} records. Simulated with a \loraSimBytes\,B payload every \loraSimPeriod\,s
 (\loraSimRate~records/s per node), on one channel with one demodulator and no capture, the largest
 collision domain with mean $V \geq 0.95$ is \loraNmax{} nodes (\seeds{} seeds, 95\% interval
-\loraNmaxCi; \loraNmaxRun{} if 95\% of runs must each reach it). More channels raise it: with the
-module's EU gateway preset, three channels and eight demodulation paths, it is \loraEuNmax{} nodes
-(95\% interval \loraEuCi). The closed-form model of
+\loraNmaxCi; \loraNmaxRun{} if 95\% of runs must each reach it). More channels raise it. With the
+module's EU gateway preset, three channels and eight demodulation paths, the best estimate is
+\loraEuNmax{} nodes (95\% interval \loraEuCi) when the gateway sends its downlinks, during which it
+receives nothing, and also \loraEuBareNmax{} (\loraEuBareCi) without them. The closed-form model of
 Haxhibeqiri \emph{et al.}~\cite{haxhibeqiri2017lora}, fitted to hardware interference measurements
 and evaluated at the same operating point, gives \loraNmaxExt. Such a collision domain carries
 about \loraAgg~records/s in all, where AUTHBC on 802.11 carries some \wifiAgg. On these links the
@@ -1523,7 +1533,11 @@ collisions. Sorted by start distance, the three terms hold only as a total.
 
 \emph{The two forms of $R$.} A check made afterwards compares our form of $R$ with the published one
 on the \umCells{} one-design cells of Table~\ref{tab:modelcheck}: the model lies within 5\% of ns-3
-on \umCells{} with ours and on \rqHeld{} with the published form. For $n=\rqN$ and $\rho=\rqRho$,
+on \umCells{} with ours and on \rqHeld{} with the published form. This is not an independent
+validation of our form. The capacities of \umKnownCells{} of the cells in ns-3 were known when we chose it, and
+there both forms hold on all. The other \umUgCells{} were registered with our form before they were
+simulated; on these alone the counts are \rqOursReg{} with ours and \rqHeldReg{} with the published
+form, which was not registered. For $n=\rqN$ and $\rho=\rqRho$,
 the mean backlog of the exact distribution~\cite{roberts1991periodic} is \rqExact{} of its value for
 many senders, against \rqOurs{} by our form and \rqPublished{} by the published one.
 
@@ -1551,8 +1565,9 @@ simulated loss in all \ufsCells{} cells, inside the registered $\pm$15\%. Its ra
 \ufsOccHi{} has not been established. Equation~\eqref{eq:finite} is the registered form, and it is
 the one scored in Appendix~\ref{sec:hwthree}. For a given $k$, Lemma~1 gives the tie probability
 $1-(1-1/W)^k$ exactly, where Eq.~\eqref{eq:finite} has $k/(W+k)$, the average over a geometric $k$.
-This was noticed after the test. At three nodes, where $k$ is zero or one, it raises the tie term by
-$1/W$, some 3\% at 802.11b, against a shortfall of \vaBelowLo--\vaBelowHi\% on the radios, so the
+This was noticed after the test. Equation~\eqref{eq:finite} averages over the values of $k$ and does not use their mean, so at three
+nodes, where $k$ is zero or one, the exact form raises the tie term by a factor of exactly $1+1/W$,
+some 3\% at 802.11b, against a shortfall of \vaBelowLo--\vaBelowHi\% on the radios, so the
 verdict does not change.
 
 \subsection{Sensitivity}\label{sec:sens}
@@ -2261,9 +2276,10 @@ session~5 fixed both before it ran and repeated its ratio.
 \hwVoidBalance, the losses of the four senders at the balance point were not within \hwSpreadMax{}
 times of each other; \hwVoidRate{} of these also failed the rate check of the Raspberry~Pi~3. In the
 sixth, the USB adapter left the cell during the run. None of their ratios is used in the mean. Three
-of them did yield a ratio, \hwVoidRatios. As a check made afterwards, the mean of all
-\hwEightRuns{} ratios is \hwEightRatio{} (standard deviation \hwEightSD), against \hwPooledRatio{}
-for the \hwValidRuns{} valid ones: the exclusions did not produce the agreement. Other sessions ended
+of them did yield a ratio, \hwVoidRatios. As a check made afterwards, these three agree with the
+\hwValidRuns{} valid ones: the mean of all \hwEightRuns{} ratios is \hwEightRatio{} (standard
+deviation \hwEightSD), against \hwPooledRatio{} for the valid ones. The other three excluded runs gave
+no ratio. Other sessions ended
 before a long run, most because the four senders could not be balanced.
 
 \runin{Contention on Three and Four Radios} The event simulation's loss was also scored at

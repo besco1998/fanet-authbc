@@ -850,6 +850,11 @@ def hardware_sessions() -> dict[str, str]:
           for c in ("Pb1B", "Pb1D")}
     difs = 1e6 * unified.A80211B.difs_s
     count = 4 * (tf["Pb1B"] + difs) / (tf["Pb1D"] + difs)
+    # the paired run of the event simulation (its C program): the five sessions lie on both
+    # sides of its ratio, so their common side of the registered 3.30 shows no systematic gap
+    paired = float(one(rows(model_checks.EMULATION), system="boards", delta_us="4")["ratio"])
+    if not min(ratio) < paired < max(ratio):
+        raise ValueError("the text says the sessions lie on both sides of the paired run's ratio")
     if not float(band["band_lo"]) < count < float(band["band_hi"]):
         raise ValueError("the text says a count of airtime lies inside the registered band too")
     out = excluded | _uncorrected_ratio(ratio) | {
@@ -860,6 +865,8 @@ def hardware_sessions() -> dict[str, str]:
            "hwBandLo": f(band["band_lo"], 2), "hwBandHi": f(band["band_hi"], 2),
            "hwBandPct": f(100 * (float(band["band_hi"]) / float(band["predicted"]) - 1), 0),
            "hwCountRatio": f(count, 2),
+           "hwCountTfP": f(tf["Pb1B"], 0), "hwCountTfA": f(tf["Pb1D"], 0),
+           "hwCountDifs": f(difs, 0),
            "hwPooledRatio": f(pooled, 2), "hwPooledSD": f(sd, 3),
            "hwAllRatioLo": f(min(ratio), 2), "hwAllRatioHi": f(max(ratio), 2),
            "hwAllAboveLo": f(min(above), 0), "hwAllAboveHi": f(max(above), 0),
@@ -2654,10 +2661,17 @@ def referee_model_range() -> dict[str, str]:
     if worst[3] != max(e[3] for e in (*below.values(), *above.values(), worst)):
         raise ValueError("the text says the cell outside 5 % is the one with the fullest channel")
     five = below["UD Pb1B 0.05"]
+    # every cell above the limit: the four registered there, the stored ones, and the worst
+    over = [float(r["g25_err_pct"]) for r in rows(RAW / "ug25h_scored.csv")]
+    over += [e[0] for e in (*above.values(), worst)]
+    if sum(e < 0 for e in over) != 1:
+        raise ValueError("the text says the error above the limit is positive on all but one cell")
     return {"umExtraN": str(len(below)), "umExtraLo": signed(min(below.values())[0]),
             "umExtraHi": signed(max(below.values())[0]),
             "umAboveN": WORDS[len(above)], "umAboveLo": signed(min(above.values())[0]),
             "umAboveHi": signed(max(above.values())[0]),
+            "umOverN": WORDS[len(over)], "umOverLo": signed(min(over)),
+            "umOverHi": signed(max(over)),
             "umFullErr": f(worst[0], 1), "umFullModel": f(worst[1], 3),
             "umFullNs": f(worst[2], 3), "umFullOcc": f(worst[3], 2),
             "umFiveErr": f(five[0], 1), "umFiveModel": f(five[1], 3), "umFiveNs": f(five[2], 3)}
@@ -2671,8 +2685,11 @@ def referee_queue() -> dict[str, str]:
     exact mean (Roberts and Virtamo's distribution) comes from `model_checks.mean_wait`."""
     n, rho = 8, 0.678
     cells = rows(RAW / "ucmp_scored.csv")
-    held = 0
+    held = {"ug25": 0, "known": 0}
+    ours_held = {"ug25": 0, "known": 0}
     for r in cells:
+        group = "ug25" if r["group"] == "ug25" else "known"
+        ours_held[group] += abs(float(r["ours_root_g25_err_pct"])) <= 5
         a = unified.A80211A if r["standard"] == "80211a" else unified.A80211B
         a = unified.Access(a.slot_s, a.difs_s, int(r["w"]))
         fps, tf, eps = float(r["fps"]), 1e-6 * float(r["tf_us"]), float(r["eps"])
@@ -2682,7 +2699,11 @@ def referee_queue() -> dict[str, str]:
             p = unified.loss((mid - 1) * fps, tf, a, eps,
                              k_ratio=lambda x, m=mid: model_checks.bridge_ratio(m - 1, x))
             lo, hi = (mid, hi) if p < eps else (lo, mid)
-        held += abs(100 * (lo / float(r["ns3"]) - 1)) <= 5
+        held[group] += abs(100 * (lo / float(r["ns3"]) - 1)) <= 5
+    if sum(ours_held.values()) != len(cells):
+        raise ValueError("the text says our form keeps every cell within 5 %")
+    if held["known"] != ours_held["known"]:
+        raise ValueError("the text says both forms hold on every cell known beforehand")
     ours, published = periodic_capacity.r_bb(n, rho), model_checks.bridge_ratio(n, rho)
     # n others are what an outsider finds, so the exact backlog is the wait of one among n + 1 with
     # the same period, over the many-sender wait (tests/test_model_checks.py holds R to it)
@@ -2690,7 +2711,9 @@ def referee_queue() -> dict[str, str]:
     if not ours < exact < published:
         raise ValueError("the text says the exact backlog lies between the two forms")
     return {"rqN": str(n), "rqRho": f(rho, 3), "rqOurs": f(ours, 3),
-            "rqPublished": f(published, 3), "rqExact": f(exact, 3), "rqHeld": str(held)}
+            "rqPublished": f(published, 3), "rqExact": f(exact, 3),
+            "rqHeld": str(sum(held.values())), "rqHeldReg": str(held["ug25"]),
+            "rqOursReg": str(ours_held["ug25"])}
 
 
 def referee_few_stations() -> dict[str, str]:
@@ -2716,7 +2739,14 @@ def referee_lora_gateway() -> dict[str, str]:
     if len({tuple(r[k] for k in same) for r in one_channel + eu}) != 1:
         raise ValueError("the text compares two gateways at one payload and period")
     lo, hi = json.loads(head["n_max_ci95"])
-    return {"loraEuNmax": WORDS[int(head["n_max_mean_criterion"])], "loraEuCi": f"[{lo},\\,{hi}]"}
+    # the same runs with the network server's downlinks left out (U5); "base" is the paired rerun
+    u5 = rows(RAW / "u5_lora.csv")
+    base, bare = (one(u5, config="eu", variant=v) for v in ("base", "noserver"))
+    if (base["n_max"], json.loads(base["n_max_ci95"])) != (head["n_max_mean_criterion"], [lo, hi]):
+        raise ValueError("the paired rerun of the EU gateway does not repeat the stored capacity")
+    b_lo, b_hi = json.loads(bare["n_max_ci95"])
+    return {"loraEuNmax": WORDS[int(head["n_max_mean_criterion"])], "loraEuCi": f"[{lo},\\,{hi}]",
+            "loraEuBareNmax": WORDS[int(bare["n_max"])], "loraEuBareCi": f"[{b_lo},\\,{b_hi}]"}
 
 
 def referee_batch_rule() -> dict[str, str]:

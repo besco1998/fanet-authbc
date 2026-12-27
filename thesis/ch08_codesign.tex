@@ -824,7 +824,10 @@ probabilities, and the mean is used here; the support for $R$ at these loads is 
 ns-3, not the reference. $R$ was fixed in this form before it was registered against ns-3, and it is
 checked below on the quantity it scales. In a check made afterwards, the published form keeps
 \rqHeld{} of the \umCells{} single-class cells below within $5\%$ of ns-3, and this form all
-\umCells; for the same $n$ and $\rho$, the mean backlog of the exact
+\umCells. That is not an independent validation: \umKnownCells{} of the cells were known when the
+form was chosen, and there both forms hold on all. On the \umUgCells{} registered with this form before
+they were simulated, the counts are \rqOursReg{} for this form and \rqHeldReg{} for the published
+one, which was not registered. For the same $n$ and $\rho$, the mean backlog of the exact
 distribution~\cite{roberts1991periodic} is \rqExact{} of its many-sender value. The capacity is the root of $p(N) = \epsilon$, with
 $p = \epsilon$ inside $a$; nothing in it is fitted. Without the correction the root lies \umPoisLo{} to \umPoisHi\% from ns-3, always
 below it. The correction is a many-sender approximation, checked for eight or more other
@@ -851,8 +854,8 @@ cells, within \ufsLo{} to \ufsHi\%. Its range above \ufsOccHi{} has not been est
 
 \begin{remark}[Noticed after the test]
 For a given $k$ the tie probability is $1-(1-1/W)^k$ exactly; \Cref{eq:finite} has $k/(W+k)$, the average
-over a geometric $k$. At three stations, where $k$ is zero or one, the exact form raises the tie term by
-$1/W$, some $3\%$ at 802.11b, against a shortfall of \vaBelowLo--\vaBelowHi\% on three radios
+over a geometric $k$. \Cref{eq:finite} averages over the values of $k$ and does not use their mean, so at three stations, where
+$k$ is zero or one, the exact form raises the tie term by a factor of exactly $1+1/W$, some $3\%$ at 802.11b, against a shortfall of \vaBelowLo--\vaBelowHi\% on three radios
 (\Cref{sec:closed-hw}). \Cref{eq:finite} is the registered form and the one scored; the verdict does
 not change.
 \end{remark}
@@ -887,8 +890,9 @@ reported as it came out.
 \item A signed unit whose frames are handed to the radio together loses far more than the
       expression says, because those frames contend together; spread over the period, they
       agree with it.
-\item Above an occupancy of \umHighOcc{} the correction turns optimistic, by \umHighLo{} to
-      \umHighHi\% on the registered cells. Of the stored capacities scored afterwards, \umAboveN{} above
+\item Above an occupancy of \umHighOcc, on the \umOverN{} cells simulated there, the error ranges
+      from \umOverLo{} to \umOverHi\% and is mostly optimistic: it is positive on all but one cell. On
+      the four registered cells it is \umHighLo{} to \umHighHi\%. Of the stored capacities scored afterwards, \umAboveN{} above
       it lie within \umAboveLo{} to \umAboveHi\%, and one, per-record signing at 802.11b with a $10\%$
       loss target, is \umFullErr\% optimistic at an occupancy of \umFullOcc{} (\umFullModel{} nodes
       against \umFullNs{} in ns-3). The expression is not recommended there.
