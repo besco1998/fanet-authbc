@@ -246,6 +246,8 @@ class TestThePredictionsAsScored:
 
 class TestWhatTheDocumentsQuote:
     PAPER = re.sub(r"\s+", " ", (REPO / "paper" / "main.tex").read_text(encoding="utf-8"))
+    SUPPLEMENT = re.sub(
+        r"\s+", " ", (REPO / "paper" / "supplement.tex").read_text(encoding="utf-8"))
     CODESIGN = re.sub(r"\s+", " ", (REPO / "thesis" / "ch08_codesign.tex").read_text())
 
     def test_the_macros_are_the_table(self) -> None:
@@ -262,10 +264,11 @@ class TestWhatTheDocumentsQuote:
                        "signing and AUTHBC before the runs",
                        "are therefore conservative for unequal power",
                        # "node", not "station", for a sender (Mohamed, 2026-12-26)
-                       "hidden nodes, which would lower the capacity, are not in this test",
-                       "Unequal power with capture was simulated separately and raises them"):
-            assert needle in self.PAPER, needle
-        assert "capture, hidden terminals, spatial reuse and mobility are absent" not in self.PAPER
+                       "hidden nodes, which would lower the capacity, are not in this test"):
+            assert needle in self.SUPPLEMENT, needle
+        assert "Unequal power with capture was simulated separately and raises them" in self.PAPER
+        assert "capture, hidden terminals, spatial reuse and mobility are absent" not in (
+            self.PAPER + self.SUPPLEMENT)
 
     def test_the_thesis_tabulates_the_four_and_keeps_the_caveat(self) -> None:
         for needle in ("\\label{tab:spread}", "\\sprNearDesign\\ \\sprCiNearDesign",

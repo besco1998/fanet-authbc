@@ -3,6 +3,7 @@
 | file | what it is | build |
 |---|---|---|
 | `main.tex` | **The results paper.** The AUTHBC frame, the design ladder, loss, capacity, the low-rate exclusion, comparison with published schemes | `make paper` |
+| `supplement.tex` | **Its supplementary file** (sections S1, S2, ...): the side studies. The two files read each other's labels, so they are built together | `make supplement` or `make paper` |
 | `methods.tex` | **The methods paper.** Nine ways this study produced a wrong number, with the guard that caught each — six found by self-audit, three by an outside reader | `make paper-methods` |
 | `numbers.tex` | ⚠️ **Generated — do not edit.** Every result either paper prints | written by `analysis/paper_numbers.py` |
 | `fig_system.tex` | The frame, drawn to scale (TikZ) | copied by `make thesis` as `thesis/fig_frame.tex` |

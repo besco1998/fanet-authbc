@@ -248,5 +248,5 @@ class TestTheRadiosPowerIsDescribedAsItWasMeasured:
                        "$0.205$ and $0.231$\\,W",
                        "It has not been measured in the configuration it is used for"):
             assert needle in method, needle
-        paper = re.sub(r"\s+", " ", (REPO / "paper" / "main.tex").read_text())
+        paper = re.sub(r"\s+", " ", (REPO / "paper" / "supplement.tex").read_text())
         assert "the radio's power coming from a unicast measurement on another band" in paper

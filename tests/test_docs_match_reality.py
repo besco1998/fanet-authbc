@@ -51,10 +51,14 @@ def _collected(marker: str) -> int:
 
 # --------------------------------------------------------------------------- cheap ground truths
 def _references() -> int:
-    bbl = REPO / "paper" / "main.bbl"
-    if not bbl.exists():
-        pytest.skip("paper/main.bbl absent — build the paper first")
-    return bbl.read_text().count(r"\bibitem")
+    """Sources cited by the paper or its supplementary file (two lists since 2026-12-28)."""
+    keys: set[str] = set()
+    for name in ("main.bbl", "supplement.bbl"):
+        bbl = REPO / "paper" / name
+        if not bbl.exists():
+            pytest.skip(f"paper/{name} absent — build the paper first")
+        keys |= set(re.findall(r"\\bibitem(?:\[.*?\])?%?\s*\{([^}]+)\}", bbl.read_text(), re.S))
+    return len(keys)
 
 
 def _held_locally() -> set[str]:
@@ -101,7 +105,7 @@ class TestStatusBoardCounts:
         claimed = _claim(CLAUDE, r"\*\*(\d+) refs\*\*")
         assert claimed is not None, "the status board stopped stating a reference count"
         assert claimed == _references(), (
-            f"status board says {claimed} refs, paper/main.bbl has {_references()}"
+            f"status board says {claimed} refs, the paper and its supplement cite {_references()}"
         )
 
     def test_findings_range(self):
@@ -158,7 +162,7 @@ class TestPickUpGuideCounts:
         if guide is None:
             pytest.skip("the guide does not state a reference count")
         assert guide == _references(), (
-            f"guide says {guide} references, paper/main.bbl has {_references()}"
+            f"guide says {guide} references, the paper and its supplement cite {_references()}"
         )
 
 

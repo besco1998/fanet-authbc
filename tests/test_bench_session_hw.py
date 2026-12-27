@@ -128,7 +128,7 @@ class TestWhatTheDocumentsQuote:
         """The "model" column of the lean rows: the frame's time on the board times the power
         of the energy table. Until the runs of 2026-10-09 it was printed as an estimate of the
         energy; it is now what the meter is set beside (tests/test_energy_runs.py)."""
-        paper = re.sub(r"\s+", " ", (REPO / "paper" / "main.tex").read_text(encoding="utf-8"))
+        paper = re.sub(r"\s+", " ", (REPO / "paper" / "supplement.tex").read_text(encoding="utf-8"))
         for b, macro in ((4, "leanSendUj"), (1, "leanSendOneUj")):
             assert NUMBERS[macro] == f"{0.749 * LEAN[('frame_send', b)] * 1e3 / b:.1f}"
         # one decimal since 2026-12-26, as the metered column: at 163 and 284 the printed gaps
@@ -141,12 +141,13 @@ class TestWhatTheDocumentsQuote:
                "at that same power, written down before the meter was read" in CODESIGN
 
     def test_neither_document_still_says_the_lean_codec_is_untimed(self) -> None:
-        paper = (REPO / "paper" / "main.tex").read_text(encoding="utf-8")
+        paper = (REPO / "paper" / "main.tex").read_text(encoding="utf-8") + \
+            (REPO / "paper" / "supplement.tex").read_text(encoding="utf-8")
         assert "has not been timed" not in paper and "has not been timed" not in CODESIGN
 
     def test_the_first_formats_comparison_is_described_as_a_test_of_times(self) -> None:
         """Its model's power is the median of the metered runs themselves."""
-        paper = re.sub(r"\s+", " ", (REPO / "paper" / "main.tex").read_text(encoding="utf-8"))
+        paper = re.sub(r"\s+", " ", (REPO / "paper" / "supplement.tex").read_text(encoding="utf-8"))
         assert "the median over these same metered runs, so the comparison tests the times" in paper
         assert "That comparison tests the times, not the power" in CODESIGN
         method = re.sub(r"\s+", " ", (REPO / "thesis" / "ch06_methodology.tex").read_text())
@@ -318,11 +319,13 @@ class TestTheReceiverOnFourCoresAsItCameOut:
         assert nodes == {1: 56, 2: 106, 3: 150, 4: 187}
         n_max = int(NUMBERS["nmaxLeanDesign"])
         assert nodes[2] < n_max <= nodes[3]
-        paper = re.sub(r"\s+", " ", (REPO / "paper" / "main.tex").read_text(encoding="utf-8"))
+        paper = re.sub(r"\s+", " ", (REPO / "paper" / "supplement.tex").read_text(encoding="utf-8"))
         assert "so \\nmaxLeanDesign{} nodes need three of them" in paper
         # reworded 2026-12-26 (no history in the paper): the miss is still stated as a miss
         assert "less than predicted before the run" in paper
-        assert "\\cpuProtoCores" not in paper            # the arithmetic figure is the thesis's
+        # the arithmetic figure is the thesis's
+        assert "\\cpuProtoCores" not in paper + (
+            REPO / "paper" / "main.tex").read_text(encoding="utf-8")
         assert "therefore needs three of the board's four cores, not \\cpuProtoCores" in CODESIGN
         assert "The last two are below what had been written down" in CODESIGN
 

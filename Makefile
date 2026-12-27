@@ -13,7 +13,7 @@ BIN    := $(VENV)/bin
 .PHONY: help setup lint test verify-frozen all hw-capture hw-reduce \
         bench-micro bench-macro exp-e1 exp-e2 exp-e3 exp-e4 exp-e5 exp-capacity exp-operating-region exp-lora exp-lora-external exp-lora-codesign \
         sim-ns3 sim-ns3-matrix sim-ns3-dcf sim-ns3-delay sim-lora-capacity sim-ns3-sensitivity export-framesizes figures thesis \
-        paper paper-methods verify-citations px4-logs exp-frames sim-ns3-nmax
+        paper paper-tex supplement paper-methods verify-citations px4-logs exp-frames sim-ns3-nmax
 
 help:  ## list the supported targets
 	@echo "fanet-authbc — supported targets:"
@@ -93,7 +93,7 @@ paper-methods:  ## build the methodological companion paper -> paper/methods.pdf
 	  && bibtex methods >/dev/null \
 	  && pdflatex -interaction=nonstopmode methods.tex >/dev/null \
 	  && pdflatex -interaction=nonstopmode methods.tex >/dev/null && echo 'methods.pdf built'
-paper:  ## build the paper -> paper/main.pdf (numbers.tex and its figures are generated first)
+paper:  ## build the paper and its supplement -> paper/main.pdf, paper/supplement.pdf (numbers.tex and its figures are generated first)
 	$(BIN)/python analysis/paper_numbers.py
 	$(BIN)/python analysis/figures_envelope_lora.py >/dev/null
 	$(BIN)/python analysis/figures_nmax.py >/dev/null
@@ -101,13 +101,17 @@ paper:  ## build the paper -> paper/main.pdf (numbers.tex and its figures are ge
 	$(BIN)/python analysis/figures_revision.py >/dev/null
 	$(BIN)/python analysis/figures_simplified.py >/dev/null
 	$(BIN)/python analysis/figures_hardware.py >/dev/null
-	cd paper && pdflatex -interaction=nonstopmode main.tex >/dev/null \
-	  && bibtex main >/dev/null \
-	  && pdflatex -interaction=nonstopmode main.tex >/dev/null \
-	  && pdflatex -interaction=nonstopmode main.tex >/dev/null
-	@grep -a 'Output written' paper/main.log
-	@! grep -a -E "(Citation|Reference) .* undefined" paper/main.log || { echo 'ERROR: undefined citations or references'; exit 1; }
-	@! grep -a "Undefined control sequence" paper/main.log || { echo 'ERROR: a macro the paper uses is not in numbers.tex'; exit 1; }
+	$(MAKE) --no-print-directory paper-tex
+paper-tex:  ## typeset paper/main.pdf and paper/supplement.pdf; each reads the other's labels
+	cd paper && for t in main supplement; do pdflatex -interaction=nonstopmode $$t.tex >/dev/null; done; \
+	  for t in main supplement; do bibtex $$t >/dev/null || exit 1; done; \
+	  for i in 1 2 3; do for t in main supplement; do \
+	    pdflatex -interaction=nonstopmode $$t.tex >/dev/null || [ $$i -lt 3 ] || exit 1; done; done
+	@for t in main supplement; do grep -a 'Output written' paper/$$t.log; done
+	@! grep -a -E "(Citation|Reference) .* undefined" paper/main.log paper/supplement.log || { echo 'ERROR: undefined citations or references'; exit 1; }
+	@! grep -a "Undefined control sequence" paper/main.log paper/supplement.log || { echo 'ERROR: a macro the paper uses is not in numbers.tex'; exit 1; }
+	@! grep -a "multiply defined" paper/main.log paper/supplement.log || { echo 'ERROR: a label is defined twice'; exit 1; }
+supplement: paper-tex  ## build paper/supplement.pdf (with the paper: the two share their labels)
 exp-frames:  ## [E9-E17] the frame-level experiments -> results/raw/{frame_components,e3_codec_loss,design_ladder,exclusion_matrix,freshness_budget,lora_budget,phy_sweep,energy_table,stream_baselines}.csv
 	for e in frame-components e3-codec design-ladder exclusion-matrix freshness-budget lora-budget phy-sweep energy-table stream-baselines; do \
 	  $(BIN)/python -m authbc.bench.experiments --exp $$e || exit 1; done

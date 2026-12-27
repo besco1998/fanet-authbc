@@ -185,7 +185,9 @@ class TestWhatCameOut:
 
 
 class TestWhatTheDocumentsQuote:
-    PAPER = re.sub(r"\s+", " ", (REPO / "paper" / "main.tex").read_text(encoding="utf-8"))
+    PAPER = re.sub(r"\s+", " ", "".join(     # the table is in the supplementary file
+        (REPO / "paper" / name).read_text(encoding="utf-8")
+        for name in ("main.tex", "supplement.tex")))
     CODESIGN = re.sub(r"\s+", " ", (REPO / "thesis" / "ch08_codesign.tex").read_text())
     METHOD = re.sub(r"\s+", " ", (REPO / "thesis" / "ch06_methodology.tex").read_text())
 

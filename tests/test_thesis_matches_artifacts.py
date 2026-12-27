@@ -851,14 +851,16 @@ class TestTheContentionExperimentAsItCameOut:
         assert "\\label{sec:loss-air}" in loss and "What it cannot show." in loss
         assert "it says nothing of flight" in " ".join(_text("ch12_conclusions.tex").split())
         paper = " ".join((REPO / "paper" / "main.tex").read_text().split())
-        assert "no loss was measured on air" not in paper
+        assert "no loss was measured on air" not in paper + " ".join(
+            (REPO / "paper" / "supplement.tex").read_text().split())
         assert "Loss was measured on air on three static indoor links from one sender" in paper
 
     def test_the_withdrawn_airtime_figure_is_withdrawn_in_view(self) -> None:
         assert "A figure withdrawn" in self.VALIDATION and "$0.36\\%$" in self.VALIDATION
         for name in ("ch09_validation.tex", "ch12_conclusions.tex", "ch01_introduction.tex"):
             assert "hwAirtime" not in _text(name)
-        assert "hwAirtime" not in (REPO / "paper" / "main.tex").read_text()
+        for name in ("main.tex", "supplement.tex"):
+            assert "hwAirtime" not in (REPO / "paper" / name).read_text()
 
 
 class TestAnAggregateSignatureSchemeReadAtItsSource:
@@ -872,8 +874,10 @@ class TestAnAggregateSignatureSchemeReadAtItsSource:
         background = _text("ch02_background.tex")
         assert "$388$\\,B, and the aggregate of a hundred is $784$\\,B" in background
         assert "it does not touch the link on which each signer first sends" in background
-        paper = re.sub(r"\s+", " ", (REPO / "paper" / "main.tex").read_text())
-        assert "388\\,B for a single signature and 784\\,B for the aggregate of a hundred" in paper
+        supplement = re.sub(r"\s+", " ", (REPO / "paper" / "supplement.tex").read_text())
+        paper = re.sub(r"\s+", " ", (REPO / "paper" / "main.tex").read_text()) + supplement
+        assert "388\\,B for a single signature and 784\\,B " \
+               "for the aggregate of a hundred" in supplement
         for text in (background, paper):
             assert "the cost of $n$ messages is $n$ times the cost of one" not in text
             assert "none reduces what is sent" not in text

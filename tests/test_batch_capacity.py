@@ -262,7 +262,9 @@ class TestWhatTheDocumentsQuote:
         assert "within \\batLineWorst\\% of the rule of thumb and \\batModelWorst\\% of the " \
                "event simulation" in self.PAPER
         assert "nothing else here is evaluated at them" in self.PAPER
-        assert "for batches of one and four records only" not in self.PAPER
+        supplement = re.sub(
+            r"\s+", " ", (REPO / "paper" / "supplement.tex").read_text(encoding="utf-8"))
+        assert "for batches of one and four records only" not in self.PAPER + supplement
 
     def test_the_thesis_tabulates_all_three_and_scopes_them(self) -> None:
         for needle in ("\\label{tab:batchdim}", "\\batNsTwo\\ \\batCiTwo",

@@ -173,7 +173,8 @@ class TestTheFourCorrectedEntries:
     def test_the_paper_does_not_claim_a_check_it_cannot_have_made(self) -> None:
         """The removed paragraph said every Related Work reference was confirmed against
         Crossref; 14 of the 18 references that section cited had no DOI recorded."""
-        tex = (REPO / "paper" / "main.tex").read_text(encoding="utf-8")
+        tex = "".join((REPO / "paper" / name).read_text(encoding="utf-8")
+                      for name in ("main.tex", "supplement.tex"))
         assert "Crossref" not in tex and "Citation integrity" not in tex
 
 

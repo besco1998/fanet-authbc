@@ -37,10 +37,21 @@ sys.modules["paper_numbers"] = gen
 _spec.loader.exec_module(gen)
 
 TEX = (PAPER / "main.tex").read_text(encoding="utf-8")
+SUPPLEMENT_TEX = (PAPER / "supplement.tex").read_text(encoding="utf-8")
 FIG = (PAPER / "fig_system.tex").read_text(encoding="utf-8")
 NUMBERS = (PAPER / "numbers.tex").read_text(encoding="utf-8")
 DEFINED = dict(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{(.*)\}", NUMBERS))
-BODY = "\n".join(ln for ln in TEX.splitlines() if not ln.lstrip().startswith("%"))
+
+
+def _uncommented(tex: str) -> str:
+    return "\n".join(ln for ln in tex.splitlines() if not ln.lstrip().startswith("%"))
+
+
+BODY = _uncommented(TEX)
+# The side studies are in a supplementary file since 2026-12-28 (plan approved 2026-12-27). A rule
+# about what the paper may not say, or how it may say it, holds for both files (PRINTED).
+SUPPLEMENT = _uncommented(SUPPLEMENT_TEX)
+PRINTED = BODY + "\n" + SUPPLEMENT
 # Topic headings (Mohamed, 2026-12-26, replacing the format decision L-01 of 2026-10-27): the
 # related-work and limitations sections are named for what they hold
 RELATED = "Prior Work and the Cost of a Frame"
@@ -84,7 +95,7 @@ class TestNumbersAreGenerated:
         The thesis reads the same file (`make thesis` copies it), so a macro may be its alone.
         """
         thesis = "".join(p.read_text(encoding="utf-8") for p in (REPO / "thesis").glob("ch*.tex"))
-        used = set(re.findall(r"\\([A-Za-z]+)", TEX + FIG + thesis))
+        used = set(re.findall(r"\\([A-Za-z]+)", TEX + SUPPLEMENT_TEX + FIG + thesis))
         assert not sorted(set(DEFINED) - used)
 
     def test_the_thesis_uses_no_number_the_generator_does_not_define(self) -> None:
@@ -98,7 +109,7 @@ class TestNumbersAreGenerated:
         assert not stray, stray
 
     def test_the_paper_loads_the_generated_file(self) -> None:
-        assert "\\input{numbers}" in BODY
+        assert "\\input{numbers}" in BODY and "\\input{numbers}" in SUPPLEMENT
 
 
 class TestNoTypedResults:
@@ -111,7 +122,7 @@ class TestNoTypedResults:
         # in the figure source a length ("1.10cm") or a coordinate ("(0,1.62)") places a box
         drawing = re.sub(r"\(\s*[\d.]+\s*,\s*[\d.]+\s*\)", "", FIG)
         # a requirement of a standard is named by its clause, "R-5.2.2-010"; that form only
-        text = re.sub(r"\bR-\d+\.\d+\.\d+-\d{3}\b", "", BODY)
+        text = re.sub(r"\bR-\d+\.\d+\.\d+-\d{3}\b", "", PRINTED)
         # a source's own equation number, "\\cite[Eq.~(3.4)]{...}"; inside a citation only
         text = re.sub(r"\\cite\[Eq\.~\(\d+\.\d+\)\]", "", text)
         found = {m.group(0) for m in
@@ -120,10 +131,10 @@ class TestNoTypedResults:
             "typed results in the paper; define them in analysis/paper_numbers.py instead")
 
     def test_tables_hold_macros_not_numbers(self) -> None:
-        for label in ("tab:ladder", "tab:loss", "tab:fresh", "tab:capacity", "tab:energy",
-                      "tab:excl"):
-            start = BODY.index(f"\\label{{{label}}}")
-            table = BODY[start:BODY.index("\\end{tabular}", start)]
+        for label in ("tab:ladder", "tab:ladder-all", "tab:loss", "tab:fresh", "tab:capacity",
+                      "tab:capacityall", "tab:energy", "tab:excl", "tab:phy"):
+            start = PRINTED.index(f"\\label{{{label}}}")
+            table = PRINTED[start:PRINTED.index("\\end{tabular}", start)]
             rows = [ln for ln in table.splitlines() if "&" in ln and ln.rstrip().endswith("\\\\")]
             assert rows, label
             cells = [c.strip() for ln in rows for c in ln.removesuffix("\\\\").split("&")]
@@ -144,15 +155,15 @@ class TestWhatTheReviewFoundIsNotInTheText:
         "we resist", "honestly", "the honest", "honest answer",
     ])
     def test_phrase_is_gone(self, phrase: str) -> None:
-        assert phrase.lower() not in BODY.lower()
+        assert phrase.lower() not in PRINTED.lower()
 
     def test_the_wrong_attributions_are_gone(self) -> None:
-        assert not re.search(r"\bBor\b|plos2025clas|bor2017", BODY)
+        assert not re.search(r"\bBor\b|plos2025clas|bor2017", PRINTED)
         assert "haxhibeqiri2017lora" in BODY and "li2025clas" in BODY
 
     def test_rather_than_is_no_longer_a_tic(self) -> None:
         """The review counted it on 45 lines."""
-        assert BODY.count("rather than") <= 3
+        assert PRINTED.count("rather than") <= 3
 
     def test_the_abstract_is_short(self) -> None:
         abstract = _abstract()
@@ -209,7 +220,7 @@ class TestWhatTheReviewAskedForIsInTheText:
     def test_the_paper_names_its_three_tools_one_way(self) -> None:
         """Mohamed, 2026-12-26: "capacity model" for the closed-form equations, "event simulation"
         for our simulator, "ns-3" for ns-3; the event simulation is never "contention model"."""
-        assert "contention model" not in BODY.lower()
+        assert "contention model" not in PRINTED.lower()
         for name in ("capacity model", "event simulation", "ns-3"):
             assert name in BODY, name
 
@@ -218,7 +229,7 @@ class TestWhatTheReviewAskedForIsInTheText:
         changes the exclusion, and BLS is excluded by CPU. The claim is about 64 B schemes. Since
         2026-10-27 the introduction leads with the frame-not-authenticator insight (review L-35)
         and the scheme claim lives where the ladder shows it."""
-        assert "no signature scheme" not in BODY.lower()
+        assert "no signature scheme" not in PRINTED.lower()
         scheme = BODY[_ci_index(BODY, "\\runin{Signature Scheme}"):][:200]
         assert "Among the 64\\,B schemes" in scheme
 
@@ -234,8 +245,9 @@ class TestWhatTheReviewAskedForIsInTheText:
         assert "machen2008" in channel[:900]
 
     def test_the_clas_table_says_whose_numbers_it_reports(self) -> None:
-        start = BODY.index("\\label{tab:clas}")
-        table = BODY[BODY.rfind("\\begin{table}", 0, start):BODY.index("\\end{table}", start)]
+        start = SUPPLEMENT.index("\\label{tab:clas}")
+        table = SUPPLEMENT[SUPPLEMENT.rfind("\\begin{table}", 0, start):
+                           SUPPLEMENT.index("\\end{table}", start)]
         assert "as reported in" in table and table.count("$^\\ast$") >= 5
 
     def test_limitations_say_what_is_simulated_and_what_is_synthetic(self) -> None:
@@ -262,7 +274,7 @@ class TestWhatTheReviewAskedForIsInTheText:
         (L-24) asked each figure caption to end with its finding, and the Springer Nature layout
         holds about fifteen words a line, so a caption may now take three lines."""
         too_long = {}
-        for caption, label in re.findall(r"\\caption\{(.*?)\}\s*\\label\{([^}]+)\}", BODY, re.S):
+        for caption, label in re.findall(r"\\caption\{(.*?)\}\s*\\label\{([^}]+)\}", PRINTED, re.S):
             plain = re.sub(r"\\cite\{[^}]*\}", "", caption)
             words = len(re.sub(r"[{}$~]", " ", re.sub(r"\\[a-zA-Z]+", "w", plain)).split())
             if words > 46:
@@ -271,7 +283,7 @@ class TestWhatTheReviewAskedForIsInTheText:
 
     def test_the_hash_chain_is_not_credited_to_the_bitcoin_paper(self) -> None:
         related = _section(RELATED)
-        assert "haber1991timestamp" in related and "nakamoto2008" not in BODY
+        assert "haber1991timestamp" in related and "nakamoto2008" not in PRINTED
 
     def test_the_ladder_marks_every_size_that_is_not_an_emitted_frame(self) -> None:
         """The caption once said "all lean sizes are emitted frames"; row 7 is a sum of parts,
@@ -279,8 +291,8 @@ class TestWhatTheReviewAskedForIsInTheText:
         ladder = {(r["format"], r["rung"]): r["sized_from"]
                   for r in gen.rows(gen.RAW / "design_ladder.csv")
                   if r["op"] == "adopted" and r["scheme"] == "ed25519"}
-        start = BODY.index("\\label{tab:ladder}")
-        table = BODY[start:BODY.index("\\end{table}", start)]
+        start = SUPPLEMENT.index("\\label{tab:ladder-all}")
+        table = SUPPLEMENT[start:SUPPLEMENT.index("\\end{table}", start)]
         # "first format" was renamed "record-linked format" on 2026-10-25 (Mohamed)
         first_header = table[table.index("Record-linked format"):table.index("\\\\", table.index(
             "Record-linked format"))]
@@ -288,11 +300,16 @@ class TestWhatTheReviewAskedForIsInTheText:
         assert all(ladder["first", r] != "emitted frames"
                    for r in ("inline-1", "inline-b", "batch-cbor", "batch-delta"))
         marked = {"batch-keys": True, "inline-1": False, "inline-b": False, "batch-delta": False}
-        rows_by_rung = dict(zip(("inline-1", "inline-b", "batch-keys", "batch-delta"),
-                                re.findall(r"^[5-8] & (.*?) & [14] &", table, re.M), strict=True))
-        for rung, is_marked in marked.items():
-            assert ("footnotemark[1]" in rows_by_rung[rung]) is is_marked, rung
-            assert (ladder["lean", rung] != "emitted frames") is is_marked, rung
+        # the paper's own table holds the frame-linked rows alone, numbered 1 to 4
+        start = BODY.index("\\label{tab:ladder}")
+        own = BODY[start:BODY.index("\\end{table}", start)]
+        for text, numbers in ((table, "5-8"), (own, "1-4")):
+            rows_by_rung = dict(zip(
+                ("inline-1", "inline-b", "batch-keys", "batch-delta"),
+                re.findall(rf"^[{numbers}] & (.*?) & [14] &", text, re.M), strict=True))
+            for rung, is_marked in marked.items():
+                assert ("footnotemark[1]" in rows_by_rung[rung]) is is_marked, rung
+                assert (ladder["lean", rung] != "emitted frames") is is_marked, rung
 
     def test_the_twelve_data_rates_are_named_by_modulation(self) -> None:
         """The review asked for a note on DR7, which is FSK and not LoRa."""

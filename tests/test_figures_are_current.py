@@ -45,7 +45,8 @@ GENERATORS = [
 
 
 def _figures_cited_by_the_paper() -> set[str]:
-    tex = (REPO / "paper" / "main.tex").read_text()
+    # the paper and its supplementary file (2026-12-28), which holds the side studies' figures
+    tex = "".join((REPO / "paper" / f"{name}.tex").read_text() for name in ("main", "supplement"))
     # since the sn-jnl layout (2026-10-27) figures are placed at their natural size, no options
     return set(re.findall(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}", tex))
 
@@ -65,8 +66,8 @@ def test_the_paper_cites_its_data_figures():
     and the figure went with it; the thesis keeps it, labelled as the approximation it is.)
     """
     cited = _figures_cited_by_the_paper()
-    # 2026-12-03 (simplified paper): the capacity search is drawn with the model over it,
-    # fig_s6_model_vs_ns3.png, from the same runs; fig_nmax_direct.png stays for the thesis.
+    # 2026-12-03 (simplified paper): the capacity search is drawn with the model over it, from the
+    # same runs; fig_nmax_direct.png stays for the thesis.
     for required in ("fig_t6_exclusion.png", "fig_s6_model_vs_ns3.png", "fig_bytes_vs_batch.png"):
         assert required in cited, f"{required} is generated but no longer cited by the paper"
 
