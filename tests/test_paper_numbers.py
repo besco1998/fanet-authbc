@@ -325,8 +325,10 @@ class TestWhatTheReviewAskedForIsInTheText:
     def test_the_lora_capacity_names_the_configuration_that_was_simulated(self) -> None:
         """The paragraph gave the 242 B frame's rate and the 222 B simulation's total, the same
         kind of mismatch the review listed under inconsistencies."""
-        low = _section("Where the Frame Does Not Fit: LoRaWAN")
-        carry = low[_ci_index(low, "What the feasible rates carry"):]
+        # the configuration moved to the supplement on 2026-12-28, one paragraph with the result
+        start = SUPPLEMENT.index("\\runin{Nodes per Collision Domain at DR5}")
+        carry = SUPPLEMENT[start:SUPPLEMENT.index("\n\n", start)]
+        assert "\\loraNmax" in carry
         for macro in ("\\loraSimBytes", "\\loraSimRecs", "\\loraSimRate", "222"):
             assert macro in carry, macro
         assert carry.index("\\loraSimRate") < carry.index("\\loraAgg")

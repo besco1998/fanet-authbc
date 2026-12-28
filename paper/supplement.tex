@@ -33,7 +33,6 @@
 \let\authbcunderscore\_
 \renewcommand{\_}{\authbcunderscore\allowbreak}
 
-
 \raggedbottom
 
 % Everything here is numbered S1, S2, ..., so that a number without the S is the paper's.
@@ -149,6 +148,7 @@ Rows 1--3 use the record coding without key and delta records, \recPlain\,B per 
 link; Table~\ref{tab:fields-all} gives the later coding, \keyFirst\,B. Against the \bprFirstKeyed\,B
 that this coding gives for row~1, row~4 saves \saveFirstKeyed\% instead of \saveFirst\%.}
 \footnotetext[2]{Share of one receiver core spent verifying and hashing at $N_{\max}$.}
+\footnotetext{$N_{\max}$ is the largest $N$ that passes; the tables of the paper give the 95\% crossing.}
 \end{table}
 
 \runin{Bytes and Capacity} The 1500\,B MTU would admit \mtuRecsFirst{} records of this format in one
@@ -180,7 +180,15 @@ record-linked & \nmaxRelFirstBase\ \ciRelFirstBase & \nmaxRelFirstDesign\ \ciRel
 frame-linked & \nmaxRelLeanBase\ \ciRelLeanBase & \nmaxRelLeanDesign\ \ciRelLeanDesign & \ratioRelLean$\times$ \\
 \bottomrule
 \end{tabular}
+\footnotetext{$N_{\max}$ is the largest $N$ that passes; the tables of the paper give the 95\% crossing.}
 \end{table}
+
+Fig.~\ref{fig:curve} isolates the position of the chain link. Moving the link of the
+record-linked format from the record to the frame saves $32\,(1-1/b)$\,B per record:
+\linkMoveSave\,B at $b=4$, which gives \bprFirstLinkFrame\,B. The frame-linked header and record
+coding account for the remaining \leanHeaderSave\,B. With a link in every record, even
+\curveMaxBatch{} records per frame cost \bprFirstTwelve\,B each, more than the frame-linked format
+costs at $b = 4$.
 
 \begin{figure}[tbp]\centering
 \includegraphics{fig_bytes_vs_batch.png}
@@ -190,14 +198,14 @@ are measured.}
 \label{fig:curve}
 \end{figure}
 
-Fig.~\ref{fig:curve} isolates the position of the chain link. Moving the link of the
-record-linked format from the record to the frame saves $32\,(1-1/b)$\,B per record:
-\linkMoveSave\,B at $b=4$, which gives \bprFirstLinkFrame\,B. The frame-linked header and record
-coding account for the remaining \leanHeaderSave\,B. With a link in every record, even
-\curveMaxBatch{} records per frame cost \bprFirstTwelve\,B each, more than the frame-linked format
-costs at $b = 4$.
-
 \section{Loss processes and loss on air}\label{sec:lossdetail}
+
+\runin{Five Loss Processes} Fig.~\ref{fig:margin} shows AUTHBC under five loss processes with the
+same mean. Independent, bursty and length-dependent loss were generated at the frame level, and
+collision loss was traced in ns-3. With $\epsilon = 0.05$ and $p \leq \epsilon - 0.02$, it meets the target under every
+one of them, intervals included. At a looser budget the margin can be too small: at
+$\epsilon = \mgMissEps$ and $p = \mgMissP$, the interval falls below the target under bursts of
+eight frames and under bit errors, although the mean does not.
 
 \begin{figure}[tbp]\centering
 \includegraphics{fig_margin.png}
@@ -206,13 +214,6 @@ processes (95\% intervals); for bit errors, $p$ is one-record frame loss. At $\e
 every process meets the target, intervals included, while $p \leq \epsilon - 0.02$.}
 \label{fig:margin}
 \end{figure}
-
-\runin{Five Loss Processes} Fig.~\ref{fig:margin} shows AUTHBC under five loss processes with the
-same mean. Independent, bursty and length-dependent loss were generated at the frame level, and
-collision loss was traced in ns-3. With $\epsilon = 0.05$ and $p \leq \epsilon - 0.02$, it meets the target under every
-one of them, intervals included. At a looser budget the margin can be too small: at
-$\epsilon = \mgMissEps$ and $p = \mgMissP$, the interval falls below the target under bursts of
-eight frames and under bit errors, although the mean does not.
 
 \runin{Loss in the Simulator} Traced at capacity, \trLinks{} neighbor links in ns-3 lose frames
 independently of one another: bursts average \trBurst{} frames, against \trBurstIid{} for
@@ -257,9 +258,9 @@ $\boldsymbol{r}$ & \textbf{B/record} & $\boldsymbol{V}$ \textbf{measured} & \tex
 
 \section{Delay budget, delayed frames, flooding and ledger audit}\label{sec:delayaudit}
 
-\subsection{Delay budget}\label{sec:delaybudget}
+\subsection{Delay budget, delayed frames and flooding}\label{sec:delayflood}
 
-Table~\ref{tab:fresh} gives the parts of the delay of Section~\ref*{M:sec:fresh}.
+\runin{Delay Budget} Table~\ref{tab:fresh} gives the parts of the delay of Section~\ref*{M:sec:fresh}.
 
 \begin{table}[tbp]\centering
 \caption{Delay $D(b)$ of Eq.~(\ref*{M:eq:fresh}) ($b=4$, 50~records/s), with channel delay
@@ -278,8 +279,6 @@ BLS, worst observed & \frFill & \frChMax & \frVerBls & \frTotBls & \frMarBls \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\subsection{Delayed frames and flooding}\label{sec:delayflood}
 
 \runin{Delayed Frames}\label{sec:delay} The timestamp acceptance window refuses a frame whose
 newest record is more than $\Delta$ older than the receiver's clock. With $\Delta = 150$\,ms, in
@@ -334,16 +333,16 @@ later in the hour.
 
 \section{Sensitivity of the capacity model}\label{sec:sens}
 
+\runin{The Contention Window} Of the inputs of the capacity model, the contention window moves the
+capacity most (Fig.~\ref{fig:window}). The window of the radios cannot be set and was not
+identified within the range shaded, so the model's capacity on the radios is a band, not a
+number; the ratio of the two designs moves far less.
+
 \begin{figure}[tbp]\centering
 \includegraphics{fig_sB1_window.png}
 \caption{Capacity of AUTHBC's frame at 802.11b (1\,Mb/s, $\epsilon = 0.05$) against the contention window $W$, by the capacity model, for two slot and inter-frame times. Shaded: the windows measured on the radios of Section~\ref*{M:sec:hardware}.}
 \label{fig:window}
 \end{figure}
-
-\runin{The Contention Window} Of the inputs of the capacity model, the contention window moves the
-capacity most (Fig.~\ref{fig:window}). The window of the radios cannot be set and was not
-identified within the range shaded, so the model's capacity on the radios is a band, not a
-number; the ratio of the two designs moves far less.
 
 \runin{The Detection Time at 802.11b} The model's $\delta = 4$\us{} is the simulator's
 preamble-detection time, which the simulator also uses at 802.11b, where the standard allows a
@@ -372,7 +371,7 @@ $\delta$ & \textbf{Per-record} & \textbf{AUTHBC} & \textbf{Ratio} \\
 \end{tabular}
 \end{table}
 
-\section{The other operating point, further runs and per-run capacity}\label{sec:otherpoints}
+\section{The other operating point, per-run capacity and checks of the method}\label{sec:otherpoints}
 
 \runin{Relaxed Point and Mixed Swarm at 802.11b}\label{sec:mixed} Fig.~\ref{fig:panels-other} gives the two cases that Fig.~\ref*{M:fig:nmax} leaves
 out: both designs at 20~records/s and 250\,ms, and the mixed swarm at 802.11b. At the relaxed point
@@ -392,7 +391,25 @@ ns-3 (points, 95\% intervals). (a)~Per-record signing and AUTHBC at the relaxed 
 Requiring that 95\% of individual runs reach it gives \nrunLeanBase{} and \nrunLeanDesign{} nodes
 (\nrunFirstBase{} and \nrunFirstDesign{} in the record-linked format), at most \nrunGap{} fewer.
 
-\runin{The Loss Equation on Further Runs}\label{sec:partsdetail} On a second set of ns-3 runs at 802.11b, not registered and some of them beyond the range of the
+\runin{The Two Send Rules} At 802.11a and 6\,Mb/s, the source that draws its instant and the strictly
+periodic one deliver the same on average: over \srcPoints{} points and \srcFreshRuns{} runs, the means
+differ by \srcFreshD{} $\pm$ \srcFreshSe, and the strictly periodic source varies
+\srcSpreadLo--\srcSpreadHi{} times more from run to run. At 802.11b and 1\,Mb/s, where about ten
+per-record signers fill the channel, they differ, as the event simulation predicts: the ratio is
+\tmFrozenRatio{} with strictly periodic senders, \tmJitterRatio{} with a tenth of a millisecond of
+jitter, and \nsDsssRatio{} with the drawn instant.
+
+\runin{Coverage of the Intervals} With a known truth and \seeds{} seeds, the plain percentile interval
+covered \covPlainLo--\covPlainHi\% of the time, and the expanded percentile interval and the
+Student-$t$ interval \covFixedLo--\covFixedHi\%.
+
+\runin{The Parts of the Loss Equation}\label{sec:partsdetail} The three parts of
+Eq.~(\ref*{M:eq:loss}) were scored on four cells simulated for this test, at twelve loads. The
+criterion, fixed before the runs, was a share within 10\% of ns-3's or inside its 95\% interval.
+\wwHeldA{} of \wwOfA{} shares at 802.11a and \wwHeldB{} of \wwOfB{} at 802.11b met it, and the total
+loss lay \wwTotLo{} to \wwTotHi\% from ns-3's. The part where only one frame had waited is the least
+accurate: it lies \wwOneLo{} to \wwOneHi\% from ns-3's, and it is furthest off when some twenty nodes
+with long frames fill the channel. On a second set of ns-3 runs at 802.11b, not registered and some of them beyond the range of the
 capacity model, \wwStoredB{} of \wwStoredOfB{} shares of the three parts of Eq.~(\ref*{M:eq:loss})
 lay within 10\% of ns-3's.
 
@@ -624,6 +641,8 @@ certificates. Implicit ones are shorter (a signed message of at most 226\,B agai
 The record-linked format was metered on one board; the frame-linked format, in Python and in Rust, on a second board and sensor of the
 same types.
 
+Table~\ref{tab:energy} gives the metered sender energy in both formats. It shows three things:
+
 \begin{table}[tbp]\centering
 \caption{Sender energy per record on a Raspberry~Pi~4 ($\mu$J): metered median and range of
 five repetitions, against the model of time multiplied by power.}
@@ -644,7 +663,6 @@ frame-linked, Rust, one per 4$^\ast$ & \enRustMeas\ \enRustRange & \enRustModel 
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:energy} gives the metered sender energy in both formats. It shows three things:
 \begin{enumerate}
 \item \runin{Batching Saves Energy} In the record-linked format, encoding, hashing and signing a
 record costs \enDesignMeas\,$\mu$J with batching against \enBaseMeas\,$\mu$J when every record is
@@ -758,16 +776,7 @@ four of its predictions: bursting has no demonstrated effect on the loss.
 
 \subsection{A test of absolute loss on three radios}\label{sec:hwthree}
 
-\begin{figure}[tbp]\centering
-\includegraphics{fig_hw_three_radios_paper.png}
-\caption{Frame loss on three 802.11b radios against the offered load, less the background loss
-(95\% intervals): (a) AUTHBC's frame size, with the few-station form's and the calibrated
-simulation's predictions; (b) per-record signing's, with the calibrated simulation's. That
-agreement is two errors of opposite sign.}
-\label{fig:hw3}
-\end{figure}
-
-The capacity model had one registered test of absolute loss on radios.
+The few-station form of the capacity model had one registered test of absolute loss on radios.
 Three Raspberry~Pi radios shared one 802.11b cell at 1\,Mb/s, with the standard's contention
 window, and sent at \vaPoints{} offered loads. With three nodes Eq.~(\ref*{M:eq:periodic}) does not
 apply, since it is checked for eight or more other senders, so the registration scored the
@@ -786,6 +795,15 @@ be two errors of opposite sign: the radios capture collided frames, which the si
 not, and the simulation counts too few collisions. Neither the capacity model nor the calibrated
 simulation is therefore claimed as a model of these radios; the capacity model is validated
 against ns-3 (Section~\ref*{M:sec:modelcheck}).
+
+\begin{figure}[tbp]\centering
+\includegraphics{fig_hw_three_radios_paper.png}
+\caption{Frame loss on three 802.11b radios against the offered load, less the background loss
+(95\% intervals): (a) AUTHBC's frame size, with the few-station form's and the calibrated
+simulation's predictions; (b) per-record signing's, with the calibrated simulation's. That
+agreement is two errors of opposite sign.}
+\label{fig:hw3}
+\end{figure}
 
 The four-radio sweep of Section~\ref{sec:hwdetail} gave the opposite sign. It was scored where the event
 simulation loses \hsTwoModelLo\% or more; this test ran where, with the standard's rule, it loses
@@ -814,9 +832,16 @@ twelve data rates cannot carry one frame.}
 the simulated frame); their delta records were sized at the nearest spacing measured,
 \loraSpacing\,s, where one costs \deltaLeanFar\,B, not the \deltaLean\,B it costs at 50\,ms.
 
-\runin{Nodes per Collision Domain at DR5} On one channel with one demodulator and no capture, the
+\runin{Room at 115\,B} A signature and a 32\,B hash leave \exRoomAfterCrypto\,B of a 115\,B payload,
+which the header and framing of the format fill exactly. A hand-packed layout would leave part of
+them for a record, but less than the \keyLean\,B that our key record averages.
+
+\runin{Nodes per Collision Domain at DR5} The ns-3 LoRaWAN module carries at most 222\,B, where a frame
+holds \loraSimRecs{} records. Each node sent a \loraSimBytes\,B payload every \loraSimPeriod\,s
+(\loraSimRate~records/s). On one channel with one demodulator and no capture, the
 largest collision domain with mean $V \geq 0.95$ is \loraNmax{} nodes (\seeds{} seeds, 95\% interval
-\loraNmaxCi; \loraNmaxRun{} if 95\% of runs must each reach it). With the EU gateway preset of the
+\loraNmaxCi; \loraNmaxRun{} if 95\% of runs must each reach it). Such a domain carries about \loraAgg~records/s in all, where AUTHBC on 802.11
+carries some \wifiAgg. With the EU gateway preset of the
 ns-3 module, three channels and eight demodulation paths, the best estimate is \loraEuNmax{} nodes
 (95\% interval \loraEuCi) when the gateway sends its downlinks, during which it receives nothing, and
 also \loraEuBareNmax{} (\loraEuBareCi) without them. The closed-form model of Haxhibeqiri

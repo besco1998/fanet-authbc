@@ -1106,6 +1106,10 @@ def who_waited() -> dict[str, str]:
         out |= {f"wwHeld{word}": str(held), f"wwOf{word}": str(len(parts)),
                 f"wwStored{word}": str(sum(abs(float(r["err_pct"])) <= 10 for r in old)),
                 f"wwStoredOf{word}": str(len(old))}
+    # both standards together, for the main text; the split is in the supplement
+    out |= {t: str(int(out[f"{t}A"]) + int(out[f"{t}B"])) for t in ("wwHeld", "wwOf")}
+    if int(out["wwOf"]) - int(out["wwHeld"]) != len(missed):
+        raise ValueError("the shares met and the shares missed do not add up")
     return out
 
 

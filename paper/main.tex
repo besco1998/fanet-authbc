@@ -101,9 +101,9 @@ a sender and a receiver are implemented.
 \item \textbf{A closed-form capacity model} (Section~\ref{sec:capmodel}). It predicts how many
 nodes a broadcast channel carries at a loss target, from the frame length, the frame rate and the
 constants of the standard. Nothing is fitted. The model lies within 5\% of ns-3 in all
-\umScenarios{} scenarios scored; only \umNewCells{} of them were registered before they were
-simulated. In its one registered test on radios, it underestimated the loss
-(Section~\ref{sec:hwabs}).
+\umScenarios{} scenarios scored, at channel occupancies below \umHighOcc; only \umNewCells{} of
+them were registered before they were simulated. In a registered three-radio test, it underestimated
+absolute loss (Section~\ref{sec:hwabs}).
 \item \textbf{A hardware measurement of the capacity ratio} (Section~\ref{sec:hardware}). On four
 802.11b radios, the ratio of the two capacities measured \hwPooledRatio, against \hwModelRatio{}
 predicted for the four boards. This mainly confirms the airtime accounting of the design.
@@ -495,11 +495,10 @@ Tamarin proofs, simulated clocks and floods against one Raspberry~Pi~4 receiver 
 Gap in a sender's frames & sequence numbers & same model & detection of a skipped frame proven \\
 (iv) Continuity & chain link per frame & Tamarin, model with the chain & proven between frames \\
 (v) Delayed frame & timestamp window $\Delta$ & Tamarin, model with the clock & refused with the window (proven), accepted without it (trace found) \\
- & & simulated clocks, \rpFrames{} honest frames per setting & with $\Delta = 150$\,ms no honest frame refused at clock errors up to 10\,ms; every frame held 250\,ms or more refused; a 250\,ms window holds for \rpHolds\,min without GNSS, with \rpHoldRefused{} of \rpFrames{} honest
-frames refused \\
-Flooding by outsiders & 8\,B group MAC & UDP flood, \flSenders{} senders on one core & $V = \flOutsiderV$ at 3\,000 forged frames/s (Supplementary Fig.~\ref*{S:fig:flood}); the MAC costs \flTagCostPct\% of capacity \\
+ & & simulated clocks, $\Delta = 150$\,ms & no honest frame refused at clock errors up to 10\,ms \\
+Flooding by outsiders & 8\,B group MAC & UDP flood on one receiver core & $V = \flOutsiderV$ at 3\,000 forged frames/s \\
 Flooding by a member & none & same & $V < 0.95$ from \flInsiderRate{} forged frames/s \\
-Ledger audit & signed frames uploaded & \auUavs{} UAVs, one flight hour, \auFrames{} frames & both planted faults found, no false finding, in \auMinutes\,min of one PC core (one run) \\
+Ledger audit & signed frames uploaded & one flight hour, \auUavs{} UAVs & both planted faults found, no false finding \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -603,13 +602,10 @@ $p(N) = \epsilon$, $p = \epsilon$ inside $a$.
 
 \runin{Accuracy of the Correction} The first change is close only when the channel is nearly full;
 our loads are moderate, and there the difference is not small. The source, too, calls its
-approximation good for heavy traffic but possibly too inaccurate for dimensioning at moderate
-loads~\cite{norros1991superposition}; its caution is about tail probabilities, while we use the
-mean. The support for $R$ is therefore the comparison with ns-3, against which it was registered in
-this form (Section~\ref{sec:modelcheck}). It is also checked on the quantity it scales, the number
-of frames a deferred frame meets while it waits. Against that number, counted at \metPoints{}
-operating points of the event simulation, $R\bar K$ is off by \metLo{} to \metHi\% (mean
-\metMean\%). Appendix~\ref{sec:derivation} compares the two forms of $R$, and
+approximation possibly too inaccurate for dimensioning at moderate
+loads~\cite{norros1991superposition}. The support for $R$ is therefore the comparison with ns-3,
+against which it was registered in this form (Section~\ref{sec:modelcheck}).
+Appendix~\ref{sec:derivation} compares the two forms of $R$ and checks the quantity that $R$ scales.
 Appendix~\ref{sec:mechanism} derives an airtime rule of thumb, which gives the capacity at 5\% loss
 as a line in airtime.
 
@@ -631,13 +627,9 @@ drawn uniformly within each period.
 
 \runin{Why the Send Instant Is Drawn} A strictly periodic source, which sends each frame as soon as
 it fills, freezes every phase for a whole run: a few nodes may then collide in every period while the
-others lose nothing. At 802.11a and 6\,Mb/s the two sources deliver the same on average: over
-\srcPoints{} points and \srcFreshRuns{} runs, the means differ by \srcFreshD{} $\pm$ \srcFreshSe,
-and the strictly periodic source varies \srcSpreadLo--\srcSpreadHi{} times more from run to run. At
-802.11b and 1\,Mb/s, where about ten per-record signers fill the channel, the sources differ, as the
-event simulation predicts: strictly periodic senders give a capacity ratio of \tmFrozenRatio{}
-instead of \nsDsssRatio{} (\tmJitterRatio{} with a tenth of a millisecond of jitter;
-Section~\ref{sec:conditions}). Capacities are therefore simulated with the drawn instant, and freshness
+others lose nothing. The instant is therefore drawn. The two sources agree on average at 802.11a and
+6\,Mb/s, and differ at 802.11b and 1\,Mb/s, where strictly periodic senders give a capacity ratio of
+\tmFrozenRatio{} instead of \nsDsssRatio{} (Supplementary Section~\ref*{S:sec:otherpoints}). Freshness
 is evaluated with send-at-fill timing.
 
 \runin{Statistics} A run lasts 20\,s, and each point comprises \seeds{} runs. $N_{\max}$ is the
@@ -647,9 +639,9 @@ the \emph{crossing} instead: the number of nodes at which mean delivery falls to
 between the two simulated sizes around it. The interval of $N_{\max}$ is its 2.5--97.5 percentile
 over 10\,000 bootstrap resamples of the seeds, that of a mean over seeds is a Student-$t$ interval,
 and that of a crossing is an expanded percentile bootstrap
-interval~\cite{hesterberg2015bootstrap}. With a known truth and \seeds{} seeds, the plain percentile
-interval covered \covPlainLo--\covPlainHi\% of the time, and these intervals
-\covFixedLo--\covFixedHi\%. Misses of registered predictions are reported as misses.
+interval~\cite{hesterberg2015bootstrap}, except in the rows marked as plain
+percentile in the table of Section~\ref{sec:conditions} (coverage in Supplementary Section~\ref*{S:sec:otherpoints}). Misses of registered
+predictions are reported as misses.
 
 \runin{The Event Simulation}\label{sec:eventsim} It follows $N$ nodes under assumptions 1--7,
 without the first-order steps of the derivation, with nothing fitted and none of the code of ns-3.
@@ -833,13 +825,9 @@ has the largest error: per-record signing at 802.11b with a 10\% loss target and
 above \umHighOcc.
 
 \runin{Each Part of the Loss Equation} Each of the three parts of Eq.~\eqref{eq:loss} was scored
-against the collisions of ns-3, sorted by who had waited. On four cells simulated for this test, at
-twelve loads, \wwHeldA{} of \wwOfA{} shares at 802.11a and \wwHeldB{} of \wwOfB{} at 802.11b lay
-within 10\% of ns-3's or inside its 95\% interval, the criterion fixed before the runs, and the
-total loss lay \wwTotLo{} to \wwTotHi\% from ns-3's. The part where only one frame had waited is
-the least accurate: it lies \wwOneLo{} to \wwOneHi\% from ns-3's, and all \wwMisses{} misses are in
-it, up to \wwMissWorst\% short when some twenty nodes with long frames fill the channel
-(Supplementary Section~\ref*{S:sec:partsdetail} gives further runs).
+against the collisions of ns-3, sorted by who had waited: \wwHeld{} of \wwOf{} shares met the
+criterion fixed before the runs. All \wwMisses{} misses are in the part where only one frame had
+waited, which is up to \wwMissWorst\% short (Supplementary Section~\ref*{S:sec:partsdetail}).
 
 \runin{Against Published Models}\label{sec:hvs} The model of Hassan, Vu and
 Sakurai~\cite{hassan2011dsrc}, adapted to one collision domain with equal received power, lies
@@ -998,7 +986,8 @@ records of 25 fields\footnotemark[2] & -- & -- & \afRatioTwentyFive \\
 largest records of the schema\footnotemark[2] & -- & -- & \recLargestRatio \\
 \bottomrule
 \end{tabular}
-\footnotetext{The 3\% row is read at 97\% delivery.}
+\footnotetext{No interval is stored for two rows: 3\% loss, which is read at 97\% delivery, and
+802.11b with the instant drawn at random.}
 \footnotetext[1]{Plain percentile bootstrap interval; the other intervals are expanded
 (Section~\ref{sec:sim}).}
 \footnotetext[2]{Event simulation; only the ratio is given.}
@@ -1106,10 +1095,7 @@ of LoRaWAN; the LoRa PHY itself carries 255\,B~\cite{semtech_sx1276} and is not 
 (Section~\ref{sec:constraints}); at $p=0.01$ and $\epsilon=0.05$ a signed unit may span five frames,
 and the exclusion no longer holds as stated. (v)~The frame is the format of Section~\ref{sec:frame}.
 The \exclSigCount{} rates of 50 and 51\,B are excluded by the signature alone, whatever the format; the
-other \exclFmtCount{} depend on the format.
-At 115\,B a signature and a 32\,B hash leave \exRoomAfterCrypto\,B, which the header and framing of
-this format fill exactly. A hand-packed layout would leave part of them for a record, but less than
-the \keyLean\,B that our key record averages. Table~\ref{tab:excl} gives what each relaxation buys
+other \exclFmtCount{} are excluded by this format. Table~\ref{tab:excl} gives what each relaxation buys
 (details in Supplementary Section~\ref*{S:sec:excl-detail}).
 
 \begin{table}[tbp]\centering
@@ -1133,14 +1119,10 @@ authenticator.}
 \end{table}
 
 \runin{What the Feasible Rates Carry} At DR5 under the 1\% duty cycle, a 242\,B frame holds
-\loraRecsLean{} records and sustains \loraRateLean~records/s per node. The ns-3 LoRaWAN module
-carries at most 222\,B, where a frame holds \loraSimRecs{} records. Simulated with a
-\loraSimBytes\,B payload every \loraSimPeriod\,s (\loraSimRate~records/s per node), on one channel
-with one demodulator and no capture, the largest collision domain with mean $V \geq 0.95$ is
-\loraNmax{} nodes. Such a domain carries about \loraAgg~records/s in all, where AUTHBC on 802.11
-carries some \wifiAgg. On these links the ledger records provenance every few seconds; it is not the
-802.11 design at a smaller scale. More channels raise the number of nodes (Supplementary
-Section~\ref*{S:sec:excl-detail}).
+\loraRecsLean{} records and sustains \loraRateLean~records/s per node. Simulated on one channel with
+one demodulator and no capture, the largest collision domain with mean $V \geq 0.95$ is \loraNmax{}
+nodes; more channels raise it (Supplementary Section~\ref*{S:sec:excl-detail}). On these links the
+ledger records provenance every few seconds; it is not the 802.11 design at a smaller scale.
 
 \subsection{Limits of the evidence}\label{sec:evidence}
 
@@ -1207,7 +1189,7 @@ Rust receiver & per frame & 4 & channel & \rxRustNodes{} nodes per core \\
 BLS12-381 & not advised & -- & CPU & \ncpuBls{} nodes per core \\
 \bottomrule
 \end{tabular}
-\footnotetext[1]{$N_{\max} = \nmaxLeanDesign$ at 5\% frame loss and \nmaxTightD{} at 3\%, in
+\footnotetext[1]{Crossing at \crossDesign{} nodes for 5\% frame loss and \nmaxTightD{} for 3\%, in
 simulation; on hardware only the ratio of the two capacities was measured.}
 \footnotetext[2]{Counting only the wait $(b-1)/\Lambda$, a record signed alone meets $D_{\max}$
 (a 10\,Hz V2X message with a 100\,ms deadline, for example). Under the peak-age convention of
@@ -1225,11 +1207,11 @@ On a contended broadcast channel, signed telemetry pays for frames as well as fo
 therefore lets four records share one frame and one signature. This cuts the bytes per record by
 \saveLean\% and lets one simulated 802.11a channel, on which all nodes hear one another, carry
 \nmaxLeanDesign{} nodes where per-record signing carries \nmaxLeanBase. A closed-form capacity model
-with no fitted constant lies within 5\% of ns-3 in the \umScenarios{} scenarios scored, only
-\umNewCells{} of them registered before they were simulated. Four 802.11b radios measured the
-capacity ratio at \hwPooledRatio, against \hwModelRatio{} predicted by an event simulation of the
-boards; the agreement concerns the ratio, and the model is not claimed to predict absolute loss on
-radios. The design gains nothing where a deadline holds two records or fewer, or where one signed
+with no fitted constant lies within 5\% of ns-3 in the \umScenarios{} scenarios scored, at channel
+occupancies below \umHighOcc; only \umNewCells{} of them were registered before they were simulated. Four 802.11b
+radios measured the capacity ratio at \hwPooledRatio, against \hwModelRatio{} predicted by an event simulation of the
+boards, or about \emCarried{} for separate nodes; the agreement concerns
+the ratio, and the model is not claimed to predict absolute loss on radios. The design gains nothing where a deadline holds two records or fewer, or where one signed
 frame does not fit, as on \exclCount{} of the twelve EU863-870 LoRaWAN data rates.
 
 The accounting should carry over to other broadcast systems whose records are small beside their
@@ -1429,8 +1411,11 @@ simulated; on these alone the counts are \rqOursReg{} with ours and \rqHeldReg{}
 form, which was not registered. For $n=\rqN$ and $\rho=\rqRho$,
 the mean backlog of the exact distribution~\cite{roberts1991periodic} is \rqExact{} of its value for
 many senders, against \rqOurs{} by our form and \rqPublished{} by the published one, divided by its own value for
-many senders. On the number of frames met (Section~\ref{sec:periodic}), the published form
-overestimates by \metBridge\% on average.
+many senders. The caution of the source about moderate
+loads~\cite{norros1991superposition} is about tail probabilities, while we use the mean. The quantity
+that $R$ scales is the number of frames a deferred frame meets while it waits. Against that number,
+counted at \metPoints{} operating points of the event simulation, $R\bar K$ is off by \metLo{} to
+\metHi\% (mean \metMean\%), and the published form overestimates it by \metBridge\% on average.
 
 \subsection{The few-station form}\label{sec:fewstation}
 
