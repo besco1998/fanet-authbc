@@ -61,19 +61,19 @@ equation number without the letter S is that of the paper. Every name and symbol
 
 \maketitle
 
-\section{The record-linked format}\label{sec:recordlinked}
+\section{Record-linked format}\label{sec:recordlinked}
 
-\runin{The Record-Linked Format} For comparison we keep a second format, the
+\runin{Definition} For comparison we keep a second format, the
 \emph{record-linked format}: text keys, and in every record its own chain link, sender
 identifier and sequence number. The format of the paper, with integer keys and one chain link per frame, is the \emph{frame-linked format}; it is \leanVsFirstPct\% smaller. The notes
 of the tables below say which sizes of the record-linked format are estimated.
 
-\runin{Its Header and Sizes} Table~\ref{tab:fields-all} gives both formats field by field. The record-linked header is \hdrFirst\,B, of which
+\runin{Header and Sizes} Table~\ref{tab:fields-all} gives both formats field by field. The record-linked header is \hdrFirst\,B, of which
 \keyNamesFirst\,B are key names. That format is implemented. Its sizes in this supplement are
 estimated from separately measured components, and its frames with delta records were not
 produced.
 
-\runin{What a Link Covers} In both formats the ledger links records: \texttt{prev\_hash} is the hash
+\runin{Coverage of a Link} In both formats the ledger links records: \texttt{prev\_hash} is the hash
 of the record before. The formats differ in what travels. In the record-linked format every record
 carries its \texttt{prev\_hash}. In the frame-linked format only that of the first record travels,
 in \texttt{link}; it is the hash of the last record of the previous frame, and the receiver computes
@@ -333,7 +333,7 @@ later in the hour.
 
 \section{Sensitivity of the capacity model}\label{sec:sens}
 
-\runin{The Contention Window} Of the inputs of the capacity model, the contention window moves the
+\runin{Contention Window} Of the inputs of the capacity model, the contention window moves the
 capacity most (Fig.~\ref{fig:window}). The window of the radios cannot be set and was not
 identified within the range shaded, so the model's capacity on the radios is a band, not a
 number; the ratio of the two designs moves far less.
@@ -344,7 +344,7 @@ number; the ratio of the two designs moves far less.
 \label{fig:window}
 \end{figure}
 
-\runin{The Detection Time at 802.11b} The model's $\delta = 4$\us{} is the simulator's
+\runin{Detection Time at 802.11b} The model's $\delta = 4$\us{} is the simulator's
 preamble-detection time, which the simulator also uses at 802.11b, where the standard allows a
 DSSS receiver up to 15\us{} to assess the channel. Table~\ref{tab:dsss-delta} gives the capacity
 model's capacities over that range. A longer $\delta$ lowers both capacities, by up to
@@ -371,7 +371,7 @@ $\delta$ & \textbf{Per-record} & \textbf{AUTHBC} & \textbf{Ratio} \\
 \end{tabular}
 \end{table}
 
-\section{The other operating point, per-run capacity and checks of the method}\label{sec:otherpoints}
+\section{Additional capacity results and method checks}\label{sec:otherpoints}
 
 \runin{Relaxed Point and Mixed Swarm at 802.11b}\label{sec:mixed} Fig.~\ref{fig:panels-other} gives the two cases that Fig.~\ref*{M:fig:nmax} leaves
 out: both designs at 20~records/s and 250\,ms, and the mixed swarm at 802.11b. At the relaxed point
@@ -391,7 +391,7 @@ ns-3 (points, 95\% intervals). (a)~Per-record signing and AUTHBC at the relaxed 
 Requiring that 95\% of individual runs reach it gives \nrunLeanBase{} and \nrunLeanDesign{} nodes
 (\nrunFirstBase{} and \nrunFirstDesign{} in the record-linked format), at most \nrunGap{} fewer.
 
-\runin{The Two Send Rules} At 802.11a and 6\,Mb/s, the source that draws its instant and the strictly
+\runin{Send Rules} At 802.11a and 6\,Mb/s, the source that draws its instant and the strictly
 periodic one deliver the same on average: over \srcPoints{} points and \srcFreshRuns{} runs, the means
 differ by \srcFreshD{} $\pm$ \srcFreshSe, and the strictly periodic source varies
 \srcSpreadLo--\srcSpreadHi{} times more from run to run. At 802.11b and 1\,Mb/s, where about ten
@@ -403,7 +403,7 @@ jitter, and \nsDsssRatio{} with the drawn instant.
 covered \covPlainLo--\covPlainHi\% of the time, and the expanded percentile interval and the
 Student-$t$ interval \covFixedLo--\covFixedHi\%.
 
-\runin{The Parts of the Loss Equation}\label{sec:partsdetail} The three parts of
+\runin{Components of the Loss Equation}\label{sec:partsdetail} The three parts of
 Eq.~(\ref*{M:eq:loss}) were scored on four cells simulated for this test, at twelve loads. The
 criterion, fixed before the runs, was a share within 10\% of ns-3's or inside its 95\% interval.
 \wwHeldA{} of \wwOfA{} shares at 802.11a and \wwHeldB{} of \wwOfB{} at 802.11b met it, and the total
@@ -413,7 +413,7 @@ with long frames fill the channel. On a second set of ns-3 runs at 802.11b, not 
 capacity model, \wwStoredB{} of \wwStoredOfB{} shares of the three parts of Eq.~(\ref*{M:eq:loss})
 lay within 10\% of ns-3's.
 
-\section{Robustness}\label{sec:robust}
+\section{Robustness to channel and traffic conditions}\label{sec:robust}
 
 The results of the paper assume one collision domain of static nodes at equal received power, one PHY
 rate, Ed25519 and synthetic telemetry. This section varies each.
@@ -430,7 +430,7 @@ equal-power capacities of Table~\ref*{M:tab:ladder} are therefore conservative f
 \sprGainLo--\sprGainHi\%, and the capacity ratio stays \sprRatioNear$\times$. Both discs keep every
 pair in range: hidden nodes, which would lower the capacity, are not in this test.
 
-\runin{A Spread, Moving Swarm}\label{sec:spread} Hidden nodes appear when a swarm is spread wider
+\runin{Swarm Extent and Mobility}\label{sec:spread} Hidden nodes appear when a swarm is spread wider
 than one sensing range. We placed the nodes in discs of radius 100\,m to 1\,km, with log-distance
 path loss, Nakagami fading and the same capture rule, and also in a grouped and a moving layout.
 Across the spread and moving layouts, the capacity ratio of AUTHBC to per-record signing stays
@@ -457,7 +457,7 @@ holds.}
 \label{fig:spread}
 \end{figure}
 
-\runin{Choosing the Batch at Run Time}\label{sec:adaptive} A controller that sets $b$ from the
+\runin{Run-Time Batch Control}\label{sec:adaptive} A controller that sets $b$ from the
 channel occupancy it measures was simulated on a swarm that grows while it flies. As specified
 before the runs, with a margin of 0.01, it met $V \geq 0.95$ in \adRegShare\% of one-second
 windows and failed at \adRegFail{} nodes. With a margin of 0.02 it met the target in \adShare\% of
@@ -568,7 +568,7 @@ nodes. The gain comes mainly from sending fewer frames. It falls as records grow
 signing, by the event simulation.}
 \end{table}
 
-\section{Cost at a node in detail}\label{sec:costdetail}
+\section{Computation, energy and certificate cost}\label{sec:costdetail}
 
 \subsection{Receiver CPU}\label{sec:cpu}
 
@@ -726,9 +726,9 @@ AUTHBC (row~8 of Table~\ref{tab:ladder-all}), with certificates & \certLeanDesig
 \end{tabular}
 \end{table}
 
-\section{Details of the radio tests}\label{sec:radiodetail}
+\section{Radio experiments}\label{sec:radiodetail}
 
-\subsection{Checks on the four-radio sessions}\label{sec:hwdetail}
+\subsection{Four-radio sessions}\label{sec:hwdetail}
 
 \runin{Contention on Three and Four Radios} The event simulation's loss was also scored at
 offered loads below the crossing: with three radios, \hwThreeHeld{} of \hwThreePoints{} points
@@ -749,7 +749,7 @@ tested as the cause in these sessions. The offset is unexplained: the radios' lo
 contention had already been subtracted before the fit. This reading was made after the sessions
 and was not registered.
 
-\runin{Where the Radios Depart from the Event Simulation} The ratio holds on the radios; the
+\runin{Differences from the Event Simulation} The ratio holds on the radios; the
 absolute numbers do not. Three effects can contribute. (i)~\emph{Capture}: a radio often keeps the stronger of
 two colliding frames, which the event simulation does not; it was measured on three radios
 (above). With nodes spread in a disc and capture simulated, ns-3 gives \sprGainLo--\sprGainHi\%
@@ -774,7 +774,7 @@ cards are known to~\cite{bianchi2007cards}. That state is common with two busy r
 the operating point. However, a follow-up that switched off the vendor's frame bursting failed all
 four of its predictions: bursting has no demonstrated effect on the loss.
 
-\subsection{A test of absolute loss on three radios}\label{sec:hwthree}
+\subsection{Absolute loss on three radios}\label{sec:hwthree}
 
 The few-station form of the capacity model had one registered test of absolute loss on radios.
 Three Raspberry~Pi radios shared one 802.11b cell at 1\,Mb/s, with the standard's contention
@@ -822,7 +822,7 @@ twelve data rates cannot carry one frame.}
 \label{fig:excl}
 \end{figure}
 
-\runin{The Floor Frame} The header of the smallest frame of Section~\ref*{M:sec:lowrate} is
+\runin{Smallest Frame} The header of the smallest frame of Section~\ref*{M:sec:lowrate} is
 \exFloorHdr\,B, one byte less than in Table~\ref*{M:tab:fields}: its record stream is a single
 \exFloorRec\,B record, and CBOR writes the length of a byte string shorter than
 \exStreamLongAt\,B in its type byte.
@@ -832,7 +832,7 @@ twelve data rates cannot carry one frame.}
 the simulated frame); their delta records were sized at the nearest spacing measured,
 \loraSpacing\,s, where one costs \deltaLeanFar\,B, not the \deltaLean\,B it costs at 50\,ms.
 
-\runin{Room at 115\,B} A signature and a 32\,B hash leave \exRoomAfterCrypto\,B of a 115\,B payload,
+\runin{Remaining Space at 115\,B} A signature and a 32\,B hash leave \exRoomAfterCrypto\,B of a 115\,B payload,
 which the header and framing of the format fill exactly. A hand-packed layout would leave part of
 them for a record, but less than the \keyLean\,B that our key record averages.
 

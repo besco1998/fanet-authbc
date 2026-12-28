@@ -78,8 +78,8 @@ Every document: [`README.md`](README.md).
   `docs/reports/2026-11-29_matched_model/`, from a logged survey (440 works, 38 included). Its
   registered test is U-M1; its development check (75 cells) is not validation. See U9.
 
-**The gate.** `make all` = lint + mypy + 3721 fast tests + the 45-test frozen gate. The paper has
-References **58** rendered (88 in the shared bibliography).
+**The gate.** `make all` = lint + mypy + 3724 fast tests + the 45-test frozen gate. The paper has
+References **59** rendered (89 in the shared bibliography).
 
 **How to edit the paper.** Edit `paper/main.tex` directly. Every number is a macro from
 `analysis/paper_numbers.py`. The Springer template files are git-ignored: download them before

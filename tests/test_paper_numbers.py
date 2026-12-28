@@ -54,8 +54,8 @@ SUPPLEMENT = _uncommented(SUPPLEMENT_TEX)
 PRINTED = BODY + "\n" + SUPPLEMENT
 # Topic headings (Mohamed, 2026-12-26, replacing the format decision L-01 of 2026-10-27): the
 # related-work and limitations sections are named for what they hold
-RELATED = "Prior Work"
-LIMITS = "Limits of the evidence"
+RELATED = "Related Work"
+LIMITS = "Limitations of the evidence"
 
 
 def _ci_index(text: str, needle: str) -> int:
@@ -73,6 +73,13 @@ def _section(title: str) -> str:
                                                                           start + 10)) if i > 0),
               default=len(BODY))
     return BODY[start:nxt]
+
+
+def _whole_section(title: str) -> str:
+    """The text of the section `title` with all its subsections."""
+    start = BODY.lower().index(f"\\section{{{title.lower()}}}")
+    end = BODY.find("\\section{", start + 10)
+    return BODY[start:end if end > 0 else len(BODY)]
 
 
 def _abstract() -> str:
@@ -181,14 +188,15 @@ class TestWhatTheReviewFoundIsNotInTheText:
 class TestWhatTheReviewAskedForIsInTheText:
     def test_related_work_covers_stream_signing_and_per_message_practice(self) -> None:
         # topic headings since 2026-12-26 (Mohamed): "Related work" is now this section
-        related = _section(RELATED)
+        related = _whole_section(RELATED)
         for key in ("mavlink2signing", "wong1999flows", "gennaro1997streams", "perrig2000emss",
                     "haber1991timestamp", "etsi_ts103097"):
             assert key in related, key
 
     def test_there_is_a_threat_model_that_says_what_is_not_protected(self) -> None:
         model = _section("System and threat model").lower()
-        for needle in ("Adversary", "What is protected", "What is not", "Replay", "Equivocation"):
+        for needle in ("Adversary", "Security Goals", "Threats Not Addressed", "Replay",
+                       "Equivocation"):
             assert needle.lower() in model, needle
 
     def test_the_802_11_result_comes_first_everywhere(self) -> None:
@@ -234,7 +242,7 @@ class TestWhatTheReviewAskedForIsInTheText:
         assert "Among the 64\\,B schemes" in scheme
 
     def test_the_exclusion_states_its_four_scope_conditions(self) -> None:
-        low = _section("Where the Frame Does Not Fit: LoRaWAN")
+        low = _section("Payload limits of LoRaWAN")
         assert all(f"({roman})" in low for roman in ("i", "ii", "iii", "iv"))
         assert "255" in low                       # the LoRa PHY itself is not excluded
 
@@ -282,7 +290,7 @@ class TestWhatTheReviewAskedForIsInTheText:
         assert not too_long, too_long
 
     def test_the_hash_chain_is_not_credited_to_the_bitcoin_paper(self) -> None:
-        related = _section(RELATED)
+        related = _whole_section(RELATED)
         assert "haber1991timestamp" in related and "nakamoto2008" not in PRINTED
 
     def test_the_ladder_marks_every_size_that_is_not_an_emitted_frame(self) -> None:
@@ -313,7 +321,7 @@ class TestWhatTheReviewAskedForIsInTheText:
 
     def test_the_twelve_data_rates_are_named_by_modulation(self) -> None:
         """The review asked for a note on DR7, which is FSK and not LoRa."""
-        low = _section("Where the Frame Does Not Fit: LoRaWAN")
+        low = _section("Payload limits of LoRaWAN")
         assert "seven LoRa (DR0--DR6), one FSK (DR7) and four LR-FHSS (DR8--DR11)" in low
         kind = {r["dr"]: r["modulation"].strip('"').split()[0]
                 for r in gen.rows(gen.RAW / "exclusion_matrix.csv")}
@@ -339,20 +347,21 @@ class TestTheCaveatsStayInTheMainText:
     supplement or a cut while shortening fails here."""
 
     @pytest.mark.parametrize(("section", "needles"), [
-        ("The capacity model against ns-3",
+        ("Accuracy of the capacity model",
          ("only \\umNewCells{} of them were registered before they were simulated",
           "mostly optimistic", "\\umHighOcc")),
         ("Absolute loss", ("\\vaBelowLo--\\vaBelowHi", "\\vaEqBelowLo--\\vaEqBelowHi",
                            "outside the $\\pm$\\vaTolPct\\% pass criterion")),
-        ("What the ratio tests", ("This is wide: it also admits a plain count of airtime",
+        ("Interpretation of the ratio", ("This is wide: it also admits a plain count of airtime",
                                   "\\hwCountRatio")),
-        ("Setup", ("\\hwLongRuns{} long runs", "valid but did not determine it",
+        ("Experimental setup", ("\\hwLongRuns{} long runs", "valid but did not determine it",
                    "\\hwVoidRuns{} were excluded")),
-        ("Limits of the evidence", ("Capacity and delay come from two send rules, and no single "
+        ("Limitations of the evidence", (
+                                    "Capacity and delay come from two send rules, and no single "
                                     "simulation", "\\airPenalty{} times as often",
-                                    "Telemetry Is Synthetic",
+                                    "Telemetry is synthetic",
                                     "a sensor never checked against a reference load")),
-        ("Security", ("three separate models that are not composed",)),
+        ("Security analysis", ("three separate models that are not composed",)),
     ])
     def test_caveat(self, section: str, needles: tuple[str, ...]) -> None:
         start = BODY.index(f"section{{{section}}}")

@@ -123,6 +123,88 @@ def fig_ladder() -> None:
     save(fig, "fig_s2_ladder")
 
 
+# The published schemes of the comparison (tab:stream): (label, row of stream_baselines.csv, cell of
+# ns3_nmax_direct.csv). Non-repudiation, and whether 95 % of records can verify within the 100 ms
+# deadline at some size, are read from the artifacts in `_prior_rows`, not typed here.
+PRIOR = (("per-record signing", "per-record signature", "C"),
+         ("MAVLink 2 tag", "mavlink2", "SM"),
+         ("TESLA", "tesla", "ST"),
+         ("TESLA, 4 records/frame", "tesla-batch4", ""),
+         ("Gennaro-Rohatgi", "gennaro-rohatgi", "SG"),
+         ("EMSS", "emss", "SE"),
+         ("Wong-Lam hash tree", "wong-lam-tree", "SW"),
+         ("AUTHBC", "authbc", "D"))
+
+
+def _prior_rows() -> list[tuple[str, float, float, float, bool, bool]]:
+    """(label, authentication B/record, other B/record, crossing, NR, in time)."""
+    table = {r["scheme"]: r for r in rows(RAW / "stream_baselines.csv")}
+    deadline = rows(RAW / "stream_deadline.csv")
+    links = {"mavlink2": "LSM", "tesla": "LST", "tesla-batch4": "LTB", "gennaro-rohatgi": "LSG",
+             "emss": "LSE", "wong-lam-tree": "LSW"}
+    out = []
+    for label, scheme, cell in PRIOR:
+        # a frame of per-record signing or AUTHBC verifies when it arrives and meets the deadline
+        in_time = scheme not in links or any(r["in_time_crossing"] for r in deadline
+                                             if r["cell"] == links[scheme])
+        if scheme == "tesla-batch4":
+            tb = next(r for r in deadline if r["variant"] == scheme)
+            frame = {int(r["frame_bytes"]) for r in rows(RAW / "ns3_links_stream_deadline_runs.csv")
+                     if r["cell"] == "LTB"}.pop()
+            auth, total = float(table["tesla"]["auth_bytes_per_packet"]) / 4, frame / 4
+            cross, nr = float(tb["delivery_crossing"]), False
+        else:
+            r = table[scheme]
+            auth, total = float(r["auth_bytes_per_record"]), float(r["bytes_per_rec"])
+            cross = float(final_crossing(cell)["n_cross_interp"])
+            nr = r["non_repudiation"].startswith("yes")
+        out.append((label, auth, total - auth, cross, nr, in_time))
+    return out
+
+
+@figstyle.paper_figure
+@matplotlib.rc_context(TICKS_IN)
+def fig_prior_work() -> None:
+    """AUTHBC beside the published schemes on one channel: bytes, capacity and two properties."""
+    data = _prior_rows()
+    y = np.arange(len(data))[::-1]
+    colors = [BLUE if d[0] == "AUTHBC" else GREY for d in data]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(W, 2.75), sharey=True,
+                               gridspec_kw={"width_ratios": [1.0, 1.7]})
+    auth = np.array([d[1] for d in data])
+    other = np.array([d[2] for d in data])
+    a.barh(y, auth, color=colors, height=0.62)
+    a.barh(y, other, left=auth, color=colors, height=0.62, alpha=0.35)
+    for yi, v in zip(y, auth + other, strict=True):
+        a.text(v + 5, yi, f"{v:.0f}", va="center", fontsize=figstyle.NOTE)
+    a.set_xlim(0, 275)
+    a.set_yticks(y, [d[0] for d in data])
+    a.set_xlabel("Bytes per record")
+    a.set_title("(a) Bytes on air", loc="left")
+    handles = [plt.Rectangle((0, 0), 1, 1, color=GREY), plt.Rectangle((0, 0), 1, 1, color=GREY,
+                                                                      alpha=0.35)]
+    fig.legend(handles, ["authentication", "header, link and data"], loc="outside lower left",
+               ncols=2, fontsize=figstyle.NOTE)
+    # the intervals are within one node, too narrow to draw; the table of the paper gives them
+    b.barh(y, [d[3] for d in data], color=colors, height=0.62)
+    for yi, d in zip(y, data, strict=True):
+        b.text(d[3] + 4, yi, f"{d[3]:.1f}", va="center", fontsize=figstyle.NOTE)
+        for x, ok in ((214, d[4]), (257, d[5])):
+            b.text(x, yi, "yes" if ok else "no", va="center", ha="center",
+                   fontsize=figstyle.NOTE, color="black" if ok else RED)
+    for x, head in ((214, "NR"), (257, "in time")):
+        b.text(x, len(data) - 0.42, head, ha="center", va="bottom", fontsize=figstyle.NOTE)
+    b.axvline(194, color="0.7", lw=0.6)
+    b.set_xlim(0, 285)
+    b.set_ylim(-0.6, len(data) + 0.15)
+    b.set_xticks([0, 50, 100, 150])
+    b.set_xlabel("Nodes at 95 % delivery")
+    b.set_title("(b) Capacity in ns-3", loc="left")
+    for ax in (a, b):
+        ax.tick_params(axis="y", length=0)
+    save(fig, "fig_prior_work")
+
+
 @figstyle.paper_figure
 @matplotlib.rc_context(TICKS_IN)
 def fig_model_vs_ns3() -> None:
@@ -302,8 +384,9 @@ def main() -> None:
     fig_mixed()
     fig_window()
     fig_capacity_panels()
+    fig_prior_work()
     print("wrote fig_s2_ladder, fig_s6_model_vs_ns3, fig_s7_mixed_swarm, fig_sB1_window, "
-          "fig_capacity_panels, fig_capacity_panels_supplement")
+          "fig_capacity_panels, fig_capacity_panels_supplement, fig_prior_work")
 
 
 if __name__ == "__main__":

@@ -452,6 +452,15 @@ raw file, registration or pass criterion moved, and nothing was simulated or mea
 | **Not applied** | The IJDSN article number: the registry gives another one (155014771773819). RFC 9575's editor as first author: it needs a second entry in the fixed list of name exceptions of `tests/test_citations.py` "Three to four times too high" stays in the thesis: the two old times are in `hw/BENCH_SESSION.md` and `tests/test_bench_session_hw.py` checks the ratio | Open for Mohamed |
 | **RFC 9575's editor, and the older condition in two documents** (approved later the same day) | The editor is printed first, as on the RFC's title page; the registry omits the name, so the entry is the second in the citation test's list of name exceptions, backed by the stored official text. `docs/02` and `docs/PROJECT_GUIDE.md` now use p > 1 − √(1 − ε) where two frames must not be allowed | At ε = 0.05 and p = 0.02 a unit may span two frames; `docs/02` said the exclusion held there too |
 
+## Asked by Mohamed, 2026-12-28 — headings, a frame figure, a visible comparison, clearer text
+
+| decision | chosen | what it costs, or leaves open |
+|---|---|---|
+| **Headings** (his ask) | Noun phrases everywhere in the paper and supplement; "When to Use It, and When Not" is now **Limitations**. No heading is a question or a sentence | `tests/test_paper_numbers.py` follows the new names with the same conditions |
+| **The frame figure** (his ask) | `paper/fig_frame_layout.tex` in Section 4.1; the field-by-field byte table moved to Appendix A | — |
+| **Position against prior work** (his ask) | Section 2 in three groups with a grouped Table 1; `fig_prior_work.png` in Section 6.3 with the capacities of the published schemes; their table of values moved to Appendix D | One record per frame for the others stays our choice, and the text says so |
+| **RFC 9575's Wrapper and QEdgeChainDB** (the agent's reading of that ask; his to confirm) | Both are named in Section 2 and Table 1 as the two proposals that also share a signature | The novelty claim is the frame for a hash-chained broadcast ledger, its accounting, the model and the measurement, not batching |
+
 ## Decision → downstream frozen artifacts (blast-radius map)
 Use this whenever a decision changes, to know exactly what to re-run + re-freeze + re-validate.
 - **BLS size** → `e4_crossover.csv`, `e4_bytes.csv`, `framesizes.csv`, E5 (`g_a` dict). *(F1: E4 was the missed one.)*

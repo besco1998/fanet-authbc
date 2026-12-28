@@ -170,7 +170,7 @@ def datacite(doi: str) -> dict | None:
 
 
 def arxiv(eprint: str) -> dict | None:
-    root = ET.fromstring(_get("http://export.arxiv.org/api/query?id_list="
+    root = ET.fromstring(_get("https://export.arxiv.org/api/query?id_list="
                               + urllib.parse.quote(eprint)))
     ns = {"a": "http://www.w3.org/2005/Atom"}
     entry = root.find("a:entry", ns)

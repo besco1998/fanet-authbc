@@ -1,0 +1,67 @@
+% The AUTHBC frame as a block diagram (Fig. 2), drawn to scale: 0.074 cm per byte in (a),
+% 0.0212 cm per byte in (b). Every byte count is a macro of numbers.tex. (a) shows the fields, what
+% the link points to, how delta records depend on each other and what the signature covers; (b) sets
+% the same four records beside per-record signing. Natural width about 370 pt: no scaling.
+\begin{tikzpicture}[>={Stealth[length=3.5pt]},
+  fld/.style={draw, minimum height=0.86cm, inner sep=0pt, outer sep=0pt, anchor=west,
+              align=center, font=\ffsmall},
+  sm/.style={draw, minimum height=0.40cm, inner sep=0pt, outer sep=0pt, anchor=west,
+             font=\fftiny},
+  hdr/.style={fill=gray!25}, lnk/.style={fill=orange!30}, key/.style={fill=green!28},
+  del/.style={fill=green!12}, sig/.style={fill=red!22},
+  siz/.style={font=\ffsmall, below=1.5pt},
+  note/.style={font=\ffsmall, align=center}]
+\def\ffmain{\fontsize{8}{9.5}\selectfont}
+\def\ffsmall{\fontsize{7}{8}\selectfont}
+\def\fftiny{\fontsize{6}{7}\selectfont}
+% ------------------------------------------------------------------ (a) the frame
+\node[anchor=west, font=\ffmain\bfseries, inner sep=0pt] at (0,1.72)
+  {(a) One AUTHBC frame: \frmLeanDesign\,B for four records};
+\node[fld, hdr, minimum width=1.70cm] (h)  at (0,0)      {header $H_f$\\\fftiny sender, seq.\ no.};
+\node[fld, lnk, minimum width=2.59cm] (l)  at (h.east)   {chain link\\\fftiny\texttt{prev\_hash} of record 1};
+\node[fld, key, minimum width=1.78cm] (k)  at (l.east)   {key record\\\fftiny record 1};
+\node[fld, del, minimum width=0.67cm] (d1) at (k.east)   {$\delta$\\\fftiny 2};
+\node[fld, del, minimum width=0.67cm] (d2) at (d1.east)  {$\delta$\\\fftiny 3};
+\node[fld, del, minimum width=0.67cm] (d3) at (d2.east)  {$\delta$\\\fftiny 4};
+\node[fld, sig, minimum width=4.74cm] (s)  at (d3.east)  {signature $g_a$\\\fftiny Ed25519 or ECDSA};
+\node[siz] at (h.south)  {\hdrLean\,B};
+\node[siz] at ([xshift=0.55cm]l.south)  {\linkField\,B};
+\node[siz] at (k.south)  {\keyLean\,B};
+\node[siz] at (d2.south) {$3\times\deltaLean$\,B};
+\node[siz] at (s.south)  {64\,B};
+% what the signature covers: the ledger records rebuilt from header, link and record stream
+\draw (h.north west) ++(1pt,3pt) -- ++(0,5pt) coordinate (c1) -- (c1 -| d3.north east) coordinate (c2)
+  -- ++(0,-5pt);
+\node[note, anchor=south, inner sep=2pt] at ($(c1)!0.5!(c2)$)
+  {rebuilt into four ledger records, which the signature covers};
+\draw[->] (c2) -| (s.north);
+% delta records are coded against the record before them, and the link is a hash of the last one
+\foreach \a/\b in {d1/k, d2/d1, d3/d2}
+  \draw[->] ([xshift=-2pt,yshift=-15pt]\a.south) to[out=205, in=335] ([xshift=2pt,yshift=-15pt]\b.south);
+\node[note, anchor=north, inner sep=1.5pt] at ([xshift=9pt,yshift=-21pt]d1.south) {each $\delta$: difference from the record before};
+\node[note, draw, dashed, rounded corners=1.5pt, inner sep=2.5pt, anchor=north west] (prev) at (0,-1.02)
+  {last record of the previous frame};
+\draw[->] ([xshift=-0.2cm]l.south |- prev.north) -- node[note, left, inner sep=2pt] {SHA-256} ([xshift=-0.2cm]l.south);
+% ------------------------------------------------------------------ (b) against per-record signing
+\node[anchor=west, font=\ffmain\bfseries, inner sep=0pt] at (0,-2.00)
+  {(b) The same four records on the channel};
+\node[anchor=west, note, inner sep=0pt] at (0,-2.42)
+  {Per-record signing: four frames of \frmLeanBase\,B};
+\foreach \i in {0,1,2,3} {
+  \begin{scope}[xshift=\i*3.22cm]
+  \node[sm, hdr, minimum width=0.49cm] (h\i) at (0,-2.82) {$H_f$};
+  \node[sm, lnk, minimum width=0.74cm] (l\i) at (h\i.east) {link};
+  \node[sm, key, minimum width=0.51cm] (k\i) at (l\i.east) {key};
+  \node[sm, sig, minimum width=1.36cm] (s\i) at (k\i.east) {signature};
+  \end{scope}}
+\node[anchor=west, note, inner sep=0pt] at (0,-3.32) {AUTHBC: one frame of \frmLeanDesign\,B};
+\node[sm, hdr, minimum width=0.49cm] (hb) at (0,-3.72) {$H_f$};
+\node[sm, lnk, minimum width=0.74cm] (lb) at (hb.east) {link};
+\node[sm, key, minimum width=0.51cm] (kb) at (lb.east) {key};
+\node[sm, del, minimum width=0.19cm] (da) at (kb.east) {$\delta$};
+\node[sm, del, minimum width=0.19cm] (db) at (da.east) {$\delta$};
+\node[sm, del, minimum width=0.19cm] (dc) at (db.east) {$\delta$};
+\node[sm, sig, minimum width=1.36cm] (sb) at (dc.east) {signature};
+\node[anchor=west, note] at ([xshift=4pt]sb.east)
+  {three frames fewer: no preamble, access or header for them};
+\end{tikzpicture}%
