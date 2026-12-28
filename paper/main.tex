@@ -1209,9 +1209,9 @@ therefore lets four records share one frame and one signature. This cuts the byt
 \nmaxLeanDesign{} nodes where per-record signing carries \nmaxLeanBase. A closed-form capacity model
 with no fitted constant lies within 5\% of ns-3 in the \umScenarios{} scenarios scored, at channel
 occupancies below \umHighOcc; only \umNewCells{} of them were registered before they were simulated. Four 802.11b
-radios measured the capacity ratio at \hwPooledRatio, against \hwModelRatio{} predicted by an event simulation of the
-boards, or about \emCarried{} for separate nodes; the agreement concerns
-the ratio, and the model is not claimed to predict absolute loss on radios. The design gains nothing where a deadline holds two records or fewer, or where one signed
+radios measured the capacity ratio at \hwPooledRatio, which corresponds to about \emCarried{} for
+separate nodes; an event simulation of the four boards had predicted \hwModelRatio. The agreement
+concerns the ratio, and the model is not claimed to predict absolute loss on radios. The design gains nothing where a deadline holds two records or fewer, or where one signed
 frame does not fit, as on \exclCount{} of the twelve EU863-870 LoRaWAN data rates.
 
 The accounting should carry over to other broadcast systems whose records are small beside their
@@ -1381,7 +1381,8 @@ geometric law is an assumption of the expression, not a result.
 \emph{The inter-frame space.} A frame that arrives during the DIFS after a busy period
 (probability $\gamma$) is sent when the DIFS ends, without a backoff. The event
 simulation instead lets such a frame draw a backoff; its capacities still lie within \modelWorst\% of
-those of ns-3. It collides with a newly deferred frame that drew counter zero (probability $a/W$) or with another such frame (probability
+those of ns-3. In Eq.~\eqref{eq:loss}, the frame that arrived during the DIFS collides with a
+newly deferred frame that drew counter zero (probability $a/W$) or with another such frame (probability
 $\gamma$). The same pairs counted from the deferred frame's side give the factor 2 on $a/W$:
 $\gamma(2a/W+\gamma)$, of which $2a\gamma/W$ has one frame that waited and $\gamma^2$ none.
 
