@@ -459,7 +459,9 @@ raw file, registration or pass criterion moved, and nothing was simulated or mea
 | **Headings** (his ask) | Noun phrases everywhere in the paper and supplement; "When to Use It, and When Not" is now **Limitations**. No heading is a question or a sentence | `tests/test_paper_numbers.py` follows the new names with the same conditions |
 | **The frame figure** (his ask) | `paper/fig_frame_layout.tex` in Section 4.1; the field-by-field byte table moved to Appendix A | — |
 | **Position against prior work** (his ask) | Section 2 in three groups with a grouped Table 1; `fig_prior_work.png` in Section 6.3 with the capacities of the published schemes; their table of values moved to Appendix D | One record per frame for the others stays our choice, and the text says so |
-| **RFC 9575's Wrapper and QEdgeChainDB** (the agent's reading of that ask; his to confirm) | Both are named in Section 2 and Table 1 as the two proposals that also share a signature | The novelty claim is the frame for a hash-chained broadcast ledger, its accounting, the model and the measurement, not batching |
+| **RFC 9575's Wrapper and QEdgeChainDB** | **Removed again (Mohamed, 2026-12-29)**: not named as related proposals in Section 2, Table 1 or Section 6.3. RFC 9575 stays cited where it was before, for paging and for the sizes in the supplement | Both sign several messages at once, so the paper must never claim that this is new or first |
+| **Title** (Mohamed, 2026-12-29; replaces the 2026-12-26 one) | *"One Signature per Frame: Capacity of Authenticated UAV Telemetry Broadcast on a Shared Channel"* | The thesis keeps its own title |
+| **Byte sizes of the frame** (his check, 2026-12-29) | 30 seeds x 1000 records encoded again and cut into fields by a separate parser, at 50 and 20 ms spacing: 145.77, 173.00 and 372.00 B; header 23, link 35, key record 24.0, delta 9, signature 64. All as printed | — |
 
 ## Decision → downstream frozen artifacts (blast-radius map)
 Use this whenever a decision changes, to know exactly what to re-run + re-freeze + re-validate.

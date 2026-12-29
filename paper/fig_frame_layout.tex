@@ -17,7 +17,7 @@
 % ------------------------------------------------------------------ (a) the frame
 \node[anchor=west, font=\ffmain\bfseries, inner sep=0pt] at (0,1.72)
   {(a) One AUTHBC frame: \frmLeanDesign\,B for four records};
-\node[fld, hdr, minimum width=1.70cm] (h)  at (0,0)      {header $H_f$\\\fftiny sender, seq.\ no.};
+\node[fld, hdr, minimum width=1.70cm] (h)  at (0,0)      {header $H_f$\\\fftiny sender, seq.};
 \node[fld, lnk, minimum width=2.59cm] (l)  at (h.east)   {chain link\\\fftiny\texttt{prev\_hash} of record 1};
 \node[fld, key, minimum width=1.78cm] (k)  at (l.east)   {key record\\\fftiny record 1};
 \node[fld, del, minimum width=0.67cm] (d1) at (k.east)   {$\delta$\\\fftiny 2};
@@ -38,7 +38,7 @@
 % delta records are coded against the record before them, and the link is a hash of the last one
 \foreach \a/\b in {d1/k, d2/d1, d3/d2}
   \draw[->] ([xshift=-2pt,yshift=-15pt]\a.south) to[out=205, in=335] ([xshift=2pt,yshift=-15pt]\b.south);
-\node[note, anchor=north, inner sep=1.5pt] at ([xshift=9pt,yshift=-21pt]d1.south) {each $\delta$: difference from the record before};
+\node[note, anchor=north, inner sep=1.5pt] at ([xshift=13pt,yshift=-21pt]d1.south) {each $\delta$: difference from the record before};
 \node[note, draw, dashed, rounded corners=1.5pt, inner sep=2.5pt, anchor=north west] (prev) at (0,-1.02)
   {last record of the previous frame};
 \draw[->] ([xshift=-0.2cm]l.south |- prev.north) -- node[note, left, inner sep=2pt] {SHA-256} ([xshift=-0.2cm]l.south);

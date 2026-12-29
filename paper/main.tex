@@ -40,8 +40,8 @@
 
 \begin{document}
 
-\title[One Signature per Frame]{One Signature per Frame: How Many UAVs Can Broadcast
-Authenticated Telemetry on One Channel}
+\title[One Signature per Frame]{One Signature per Frame: Capacity of Authenticated
+UAV Telemetry Broadcast on a Shared Channel}
 
 % Authors as given by Mohamed A. Farouk, 2026-10-25; corresponding author decided 2026-10-27.
 % ORCID iDs are not given.
@@ -137,7 +137,7 @@ messages in one frame. Table~\ref{tab:position} places AUTHBC among them, and
 Section~\ref{sec:vsprior} compares the main schemes on one simulated channel.
 
 \begin{table}[tbp]\centering
-\caption{Position of AUTHBC among broadcast authentication schemes, as the cited sources describe
+\caption{Position of AUTHBC among selected broadcast authentication schemes, as the cited sources describe
 them. NR: non-repudiation. Alone: a frame is accepted without any other frame.}
 \label{tab:position}
 \setlength{\tabcolsep}{3pt}
@@ -161,15 +161,9 @@ TESLA, TBRD~\cite{perrig2002tesla,veara2025tbrd} & 1 & 1 & \no & \no & receiver 
 \midrule
 \multicolumn{6}{@{}l}{\emph{Several messages in one frame}} \\
 Relay aggregation~\cite{rotta2024telemetrybroadcast} & 1 & $<1$ at relays & \yes & \no & relay \\
-Remote ID wrapper~\cite{rfc9575}\footnotemark[1] & up to 4 & $\geq 1/4$ & \yes & \yes & -- \\
-QEdgeChainDB~\cite{mohsenzadegan2026qedgechaindb} & up to 128 & over HTTP & \no\footnotemark[2] & \yes & sender \\
 \textbf{AUTHBC} & $\boldsymbol{b}$ \textbf{(here 4)} & $\boldsymbol{1/b}$ & \yes & \yes & sender \\
 \bottomrule
 \end{tabular}
-\footnotetext[1]{On the extended transports of Remote ID, where the wrapped messages and the signature
-share one message pack.}
-\footnotetext[2]{The signature verifies alone, but the gateway refuses a batch whose predecessor is
-missing.}
 \end{table}
 
 \subsection{Authentication of each message}\label{sec:rel-message}
@@ -215,15 +209,10 @@ swarm put the messages of several sources into one frame, each with its own
 tag~\cite{rotta2024telemetrybroadcast}. The price of sharing is known in kind: records wait for the
 frame to fill, and a lost frame loses all of them~\cite{skordoulis2008aggregation}.
 
-Two proposals also share the signature and are closest to AUTHBC. For Remote ID, RFC~9575 lets a UAV
-sign up to four messages with one signature, on extended transports in the same
-frame~\cite{rfc9575}. Concurrent work, QEdgeChainDB, signs ordered batches of one device's records
-for an edge ledger and links the batches by hashes~\cite{mohsenzadegan2026qedgechaindb}. It sends them
-over HTTP to a gateway, which accepts a batch only after its predecessor, and reports no radio
-measurements. AUTHBC addresses the case between the two: consecutive records of a hash-chained
-ledger, broadcast without retransmission on a contended channel, where a frame must verify although
-the one before it was lost. We select the batch from a freshness deadline and determine how many
-nodes the channel then carries.
+AUTHBC shares the frame among consecutive records of one sender, so they also share one signature and
+one chain link. A frame must then verify although the one before it was lost, because broadcast has no
+retransmission. We select the batch from a freshness deadline and determine how many nodes the
+contended channel then carries.
 
 \subsection{Hash-linked records and small payloads}\label{sec:rel-small}
 
@@ -437,7 +426,8 @@ once, not four times. Each part to scale.}
 \runin{Fields} The frame is a canonical CBOR map~\cite{rfc8949} with integer keys. Its header holds the
 format version, the frame type, the sender identifier \texttt{src}, the sequence number
 \texttt{base\_seq} of the first record and the number of records $n$. The field \texttt{link} is the hash of the
-record before the first one, \texttt{recs} is the record stream, and \texttt{auth} is the signature.
+record before the first one: 32\,B, and 3\,B of key and length, \linkField\,B in all. The field \texttt{recs} is the
+record stream, and \texttt{auth} is the signature, whose 3\,B of key and length count in the header.
 Table~\ref{tab:fields} in Appendix~\ref{app:frame} gives the byte budget field by field.
 
 \runin{Record Coding} The first record is a \emph{key record}: nine variable-length integers with
@@ -783,7 +773,6 @@ nodes.
 only. TBRD has about half the overhead of signatures~\cite{veara2025tbrd}. Erasure codes let a block
 verify when enough of its packets arrive, for 10\,B per packet in blocks of sixteen at 5\% loss and a
 latency of one block~\cite{pannetrat2003multicast}, computed for 1024-bit RSA signatures and MD5 hashes.
-The two proposals that share a signature (Section~\ref{sec:rel-frame}) were not simulated either.
 
 \subsection{Accuracy of the capacity model}\label{sec:modelcheck}
 

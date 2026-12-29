@@ -209,12 +209,13 @@ class TestWhatTheReviewAskedForIsInTheText:
             assert text.index("\\nmaxLeanDesign") < text.index("\\exclCount"), text[:60]
 
     def test_the_title_states_the_central_claim_and_claims_no_validation(self) -> None:
-        """Mohamed, 2026-12-26 (docs/DECISIONS.md): the title states the central claim. It
-        replaces the title of 2026-10-08 (G1b), "AUTHBC: Feasibility Boundaries for Authenticated
+        """Mohamed, 2026-12-29 (docs/DECISIONS.md): the title names the central result. It
+        replaces the question-like title of 2026-12-26, which replaced that of
+        2026-10-08 (G1b), "AUTHBC: Feasibility Boundaries for Authenticated
         UAV Telemetry --- An Exclusion Bound and a Capacity Envelope". The thesis keeps its own."""
         title = " ".join(BODY[BODY.index("\\title["):BODY.index("\\author")].split())
-        assert ("One Signature per Frame: How Many UAVs Can Broadcast Authenticated Telemetry on "
-                "One Channel") in title
+        assert ("One Signature per Frame: Capacity of Authenticated UAV Telemetry Broadcast on a "
+                "Shared Channel") in title
         assert "validation" not in title.lower()
 
     def test_the_body_names_the_rule_of_thumb_once_and_drops_the_envelope(self) -> None:
