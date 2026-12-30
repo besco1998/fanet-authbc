@@ -560,8 +560,7 @@ class TestTheWorkedFrame:
 # again. UCMP and UMIX (30 November) were committed without their tags and are not in the table;
 # whether to tag them is Mohamed's (asked 2026-12-11).
 # 2026-12-20: UW1 and UT1, the two ns-3 checks Mohamed asked for; their rows wait for his wording.
-# 2026-12-30: A6b, the one Tamarin model; held here until its outcome is in the thesis.
-NOT_YET_IN_THE_THESIS: frozenset[str] = frozenset({"prereg-UW1", "prereg-UT1", "prereg-A6b"})
+NOT_YET_IN_THE_THESIS: frozenset[str] = frozenset({"prereg-UW1", "prereg-UT1"})
 
 
 class TestTheRegistrationsOfAppendixB:
@@ -576,8 +575,8 @@ class TestTheRegistrationsOfAppendixB:
 
         named = sorted(set(re.findall(r"\\texttt\{([0-9a-f]{7})\}", self.WHOLE)))
         # S01 added 2026-10-27; November's twelve 2026-11-06; W3a 2026-11-07; the fourth table's
-        # fifty registrations, 41 commits, 2026-12-11
-        assert len(named) == 22 + 20 + 13 + 41
+        # fifty registrations, 41 commits, 2026-12-11; A6b, in the closing text, 2026-12-30
+        assert len(named) == 22 + 20 + 13 + 41 + 1
         shallow = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=REPO,
                                  capture_output=True, text=True).stdout.strip()
         assert shallow == "false", (

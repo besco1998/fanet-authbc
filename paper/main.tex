@@ -504,10 +504,11 @@ Section~\ref*{S:sec:lossdetail} gives five loss processes, the trace and a measu
 \subsection{Security analysis}\label{sec:security}
 
 The properties of Section~\ref{sec:model} are supported by proofs and by measurements
-(Table~\ref{tab:security}). The proofs use the Tamarin prover~\cite{tamarin}, for unboundedly many
-frames, and hold for three separate models that are not composed: one without chain and clock, one with
-the chain and one with the clock. Each is simpler than the protocol; Appendix~\ref{sec:formal} states
-each property as proven, what the models leave out and the lemmas that did not finish. The measurements
+(Table~\ref{tab:security}). The proofs use the Tamarin prover~\cite{tamarin}. Every property is proven
+in one symbolic model with the sequence numbers, the hash chain and the clock, for unboundedly many
+frames. The model is simpler than the protocol: a frame is one unit, and key and delta records and the
+group MAC are left out. Appendix~\ref{sec:formal} states each property as proven, how the proofs were
+checked and what the model leaves out. The measurements
 cover delayed frames on simulated clocks, floods against one Raspberry~Pi~4 receiver core and an audit of
 one flight hour (Supplementary Section~\ref*{S:sec:delayaudit}).
 
@@ -521,13 +522,14 @@ Tamarin proofs, simulated clocks and floods against one Raspberry~Pi~4 receiver 
 \toprule
 \textbf{Property or threat} & \textbf{Mechanism} & \textbf{Evidence} & \textbf{Result} \\
 \midrule
-(i) Origin and integrity & signature over the frame & Tamarin, model without chain and clock & proven \\
+(i) Origin and integrity & signature over the frame & Tamarin, one model for all proofs & proven \\
 (ii) Replay & increasing sequence numbers & same model & proven \\
 (i) and (ii) together & both & same model & injective agreement proven \\
 (iii) Equivocation & both frames kept & same model & proven: evidence of it implies a revealed key \\
-Gap in a sender's frames & sequence numbers & same model & detection of a skipped frame proven \\
-(iv) Continuity & chain link per frame & Tamarin, model with the chain & proven between frames \\
-(v) Delayed frame & timestamp window $\Delta$ & Tamarin, model with the clock & refused with the window (proven), accepted without it (trace found) \\
+Gap in a sender's frames & sequence numbers & same model & detection of a skipped frame proven; follows closely from the receiver's checks \\
+(iv) Continuity & signature and sequence numbers & same model & proven between frames of an honest sender \\
+ & chain link per frame & same model & proven, even with a revealed key: receivers that hold the same frame hold the same predecessor \\
+(v) Delayed frame & timestamp window $\Delta$ & same model & refused with the window (proven), accepted without it (trace found) \\
  & & simulated clocks, $\Delta = 150$\,ms & no honest frame refused at clock errors up to 10\,ms \\
 Flooding by outsiders & 8\,B group MAC & UDP flood on one receiver core & $V = \flOutsiderV$ at 3\,000 forged frames/s \\
 Flooding by a member & none & same & $V < 0.95$ from \flInsiderRate{} forged frames/s \\
@@ -1650,46 +1652,49 @@ frame period.}
 
 \subsection{Formal analysis}\label{sec:formal}
 
-The proofs of Section~\ref{sec:model} use three separate models, because one model with both the
-chain and the clock did not finish. A lemma counts as proven only when Tamarin completes its proof.
+The proofs use one model, with the sequence numbers, the hash chain and the clock together. A lemma
+counts as proven only when Tamarin completes its proof and the proofs of all lemmas that it relies on.
 
-\runin{Proven Properties} Each statement holds for unboundedly many frames, as long as the key of the
-sender is not revealed.
+\runin{Proven Properties} Each statement holds for unboundedly many frames. Origin, injective agreement,
+continuity and freshness hold as long as the key of the sender is not revealed; the others need no such
+condition.
 \begin{itemize}
-\item \emph{Model without chain and clock.} Origin and integrity: every accepted frame was sent
-earlier, with the same content, by the sender it names. Replay: a receiver accepts a sequence number of a
-sender at most once. Both together: injective agreement. Equivocation: a receiver holds two valid
-frames with one sequence number only if the key of their sender was revealed. Gaps: a receiver that accepts
-frames $n$ and $n+2$ of a sender, and never $n+1$, records a gap. Every lemma of this model is proven.
-\item \emph{Model with the chain.} Continuity: when a receiver accepts two frames with consecutive
-sequence numbers one after the other, the second carries the hash of the first, as the sender computed it.
-\item \emph{Model with the clock.} Bounded-delay freshness: with the window, an accepted frame was
-sent at most one clock tick earlier. Without the window, Tamarin finds a trace in which a frame that the
-attacker held back is accepted.
+\item \emph{Origin and integrity:} every accepted frame was sent earlier, with the same content, by the
+sender it names.
+\item \emph{Replay:} a receiver accepts a sequence number of a sender at most once. With origin and
+integrity, this gives injective agreement.
+\item \emph{Equivocation:} a receiver holds two valid frames with one sequence number only if the key
+of their sender was revealed.
+\item \emph{Continuity:} when a receiver accepts two frames with consecutive sequence numbers one after
+the other, the second carries the hash of the first, as the sender computed it. For an honest sender
+this follows from the signature and the sequence number: it is still proven when the receiver does not
+check the link.
+\item \emph{Shared predecessor:} this is what the link adds. Two receivers that hold the same frame, each
+accepted directly after its predecessor, hold the same predecessor, even when the key of the sender is
+revealed.
+\item \emph{Gaps:} a receiver that accepts frames $n$ and $n+2$ of a sender, and never $n+1$, records a gap.
+\item \emph{Bounded-delay freshness:} with the window, an accepted frame was sent at most one clock tick
+earlier. Without the window, Tamarin finds a trace in which a frame that the attacker held back is
+accepted.
 \end{itemize}
+Gap detection and the bound of one clock tick follow closely from the receiver's own checks.
 
-\runin{Unfinished Lemmas} The search for each lemma was limited to 1\,GB of memory and ten minutes.
-A lemma that did not finish is neither proven nor refuted. Of the nine lemmas of the model with the chain, three finished:
-continuity, origin and integrity, and that evidence of an equivocation can arise at all. Six did
-not: that two frames can be accepted in order, replay, injective agreement, equivocation, the
-detection of a gap, and whether a delayed frame can be accepted. In a second version of that
-model, with the timestamp window added, one of ten lemmas finished: no delayed frame is accepted. A
-further model of chain and clock together did not finish either: origin and integrity, injective agreement, equivocation, continuity, gap detection and the
-freshness bound are unfinished in it. Its replay lemma rests on a helper lemma that is itself unfinished,
-so it is not counted, and no proof in this paper is taken from that model.
+\runin{Check of the Proofs} A proof can succeed because the model allows too little. The model was
+therefore broken on purpose in five ways: the receiver does not check the signature, accepts old sequence
+numbers, does not check the link or does not record a gap, or the sender repeats a sequence number. In
+each case Tamarin finds a trace that violates the property concerned. The model also has traces in which
+two frames are accepted in order, a gap is recorded and an equivocation is found.
 
-\runin{Abstractions} A frame is one unit in the models. In the model of the chain its
-link is the hash of the whole previous frame, not of that frame's last record. Continuity is
-therefore proven between frames; that it holds between records follows only because the signature
-covers all records of a frame. Each key has one session, so a sender that restarts must continue its
-sequence numbers or change its key. The sequence number counts frames, where the design numbers
-records. Key and delta records, the rebuilding of the records and the group MAC are not modeled.
-
-\runin{Composition} The three models are not composed. That the properties
-hold together for the full protocol is argued, not proven: the receiver of the model without chain
-and clock checks less than the full receiver, so it accepts a superset of what the full receiver
-accepts. Canonical encoding is injective on the records: two different sets of records never
-encode to the same bytes (a proof and property tests are in the artifact).
+\runin{Abstractions} The cryptography of the model is perfect, and all parties read one global clock.
+Tamarin takes two different contents to have different encodings. For the records this holds: canonical
+encoding is injective on them, so two different sets of records never encode to the same bytes (a proof
+and property tests are in the artifact). A frame is one unit, so its link is the hash of the whole
+previous frame, not of that frame's last record. Continuity is therefore proven between frames; that it
+holds between records follows only because the signature covers all records of a frame. Each key has one
+session, so a sender that restarts must continue its sequence numbers or change its key. The sequence
+number counts frames, where the design numbers records. Key and delta records, the rebuilding of the
+records and the group MAC are not modeled. A proof about the model is not a proof about the
+implementation.
 
 \end{appendices}
 

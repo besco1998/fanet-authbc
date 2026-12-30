@@ -362,7 +362,14 @@ class TestTheCaveatsStayInTheMainText:
                                     "simulation", "\\airPenalty{} times as often",
                                     "Telemetry is synthetic",
                                     "a sensor never checked against a reference load")),
-        ("Security analysis", ("three separate models that are not composed",)),
+        # one model since 2026-12-30 (F153); what it leaves out took the place of "not composed"
+        ("Security analysis", ("in one symbolic model", "The model is simpler than the protocol: "
+                               "a frame is one unit, and key and delta records and the group MAC "
+                               "are left out")),
+        ("Formal analysis", ("still proven when the receiver does not check the link",
+                             "all parties read one global clock", "Each key has one session",
+                             "follow closely from the receiver's own checks",
+                             "A proof about the model is not a proof about the implementation")),
     ])
     def test_caveat(self, section: str, needles: tuple[str, ...]) -> None:
         start = BODY.index(f"section{{{section}}}")

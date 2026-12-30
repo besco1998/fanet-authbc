@@ -158,7 +158,7 @@ every frame held $250$\,ms refused; a $250$\,ms window survives about two hours 
 (\rpHolds\,min), \emph{as the finer prediction said} \\
 \texttt{3b17a90} 20~Oct & formal model: properties (i)--(iv) proven; (v) shown as an attack, then
 its fix & held across three models, two made after registration; the registered model settled
-$3$ of its $9$ lemmas: \emph{$15$ of $19$ predicted verdicts missed}, the lemmas not settling \\
+$3$ of its $9$ lemmas: \emph{$15$ of $19$ predicted verdicts missed}, the lemmas not settling; one later model proves them all (end of this appendix) \\
 \texttt{6dc683f} 20~Oct & flooding: about $700$ forged frames/s saturate a core; an outsider needs
 over $100\,000$ a second and is removed by the tag; a member remains a threat; the tag costs
 about $2\%$ & the outsider removed and the member's threat held; the rates \textbf{missed}
@@ -386,3 +386,8 @@ prediction for the first hardware loss measurement was stated before the measure
 what exposed the basic-rate artifact of \Cref{ch:validation}, but it was not a commit of its
 own. And one early assertion that a result had been pre-registered was withdrawn, not
 reconstructed, because its expectation had been written after the data.
+
+\noindent One registration of 30~December (\texttt{d74c728}) is not in the tables: the single formal model
+with the chain and the clock (\Cref{sec:formal}). Its verdicts had been seen in an exploration first, so its
+run was a confirmation and not a prediction. Every verdict came out as registered, on the model and on the five
+broken ones.

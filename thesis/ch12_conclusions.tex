@@ -44,10 +44,10 @@ rates, or signed with Falcon-512, the design serves \phySimRatioLo--\phySimRatio
 nodes of per-record signing (\Cref{ch:codesign}). What changes is the batch a deadline admits,
 which the design map gives for any record rate and deadline.
 
-\item Three Tamarin models, each simpler than the protocol, prove its security properties between
-them: origin and integrity, the refusal of replays, that evidence of an equivocation implies a revealed
-key and the detection of a skipped frame without the chain and the clock; continuity between frames with
-the chain; and a bound on a frame's age with the clock. No single model proves them all. Two defences close
+\item One Tamarin model, simpler than the protocol, proves its security properties with the sequence
+numbers, the hash chain and the clock together: origin and integrity, the refusal of replays, that evidence
+of an equivocation implies a revealed key, continuity between frames, the detection of a skipped frame, and a
+bound on a frame's age. Two defences close
 two of the gaps the first threat model left: a window on GNSS time refuses frames an attacker
 holds back, and an $8$\,B group MAC stops floods from outside the swarm. A flood from a member is
 not stopped, and is stated (\Cref{ch:sysmodel,ch:codesign}).
@@ -195,8 +195,9 @@ Confidentiality, availability and key management are outside the design (\Cref{s
 member of the swarm holding the group key can still flood, and a delayed frame is refused while
 GNSS time is held and, in an outage, for as long as the clocks hold the window: \rpHoldsShort{}
 minutes for a 150\,ms window with clocks of 20\,ppm, and longer with a more stable oscillator.
-The proofs are in three models that are not composed, and the one model with both the chain and the
-clock did not finish; canonical encoding is injective on the records (\Cref{sec:formal}). With one chain link per frame, continuity inside
+The proofs are about a model with perfect cryptography, one clock and one session per key, which takes a
+frame as one unit and leaves out key and delta records and the group MAC. They are not proofs about the
+implementation; canonical encoding is injective on the records (\Cref{sec:formal}). With one chain link per frame, continuity inside
 a frame rests on the frame signature alone, and showing one record to a third party means
 showing its frame. The receiver keeps every accepted frame for that purpose, which it did not
 do until a review of 2026-10-09 (\Cref{sec:threat}).

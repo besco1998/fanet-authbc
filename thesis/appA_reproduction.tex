@@ -58,7 +58,9 @@ with sender and receiver, the analytical models, the two simulators written for 
 \texttt{hw/} & what runs on the boards: timing, the energy harness, the capture and reduction
 of current samples, the two-radio link test \\
 \texttt{experiments/} & configurations and run plans, including the lists of seeds \\
-\texttt{formal/} & the Tamarin models: \texttt{authbc\_counters} (no chain, no clock),
+\texttt{formal/} & the Tamarin models: \texttt{authbc\_one} (every proof cited here, with its stored output in
+\texttt{proofs/}, and the scripts that run it, compare it with the earlier model and break it on purpose);
+the earlier ones, \texttt{authbc\_counters} (no chain, no clock),
 \texttt{authbc} (the chain; with the option \texttt{TIME} its second version, with the window),
 \texttt{authbc\_time} (the clock) and \texttt{authbc\_full} (chain and clock together) \\
 \texttt{results/raw/}, \texttt{results/hw/} & raw output, one file per experiment, each with a
