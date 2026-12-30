@@ -560,7 +560,8 @@ class TestTheWorkedFrame:
 # again. UCMP and UMIX (30 November) were committed without their tags and are not in the table;
 # whether to tag them is Mohamed's (asked 2026-12-11).
 # 2026-12-20: UW1 and UT1, the two ns-3 checks Mohamed asked for; their rows wait for his wording.
-NOT_YET_IN_THE_THESIS: frozenset[str] = frozenset({"prereg-UW1", "prereg-UT1"})
+# 2026-12-30: A6b, the one Tamarin model; held here until its outcome is in the thesis.
+NOT_YET_IN_THE_THESIS: frozenset[str] = frozenset({"prereg-UW1", "prereg-UT1", "prereg-A6b"})
 
 
 class TestTheRegistrationsOfAppendixB:
