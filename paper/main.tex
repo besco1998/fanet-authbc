@@ -452,8 +452,8 @@ with it in Supplementary Section~\ref*{S:sec:recordlinked}.
 each with its own \texttt{prev\_hash}. The receiver first rebuilds them: the first
 \texttt{prev\_hash} is \texttt{link}, and each later one is the hash of the record just rebuilt.
 Only then does it check the signature, and nothing unverified is stored. The ledger store refuses a
-sequence number that is not newer, keeps an equivocating pair as evidence, and flags a link that
-contradicts a record it holds. The decoding state advances only after a frame has been verified and
+sequence number that is not newer, keeps an equivocating pair as evidence, and refuses a frame whose
+link contradicts the record it holds. The decoding state advances only after a frame has been verified and
 stored, so a replayed frame cannot desynchronize a stream. Flipping any single bit of a frame makes
 verification fail; all \bitflips{} positions of a four-record frame were tried.
 
@@ -504,9 +504,9 @@ Section~\ref*{S:sec:lossdetail} gives five loss processes, the trace and a measu
 \subsection{Security analysis}\label{sec:security}
 
 The properties of Section~\ref{sec:model} are supported by proofs and by measurements
-(Table~\ref{tab:security}). The proofs use the Tamarin prover~\cite{tamarin}. Every property is proven
-in one symbolic model with the sequence numbers, the hash chain and the clock, for unboundedly many
-frames. The model is simpler than the protocol: a frame is one unit, and key and delta records and the
+(Table~\ref{tab:security}). The proofs use the Tamarin prover~\cite{tamarin}. Properties (i)--(v)
+and the detection of a gap are proven in one symbolic model with the sequence numbers, the hash chain and
+the clock, for unboundedly many frames. The model is simpler than the protocol: a frame is one unit, and key and delta records and the
 group MAC are left out. Appendix~\ref{sec:formal} states each property as proven, how the proofs were
 checked and what the model leaves out. The measurements
 cover delayed frames on simulated clocks, floods against one Raspberry~Pi~4 receiver core and an audit of
@@ -1690,7 +1690,10 @@ Tamarin takes two different contents to have different encodings. For the record
 encoding is injective on them, so two different sets of records never encode to the same bytes (a proof
 and property tests are in the artifact). A frame is one unit, so its link is the hash of the whole
 previous frame, not of that frame's last record. Continuity is therefore proven between frames; that it
-holds between records follows only because the signature covers all records of a frame. Each key has one
+holds between records follows only because the signature covers all records of a frame. The
+shared predecessor carries over to records by the hash instead, an argument and not a proof: the link is
+the hash of the last record of the previous frame, and that record holds the hash of the one before it.
+Each key has one
 session, so a sender that restarts must continue its sequence numbers or change its key. The sequence
 number counts frames, where the design numbers records. Key and delta records, the rebuilding of the
 records and the group MAC are not modeled. A proof about the model is not a proof about the
