@@ -12,6 +12,21 @@ where the durable record lives. If you want the conclusion only, follow the poin
 
 ---
 
+# 2026-12-30 — the frame protocol proven in one Tamarin model (A6b)
+
+**Asked by Mohamed**, with the cause and the fix from an exploration on another machine. Branch
+`tamarin-one-model`, in its own worktree.
+
+* **Before the run:** the table of partial deconstructions was reproduced here (9, 9, none, none, 18).
+  The new model has none left. Registered as `d74c728`.
+* **The run:** 43 lemma runs in under two minutes, four at a time, 6 GB cap; the whole file in 20.5 s
+  and 53 s; the broken models in about a minute. Every verdict as registered (F153).
+* **The wrong turn it corrects:** on 2026-10-20 the search was read as a matter of memory and helper
+  lemmas, and the clock and the chain were put into separate models. `--precompute-only` reports the
+  cause in seconds. **Look at the partial deconstructions first.**
+* **A trap, seen in the exploration:** Tamarin assumes `[reuse]` lemmas. In a broken model a false
+  helper "verifies" the property. Two of the broken models are therefore run without the helpers.
+
 # 2026-12-20 — the model's corrections applied to paper and thesis; U-W1 and U-T1 registered, run and held
 
 **WHAT.** Mohamed: "apply the patch and run the two ns-3 checks". The patch came from a review of the

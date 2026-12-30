@@ -159,6 +159,9 @@ updated.
 
 ## Comment 6 — "The security argument is informal."
 
+*(Update 2026-12-30: all of the properties below are now proven in one model with the chain and the
+clock, `formal/authbc_one.spthy`, F153. The response is kept as it was written in October.)*
+
 **Response.** The frame protocol is modelled in Tamarin (`formal/`). The following are proven:
 
 * origin and integrity, no replay, injective agreement, equivocation evidence implying a

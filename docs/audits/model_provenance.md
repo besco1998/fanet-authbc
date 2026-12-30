@@ -6598,3 +6598,25 @@ statements held.**
   redraw their instants too.
 * **For a deployment:** PX4's stream is nearer to a strict timer. A swarm at 802.11b, 1 Mb/s would gain
   about 3.06, not 3.2.
+
+## F153 — every property of the frame protocol is proven in one Tamarin model; the continuity lemma was never evidence for the link check (2026-12-30)
+
+**Registered** as A6b (`predictions/A6b.md`, tag `prereg-A6b`), as a **confirmation**: the verdicts were
+seen in an exploration first. **All 43 verdicts and all 15 on the broken models held.**
+
+* **The model:** `formal/authbc_one.spthy`, sequence numbers, hash chain and clock together. No rule,
+  restriction or lemma statement of `authbc_full.spthy` changed (`formal/compare_models.py`).
+* **Why the older one did not settle:** the sender sends a link that it reads from its state, and
+  nothing told Tamarin what a link can be (18 partial deconstructions). "It needs more memory" was the
+  wrong reading. One proven lemma, "a link is genesis or a hash", removes them all; the 43 proofs then
+  take 0.2–23 s each and at most 0.8 GB.
+* **The proofs are not empty:** five models broken on purpose each give a trace against the property
+  concerned (`formal/check_mutants.py`).
+* ⚠️ **Continuity, as we stated it, does not test the link.** With any link accepted it is still proven:
+  for an honest sender it follows from the signature and the sequence number. What the link adds is that
+  two receivers that hold the same frame, each taken directly after its predecessor, hold the same
+  predecessor, **even when the sender's key is revealed** (`chain_fixes_the_predecessor`).
+* **Weak by nature:** gap detection and the one-tick bound follow closely from the receiver's own checks.
+* **What it does not show:** perfect cryptography, one global clock, whole frames and not records, one
+  session per key, no key and delta records and no group MAC. It is a proof about the model, not about
+  the Python code.

@@ -105,3 +105,77 @@ that Tamarin assumes in that proof are run in the same broken model too.
 * A proof about the model is not a proof about the Python code.
 * `a_skipped_frame_is_detected` and the one-tick bound of `bounded_delay_freshness` follow closely
   from the receiver's own checks.
+
+---
+
+## Outcome (2026-12-30)
+
+**Every verdict is as registered: 43 of 43, and 15 of 15 on the broken models.** All fifteen step
+counts listed above came out the same. No lemma needed the second run with more memory. Tamarin
+1.12.0, Maude 3.5.1, at the registered commit; the model file was not touched after it.
+
+### One process per lemma (`formal/proofs/authbc_one.csv`, complete output in `formal/proofs/one/`)
+
+Verdict (steps), seconds and the peak memory of the Tamarin process:
+
+| lemma | without TIME | | with TIME | |
+|---|---|---|---|---|
+| `link_origin` | verified (15) | 1.1 s, 62 MB | verified (15) | 1.0 s, 62 MB |
+| `sender_session_counter_increases` | verified (2) | 0.2 s, 33 MB | verified (2) | 0.2 s, 33 MB |
+| `sender_session_has_start` | verified (14) | 1.3 s, 64 MB | verified (14) | 2.1 s, 63 MB |
+| `one_session_per_sender` | verified (2) | 0.2 s, 33 MB | verified (2) | 0.2 s, 34 MB |
+| `receiver_session_counter_increases` | verified (170) | 3.1 s, 117 MB | verified (1187) | 18.6 s, 801 MB |
+| `receiver_session_has_start` | verified (117) | 4.1 s, 156 MB | verified (188) | 5.2 s, 230 MB |
+| `one_session_per_receiver` | verified (2) | 0.2 s, 33 MB | verified (2) | 0.2 s, 33 MB |
+| `accept_seq_increases` | verified (41) | 1.5 s, 64 MB | verified (100) | 2.2 s, 89 MB |
+| `executable_two_frames_in_order` | verified (20) | 6.0 s, 153 MB | verified (22) | 15.9 s, 266 MB |
+| `gap_reachable` | verified (17) | 19.0 s, 368 MB | verified (19) | 21.0 s, 356 MB |
+| `two_receivers_same_successor_reachable` | verified (22) | 6.6 s, 199 MB | verified (25) | 16.4 s, 346 MB |
+| `origin_and_integrity` | verified (43) | 1.9 s, 64 MB | verified (105) | 2.4 s, 88 MB |
+| `no_replay` | verified (10) | 1.1 s, 64 MB | verified (10) | 1.1 s, 68 MB |
+| `injective_agreement` | verified (53) | 1.8 s, 66 MB | verified (115) | 2.7 s, 94 MB |
+| `equivocation_implies_revealed_key` | verified (126) | 5.4 s, 120 MB | verified (327) | 11.3 s, 220 MB |
+| `equivocation_evidence_reachable` | verified (7) | 2.3 s, 66 MB | verified (8) | 1.9 s, 73 MB |
+| `continuity_follows_the_senders_chain` | verified (268) | 14.4 s, 325 MB | verified (589) | 22.6 s, 690 MB |
+| `accepted_link_is_the_held_frames_hash` | verified (45) | 1.9 s, 65 MB | verified (273) | 6.1 s, 172 MB |
+| `chain_fixes_the_predecessor` | verified (2) | 0.3 s, 34 MB | verified (2) | 0.6 s, 35 MB |
+| `a_skipped_frame_is_detected` | verified (96) | 3.3 s, 107 MB | verified (633) | 17.6 s, 425 MB |
+| `delayed_frame_accepted` | verified (16) | 7.5 s, 177 MB | falsified - no trace found (16) | 1.3 s, 67 MB |
+| `bounded_delay_freshness` | – | – | verified (157) | 5.9 s, 115 MB |
+
+`delayed_frame_accepted` is an exists-trace lemma: *verified* means that the attack trace exists,
+*falsified* that there is none. Every `[sources]` and `[reuse]` lemma is verified in both variants,
+so every all-traces proof, and "no trace found", counts.
+
+### The whole file at once
+
+`formal/proofs/authbc_one_plain.out` (20.5 s, 0.44 GB of live heap) and
+`formal/proofs/authbc_one_TIME.out` (53 s, 1.06 GB): the same verdicts and step counts.
+
+### The broken models (`formal/proofs/mutants.csv`, output in `formal/proofs/mutants/`)
+
+| change | lemma | verdict | steps | s |
+|---|---|---|---|---|
+| signature not checked | `origin_and_integrity` | falsified - found trace | 6 | 1.3 |
+| `Less` removed from `Accept_gap` | `no_replay` | falsified - found trace | 16 | 2.2 |
+| `Less` removed from `Accept_gap` | `injective_agreement` | falsified - found trace | 15 | 14.2 |
+| counter not increased | `equivocation_implies_revealed_key` | falsified - found trace | 16 | 24.9 |
+| `Accept_next` takes any link | `accepted_link_is_the_held_frames_hash` | falsified - found trace | 14 | 13.9 |
+| `Accept_next` takes any link | `continuity_follows_the_senders_chain` | verified | 1201 | 35.2 |
+| `Accept_next` takes any link | `link_origin` | verified | 15 | 0.6 |
+| `Accept_next` takes any link | `sender_session_counter_increases` | verified | 2 | 0.1 |
+| `Accept_next` takes any link | `sender_session_has_start` | verified | 14 | 0.8 |
+| `Accept_next` takes any link | `one_session_per_sender` | verified | 2 | 0.2 |
+| `Accept_next` takes any link | `receiver_session_counter_increases` | verified | 170 | 2.3 |
+| `Accept_next` takes any link | `receiver_session_has_start` | verified | 117 | 2.6 |
+| `Accept_next` takes any link | `one_session_per_receiver` | verified | 2 | 0.2 |
+| `Accept_next` takes any link | `accept_seq_increases` | verified | 41 | 1.2 |
+| `Gap` not recorded | `a_skipped_frame_is_detected` | falsified - found trace | 14 | 14.6 |
+
+With the link not checked, `continuity_follows_the_senders_chain` is still proven, and so are the
+eight lemmas it rests on. **It is therefore no evidence for the link check**, as registered.
+
+### What this replaces
+
+The statement of `predictions/A6.md` that the properties are proven across three models that are not
+composed. That file stays as it was. What the model leaves out is listed above and is unchanged.

@@ -463,6 +463,13 @@ raw file, registration or pass criterion moved, and nothing was simulated or mea
 | **Title** (Mohamed, 2026-12-29; replaces the 2026-12-26 one) | *"One Signature per Frame: Capacity of Authenticated UAV Telemetry Broadcast on a Shared Channel"* | The thesis keeps its own title |
 | **Byte sizes of the frame** (his check, 2026-12-29) | 30 seeds x 1000 records encoded again and cut into fields by a separate parser, at 50 and 20 ms spacing: 145.77, 173.00 and 372.00 B; header 23, link 35, key record 24.0, delta 9, signature 64. All as printed | — |
 
+## Asked by Mohamed, 2026-12-30 — one Tamarin model
+
+| decision | chosen | what it costs, or leaves open |
+|---|---|---|
+| **The proofs** | One model with the chain and the clock replaces "three models, not composed" in the paper and the thesis (F153). The five older models and their registration stay in the repository | A frame is still one unit, with one session per key; key and delta records and the group MAC are not modeled |
+| **Continuity** | The text says what each check gives: signature and sequence number for an honest sender, the link for the shared predecessor | Found by breaking the model on purpose |
+
 ## Decision → downstream frozen artifacts (blast-radius map)
 Use this whenever a decision changes, to know exactly what to re-run + re-freeze + re-validate.
 - **BLS size** → `e4_crossover.csv`, `e4_bytes.csv`, `framesizes.csv`, E5 (`g_a` dict). *(F1: E4 was the missed one.)*

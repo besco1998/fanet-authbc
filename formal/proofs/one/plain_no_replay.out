@@ -1,0 +1,805 @@
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory AUTHBC_Frames_One] Theory loaded
+[Theory AUTHBC_Frames_One] Theory translated
+[Theory AUTHBC_Frames_One] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+theory AUTHBC_Frames_One
+
+begin
+
+// Function signature and definition of the equational theory E
+
+builtins: natural-numbers
+functions: fst/1, h/1, pair/2, pk/1, sign/2, snd/1, true/0, verify/3
+equations:
+    fst(<x.1, x.2>) = x.1,
+    snd(<x.1, x.2>) = x.2,
+    verify(sign(x.1, x.2), x.1, pk(x.2)) = true
+
+tactic: rcvinv
+presort: C
+prio: {id}
+  regex"AcceptIn.*#j"
+prio: {id}
+  regex"Rcv.*#j"
+prio: {id}
+  regex"∨|∥|\|\|"
+prio: {id}
+  regex"AcceptIn.*#i"
+deprio: {id}
+  regex"!KU"
+deprio: {id}
+  regex"!Time|!Pk"
+tactic: pred
+presort: C
+prio: {id}
+  regex"Contiguous"
+  regex"Accept.*#i"
+prio: {id}
+  regex"Rcv.*#i"
+prio: {id}
+  regex"∨|∥"
+prio: {id}
+  regex"Accept.*#a"
+deprio: {id}
+  regex"!KU"
+deprio: {id}
+  regex"!Time|!Pk"
+tactic: gapfirst
+presort: C
+prio: {id}
+  regex"Accept.*#k"
+prio: {id}
+  regex"Rcv.*#k"
+prio: {id}
+  regex"∨|∥"
+prio: {id}
+  regex"Accept.*#i"
+deprio: {id}
+  regex"!KU"
+deprio: {id}
+  regex"!Time|!Pk"
+
+/* looping facts with injective instances: Rcv/5, Snd/4 */
+
+rule (modulo E) Register_key:
+   [ Fr( ~sk ) ]
+  --[ OnlyOnce( <'key', $S> ) ]->
+   [ !Ltk( $S, ~sk ), !Pk( $S, pk(~sk) ), Out( pk(~sk) ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Reveal_key:
+   [ !Ltk( $S, sk ) ] --[ Reveal( $S ) ]-> [ Out( sk ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Clock_start:
+   [ ] --[ OnlyOnce( 'clock' ), Tick( %1 ) ]-> [ Clock( %1 ), !Time( %1 ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Clock_tick:
+   [ Clock( %t ) ]
+  --[ Tick( (%t%+%1) ) ]->
+   [ Clock( (%t%+%1) ), !Time( (%t%+%1) ) ]
+
+  // loop breaker: [0]
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Sender_start:
+   [ !Ltk( $S, sk ), Fr( ~sid ) ]
+  --[ OnlyOnce( <'sender', $S> ), SenderStart( $S, ~sid ) ]->
+   [ Snd( ~sid, $S, %1, 'genesis' ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Send:
+   [ Snd( ~sid, $S, %seq, link ), !Ltk( $S, sk ), Fr( ~data ), !Time( %t ) ]
+  --[
+  Sent( $S, %seq, link, ~data, %t ), SentIn( ~sid, $S, %seq ), Latest( %t )
+  ]->
+   [
+   Snd( ~sid, $S, (%seq%+%1), h(<'authbc', $S, %seq, link, ~data, %t>) ),
+   Out( <<'authbc', $S, %seq, link, ~data, %t>, 
+         sign(<'authbc', $S, %seq, link, ~data, %t>, sk)>
+   )
+   ]
+
+  // loop breaker: [0]
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Receiver_start:
+   [ Fr( ~rid ), !Pk( $S, pkS ) ]
+  --[ OnlyOnce( <'receiver', $R, $S> ), ReceiverStart( $R, $S, ~rid ) ]->
+   [ Rcv( ~rid, $R, $S, 'none', 'none' ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Accept_first:
+   [
+   Rcv( ~rid, $R, $S, 'none', 'none' ),
+   In( <<'authbc', $S, %seq, link, data, %t>, sig> ), !Pk( $S, pkS ),
+   !Time( %now )
+   ]
+  --[
+  Eq( verify(sig, <'authbc', $S, %seq, link, data, %t>, pkS), true ),
+  Latest( %now ), Fresh( %t, %now ),
+  Accept( $R, $S, %seq, link, data, %t, %now ),
+  AcceptIn( ~rid, $R, $S, %seq )
+  ]->
+   [
+   Rcv( ~rid, $R, $S, %seq, h(<'authbc', $S, %seq, link, data, %t>) ),
+   !Stored( $R, $S, %seq, <'authbc', $S, %seq, link, data, %t> )
+   ]
+
+  /*
+  rule (modulo AC) Accept_first:
+     [
+     Rcv( ~rid, $R, $S, 'none', 'none' ),
+     In( <<'authbc', $S, %seq, link, data, %t>, sig> ), !Pk( $S, pkS ),
+     !Time( %now )
+     ]
+    --[
+    Eq( z, true ), Latest( %now ), Fresh( %t, %now ),
+    Accept( $R, $S, %seq, link, data, %t, %now ),
+    AcceptIn( ~rid, $R, $S, %seq )
+    ]->
+     [
+     Rcv( ~rid, $R, $S, %seq, h(<'authbc', $S, %seq, link, data, %t>) ),
+     !Stored( $R, $S, %seq, <'authbc', $S, %seq, link, data, %t> )
+     ]
+    variants (modulo AC)
+    1. $S    = $S.23
+       data  = data.25
+       link  = link.26
+       pkS   = pkS.27
+       sig   = sig.28
+       z     = verify(sig.28,
+                      <'authbc', $S.23, %seq.30, link.26, data.25, %t.31>, pkS.27)
+       %seq  = %seq.30
+       %t    = %t.31
+    
+    2. $S    = $S.31
+       data  = data.33
+       link  = link.34
+       pkS   = pk(x.59)
+       sig   = sign(<'authbc', $S.31, %seq.38, link.34, data.33, %t.39>, x.59)
+       z     = true
+       %seq  = %seq.38
+       %t    = %t.39
+  */
+
+rule (modulo E) Accept_next:
+   [
+   Rcv( ~rid, $R, $S, %last, last_hash ),
+   In( <<'authbc', $S, (%last%+%1), last_hash, data, %t>, sig> ),
+   !Pk( $S, pkS ), !Time( %now )
+   ]
+  --[
+  Eq( verify(sig, <'authbc', $S, (%last%+%1), last_hash, data, %t>, pkS),
+      true
+  ),
+  Latest( %now ), Fresh( %t, %now ),
+  Accept( $R, $S, (%last%+%1), last_hash, data, %t, %now ),
+  AcceptIn( ~rid, $R, $S, (%last%+%1) ),
+  Contiguous( $R, $S, %last, (%last%+%1) )
+  ]->
+   [
+   Rcv( ~rid, $R, $S, (%last%+%1),
+        h(<'authbc', $S, (%last%+%1), last_hash, data, %t>)
+   ),
+   !Stored( $R, $S, (%last%+%1),
+            <'authbc', $S, (%last%+%1), last_hash, data, %t>
+   )
+   ]
+
+  // loop breaker: [0]
+  /*
+  rule (modulo AC) Accept_next:
+     [
+     Rcv( ~rid, $R, $S, %last, last_hash ),
+     In( <<'authbc', $S, (%last%+%1), last_hash, data, %t>, sig> ),
+     !Pk( $S, pkS ), !Time( %now )
+     ]
+    --[
+    Eq( z, true ), Latest( %now ), Fresh( %t, %now ),
+    Accept( $R, $S, (%last%+%1), last_hash, data, %t, %now ),
+    AcceptIn( ~rid, $R, $S, (%last%+%1) ),
+    Contiguous( $R, $S, %last, (%last%+%1) )
+    ]->
+     [
+     Rcv( ~rid, $R, $S, (%last%+%1),
+          h(<'authbc', $S, (%last%+%1), last_hash, data, %t>)
+     ),
+     !Stored( $R, $S, (%last%+%1),
+              <'authbc', $S, (%last%+%1), last_hash, data, %t>
+     )
+     ]
+    variants (modulo AC)
+    1. $S    = $S.14
+       data  = data.16
+       last_hash
+             = last_hash.17
+       pkS   = pkS.18
+       sig   = sig.19
+       z     = verify(sig.19,
+                      <'authbc', $S.14, (%last.20%+%1), last_hash.17, data.16, %t.22>, pkS.18)
+       %last = %last.20
+       %t    = %t.22
+    
+    2. $S    = $S.20
+       data  = data.22
+       last_hash
+             = last_hash.23
+       pkS   = pk(x.35)
+       sig   = sign(<'authbc', $S.20, (%last.26%+%1), last_hash.23, data.22, 
+                     %t.28>,
+                    x.35)
+       z     = true
+       %last = %last.26
+       %t    = %t.28
+    // loop breaker: [0]
+  */
+
+rule (modulo E) Accept_gap:
+   [
+   Rcv( ~rid, $R, $S, %last, last_hash ),
+   In( <<'authbc', $S, %seq, link, data, %t>, sig> ), !Pk( $S, pkS ),
+   !Time( %now )
+   ]
+  --[
+  Eq( verify(sig, <'authbc', $S, %seq, link, data, %t>, pkS), true ),
+  Latest( %now ), Less( (%last%+%1), %seq ), Fresh( %t, %now ),
+  Accept( $R, $S, %seq, link, data, %t, %now ),
+  AcceptIn( ~rid, $R, $S, %seq ), Gap( $R, $S, %last, %seq )
+  ]->
+   [
+   Rcv( ~rid, $R, $S, %seq, h(<'authbc', $S, %seq, link, data, %t>) ),
+   !Stored( $R, $S, %seq, <'authbc', $S, %seq, link, data, %t> )
+   ]
+
+  // loop breaker: [0]
+  /*
+  rule (modulo AC) Accept_gap:
+     [
+     Rcv( ~rid, $R, $S, %last, last_hash ),
+     In( <<'authbc', $S, %seq, link, data, %t>, sig> ), !Pk( $S, pkS ),
+     !Time( %now )
+     ]
+    --[
+    Eq( z, true ), Latest( %now ), Less( (%last%+%1), %seq ),
+    Fresh( %t, %now ), Accept( $R, $S, %seq, link, data, %t, %now ),
+    AcceptIn( ~rid, $R, $S, %seq ), Gap( $R, $S, %last, %seq )
+    ]->
+     [
+     Rcv( ~rid, $R, $S, %seq, h(<'authbc', $S, %seq, link, data, %t>) ),
+     !Stored( $R, $S, %seq, <'authbc', $S, %seq, link, data, %t> )
+     ]
+    variants (modulo AC)
+    1. $S    = $S.16
+       data  = data.18
+       link  = link.20
+       pkS   = pkS.21
+       sig   = sig.22
+       z     = verify(sig.22,
+                      <'authbc', $S.16, %seq.25, link.20, data.18, %t.26>, pkS.21)
+       %seq  = %seq.25
+       %t    = %t.26
+    
+    2. $S    = $S.23
+       data  = data.25
+       link  = link.27
+       pkS   = pk(x.41)
+       sig   = sign(<'authbc', $S.23, %seq.32, link.27, data.25, %t.33>, x.41)
+       z     = true
+       %seq  = %seq.32
+       %t    = %t.33
+    // loop breaker: [0]
+  */
+
+rule (modulo E) Evidence:
+   [
+   !Stored( $R, $S, %seq, <'authbc', $S, %seq, l1, d1, %t1> ),
+   In( <<'authbc', $S, %seq, l2, d2, %t2>, sig> ), !Pk( $S, pkS )
+   ]
+  --[
+  Eq( verify(sig, <'authbc', $S, %seq, l2, d2, %t2>, pkS), true ),
+  Neq( <'authbc', $S, %seq, l1, d1, %t1>, <'authbc', $S, %seq, l2, d2, %t2>
+  ),
+  Equivocation( $R, $S, %seq )
+  ]->
+   [ ]
+
+  /*
+  rule (modulo AC) Evidence:
+     [
+     !Stored( $R, $S, %seq, <'authbc', $S, %seq, l1, d1, %t1> ),
+     In( <<'authbc', $S, %seq, l2, d2, %t2>, sig> ), !Pk( $S, pkS )
+     ]
+    --[
+    Eq( z, true ),
+    Neq( <'authbc', $S, %seq, l1, d1, %t1>, <'authbc', $S, %seq, l2, d2, %t2>
+    ),
+    Equivocation( $R, $S, %seq )
+    ]->
+     [ ]
+    variants (modulo AC)
+    1. $S    = $S.15
+       d2    = d2.17
+       l2    = l2.19
+       pkS   = pkS.20
+       sig   = sig.21
+       z     = verify(sig.21, <'authbc', $S.15, %seq.22, l2.19, d2.17, %t2.24>,
+                      pkS.20)
+       %seq  = %seq.22
+       %t2   = %t2.24
+    
+    2. $S    = $S.22
+       d2    = d2.24
+       l2    = l2.26
+       pkS   = pk(x.39)
+       sig   = sign(<'authbc', $S.22, %seq.29, l2.26, d2.24, %t2.31>, x.39)
+       z     = true
+       %seq  = %seq.29
+       %t2   = %t2.31
+  */
+
+restriction Equality:
+  "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
+  */
+
+restriction Inequality:
+  "∀ x #i. (Neq( x, x ) @ #i) ⇒ (⊥)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ x #i. (Neq( x, x ) @ #i) ⇒ (⊥)"
+  */
+
+restriction Less_than:
+  "∀ x y #i. (Less( x, y ) @ #i) ⇒ (x ⊏ y)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ x y #i. (Less( x, y ) @ #i) ⇒ (x ⊏ y)"
+  */
+
+restriction Only_once:
+  "∀ x #i #j. ((OnlyOnce( x ) @ #i) ∧ (OnlyOnce( x ) @ #j)) ⇒ (#i = #j)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ x #i #j. ((OnlyOnce( x ) @ #i) ∧ (OnlyOnce( x ) @ #j)) ⇒ (#i = #j)"
+  */
+
+restriction Latest_tick:
+  "∀ %t %u #i #j.
+    (((Latest( %t ) @ #i) ∧ (Tick( %u ) @ #j)) ∧ (#j < #i)) ⇒ (¬(%t ⊏ %u))"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ %t %u #i #j.
+    (((Latest( %t ) @ #i) ∧ (Tick( %u ) @ #j)) ∧ (#j < #i)) ⇒ (¬(%t ⊏ %u))"
+  */
+
+lemma link_origin [sources]:
+  all-traces
+  "∀ S seq link d t #i.
+    (Sent( S, seq, link, d, t ) @ #i) ⇒
+    ((link = 'genesis') ∨ (∃ x. link = h(x)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ S seq link d t #i.
+  (Sent( S, seq, link, d, t ) @ #i)
+ ∧
+  (¬(link = 'genesis')) ∧ (∀ x. (link = h(x)) ⇒ ⊥)"
+*/
+by sorry
+
+lemma sender_session_counter_increases [reuse]:
+  all-traces
+  "∀ sid S %n %m #i #j.
+    (((SentIn( sid, S, %n ) @ #i) ∧ (SentIn( sid, S, %m ) @ #j)) ∧
+     (#i < #j)) ⇒
+    (%n ⊏ %m)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sid S %n %m #i #j.
+  (SentIn( sid, S, %n ) @ #i) ∧ (SentIn( sid, S, %m ) @ #j)
+ ∧
+  (#i < #j) ∧ (¬(%n ⊏ %m))"
+*/
+by sorry
+
+lemma sender_session_has_start [use_induction, reuse]:
+  all-traces
+  "∀ sid S %n #i.
+    (SentIn( sid, S, %n ) @ #i) ⇒
+    (∃ #s. (SenderStart( S, sid ) @ #s) ∧ (#s < #i))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sid S %n #i.
+  (SentIn( sid, S, %n ) @ #i)
+ ∧
+  ∀ #s. (SenderStart( S, sid ) @ #s) ⇒ ¬(#s < #i)"
+*/
+by sorry
+
+lemma one_session_per_sender [reuse]:
+  all-traces
+  "∀ s1 s2 S %n %m #i #j.
+    ((SentIn( s1, S, %n ) @ #i) ∧ (SentIn( s2, S, %m ) @ #j)) ⇒ (s1 = s2)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ s1 s2 S %n %m #i #j.
+  (SentIn( s1, S, %n ) @ #i) ∧ (SentIn( s2, S, %m ) @ #j) ∧ ¬(s1 = s2)"
+*/
+by sorry
+
+lemma receiver_session_counter_increases [use_induction, reuse,
+                                          heuristic={rcvinv}]:
+  all-traces
+  "∀ rid R S %n %m #i #j.
+    (((AcceptIn( rid, R, S, %n ) @ #i) ∧ (AcceptIn( rid, R, S, %m ) @ #j)) ∧
+     (#i < #j)) ⇒
+    (%n ⊏ %m)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ rid R S %n %m #i #j.
+  (AcceptIn( rid, R, S, %n ) @ #i) ∧ (AcceptIn( rid, R, S, %m ) @ #j)
+ ∧
+  (#i < #j) ∧ (¬(%n ⊏ %m))"
+*/
+by sorry
+
+lemma receiver_session_has_start [use_induction, reuse]:
+  all-traces
+  "∀ rid R S %n #i.
+    (AcceptIn( rid, R, S, %n ) @ #i) ⇒
+    (∃ #s. (ReceiverStart( R, S, rid ) @ #s) ∧ (#s < #i))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ rid R S %n #i.
+  (AcceptIn( rid, R, S, %n ) @ #i)
+ ∧
+  ∀ #s. (ReceiverStart( R, S, rid ) @ #s) ⇒ ¬(#s < #i)"
+*/
+by sorry
+
+lemma one_session_per_receiver [reuse]:
+  all-traces
+  "∀ r1 r2 R S %n %m #i #j.
+    ((AcceptIn( r1, R, S, %n ) @ #i) ∧ (AcceptIn( r2, R, S, %m ) @ #j)) ⇒
+    (r1 = r2)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ r1 r2 R S %n %m #i #j.
+  (AcceptIn( r1, R, S, %n ) @ #i) ∧ (AcceptIn( r2, R, S, %m ) @ #j)
+ ∧
+  ¬(r1 = r2)"
+*/
+by sorry
+
+lemma accept_seq_increases [reuse]:
+  all-traces
+  "∀ R S %n %m l1 d1 t1 a1 l2 d2 t2 a2 #i #j.
+    (((Accept( R, S, %n, l1, d1, t1, a1 ) @ #i) ∧
+      (Accept( R, S, %m, l2, d2, t2, a2 ) @ #j)) ∧
+     (#i < #j)) ⇒
+    (%n ⊏ %m)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R S %n %m l1 d1 t1 a1 l2 d2 t2 a2 #i #j.
+  (Accept( R, S, %n, l1, d1, t1, a1 ) @ #i) ∧
+  (Accept( R, S, %m, l2, d2, t2, a2 ) @ #j)
+ ∧
+  (#i < #j) ∧ (¬(%n ⊏ %m))"
+*/
+by sorry
+
+lemma executable_two_frames_in_order:
+  exists-trace
+  "∃ R S l1 d1 t1 n1 l2 d2 t2 n2 #i #j.
+    (((Accept( R, S, %1, l1, d1, t1, n1 ) @ #i) ∧
+      (Accept( R, S, (%1%+%1), l2, d2, t2, n2 ) @ #j)) ∧
+     (#i < #j)) ∧
+    (¬(∃ X #r. Reveal( X ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ R S l1 d1 t1 n1 l2 d2 t2 n2 #i #j.
+  (Accept( R, S, %1, l1, d1, t1, n1 ) @ #i) ∧
+  (Accept( R, S, (%1%+%1), l2, d2, t2, n2 ) @ #j)
+ ∧
+  (#i < #j) ∧ (∀ X #r. (Reveal( X ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma gap_reachable:
+  exists-trace
+  "∃ R S #i.
+    (Gap( R, S, %1, (%1%+%1%+%1) ) @ #i) ∧ (¬(∃ X #r. Reveal( X ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ R S #i.
+  (Gap( R, S, %1, (%1%+%1%+%1) ) @ #i) ∧ ∀ X #r. (Reveal( X ) @ #r) ⇒ ⊥"
+*/
+by sorry
+
+lemma two_receivers_same_successor_reachable:
+  exists-trace
+  "∃ R1 R2 S next link d t n1 n2 #i #j.
+    (((((Contiguous( R1, S, %1, next ) @ #i) ∧
+        (Accept( R1, S, next, link, d, t, n1 ) @ #i)) ∧
+       (Contiguous( R2, S, %1, next ) @ #j)) ∧
+      (Accept( R2, S, next, link, d, t, n2 ) @ #j)) ∧
+     (¬(R1 = R2))) ∧
+    (¬(∃ X #r. Reveal( X ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ R1 R2 S next link d t n1 n2 #i #j.
+  (Contiguous( R1, S, %1, next ) @ #i) ∧
+  (Accept( R1, S, next, link, d, t, n1 ) @ #i) ∧
+  (Contiguous( R2, S, %1, next ) @ #j) ∧
+  (Accept( R2, S, next, link, d, t, n2 ) @ #j)
+ ∧
+  (¬(R1 = R2)) ∧ (∀ X #r. (Reveal( X ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma origin_and_integrity:
+  all-traces
+  "∀ R S seq link data t now #i.
+    (Accept( R, S, seq, link, data, t, now ) @ #i) ⇒
+    ((∃ #j. (Sent( S, seq, link, data, t ) @ #j) ∧ (#j < #i)) ∨
+     (∃ #r. (Reveal( S ) @ #r) ∧ (#r < #i)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R S seq link data t now #i.
+  (Accept( R, S, seq, link, data, t, now ) @ #i)
+ ∧
+  (∀ #j. (Sent( S, seq, link, data, t ) @ #j) ⇒ ¬(#j < #i)) ∧
+  (∀ #r. (Reveal( S ) @ #r) ⇒ ¬(#r < #i))"
+*/
+by sorry
+
+lemma no_replay:
+  all-traces
+  "∀ R S seq l1 d1 t1 n1 l2 d2 t2 n2 #i #j.
+    ((Accept( R, S, seq, l1, d1, t1, n1 ) @ #i) ∧
+     (Accept( R, S, seq, l2, d2, t2, n2 ) @ #j)) ⇒
+    (#i = #j)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R S seq l1 d1 t1 n1 l2 d2 t2 n2 #i #j.
+  (Accept( R, S, seq, l1, d1, t1, n1 ) @ #i) ∧
+  (Accept( R, S, seq, l2, d2, t2, n2 ) @ #j)
+ ∧
+  ¬(#i = #j)"
+*/
+simplify
+solve( (#i < #j)  ∥ (#j < #i) )
+  case case_1
+  solve( Accept( R, S, seq, l1, d1, t1, n1 ) @ #i )
+    case Accept_first
+    by contradiction /* from formulas */
+  next
+    case Accept_gap
+    by contradiction /* from formulas */
+  next
+    case Accept_next
+    by contradiction /* from formulas */
+  qed
+next
+  case case_2
+  solve( Accept( R, S, seq, l1, d1, t1, n1 ) @ #i )
+    case Accept_first
+    by contradiction /* from formulas */
+  next
+    case Accept_gap
+    by contradiction /* from formulas */
+  next
+    case Accept_next
+    by contradiction /* from formulas */
+  qed
+qed
+
+lemma injective_agreement:
+  all-traces
+  "∀ R S seq link data t now #i.
+    (Accept( R, S, seq, link, data, t, now ) @ #i) ⇒
+    (((∃ #j. (Sent( S, seq, link, data, t ) @ #j) ∧ (#j < #i)) ∧
+      (¬(∃ n2 #i2.
+          (Accept( R, S, seq, link, data, t, n2 ) @ #i2) ∧ (¬(#i2 = #i))))) ∨
+     (∃ #r. (Reveal( S ) @ #r) ∧ (#r < #i)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R S seq link data t now #i.
+  (Accept( R, S, seq, link, data, t, now ) @ #i)
+ ∧
+  (((∀ #j. (Sent( S, seq, link, data, t ) @ #j) ⇒ ¬(#j < #i)) ∨
+    (∃ n2 #i2.
+      (Accept( R, S, seq, link, data, t, n2 ) @ #i2) ∧ ¬(#i2 = #i)))) ∧
+  (∀ #r. (Reveal( S ) @ #r) ⇒ ¬(#r < #i))"
+*/
+by sorry
+
+lemma equivocation_implies_revealed_key:
+  all-traces
+  "∀ R S seq #i.
+    (Equivocation( R, S, seq ) @ #i) ⇒
+    (∃ #r. (Reveal( S ) @ #r) ∧ (#r < #i))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R S seq #i.
+  (Equivocation( R, S, seq ) @ #i) ∧ ∀ #r. (Reveal( S ) @ #r) ⇒ ¬(#r < #i)"
+*/
+by sorry
+
+lemma equivocation_evidence_reachable:
+  exists-trace "∃ R S seq #i. Equivocation( R, S, seq ) @ #i"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ R S seq #i. (Equivocation( R, S, seq ) @ #i)"
+*/
+by sorry
+
+lemma continuity_follows_the_senders_chain:
+  all-traces
+  "∀ R S last next #i.
+    (Contiguous( R, S, last, next ) @ #i) ⇒
+    ((∃ l d t l2 d2 t2 #a #b.
+       ((Sent( S, last, l, d, t ) @ #a) ∧ (Sent( S, next, l2, d2, t2 ) @ #b)) ∧
+       (l2 = h(<'authbc', S, last, l, d, t>))) ∨
+     (∃ #r. (Reveal( S ) @ #r) ∧ (#r < #i)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R S last next #i.
+  (Contiguous( R, S, last, next ) @ #i)
+ ∧
+  (∀ l d t l2 d2 t2 #a #b.
+    (Sent( S, last, l, d, t ) @ #a) ∧
+    (Sent( S, next, l2, d2, t2 ) @ #b) ∧
+    (l2 = h(<'authbc', S, last, l, d, t>))
+   ⇒
+    ⊥) ∧
+  (∀ #r. (Reveal( S ) @ #r) ⇒ ¬(#r < #i))"
+*/
+by sorry
+
+lemma accepted_link_is_the_held_frames_hash [reuse, heuristic={pred}]:
+  all-traces
+  "∀ R S %last %next link d t n l1 d1 t1 a1 #i #a.
+    (((Contiguous( R, S, %last, %next ) @ #i) ∧
+      (Accept( R, S, %next, link, d, t, n ) @ #i)) ∧
+     (Accept( R, S, %last, l1, d1, t1, a1 ) @ #a)) ⇒
+    (link = h(<'authbc', S, %last, l1, d1, t1>))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R S %last %next link d t n l1 d1 t1 a1 #i #a.
+  (Contiguous( R, S, %last, %next ) @ #i) ∧
+  (Accept( R, S, %next, link, d, t, n ) @ #i) ∧
+  (Accept( R, S, %last, l1, d1, t1, a1 ) @ #a)
+ ∧
+  ¬(link = h(<'authbc', S, %last, l1, d1, t1>))"
+*/
+by sorry
+
+lemma chain_fixes_the_predecessor:
+  all-traces
+  "∀ R1 R2 S %last %next link d t n1 n2 l1 d1 t1 a1 l2 d2 t2 a2 #i #j #a
+     #b.
+    ((((((Contiguous( R1, S, %last, %next ) @ #i) ∧
+         (Accept( R1, S, %next, link, d, t, n1 ) @ #i)) ∧
+        (Contiguous( R2, S, %last, %next ) @ #j)) ∧
+       (Accept( R2, S, %next, link, d, t, n2 ) @ #j)) ∧
+      (Accept( R1, S, %last, l1, d1, t1, a1 ) @ #a)) ∧
+     (Accept( R2, S, %last, l2, d2, t2, a2 ) @ #b)) ⇒
+    (((l1 = l2) ∧ (d1 = d2)) ∧ (t1 = t2))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R1 R2 S %last %next link d t n1 n2 l1 d1 t1 a1 l2 d2 t2 a2 #i #j #a
+   #b.
+  (Contiguous( R1, S, %last, %next ) @ #i) ∧
+  (Accept( R1, S, %next, link, d, t, n1 ) @ #i) ∧
+  (Contiguous( R2, S, %last, %next ) @ #j) ∧
+  (Accept( R2, S, %next, link, d, t, n2 ) @ #j) ∧
+  (Accept( R1, S, %last, l1, d1, t1, a1 ) @ #a) ∧
+  (Accept( R2, S, %last, l2, d2, t2, a2 ) @ #b)
+ ∧
+  ((¬(l1 = l2)) ∨ (¬(d1 = d2)) ∨ (¬(t1 = t2)))"
+*/
+by sorry
+
+lemma a_skipped_frame_is_detected [heuristic={gapfirst}]:
+  all-traces
+  "∀ R S %n l1 d1 t1 a1 l3 d3 t3 a3 #i #k.
+    ((((Accept( R, S, %n, l1, d1, t1, a1 ) @ #i) ∧
+       (Accept( R, S, (%n%+%1%+%1), l3, d3, t3, a3 ) @ #k)) ∧
+      (#i < #k)) ∧
+     (¬(∃ l2 d2 t2 a2 #j. Accept( R, S, (%n%+%1), l2, d2, t2, a2 ) @ #j))) ⇒
+    (∃ #g. Gap( R, S, %n, (%n%+%1%+%1) ) @ #g)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R S %n l1 d1 t1 a1 l3 d3 t3 a3 #i #k.
+  (Accept( R, S, %n, l1, d1, t1, a1 ) @ #i) ∧
+  (Accept( R, S, (%n%+%1%+%1), l3, d3, t3, a3 ) @ #k)
+ ∧
+  (#i < #k) ∧
+  (∀ l2 d2 t2 a2 #j. (Accept( R, S, (%n%+%1), l2, d2, t2, a2 ) @ #j) ⇒ ⊥) ∧
+  (∀ #g. (Gap( R, S, %n, (%n%+%1%+%1) ) @ #g) ⇒ ⊥)"
+*/
+by sorry
+
+lemma delayed_frame_accepted:
+  exists-trace
+  "∃ R S seq link data %t %now #i.
+    ((Accept( R, S, seq, link, data, %t, %now ) @ #i) ∧
+     (((%t%+%1%+%1) = %now) ∨ ((%t%+%1%+%1) ⊏ %now))) ∧
+    (¬(∃ X #r. Reveal( X ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ R S seq link data %t %now #i.
+  (Accept( R, S, seq, link, data, %t, %now ) @ #i)
+ ∧
+  ((((%t%+%1%+%1) = %now) ∨ ((%t%+%1%+%1) ⊏ %now))) ∧
+  (∀ X #r. (Reveal( X ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+/* All wellformedness checks were successful. */
+
+/*
+Generated from:
+Tamarin version 1.12.0
+Maude version 3.5.1
+Git revision: 82780bbaf3328a45f624ddb41e51bf75425f851c (with uncommited changes), branch: master
+Compiled at: 2026-03-07 14:22:39.174278293 UTC
+*/
+
+end
+
+==============================================================================
+summary of summaries:
+
+analyzed: authbc_one.spthy
+
+  processing time: 1.01s
+  
+  link_origin (all-traces): analysis incomplete (1 steps)
+  sender_session_counter_increases (all-traces): analysis incomplete (1 steps)
+  sender_session_has_start (all-traces): analysis incomplete (1 steps)
+  one_session_per_sender (all-traces): analysis incomplete (1 steps)
+  receiver_session_counter_increases (all-traces): analysis incomplete (1 steps)
+  receiver_session_has_start (all-traces): analysis incomplete (1 steps)
+  one_session_per_receiver (all-traces): analysis incomplete (1 steps)
+  accept_seq_increases (all-traces): analysis incomplete (1 steps)
+  executable_two_frames_in_order (exists-trace): analysis incomplete (1 steps)
+  gap_reachable (exists-trace): analysis incomplete (1 steps)
+  two_receivers_same_successor_reachable (exists-trace): analysis incomplete (1 steps)
+  origin_and_integrity (all-traces): analysis incomplete (1 steps)
+  no_replay (all-traces): verified (10 steps)
+  injective_agreement (all-traces): analysis incomplete (1 steps)
+  equivocation_implies_revealed_key (all-traces): analysis incomplete (1 steps)
+  equivocation_evidence_reachable (exists-trace): analysis incomplete (1 steps)
+  continuity_follows_the_senders_chain (all-traces): analysis incomplete (1 steps)
+  accepted_link_is_the_held_frames_hash (all-traces): analysis incomplete (1 steps)
+  chain_fixes_the_predecessor (all-traces): analysis incomplete (1 steps)
+  a_skipped_frame_is_detected (all-traces): analysis incomplete (1 steps)
+  delayed_frame_accepted (exists-trace): analysis incomplete (1 steps)
+
+==============================================================================

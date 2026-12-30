@@ -1,0 +1,3828 @@
+theory AUTHBC_Frames_One
+
+begin
+
+// Function signature and definition of the equational theory E
+
+builtins: natural-numbers
+functions: fst/1, h/1, pair/2, pk/1, sign/2, snd/1, true/0, verify/3
+equations:
+    fst(<x.1, x.2>) = x.1,
+    snd(<x.1, x.2>) = x.2,
+    verify(sign(x.1, x.2), x.1, pk(x.2)) = true
+
+tactic: rcvinv
+presort: C
+prio: {id}
+  regex"AcceptIn.*#j"
+prio: {id}
+  regex"Rcv.*#j"
+prio: {id}
+  regex"∨|∥|\|\|"
+prio: {id}
+  regex"AcceptIn.*#i"
+deprio: {id}
+  regex"!KU"
+deprio: {id}
+  regex"!Time|!Pk"
+tactic: pred
+presort: C
+prio: {id}
+  regex"Contiguous"
+  regex"Accept.*#i"
+prio: {id}
+  regex"Rcv.*#i"
+prio: {id}
+  regex"∨|∥"
+prio: {id}
+  regex"Accept.*#a"
+deprio: {id}
+  regex"!KU"
+deprio: {id}
+  regex"!Time|!Pk"
+tactic: gapfirst
+presort: C
+prio: {id}
+  regex"Accept.*#k"
+prio: {id}
+  regex"Rcv.*#k"
+prio: {id}
+  regex"∨|∥"
+prio: {id}
+  regex"Accept.*#i"
+deprio: {id}
+  regex"!KU"
+deprio: {id}
+  regex"!Time|!Pk"
+
+/* looping facts with injective instances: Rcv/5, Snd/4 */
+
+rule (modulo E) Register_key:
+   [ Fr( ~sk ) ]
+  --[ OnlyOnce( <'key', $S> ) ]->
+   [ !Ltk( $S, ~sk ), !Pk( $S, pk(~sk) ), Out( pk(~sk) ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Reveal_key:
+   [ !Ltk( $S, sk ) ] --[ Reveal( $S ) ]-> [ Out( sk ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Clock_start:
+   [ ] --[ OnlyOnce( 'clock' ), Tick( %1 ) ]-> [ Clock( %1 ), !Time( %1 ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Clock_tick:
+   [ Clock( %t ) ]
+  --[ Tick( (%t%+%1) ) ]->
+   [ Clock( (%t%+%1) ), !Time( (%t%+%1) ) ]
+
+  // loop breaker: [0]
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Sender_start:
+   [ !Ltk( $S, sk ), Fr( ~sid ) ]
+  --[ OnlyOnce( <'sender', $S> ), SenderStart( $S, ~sid ) ]->
+   [ Snd( ~sid, $S, %1, 'genesis' ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Send:
+   [ Snd( ~sid, $S, %seq, link ), !Ltk( $S, sk ), Fr( ~data ), !Time( %t ) ]
+  --[
+  Sent( $S, %seq, link, ~data, %t ), SentIn( ~sid, $S, %seq ), Latest( %t )
+  ]->
+   [
+   Snd( ~sid, $S, (%seq%+%1), h(<'authbc', $S, %seq, link, ~data, %t>) ),
+   Out( <<'authbc', $S, %seq, link, ~data, %t>, 
+         sign(<'authbc', $S, %seq, link, ~data, %t>, sk)>
+   )
+   ]
+
+  // loop breaker: [0]
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Receiver_start:
+   [ Fr( ~rid ), !Pk( $S, pkS ) ]
+  --[ OnlyOnce( <'receiver', $R, $S> ), ReceiverStart( $R, $S, ~rid ) ]->
+   [ Rcv( ~rid, $R, $S, 'none', 'none' ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Accept_first:
+   [
+   Rcv( ~rid, $R, $S, 'none', 'none' ),
+   In( <<'authbc', $S, %seq, link, data, %t>, sig> ), !Pk( $S, pkS ),
+   !Time( %now )
+   ]
+  --[
+  Eq( verify(sig, <'authbc', $S, %seq, link, data, %t>, pkS), true ),
+  Latest( %now ), Fresh( %t, %now ),
+  Accept( $R, $S, %seq, link, data, %t, %now ),
+  AcceptIn( ~rid, $R, $S, %seq )
+  ]->
+   [
+   Rcv( ~rid, $R, $S, %seq, h(<'authbc', $S, %seq, link, data, %t>) ),
+   !Stored( $R, $S, %seq, <'authbc', $S, %seq, link, data, %t> )
+   ]
+
+  /*
+  rule (modulo AC) Accept_first:
+     [
+     Rcv( ~rid, $R, $S, 'none', 'none' ),
+     In( <<'authbc', $S, %seq, link, data, %t>, sig> ), !Pk( $S, pkS ),
+     !Time( %now )
+     ]
+    --[
+    Eq( z, true ), Latest( %now ), Fresh( %t, %now ),
+    Accept( $R, $S, %seq, link, data, %t, %now ),
+    AcceptIn( ~rid, $R, $S, %seq )
+    ]->
+     [
+     Rcv( ~rid, $R, $S, %seq, h(<'authbc', $S, %seq, link, data, %t>) ),
+     !Stored( $R, $S, %seq, <'authbc', $S, %seq, link, data, %t> )
+     ]
+    variants (modulo AC)
+    1. $S    = $S.23
+       data  = data.25
+       link  = link.26
+       pkS   = pkS.27
+       sig   = sig.28
+       z     = verify(sig.28,
+                      <'authbc', $S.23, %seq.30, link.26, data.25, %t.31>, pkS.27)
+       %seq  = %seq.30
+       %t    = %t.31
+    
+    2. $S    = $S.31
+       data  = data.33
+       link  = link.34
+       pkS   = pk(x.59)
+       sig   = sign(<'authbc', $S.31, %seq.38, link.34, data.33, %t.39>, x.59)
+       z     = true
+       %seq  = %seq.38
+       %t    = %t.39
+  */
+
+rule (modulo E) Accept_next:
+   [
+   Rcv( ~rid, $R, $S, %last, last_hash ),
+   In( <<'authbc', $S, (%last%+%1), link, data, %t>, sig> ), !Pk( $S, pkS ),
+   !Time( %now )
+   ]
+  --[
+  Eq( verify(sig, <'authbc', $S, (%last%+%1), link, data, %t>, pkS), true
+  ),
+  Latest( %now ), Fresh( %t, %now ),
+  Accept( $R, $S, (%last%+%1), link, data, %t, %now ),
+  AcceptIn( ~rid, $R, $S, (%last%+%1) ),
+  Contiguous( $R, $S, %last, (%last%+%1) )
+  ]->
+   [
+   Rcv( ~rid, $R, $S, (%last%+%1),
+        h(<'authbc', $S, (%last%+%1), link, data, %t>)
+   ),
+   !Stored( $R, $S, (%last%+%1), <'authbc', $S, (%last%+%1), link, data, %t>
+   )
+   ]
+
+  // loop breaker: [0]
+  /*
+  rule (modulo AC) Accept_next:
+     [
+     Rcv( ~rid, $R, $S, %last, last_hash ),
+     In( <<'authbc', $S, (%last%+%1), link, data, %t>, sig> ), !Pk( $S, pkS ),
+     !Time( %now )
+     ]
+    --[
+    Eq( z, true ), Latest( %now ), Fresh( %t, %now ),
+    Accept( $R, $S, (%last%+%1), link, data, %t, %now ),
+    AcceptIn( ~rid, $R, $S, (%last%+%1) ),
+    Contiguous( $R, $S, %last, (%last%+%1) )
+    ]->
+     [
+     Rcv( ~rid, $R, $S, (%last%+%1),
+          h(<'authbc', $S, (%last%+%1), link, data, %t>)
+     ),
+     !Stored( $R, $S, (%last%+%1), <'authbc', $S, (%last%+%1), link, data, %t>
+     )
+     ]
+    variants (modulo AC)
+    1. $S    = $S.15
+       data  = data.17
+       link  = link.19
+       pkS   = pkS.20
+       sig   = sig.21
+       z     = verify(sig.21,
+                      <'authbc', $S.15, (%last.22%+%1), link.19, data.17, %t.24>, pkS.20)
+       %last = %last.22
+       %t    = %t.24
+    
+    2. $S    = $S.22
+       data  = data.24
+       link  = link.26
+       pkS   = pk(x.39)
+       sig   = sign(<'authbc', $S.22, (%last.29%+%1), link.26, data.24, %t.31>,
+                    x.39)
+       z     = true
+       %last = %last.29
+       %t    = %t.31
+    // loop breaker: [0]
+  */
+
+rule (modulo E) Accept_gap:
+   [
+   Rcv( ~rid, $R, $S, %last, last_hash ),
+   In( <<'authbc', $S, %seq, link, data, %t>, sig> ), !Pk( $S, pkS ),
+   !Time( %now )
+   ]
+  --[
+  Eq( verify(sig, <'authbc', $S, %seq, link, data, %t>, pkS), true ),
+  Latest( %now ), Less( (%last%+%1), %seq ), Fresh( %t, %now ),
+  Accept( $R, $S, %seq, link, data, %t, %now ),
+  AcceptIn( ~rid, $R, $S, %seq ), Gap( $R, $S, %last, %seq )
+  ]->
+   [
+   Rcv( ~rid, $R, $S, %seq, h(<'authbc', $S, %seq, link, data, %t>) ),
+   !Stored( $R, $S, %seq, <'authbc', $S, %seq, link, data, %t> )
+   ]
+
+  // loop breaker: [0]
+  /*
+  rule (modulo AC) Accept_gap:
+     [
+     Rcv( ~rid, $R, $S, %last, last_hash ),
+     In( <<'authbc', $S, %seq, link, data, %t>, sig> ), !Pk( $S, pkS ),
+     !Time( %now )
+     ]
+    --[
+    Eq( z, true ), Latest( %now ), Less( (%last%+%1), %seq ),
+    Fresh( %t, %now ), Accept( $R, $S, %seq, link, data, %t, %now ),
+    AcceptIn( ~rid, $R, $S, %seq ), Gap( $R, $S, %last, %seq )
+    ]->
+     [
+     Rcv( ~rid, $R, $S, %seq, h(<'authbc', $S, %seq, link, data, %t>) ),
+     !Stored( $R, $S, %seq, <'authbc', $S, %seq, link, data, %t> )
+     ]
+    variants (modulo AC)
+    1. $S    = $S.16
+       data  = data.18
+       link  = link.20
+       pkS   = pkS.21
+       sig   = sig.22
+       z     = verify(sig.22,
+                      <'authbc', $S.16, %seq.25, link.20, data.18, %t.26>, pkS.21)
+       %seq  = %seq.25
+       %t    = %t.26
+    
+    2. $S    = $S.23
+       data  = data.25
+       link  = link.27
+       pkS   = pk(x.41)
+       sig   = sign(<'authbc', $S.23, %seq.32, link.27, data.25, %t.33>, x.41)
+       z     = true
+       %seq  = %seq.32
+       %t    = %t.33
+    // loop breaker: [0]
+  */
+
+rule (modulo E) Evidence:
+   [
+   !Stored( $R, $S, %seq, <'authbc', $S, %seq, l1, d1, %t1> ),
+   In( <<'authbc', $S, %seq, l2, d2, %t2>, sig> ), !Pk( $S, pkS )
+   ]
+  --[
+  Eq( verify(sig, <'authbc', $S, %seq, l2, d2, %t2>, pkS), true ),
+  Neq( <'authbc', $S, %seq, l1, d1, %t1>, <'authbc', $S, %seq, l2, d2, %t2>
+  ),
+  Equivocation( $R, $S, %seq )
+  ]->
+   [ ]
+
+  /*
+  rule (modulo AC) Evidence:
+     [
+     !Stored( $R, $S, %seq, <'authbc', $S, %seq, l1, d1, %t1> ),
+     In( <<'authbc', $S, %seq, l2, d2, %t2>, sig> ), !Pk( $S, pkS )
+     ]
+    --[
+    Eq( z, true ),
+    Neq( <'authbc', $S, %seq, l1, d1, %t1>, <'authbc', $S, %seq, l2, d2, %t2>
+    ),
+    Equivocation( $R, $S, %seq )
+    ]->
+     [ ]
+    variants (modulo AC)
+    1. $S    = $S.15
+       d2    = d2.17
+       l2    = l2.19
+       pkS   = pkS.20
+       sig   = sig.21
+       z     = verify(sig.21, <'authbc', $S.15, %seq.22, l2.19, d2.17, %t2.24>,
+                      pkS.20)
+       %seq  = %seq.22
+       %t2   = %t2.24
+    
+    2. $S    = $S.22
+       d2    = d2.24
+       l2    = l2.26
+       pkS   = pk(x.39)
+       sig   = sign(<'authbc', $S.22, %seq.29, l2.26, d2.24, %t2.31>, x.39)
+       z     = true
+       %seq  = %seq.29
+       %t2   = %t2.31
+  */
+
+restriction Equality:
+  "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
+  */
+
+restriction Inequality:
+  "∀ x #i. (Neq( x, x ) @ #i) ⇒ (⊥)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ x #i. (Neq( x, x ) @ #i) ⇒ (⊥)"
+  */
+
+restriction Less_than:
+  "∀ x y #i. (Less( x, y ) @ #i) ⇒ (x ⊏ y)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ x y #i. (Less( x, y ) @ #i) ⇒ (x ⊏ y)"
+  */
+
+restriction Only_once:
+  "∀ x #i #j. ((OnlyOnce( x ) @ #i) ∧ (OnlyOnce( x ) @ #j)) ⇒ (#i = #j)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ x #i #j. ((OnlyOnce( x ) @ #i) ∧ (OnlyOnce( x ) @ #j)) ⇒ (#i = #j)"
+  */
+
+restriction Latest_tick:
+  "∀ %t %u #i #j.
+    (((Latest( %t ) @ #i) ∧ (Tick( %u ) @ #j)) ∧ (#j < #i)) ⇒ (¬(%t ⊏ %u))"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ %t %u #i #j.
+    (((Latest( %t ) @ #i) ∧ (Tick( %u ) @ #j)) ∧ (#j < #i)) ⇒ (¬(%t ⊏ %u))"
+  */
+
+lemma link_origin [sources]:
+  all-traces
+  "∀ S seq link d t #i.
+    (Sent( S, seq, link, d, t ) @ #i) ⇒
+    ((link = 'genesis') ∨ (∃ x. link = h(x)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ S seq link d t #i.
+  (Sent( S, seq, link, d, t ) @ #i)
+ ∧
+  (¬(link = 'genesis')) ∧ (∀ x. (link = h(x)) ⇒ ⊥)"
+*/
+by sorry
+
+lemma sender_session_counter_increases [reuse]:
+  all-traces
+  "∀ sid S %n %m #i #j.
+    (((SentIn( sid, S, %n ) @ #i) ∧ (SentIn( sid, S, %m ) @ #j)) ∧
+     (#i < #j)) ⇒
+    (%n ⊏ %m)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sid S %n %m #i #j.
+  (SentIn( sid, S, %n ) @ #i) ∧ (SentIn( sid, S, %m ) @ #j)
+ ∧
+  (#i < #j) ∧ (¬(%n ⊏ %m))"
+*/
+by sorry
+
+lemma sender_session_has_start [use_induction, reuse]:
+  all-traces
+  "∀ sid S %n #i.
+    (SentIn( sid, S, %n ) @ #i) ⇒
+    (∃ #s. (SenderStart( S, sid ) @ #s) ∧ (#s < #i))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sid S %n #i.
+  (SentIn( sid, S, %n ) @ #i)
+ ∧
+  ∀ #s. (SenderStart( S, sid ) @ #s) ⇒ ¬(#s < #i)"
+*/
+by sorry
+
+lemma one_session_per_sender [reuse]:
+  all-traces
+  "∀ s1 s2 S %n %m #i #j.
+    ((SentIn( s1, S, %n ) @ #i) ∧ (SentIn( s2, S, %m ) @ #j)) ⇒ (s1 = s2)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ s1 s2 S %n %m #i #j.
+  (SentIn( s1, S, %n ) @ #i) ∧ (SentIn( s2, S, %m ) @ #j) ∧ ¬(s1 = s2)"
+*/
+by sorry
+
+lemma receiver_session_counter_increases [use_induction, reuse,
+                                          heuristic={rcvinv}]:
+  all-traces
+  "∀ rid R S %n %m #i #j.
+    (((AcceptIn( rid, R, S, %n ) @ #i) ∧ (AcceptIn( rid, R, S, %m ) @ #j)) ∧
+     (#i < #j)) ⇒
+    (%n ⊏ %m)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ rid R S %n %m #i #j.
+  (AcceptIn( rid, R, S, %n ) @ #i) ∧ (AcceptIn( rid, R, S, %m ) @ #j)
+ ∧
+  (#i < #j) ∧ (¬(%n ⊏ %m))"
+*/
+by sorry
+
+lemma receiver_session_has_start [use_induction, reuse]:
+  all-traces
+  "∀ rid R S %n #i.
+    (AcceptIn( rid, R, S, %n ) @ #i) ⇒
+    (∃ #s. (ReceiverStart( R, S, rid ) @ #s) ∧ (#s < #i))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ rid R S %n #i.
+  (AcceptIn( rid, R, S, %n ) @ #i)
+ ∧
+  ∀ #s. (ReceiverStart( R, S, rid ) @ #s) ⇒ ¬(#s < #i)"
+*/
+by sorry
+
+lemma one_session_per_receiver [reuse]:
+  all-traces
+  "∀ r1 r2 R S %n %m #i #j.
+    ((AcceptIn( r1, R, S, %n ) @ #i) ∧ (AcceptIn( r2, R, S, %m ) @ #j)) ⇒
+    (r1 = r2)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ r1 r2 R S %n %m #i #j.
+  (AcceptIn( r1, R, S, %n ) @ #i) ∧ (AcceptIn( r2, R, S, %m ) @ #j)
+ ∧
+  ¬(r1 = r2)"
+*/
+by sorry
+
+lemma accept_seq_increases [reuse]:
+  all-traces
+  "∀ R S %n %m l1 d1 t1 a1 l2 d2 t2 a2 #i #j.
+    (((Accept( R, S, %n, l1, d1, t1, a1 ) @ #i) ∧
+      (Accept( R, S, %m, l2, d2, t2, a2 ) @ #j)) ∧
+     (#i < #j)) ⇒
+    (%n ⊏ %m)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R S %n %m l1 d1 t1 a1 l2 d2 t2 a2 #i #j.
+  (Accept( R, S, %n, l1, d1, t1, a1 ) @ #i) ∧
+  (Accept( R, S, %m, l2, d2, t2, a2 ) @ #j)
+ ∧
+  (#i < #j) ∧ (¬(%n ⊏ %m))"
+*/
+by sorry
+
+lemma executable_two_frames_in_order:
+  exists-trace
+  "∃ R S l1 d1 t1 n1 l2 d2 t2 n2 #i #j.
+    (((Accept( R, S, %1, l1, d1, t1, n1 ) @ #i) ∧
+      (Accept( R, S, (%1%+%1), l2, d2, t2, n2 ) @ #j)) ∧
+     (#i < #j)) ∧
+    (¬(∃ X #r. Reveal( X ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ R S l1 d1 t1 n1 l2 d2 t2 n2 #i #j.
+  (Accept( R, S, %1, l1, d1, t1, n1 ) @ #i) ∧
+  (Accept( R, S, (%1%+%1), l2, d2, t2, n2 ) @ #j)
+ ∧
+  (#i < #j) ∧ (∀ X #r. (Reveal( X ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma gap_reachable:
+  exists-trace
+  "∃ R S #i.
+    (Gap( R, S, %1, (%1%+%1%+%1) ) @ #i) ∧ (¬(∃ X #r. Reveal( X ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ R S #i.
+  (Gap( R, S, %1, (%1%+%1%+%1) ) @ #i) ∧ ∀ X #r. (Reveal( X ) @ #r) ⇒ ⊥"
+*/
+by sorry
+
+lemma two_receivers_same_successor_reachable:
+  exists-trace
+  "∃ R1 R2 S next link d t n1 n2 #i #j.
+    (((((Contiguous( R1, S, %1, next ) @ #i) ∧
+        (Accept( R1, S, next, link, d, t, n1 ) @ #i)) ∧
+       (Contiguous( R2, S, %1, next ) @ #j)) ∧
+      (Accept( R2, S, next, link, d, t, n2 ) @ #j)) ∧
+     (¬(R1 = R2))) ∧
+    (¬(∃ X #r. Reveal( X ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ R1 R2 S next link d t n1 n2 #i #j.
+  (Contiguous( R1, S, %1, next ) @ #i) ∧
+  (Accept( R1, S, next, link, d, t, n1 ) @ #i) ∧
+  (Contiguous( R2, S, %1, next ) @ #j) ∧
+  (Accept( R2, S, next, link, d, t, n2 ) @ #j)
+ ∧
+  (¬(R1 = R2)) ∧ (∀ X #r. (Reveal( X ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma origin_and_integrity:
+  all-traces
+  "∀ R S seq link data t now #i.
+    (Accept( R, S, seq, link, data, t, now ) @ #i) ⇒
+    ((∃ #j. (Sent( S, seq, link, data, t ) @ #j) ∧ (#j < #i)) ∨
+     (∃ #r. (Reveal( S ) @ #r) ∧ (#r < #i)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R S seq link data t now #i.
+  (Accept( R, S, seq, link, data, t, now ) @ #i)
+ ∧
+  (∀ #j. (Sent( S, seq, link, data, t ) @ #j) ⇒ ¬(#j < #i)) ∧
+  (∀ #r. (Reveal( S ) @ #r) ⇒ ¬(#r < #i))"
+*/
+by sorry
+
+lemma no_replay:
+  all-traces
+  "∀ R S seq l1 d1 t1 n1 l2 d2 t2 n2 #i #j.
+    ((Accept( R, S, seq, l1, d1, t1, n1 ) @ #i) ∧
+     (Accept( R, S, seq, l2, d2, t2, n2 ) @ #j)) ⇒
+    (#i = #j)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R S seq l1 d1 t1 n1 l2 d2 t2 n2 #i #j.
+  (Accept( R, S, seq, l1, d1, t1, n1 ) @ #i) ∧
+  (Accept( R, S, seq, l2, d2, t2, n2 ) @ #j)
+ ∧
+  ¬(#i = #j)"
+*/
+by sorry
+
+lemma injective_agreement:
+  all-traces
+  "∀ R S seq link data t now #i.
+    (Accept( R, S, seq, link, data, t, now ) @ #i) ⇒
+    (((∃ #j. (Sent( S, seq, link, data, t ) @ #j) ∧ (#j < #i)) ∧
+      (¬(∃ n2 #i2.
+          (Accept( R, S, seq, link, data, t, n2 ) @ #i2) ∧ (¬(#i2 = #i))))) ∨
+     (∃ #r. (Reveal( S ) @ #r) ∧ (#r < #i)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R S seq link data t now #i.
+  (Accept( R, S, seq, link, data, t, now ) @ #i)
+ ∧
+  (((∀ #j. (Sent( S, seq, link, data, t ) @ #j) ⇒ ¬(#j < #i)) ∨
+    (∃ n2 #i2.
+      (Accept( R, S, seq, link, data, t, n2 ) @ #i2) ∧ ¬(#i2 = #i)))) ∧
+  (∀ #r. (Reveal( S ) @ #r) ⇒ ¬(#r < #i))"
+*/
+by sorry
+
+lemma equivocation_implies_revealed_key:
+  all-traces
+  "∀ R S seq #i.
+    (Equivocation( R, S, seq ) @ #i) ⇒
+    (∃ #r. (Reveal( S ) @ #r) ∧ (#r < #i))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R S seq #i.
+  (Equivocation( R, S, seq ) @ #i) ∧ ∀ #r. (Reveal( S ) @ #r) ⇒ ¬(#r < #i)"
+*/
+by sorry
+
+lemma equivocation_evidence_reachable:
+  exists-trace "∃ R S seq #i. Equivocation( R, S, seq ) @ #i"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ R S seq #i. (Equivocation( R, S, seq ) @ #i)"
+*/
+by sorry
+
+lemma continuity_follows_the_senders_chain:
+  all-traces
+  "∀ R S last next #i.
+    (Contiguous( R, S, last, next ) @ #i) ⇒
+    ((∃ l d t l2 d2 t2 #a #b.
+       ((Sent( S, last, l, d, t ) @ #a) ∧ (Sent( S, next, l2, d2, t2 ) @ #b)) ∧
+       (l2 = h(<'authbc', S, last, l, d, t>))) ∨
+     (∃ #r. (Reveal( S ) @ #r) ∧ (#r < #i)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R S last next #i.
+  (Contiguous( R, S, last, next ) @ #i)
+ ∧
+  (∀ l d t l2 d2 t2 #a #b.
+    (Sent( S, last, l, d, t ) @ #a) ∧
+    (Sent( S, next, l2, d2, t2 ) @ #b) ∧
+    (l2 = h(<'authbc', S, last, l, d, t>))
+   ⇒
+    ⊥) ∧
+  (∀ #r. (Reveal( S ) @ #r) ⇒ ¬(#r < #i))"
+*/
+by sorry
+
+lemma accepted_link_is_the_held_frames_hash [reuse, heuristic={pred}]:
+  all-traces
+  "∀ R S %last %next link d t n l1 d1 t1 a1 #i #a.
+    (((Contiguous( R, S, %last, %next ) @ #i) ∧
+      (Accept( R, S, %next, link, d, t, n ) @ #i)) ∧
+     (Accept( R, S, %last, l1, d1, t1, a1 ) @ #a)) ⇒
+    (link = h(<'authbc', S, %last, l1, d1, t1>))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R S %last %next link d t n l1 d1 t1 a1 #i #a.
+  (Contiguous( R, S, %last, %next ) @ #i) ∧
+  (Accept( R, S, %next, link, d, t, n ) @ #i) ∧
+  (Accept( R, S, %last, l1, d1, t1, a1 ) @ #a)
+ ∧
+  ¬(link = h(<'authbc', S, %last, l1, d1, t1>))"
+*/
+simplify
+solve( Accept( $R, $S, (%last%+%1), link.2, d, t.2, n ) @ #i )
+  case Accept_next
+  solve( Rcv( ~rid, $R, $S, %last, last_hash ) ▶₀ #i )
+    case Accept_first_case_1
+    solve( (#i = #a)  ∥ (#a < #i) )
+      case case_2
+      solve( (#a = #vr)  ∥ (#vr < #a) )
+        case case_1
+        solve( Accept( $R, $S, %last, l1, d1, t1, a1 ) @ #a )
+          case Accept_first
+          solve( !KU( sign(<'authbc', $S, (%last%+%1), link, d, %t.1>, x)
+                 ) @ #vk.15 )
+            case c_sign
+            solve( !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23 )
+              case Send_case_1
+              solve( Snd( ~sid, $S, %last, l1 ) ▶₀ #vr.2 )
+                case Sender_start
+                solve( !KU( ~data ) @ #vk.22 )
+                  case Send
+                  solve( !Pk( $S, pk(x) ) ▶₂ #i )
+                    case Register_key
+                    solve( !KU( ~sk ) @ #vk.23 )
+                      case Reveal_key
+                      solve( !Time( %now ) ▶₃ #i )
+                        case Clock_start
+                        SOLVED // trace found
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma chain_fixes_the_predecessor:
+  all-traces
+  "∀ R1 R2 S %last %next link d t n1 n2 l1 d1 t1 a1 l2 d2 t2 a2 #i #j #a
+     #b.
+    ((((((Contiguous( R1, S, %last, %next ) @ #i) ∧
+         (Accept( R1, S, %next, link, d, t, n1 ) @ #i)) ∧
+        (Contiguous( R2, S, %last, %next ) @ #j)) ∧
+       (Accept( R2, S, %next, link, d, t, n2 ) @ #j)) ∧
+      (Accept( R1, S, %last, l1, d1, t1, a1 ) @ #a)) ∧
+     (Accept( R2, S, %last, l2, d2, t2, a2 ) @ #b)) ⇒
+    (((l1 = l2) ∧ (d1 = d2)) ∧ (t1 = t2))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R1 R2 S %last %next link d t n1 n2 l1 d1 t1 a1 l2 d2 t2 a2 #i #j #a
+   #b.
+  (Contiguous( R1, S, %last, %next ) @ #i) ∧
+  (Accept( R1, S, %next, link, d, t, n1 ) @ #i) ∧
+  (Contiguous( R2, S, %last, %next ) @ #j) ∧
+  (Accept( R2, S, %next, link, d, t, n2 ) @ #j) ∧
+  (Accept( R1, S, %last, l1, d1, t1, a1 ) @ #a) ∧
+  (Accept( R2, S, %last, l2, d2, t2, a2 ) @ #b)
+ ∧
+  ((¬(l1 = l2)) ∨ (¬(d1 = d2)) ∨ (¬(t1 = t2)))"
+*/
+by sorry
+
+lemma a_skipped_frame_is_detected [heuristic={gapfirst}]:
+  all-traces
+  "∀ R S %n l1 d1 t1 a1 l3 d3 t3 a3 #i #k.
+    ((((Accept( R, S, %n, l1, d1, t1, a1 ) @ #i) ∧
+       (Accept( R, S, (%n%+%1%+%1), l3, d3, t3, a3 ) @ #k)) ∧
+      (#i < #k)) ∧
+     (¬(∃ l2 d2 t2 a2 #j. Accept( R, S, (%n%+%1), l2, d2, t2, a2 ) @ #j))) ⇒
+    (∃ #g. Gap( R, S, %n, (%n%+%1%+%1) ) @ #g)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R S %n l1 d1 t1 a1 l3 d3 t3 a3 #i #k.
+  (Accept( R, S, %n, l1, d1, t1, a1 ) @ #i) ∧
+  (Accept( R, S, (%n%+%1%+%1), l3, d3, t3, a3 ) @ #k)
+ ∧
+  (#i < #k) ∧
+  (∀ l2 d2 t2 a2 #j. (Accept( R, S, (%n%+%1), l2, d2, t2, a2 ) @ #j) ⇒ ⊥) ∧
+  (∀ #g. (Gap( R, S, %n, (%n%+%1%+%1) ) @ #g) ⇒ ⊥)"
+*/
+by sorry
+
+lemma delayed_frame_accepted:
+  exists-trace
+  "∃ R S seq link data %t %now #i.
+    ((Accept( R, S, seq, link, data, %t, %now ) @ #i) ∧
+     (((%t%+%1%+%1) = %now) ∨ ((%t%+%1%+%1) ⊏ %now))) ∧
+    (¬(∃ X #r. Reveal( X ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ R S seq link data %t %now #i.
+  (Accept( R, S, seq, link, data, %t, %now ) @ #i)
+ ∧
+  ((((%t%+%1%+%1) = %now) ∨ ((%t%+%1%+%1) ⊏ %now))) ∧
+  (∀ X #r. (Reveal( X ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+/* All wellformedness checks were successful. */
+
+/*
+Generated from:
+Tamarin version 1.12.0
+Maude version 3.5.1
+Git revision: 82780bbaf3328a45f624ddb41e51bf75425f851c (with uncommited changes), branch: master
+Compiled at: 2026-03-07 14:22:39.174278293 UTC
+*/
+
+end
+
+==============================================================================
+summary of summaries:
+
+analyzed: /tmp/tmpxmhcax2z/link_not_checked.spthy
+
+  processing time: 13.83s
+  
+  link_origin (all-traces): analysis incomplete (1 steps)
+  sender_session_counter_increases (all-traces): analysis incomplete (1 steps)
+  sender_session_has_start (all-traces): analysis incomplete (1 steps)
+  one_session_per_sender (all-traces): analysis incomplete (1 steps)
+  receiver_session_counter_increases (all-traces): analysis incomplete (1 steps)
+  receiver_session_has_start (all-traces): analysis incomplete (1 steps)
+  one_session_per_receiver (all-traces): analysis incomplete (1 steps)
+  accept_seq_increases (all-traces): analysis incomplete (1 steps)
+  executable_two_frames_in_order (exists-trace): analysis incomplete (1 steps)
+  gap_reachable (exists-trace): analysis incomplete (1 steps)
+  two_receivers_same_successor_reachable (exists-trace): analysis incomplete (1 steps)
+  origin_and_integrity (all-traces): analysis incomplete (1 steps)
+  no_replay (all-traces): analysis incomplete (1 steps)
+  injective_agreement (all-traces): analysis incomplete (1 steps)
+  equivocation_implies_revealed_key (all-traces): analysis incomplete (1 steps)
+  equivocation_evidence_reachable (exists-trace): analysis incomplete (1 steps)
+  continuity_follows_the_senders_chain (all-traces): analysis incomplete (1 steps)
+  accepted_link_is_the_held_frames_hash (all-traces): falsified - found trace (14 steps)
+  chain_fixes_the_predecessor (all-traces): analysis incomplete (1 steps)
+  a_skipped_frame_is_detected (all-traces): analysis incomplete (1 steps)
+  delayed_frame_accepted (exists-trace): analysis incomplete (1 steps)
+
+==============================================================================
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory AUTHBC_Frames_One] Theory loaded
+[Theory AUTHBC_Frames_One] Theory translated
+[Theory AUTHBC_Frames_One] Theory closed
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, (%last%+%1), link.2, d, t.2, n ) @ #i
+1: Accept( $R, $S, %last, l1, d1, t1, a1 ) @ #a
+2: Rcv( ~rid, $R, $S, %last, last_hash ) ▶₀ #i
+3: !Pk( $S, pk(x) ) ▶₂ #i
+4: !Time( %now ) ▶₃ #i
+5: !KU( sign(<'authbc', $S, (%last%+%1), link, data, %t>, x)) @ #vk.12
+6: !Pk( $S, pkS ) ▶₁ #s
+7:  (#i = #a)  ∥ (#a < #i)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+2
+7
+1
+5
+3
+4
+6
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, %last, l1, d1, t1, a1 ) @ #a
+1: Rcv( ~rid, $R, $S, %last, last_hash ) ▶₀ #i
+2: !Pk( $S, pk(x) ) ▶₂ #i
+3: !Time( %now ) ▶₃ #i
+4: !KU( sign(<'authbc', $S, (%last%+%1), link, d, %t>, x) ) @ #vk.12
+5: !Pk( $S, pkS ) ▶₁ #s
+6:  (#i = #a)  ∥ (#a < #i)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+1
+6
+0
+4
+2
+3
+5
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, %last, l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1), link.1, d, %t.1>, x)) @ #vk.14
+4:  (#i = #a)  ∥ (#a < #i)
+5: !KU( sign(<'authbc', $S, %last, link, data, %t>, ~sk) ) @ #vk.23
+6:  (#a = #vr)  ∥ (#vr < #a)
+7:  (#vr = #a)  ∥ (#a < #vr)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+6
+7
+0
+3
+5
+1
+2
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, %last, l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1), link.1, d, %t.1>, x)) @ #vk.14
+4:  (#i = #a)  ∥ (#a < #i)
+5: !KU( sign(<'authbc', $S, %last, link, data, %t>, ~sk) ) @ #vk.23
+6: Clock( %t.2 ) ▶₀ #vr.2
+7:  (#a = #vr)  ∥ (#vr < #a)
+8:  (#vr = #a)  ∥ (#a < #vr)
+9: (%t.2%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+7
+8
+0
+6
+9
+3
+5
+1
+2
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, %last, l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1), link.1, d, %t.1>, x)) @ #vk.14
+4: !Pk( $S, pkS ) ▶₁ #s
+5:  (#i = #a)  ∥ (#a < #i)
+6: !KU( sign(<'authbc', $S, %last, link, data, %t>, ~sk) ) @ #vk.23
+7: Rcv( ~rid, $R, $S, %last.1, last_hash ) ▶₀ #vr
+8: (%last.1%+%1) ⊏ %last
+9:  (#a = #vr)  ∥ (#vr < #a)
+10:  (#vr = #a)  ∥ (#a < #vr)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+9
+10
+0
+7
+8
+3
+6
+1
+2
+4
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, %last, l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1), link.1, d, %t.1>, x)) @ #vk.14
+4: !Pk( $S, pkS ) ▶₁ #s
+5:  (#i = #a)  ∥ (#a < #i)
+6: !KU( sign(<'authbc', $S, %last, link, data, %t>, ~sk) ) @ #vk.23
+7: Rcv( ~rid, $R, $S, %last.1, last_hash ) ▶₀ #vr
+8: Clock( %t.2 ) ▶₀ #vr.2
+9: (%last.1%+%1) ⊏ %last
+10:  (#a = #vr)  ∥ (#vr < #a)
+11:  (#vr = #a)  ∥ (#a < #vr)
+12: (%t.2%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+10
+11
+0
+7
+8
+9
+12
+3
+6
+1
+2
+4
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, (%last%+%1), l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1%+%1), link.1, d, %t.1>, x)) @ #vk.14
+4: !Pk( $S, pkS ) ▶₁ #s
+5:  (#i = #a)  ∥ (#a < #i)
+6: !KU( sign(<'authbc', $S, (%last%+%1), link, data, %t>, ~sk)) @ #vk.23
+7: Rcv( ~rid, $R, $S, %last, last_hash ) ▶₀ #vr
+8:  (#a = #vr)  ∥ (#vr < #a)
+9:  (#vr = #a)  ∥ (#a < #vr)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+8
+9
+0
+7
+3
+6
+1
+2
+4
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, (%last%+%1), l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1%+%1), link.1, d, %t.1>, x)) @ #vk.14
+4: !Pk( $S, pkS ) ▶₁ #s
+5:  (#i = #a)  ∥ (#a < #i)
+6: !KU( sign(<'authbc', $S, (%last%+%1), link, data, %t>, ~sk)) @ #vk.23
+7: Rcv( ~rid, $R, $S, %last, last_hash ) ▶₀ #vr
+8: Clock( %t.2 ) ▶₀ #vr.2
+9:  (#a = #vr)  ∥ (#vr < #a)
+10:  (#vr = #a)  ∥ (#a < #vr)
+11: (%t.2%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+9
+10
+0
+7
+8
+11
+3
+6
+1
+2
+4
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, %last, l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1), link.1, d, %t.1>, x)) @ #vk.15
+4: !KU( sign(<'authbc', $S, %last, link, data, %t>, ~sk) ) @ #vk.23
+5:  (#a = #vr)  ∥ (#vr < #a)
+6:  (#vr = #a)  ∥ (#a < #vr)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+6
+0
+3
+4
+1
+2
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, %last, l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1), link.1, d, %t.1>, x)) @ #vk.15
+4: !KU( sign(<'authbc', $S, %last, link, data, %t>, ~sk) ) @ #vk.23
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+3
+4
+1
+2
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%last%+%1), link, d, %t.1>, x) ) @ #vk.15
+3: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: Snd( ~sid, $S, (%last%+%1), link ) ▶₀ #vr.2
+4: !KU( ~data ) @ #vk.14
+5: !Ltk( $S, sk.1 ) ▶₀ #s.1
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+5
+2
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: Snd( ~sid, $S, (%last%+%1), link ) ▶₀ #vr.2
+4: Clock( %t.1 ) ▶₀ #vr.4
+5: !KU( ~data ) @ #vk.14
+6: !Ltk( $S, sk.1 ) ▶₀ #s.1
+7: (%t.1%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+4
+6
+7
+2
+5
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, %last, l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1), link.1, d, %t.1>, x)) @ #vk.15
+4:  (#i = #a)  ∥ (#a < #i)
+5: !KU( sign(<'authbc', $S, %last, link, data, %t>, ~sk) ) @ #vk.23
+6: Clock( %t.2 ) ▶₀ #vr.2
+7:  (#a = #vr)  ∥ (#vr < #a)
+8:  (#vr = #a)  ∥ (#a < #vr)
+9: (%t.2%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+7
+8
+0
+6
+9
+3
+5
+1
+2
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, %last, l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1), link.1, d, %t.1>, x)) @ #vk.15
+4: !KU( sign(<'authbc', $S, %last, link, data, %t>, ~sk) ) @ #vk.23
+5: Clock( %t.2 ) ▶₀ #vr.2
+6:  (#a = #vr)  ∥ (#vr < #a)
+7:  (#vr = #a)  ∥ (#a < #vr)
+8: (%t.2%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+6
+7
+0
+5
+8
+3
+4
+1
+2
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, %last, l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1), link.1, d, %t.2>, x)) @ #vk.15
+4: !KU( sign(<'authbc', $S, %last, link, data, %t>, ~sk) ) @ #vk.23
+5: Clock( %t.1 ) ▶₀ #vr.1
+6: (%t.1%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+5
+6
+3
+4
+1
+2
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, %last, l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1), link.1, d, %t.2>, x)) @ #vk.15
+4: !KU( sign(<'authbc', $S, %last, link, data, %t>, ~sk) ) @ #vk.23
+5: Clock( %t.1 ) ▶₀ #vr.1
+6: (%t.1%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+5
+6
+3
+4
+1
+2
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, %last, l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1), link.1, d, %t.1>, x)) @ #vk.15
+4: !Pk( $S, pkS ) ▶₁ #s
+5: !KU( sign(<'authbc', $S, %last, link, data, %t>, ~sk) ) @ #vk.23
+6: Rcv( ~rid, $R, $S, %last.1, last_hash ) ▶₀ #vr
+7: (%last.1%+%1) ⊏ %last
+8:  (#a = #vr)  ∥ (#vr < #a)
+9:  (#vr = #a)  ∥ (#a < #vr)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+8
+9
+0
+6
+7
+3
+5
+1
+2
+4
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, %last.1, l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last.1%+%1), link.1, d, %t.1>, x)) @ #vk.15
+4: !Pk( $S, pkS ) ▶₁ #s
+5: !KU( sign(<'authbc', $S, %last.1, link, data, %t>, ~sk) ) @ #vk.23
+6: Rcv( ~rid, $R, $S, %last, last_hash ) ▶₀ #a
+7: (%last%+%1) ⊏ %last.1
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+6
+7
+3
+5
+1
+2
+4
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%last.1%+%1), link, d, %t.1>, x)) @ #vk.15
+3: !Pk( $S, pkS ) ▶₁ #s
+4: !KU( sign(<'authbc', $S, %last.1, l1, d1, %t>, ~sk) ) @ #vk.23
+5: Rcv( ~rid, $R, $S, %last, last_hash ) ▶₀ #a
+6: (%last%+%1) ⊏ %last.1
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+6
+2
+4
+0
+1
+3
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%last.1%+%1), link.1, d, %t.2>, x)) @ #vk.17
+3: !KU( sign(<'authbc', $S, %last.1, l1, d1, %t.1>, ~sk) ) @ #vk.25
+4: (%last%+%1) ⊏ %last.1
+5: !KU( sign(<'authbc', $S, %last, link, data, %t>, ~sk) ) @ #vk.34
+6: %last ⊏ %last.1
+7: %last ⊏ (%last.1%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+6
+7
+2
+3
+5
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%last.1%+%1), link.1, d, %t.2>, x)) @ #vk.17
+3: !Pk( $S, pkS ) ▶₁ #s
+4: !KU( sign(<'authbc', $S, %last.1, l1, d1, %t.1>, ~sk) ) @ #vk.25
+5: (%last%+%1) ⊏ %last.1
+6: !KU( sign(<'authbc', $S, %last, link, data, %t>, ~sk) ) @ #vk.34
+7: Rcv( ~rid, $R, $S, %last.2, last_hash ) ▶₀ #vr.2
+8: (%last.2%+%1) ⊏ %last
+9: %last ⊏ %last.1
+10: %last ⊏ (%last.1%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+7
+8
+9
+10
+2
+4
+6
+0
+1
+3
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%last.1%+%1), link.1, d, %t.2>, x)) @ #vk.17
+3: !Pk( $S, pkS ) ▶₁ #s
+4: !KU( sign(<'authbc', $S, %last.1, l1, d1, %t.1>, ~sk) ) @ #vk.25
+5: (%last%+%1%+%1) ⊏ %last.1
+6: !KU( sign(<'authbc', $S, (%last%+%1), link, data, %t>, ~sk)) @ #vk.34
+7: Rcv( ~rid, $R, $S, %last, last_hash ) ▶₀ #vr.2
+8: (%last%+%1) ⊏ %last.1
+9: (%last%+%1) ⊏ (%last.1%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+7
+8
+9
+2
+4
+6
+0
+1
+3
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, %last, l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1), link.1, d, %t.1>, x)) @ #vk.15
+4: !Pk( $S, pkS ) ▶₁ #s
+5:  (#i = #a)  ∥ (#a < #i)
+6: !KU( sign(<'authbc', $S, %last, link, data, %t>, ~sk) ) @ #vk.23
+7: Rcv( ~rid, $R, $S, %last.1, last_hash ) ▶₀ #vr
+8: Clock( %t.2 ) ▶₀ #vr.2
+9: (%last.1%+%1) ⊏ %last
+10:  (#a = #vr)  ∥ (#vr < #a)
+11:  (#vr = #a)  ∥ (#a < #vr)
+12: (%t.2%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+10
+11
+0
+7
+8
+9
+12
+3
+6
+1
+2
+4
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, %last, l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1), link.1, d, %t.1>, x)) @ #vk.15
+4: !Pk( $S, pkS ) ▶₁ #s
+5: !KU( sign(<'authbc', $S, %last, link, data, %t>, ~sk) ) @ #vk.23
+6: Rcv( ~rid, $R, $S, %last.1, last_hash ) ▶₀ #vr
+7: Clock( %t.2 ) ▶₀ #vr.2
+8: (%last.1%+%1) ⊏ %last
+9:  (#a = #vr)  ∥ (#vr < #a)
+10:  (#vr = #a)  ∥ (#a < #vr)
+11: (%t.2%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+9
+10
+0
+6
+7
+8
+11
+3
+5
+1
+2
+4
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, %last.1, l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last.1%+%1), link.1, d, %t.2>, x)) @ #vk.15
+4: !Pk( $S, pkS ) ▶₁ #s
+5: !KU( sign(<'authbc', $S, %last.1, link, data, %t>, ~sk) ) @ #vk.23
+6: Rcv( ~rid, $R, $S, %last, last_hash ) ▶₀ #a
+7: Clock( %t.1 ) ▶₀ #vr.1
+8: (%last%+%1) ⊏ %last.1
+9: (%t.1%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+6
+7
+8
+9
+3
+5
+1
+2
+4
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, %last.1, l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last.1%+%1), link.1, d, %t.2>, x)) @ #vk.15
+4: !Pk( $S, pkS ) ▶₁ #s
+5: !KU( sign(<'authbc', $S, %last.1, link, data, %t>, ~sk) ) @ #vk.23
+6: Rcv( ~rid, $R, $S, %last, last_hash ) ▶₀ #a
+7: Clock( %t.1 ) ▶₀ #vr.1
+8: (%last%+%1) ⊏ %last.1
+9: (%t.1%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+6
+7
+8
+9
+3
+5
+1
+2
+4
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, (%last%+%1), l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1%+%1), link.1, d, %t.1>, x)) @ #vk.15
+4: !Pk( $S, pkS ) ▶₁ #s
+5: !KU( sign(<'authbc', $S, (%last%+%1), link, data, %t>, ~sk)) @ #vk.23
+6: Rcv( ~rid, $R, $S, %last, last_hash ) ▶₀ #vr
+7:  (#a = #vr)  ∥ (#vr < #a)
+8:  (#vr = #a)  ∥ (#a < #vr)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+7
+8
+0
+6
+3
+5
+1
+2
+4
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, (%last%+%1), l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1%+%1), link.1, d, %t.1>, x)) @ #vk.15
+4: !Pk( $S, pkS ) ▶₁ #s
+5: !KU( sign(<'authbc', $S, (%last%+%1), link, data, %t>, ~sk)) @ #vk.23
+6: Rcv( ~rid, $R, $S, %last, last_hash ) ▶₀ #a
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+6
+3
+5
+1
+2
+4
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%last%+%1%+%1), link, d, %t.1>, x)) @ #vk.15
+3: !Pk( $S, pkS ) ▶₁ #s
+4: !KU( sign(<'authbc', $S, (%last%+%1), l1, d1, %t>, ~sk) ) @ #vk.23
+5: Rcv( ~rid, $R, $S, %last, last_hash ) ▶₀ #a
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+2
+4
+0
+1
+3
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%last%+%1%+%1), link.1, d, %t.2>, x)) @ #vk.17
+3: !KU( sign(<'authbc', $S, (%last%+%1), l1, d1, %t.1>, ~sk)) @ #vk.25
+4: !KU( sign(<'authbc', $S, %last, link, data, %t>, ~sk) ) @ #vk.34
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%last%+%1%+%1), link.1, d, %t.2>, x)) @ #vk.17
+3: !Pk( $S, pkS ) ▶₁ #s
+4: !KU( sign(<'authbc', $S, (%last%+%1), l1, d1, %t.1>, ~sk)) @ #vk.25
+5: !KU( sign(<'authbc', $S, %last, link, data, %t>, ~sk) ) @ #vk.34
+6: Rcv( ~rid, $R, $S, %last.1, last_hash ) ▶₀ #vr.2
+7: (%last.1%+%1) ⊏ %last
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+6
+7
+2
+4
+5
+0
+1
+3
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%last%+%1%+%1%+%1), link.1, d, %t.2>, x)) @ #vk.17
+3: !Pk( $S, pkS ) ▶₁ #s
+4: !KU( sign(<'authbc', $S, (%last%+%1%+%1), l1, d1, %t.1>, ~sk)) @ #vk.25
+5: !KU( sign(<'authbc', $S, (%last%+%1), link, data, %t>, ~sk)) @ #vk.34
+6: Rcv( ~rid, $R, $S, %last, last_hash ) ▶₀ #vr.2
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+6
+2
+4
+5
+0
+1
+3
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%last%+%1), l1, d1, %t.1>, ~sk)) @ #vk.26
+3: !KU( sign(<'authbc', $S, %last, link, data, %t>, ~sk) ) @ #vk.34
+4: Snd( ~sid, $S, (%last%+%1%+%1), link.1 ) ▶₀ #vr.3
+5: !KU( ~data.1 ) @ #vk.17
+6: !Ltk( $S, sk.1 ) ▶₀ #s.1
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+6
+2
+3
+5
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, (%last%+%1), l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1%+%1), link.1, d, %t.1>, x)) @ #vk.15
+4: !Pk( $S, pkS ) ▶₁ #s
+5:  (#i = #a)  ∥ (#a < #i)
+6: !KU( sign(<'authbc', $S, (%last%+%1), link, data, %t>, ~sk)) @ #vk.23
+7: Rcv( ~rid, $R, $S, %last, last_hash ) ▶₀ #vr
+8: Clock( %t.2 ) ▶₀ #vr.2
+9:  (#a = #vr)  ∥ (#vr < #a)
+10:  (#vr = #a)  ∥ (#a < #vr)
+11: (%t.2%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+9
+10
+0
+7
+8
+11
+3
+6
+1
+2
+4
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, (%last%+%1), l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1%+%1), link.1, d, %t.1>, x)) @ #vk.15
+4: !Pk( $S, pkS ) ▶₁ #s
+5: !KU( sign(<'authbc', $S, (%last%+%1), link, data, %t>, ~sk)) @ #vk.23
+6: Rcv( ~rid, $R, $S, %last, last_hash ) ▶₀ #vr
+7: Clock( %t.2 ) ▶₀ #vr.2
+8:  (#a = #vr)  ∥ (#vr < #a)
+9:  (#vr = #a)  ∥ (#a < #vr)
+10: (%t.2%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+8
+9
+0
+6
+7
+10
+3
+5
+1
+2
+4
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, (%last%+%1), l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1%+%1), link.1, d, %t.2>, x)) @ #vk.15
+4: !Pk( $S, pkS ) ▶₁ #s
+5: !KU( sign(<'authbc', $S, (%last%+%1), link, data, %t>, ~sk)) @ #vk.23
+6: Rcv( ~rid, $R, $S, %last, last_hash ) ▶₀ #a
+7: Clock( %t.1 ) ▶₀ #vr.1
+8: (%t.1%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+6
+7
+8
+3
+5
+1
+2
+4
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: Accept( $R, $S, (%last%+%1), l1, d1, t1, a1 ) @ #a
+1: !Pk( $S, pk(x) ) ▶₂ #i
+2: !Time( %now ) ▶₃ #i
+3: !KU( sign(<'authbc', $S, (%last%+%1%+%1), link.1, d, %t.2>, x)) @ #vk.15
+4: !Pk( $S, pkS ) ▶₁ #s
+5: !KU( sign(<'authbc', $S, (%last%+%1), link, data, %t>, ~sk)) @ #vk.23
+6: Rcv( ~rid, $R, $S, %last, last_hash ) ▶₀ #a
+7: Clock( %t.1 ) ▶₀ #vr.1
+8: (%t.1%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+6
+7
+8
+3
+5
+1
+2
+4
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: !Ltk( $S, sk.1 ) ▶₀ #s.1
+5: Snd( ~sid, $S, %last, link ) ▶₀ #vr.4
+6: !KU( h(<'authbc', $S, %last, link, ~data, %1>) ) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+2
+3
+6
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: Snd( ~sid, $S, %last, link ) ▶₀ #vr.4
+5: !KU( h(<'authbc', $S, %last, link, ~data, %1>) ) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+2
+3
+5
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%seq%+%1), l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.2 ) @ #vk.14
+4: !KU( h(<'authbc', $S, (%seq%+%1),         h(<'authbc', $S, %seq, link, ~data, %1>), ~data.1, %1>)) @ #vk.12
+5: Snd( ~sid, $S, %seq, link ) ▶₀ #vr.5
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %1, l1, d1, %t>, ~sk) ) @ #vk.22
+3: !KU( ~data.1 ) @ #vk.14
+4: !KU( h(<'authbc', $S, %1, 'genesis', ~data, %1>) ) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%seq%+%1%+%1), l1, d1, %t>, ~sk)) @ #vk.23
+3: !KU( ~data.3 ) @ #vk.14
+4: !KU( h(<'authbc', $S, (%seq%+%1%+%1),         h(<'authbc', $S, (%seq%+%1),            h(<'authbc', $S, %seq, link, ~data, %1>), ~data.1, %1>),         ~data.2, %1>)) @ #vk.12
+5: Snd( ~sid, $S, %seq, link ) ▶₀ #vr.6
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%1%+%1), l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.2 ) @ #vk.14
+4: !KU( h(<'authbc', $S, (%1%+%1),         h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>)) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%seq%+%1%+%1%+%1), l1, d1, %t>, ~sk)) @ #vk.23
+3: !KU( ~data.4 ) @ #vk.14
+4: !KU( h(<'authbc', $S, (%seq%+%1%+%1%+%1),         h(<'authbc', $S, (%seq%+%1%+%1),            h(<'authbc', $S, (%seq%+%1),               h(<'authbc', $S, %seq, link, ~data, %1>), ~data.1, %1>),            ~data.2, %1>),         ~data.3, %1>)) @ #vk.12
+5: Snd( ~sid, $S, %seq, link ) ▶₀ #vr.7
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%1%+%1%+%1), l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.3 ) @ #vk.14
+4: !KU( h(<'authbc', $S, (%1%+%1%+%1),         h(<'authbc', $S, (%1%+%1),            h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>),         ~data.2, %1>)) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%seq%+%1%+%1%+%1%+%1), l1, d1, %t>, ~sk)) @ #vk.23
+3: !KU( ~data.5 ) @ #vk.14
+4: !KU( h(<'authbc', $S, (%seq%+%1%+%1%+%1%+%1),         h(<'authbc', $S, (%seq%+%1%+%1%+%1),            h(<'authbc', $S, (%seq%+%1%+%1),               h(<'authbc', $S, (%seq%+%1),                  h(<'authbc', $S, %seq, link, ~data, %1>), ~data.1, %1>),               ~data.2, %1>),            ~data.3, %1>),         ~data.4, %1>)) @ #vk.12
+5: Snd( ~sid, $S, %seq, link ) ▶₀ #vr.8
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%1%+%1%+%1%+%1), l1, d1, %t>, ~sk)) @ #vk.23
+3: !KU( ~data.4 ) @ #vk.14
+4: !KU( h(<'authbc', $S, (%1%+%1%+%1%+%1),         h(<'authbc', $S, (%1%+%1%+%1),            h(<'authbc', $S, (%1%+%1),               h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>),            ~data.2, %1>),         ~data.3, %1>)) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%seq%+%1%+%1%+%1%+%1%+%1), l1, d1, %t>,          ~sk)) @ #vk.23
+3: !KU( ~data.6 ) @ #vk.14
+4: !KU( h(<'authbc', $S, (%seq%+%1%+%1%+%1%+%1%+%1),         h(<'authbc', $S, (%seq%+%1%+%1%+%1%+%1),            h(<'authbc', $S, (%seq%+%1%+%1%+%1),               h(<'authbc', $S, (%seq%+%1%+%1),                  h(<'authbc', $S, (%seq%+%1),                     h(<'authbc', $S, %seq, link, ~data, %1>), ~data.1, %1>),                  ~data.2, %1>),               ~data.3, %1>),            ~data.4, %1>),         ~data.5, %1>)) @ #vk.12
+5: Snd( ~sid, $S, %seq, link ) ▶₀ #vr.9
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%1%+%1%+%1%+%1%+%1), l1, d1, %t>, ~sk)) @ #vk.23
+3: !KU( ~data.5 ) @ #vk.14
+4: !KU( h(<'authbc', $S, (%1%+%1%+%1%+%1%+%1),         h(<'authbc', $S, (%1%+%1%+%1%+%1),            h(<'authbc', $S, (%1%+%1%+%1),               h(<'authbc', $S, (%1%+%1),                  h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>),               ~data.2, %1>),            ~data.3, %1>),         ~data.4, %1>)) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%seq%+%1%+%1%+%1%+%1%+%1%+%1), l1, d1, %t          >,          ~sk)) @ #vk.23
+3: !KU( ~data.7 ) @ #vk.14
+4: !KU( h(<'authbc', $S, (%seq%+%1%+%1%+%1%+%1%+%1%+%1),         h(<'authbc', $S, (%seq%+%1%+%1%+%1%+%1%+%1),            h(<'authbc', $S, (%seq%+%1%+%1%+%1%+%1),               h(<'authbc', $S, (%seq%+%1%+%1%+%1),                  h(<'authbc', $S, (%seq%+%1%+%1),                     h(<'authbc', $S, (%seq%+%1),                        h(<'authbc', $S, %seq, link, ~data, %1>), ~data.1, %1>),                     ~data.2, %1>),                  ~data.3, %1>),               ~data.4, %1>),            ~data.5, %1>),         ~data.6, %1>)) @ #vk.12
+5: Snd( ~sid, $S, %seq, link ) ▶₀ #vr.10
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%1%+%1%+%1%+%1%+%1%+%1), l1, d1, %t>,          ~sk)) @ #vk.23
+3: !KU( ~data.6 ) @ #vk.14
+4: !KU( h(<'authbc', $S, (%1%+%1%+%1%+%1%+%1%+%1),         h(<'authbc', $S, (%1%+%1%+%1%+%1%+%1),            h(<'authbc', $S, (%1%+%1%+%1%+%1),               h(<'authbc', $S, (%1%+%1%+%1),                  h(<'authbc', $S, (%1%+%1),                     h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>),                  ~data.2, %1>),               ~data.3, %1>),            ~data.4, %1>),         ~data.5, %1>)) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.5 ) @ #vk.15
+3: !KU( h(<'authbc', $S, (%1%+%1%+%1%+%1%+%1),         h(<'authbc', $S, (%1%+%1%+%1%+%1),            h(<'authbc', $S, (%1%+%1%+%1),               h(<'authbc', $S, (%1%+%1),                  h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>),               ~data.2, %1>),            ~data.3, %1>),         ~data.4, %1>)) @ #vk.13
+4: !KU( ~sk ) @ #vk.24
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.4 ) @ #vk.15
+3: !KU( h(<'authbc', $S, (%1%+%1%+%1%+%1),         h(<'authbc', $S, (%1%+%1%+%1),            h(<'authbc', $S, (%1%+%1),               h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>),            ~data.2, %1>),         ~data.3, %1>)) @ #vk.13
+4: !KU( ~sk ) @ #vk.24
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( h(<'authbc', $S, (%1%+%1%+%1%+%1),         h(<'authbc', $S, (%1%+%1%+%1),            h(<'authbc', $S, (%1%+%1),               h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>),            ~data.2, %1>),         ~data.3, %1>)) @ #vk.14
+3: !KU( ~sk ) @ #vk.24
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.3 ) @ #vk.15
+3: !KU( h(<'authbc', $S, (%1%+%1%+%1),         h(<'authbc', $S, (%1%+%1),            h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>),         ~data.2, %1>)) @ #vk.13
+4: !KU( ~sk ) @ #vk.24
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( h(<'authbc', $S, (%1%+%1%+%1),         h(<'authbc', $S, (%1%+%1),            h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>),         ~data.2, %1>)) @ #vk.14
+3: !KU( ~sk ) @ #vk.24
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~sk ) @ #vk.24
+3: Snd( ~sid.1, $S.1, %seq,     h(<'authbc', $S, (%1%+%1%+%1),         h(<'authbc', $S, (%1%+%1),            h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>),         ~data.2, %1>)) ▶₀ #vr.13
+4: !Ltk( $S.1, sk.2 ) ▶₀ #s.2
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+4
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~sk ) @ #vk.24
+3: Snd( ~sid.1, $S.1, %seq,     h(<'authbc', $S, (%1%+%1%+%1),         h(<'authbc', $S, (%1%+%1),            h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>),         ~data.2, %1>)) ▶₀ #vr.13
+4: Clock( %t.1 ) ▶₀ #vr.20
+5: !Ltk( $S.1, sk.2 ) ▶₀ #s.2
+6: (%t.1%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+4
+5
+6
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~sk ) @ #vk.28
+3: !KU( h(<'authbc', $S, (%1%+%1),         h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>)) @ #vk.30
+4: !KU( ~data.2 ) @ #vk.31
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~sk ) @ #vk.24
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.2 ) @ #vk.15
+3: !KU( h(<'authbc', $S, (%1%+%1),         h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>)) @ #vk.13
+4: !KU( ~sk ) @ #vk.24
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( h(<'authbc', $S, (%1%+%1),         h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>)) @ #vk.14
+3: !KU( ~sk ) @ #vk.24
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~sk ) @ #vk.24
+3: Snd( ~sid.1, $S.1, %seq,     h(<'authbc', $S, (%1%+%1),         h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>)) ▶₀ #vr.12
+4: !Ltk( $S.1, sk.2 ) ▶₀ #s.2
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+4
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~sk ) @ #vk.24
+3: Snd( ~sid.1, $S.1, %seq,     h(<'authbc', $S, (%1%+%1),         h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>)) ▶₀ #vr.12
+4: Clock( %t.1 ) ▶₀ #vr.19
+5: !Ltk( $S.1, sk.2 ) ▶₀ #s.2
+6: (%t.1%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+4
+5
+6
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~sk ) @ #vk.28
+3: !KU( h(<'authbc', $S, %1, 'genesis', ~data, %1>) ) @ #vk.30
+4: !KU( ~data.1 ) @ #vk.31
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~sk ) @ #vk.24
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~sk ) @ #vk.24
+3: Snd( ~sid.1, $S.1, %seq,     h(<'authbc', $S, (%1%+%1),         h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>)) ▶₀ #vr.12
+4: Clock( %t.1 ) ▶₀ #vr.19
+5: !Ltk( $S.1, sk.2 ) ▶₀ #s.2
+6: (%t.1%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+4
+5
+6
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( h(<'authbc', $S, %1, 'genesis', ~data, %1>) ) @ #vk.30
+3: !KU( ~data.1 ) @ #vk.31
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.1 ) @ #vk.15
+3: !KU( h(<'authbc', $S, %1, 'genesis', ~data, %1>) ) @ #vk.13
+4: !KU( ~sk ) @ #vk.23
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( h(<'authbc', $S, %1, 'genesis', ~data, %1>) ) @ #vk.14
+3: !KU( ~sk ) @ #vk.23
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~sk ) @ #vk.23
+3: Snd( ~sid.1, $S.1, %seq,     h(<'authbc', $S, %1, 'genesis', ~data, %1>)) ▶₀ #vr.11
+4: !Ltk( $S.1, sk.2 ) ▶₀ #s.2
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+4
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~sk ) @ #vk.23
+3: Snd( ~sid.1, $S.1, %seq,     h(<'authbc', $S, %1, 'genesis', ~data, %1>)) ▶₀ #vr.11
+4: Clock( %t.1 ) ▶₀ #vr.18
+5: !Ltk( $S.1, sk.2 ) ▶₀ #s.2
+6: (%t.1%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+4
+5
+6
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~sk ) @ #vk.27
+3: !KU( ~data ) @ #vk.30
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~sk ) @ #vk.23
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~sk ) @ #vk.23
+3: Snd( ~sid.1, $S.1, %seq,     h(<'authbc', $S, %1, 'genesis', ~data, %1>)) ▶₀ #vr.11
+4: Clock( %t.1 ) ▶₀ #vr.18
+5: !Ltk( $S.1, sk.2 ) ▶₀ #s.2
+6: (%t.1%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+4
+5
+6
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data ) @ #vk.30
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: Snd( ~sid, $S, (%last%+%1), link ) ▶₀ #vr.2
+4: Clock( %t.1 ) ▶₀ #vr.4
+5: !KU( ~data ) @ #vk.14
+6: !Ltk( $S, sk.1 ) ▶₀ #s.1
+7: (%t.1%+%1) ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+4
+6
+7
+2
+5
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: Clock( %t.1 ) ▶₀ #vr.4
+4: !KU( ~data.1 ) @ #vk.14
+5: !Ltk( $S, sk.1 ) ▶₀ #s.1
+6: (%t.1%+%1) ⊏ (%now%+%1)
+7: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+8: !KU( h(<'authbc', $S, %last, link, ~data, %1>) ) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+5
+6
+7
+2
+4
+8
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: Clock( %t.2 ) ▶₀ #vr.4
+4: !KU( ~data.1 ) @ #vk.14
+5: !Ltk( $S, sk.1 ) ▶₀ #s.1
+6: (%t.2%+%1) ⊏ (%now%+%1)
+7: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+8: Clock( %t.1 ) ▶₀ #vr.6
+9: !KU( h(<'authbc', $S, %last, link, ~data, (%t.1%+%1)>) ) @ #vk.12
+10:  (¬(#vr.4 < #vr.5))  ∥ (¬((%t.1%+%1) ⊏ (%t.2%+%1)))
+11: %t.1 ⊏ (%t.2%+%1)
+12: (%t.1%+%1) ⊏ (%now%+%1)
+13: %t.1 ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+10
+3
+5
+6
+7
+8
+11
+12
+13
+2
+4
+9
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: !Ltk( $S, sk.1 ) ▶₀ #s.1
+5: (%1%+%1) ⊏ (%now%+%1)
+6: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+7: !KU( h(<'authbc', $S, %last, link, ~data, %1>) ) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+6
+2
+3
+7
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: !Ltk( $S, sk.1 ) ▶₀ #s.1
+5: (%t.1%+%1%+%1) ⊏ (%now%+%1)
+6: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+7: !KU( h(<'authbc', $S, %last, link, ~data, %1>) ) @ #vk.12
+8: Clock( %t.1 ) ▶₀ #vr.6
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+6
+8
+2
+3
+7
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: (%1%+%1) ⊏ (%now%+%1)
+5: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+6: !KU( h(<'authbc', $S, %last, link, ~data, %1>) ) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+2
+3
+6
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( (%newVar%+%1) ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+5: !KU( h(<'authbc', $S, %last, link, ~data, %1>) ) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+2
+3
+5
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( (%newVar%+%1) ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+5: !KU( h(<'authbc', $S, %last, link, ~data, %1>) ) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+2
+3
+5
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( (%newVar%+%1) ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%seq%+%1), l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.2 ) @ #vk.14
+4: !KU( h(<'authbc', $S, (%seq%+%1),         h(<'authbc', $S, %seq, link, ~data, %1>), ~data.1, %1>)) @ #vk.12
+5: Snd( ~sid, $S, %seq, link ) ▶₀ #vr.6
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( (%newVar%+%1) ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %1, l1, d1, %t>, ~sk) ) @ #vk.22
+3: !KU( ~data.1 ) @ #vk.14
+4: !KU( h(<'authbc', $S, %1, 'genesis', ~data, %1>) ) @ #vk.13
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( (%newVar%+%1) ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%seq%+%1%+%1), l1, d1, %t>, ~sk)) @ #vk.23
+3: !KU( ~data.3 ) @ #vk.14
+4: !KU( h(<'authbc', $S, (%seq%+%1%+%1),         h(<'authbc', $S, (%seq%+%1),            h(<'authbc', $S, %seq, link, ~data, %1>), ~data.1, %1>),         ~data.2, %1>)) @ #vk.12
+5: Snd( ~sid, $S, %seq, link ) ▶₀ #vr.7
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( (%newVar%+%1) ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%1%+%1), l1, d1, %t>, ~sk) ) @ #vk.22
+3: !KU( ~data.2 ) @ #vk.14
+4: !KU( h(<'authbc', $S, (%1%+%1),         h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>)) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( (%newVar%+%1) ) ▶₃ #i
+2: !KU( ~data.1 ) @ #vk.15
+3: !KU( h(<'authbc', $S, %1, 'genesis', ~data, %1>) ) @ #vk.14
+4: !KU( ~sk ) @ #vk.23
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: !Ltk( $S, sk.1 ) ▶₀ #s.1
+5: (%t.1%+%1%+%1) ⊏ (%now%+%1)
+6: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+7: !KU( h(<'authbc', $S, %last, link, ~data, %1>) ) @ #vk.12
+8: Clock( %t.1 ) ▶₀ #vr.6
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+6
+8
+2
+3
+7
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: (%t.1%+%1%+%1) ⊏ (%now%+%1)
+5: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+6: !KU( h(<'authbc', $S, %last, link, ~data, %1>) ) @ #vk.12
+7: Clock( %t.1 ) ▶₀ #vr.6
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+7
+2
+3
+6
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( (%newVar%+%t.1%+%1) ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+5: !KU( h(<'authbc', $S, %last, link, ~data, %1>) ) @ #vk.12
+6: Clock( %t.1 ) ▶₀ #vr.6
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+6
+2
+3
+5
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( (%newVar%+%t.1%+%1) ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+5: !KU( h(<'authbc', $S, %last, link, ~data, %1>) ) @ #vk.12
+6: Clock( %t.1 ) ▶₀ #vr.6
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+6
+2
+3
+5
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( (%newVar%+%t.1%+%1) ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, (%seq%+%1), l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.2 ) @ #vk.14
+4: !KU( h(<'authbc', $S, (%seq%+%1),         h(<'authbc', $S, %seq, link, ~data, %1>), ~data.1, %1>)) @ #vk.12
+5: Clock( %t.1 ) ▶₀ #vr.6
+6: Snd( ~sid, $S, %seq, link ) ▶₀ #vr.7
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+6
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( (%newVar%+%t.1%+%1) ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %1, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: !KU( h(<'authbc', $S, %1, 'genesis', ~data, %1>) ) @ #vk.12
+5: Clock( %t.1 ) ▶₀ #vr.6
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+5
+2
+3
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: Clock( %t.2 ) ▶₀ #vr.4
+4: !KU( ~data.1 ) @ #vk.14
+5: !Ltk( $S, sk.1 ) ▶₀ #s.1
+6: (%t.2%+%1) ⊏ (%now%+%1)
+7: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+8: Clock( %t.1 ) ▶₀ #vr.6
+9: !KU( h(<'authbc', $S, %last, link, ~data, (%t.1%+%1)>) ) @ #vk.12
+10:  (¬(#vr.4 < #vr.5))  ∥ (¬((%t.1%+%1) ⊏ (%t.2%+%1)))
+11: %t.1 ⊏ (%t.2%+%1)
+12: (%t.1%+%1) ⊏ (%now%+%1)
+13: %t.1 ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+10
+3
+5
+6
+7
+8
+11
+12
+13
+2
+4
+9
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: Clock( %t.2 ) ▶₀ #vr.4
+4: !KU( ~data.1 ) @ #vk.14
+5: !Ltk( $S, sk.1 ) ▶₀ #s.1
+6: (%t.2%+%1) ⊏ (%now%+%1)
+7: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+8: Clock( %t.1 ) ▶₀ #vr.6
+9: !KU( h(<'authbc', $S, %last, link, ~data, (%t.1%+%1)>) ) @ #vk.12
+10: %t.1 ⊏ (%t.2%+%1)
+11: (%t.1%+%1) ⊏ (%now%+%1)
+12: %t.1 ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+5
+6
+7
+8
+10
+11
+12
+2
+4
+9
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: Clock( %t.1 ) ▶₀ #vr.4
+4: !KU( ~data.1 ) @ #vk.14
+5: !Ltk( $S, sk.1 ) ▶₀ #s.1
+6: (%t.1%+%1) ⊏ (%now%+%1)
+7: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+8: Clock( %t.1 ) ▶₀ #vr.6
+9: !KU( h(<'authbc', $S, %last, link, ~data, (%t.1%+%1)>) ) @ #vk.12
+10: %t.1 ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+5
+6
+7
+8
+10
+2
+4
+9
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: !Ltk( $S, sk.1 ) ▶₀ #s.1
+5: (%1%+%1) ⊏ (%now%+%1)
+6: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+7: Clock( %1 ) ▶₀ #vr.6
+8: !KU( h(<'authbc', $S, %last, link, ~data, (%1%+%1)>) ) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+6
+7
+2
+3
+8
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: !Ltk( $S, sk.1 ) ▶₀ #s.1
+5: (%t.2%+%1%+%1) ⊏ (%now%+%1)
+6: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+7: Clock( %t.1 ) ▶₀ #vr.6
+8: !KU( h(<'authbc', $S, %last, link, ~data, (%t.1%+%1)>) ) @ #vk.12
+9: %t.1 ⊏ (%t.2%+%1%+%1)
+10: (%t.1%+%1) ⊏ (%now%+%1)
+11: %t.1 ⊏ (%now%+%1)
+12: Clock( %t.2 ) ▶₀ #vr.7
+13:  (¬(#vr.7 < #vr.5))  ∥ (¬((%t.1%+%1) ⊏ (%t.2%+%1)))
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+13
+4
+5
+6
+7
+9
+10
+11
+12
+2
+3
+8
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: (%1%+%1) ⊏ (%now%+%1)
+5: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+6: Clock( %1 ) ▶₀ #vr.6
+7: !KU( h(<'authbc', $S, %last, link, ~data, (%1%+%1)>) ) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+6
+2
+3
+7
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( (%newVar%+%1) ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+5: Clock( %1 ) ▶₀ #vr.6
+6: !KU( h(<'authbc', $S, %last, link, ~data, (%1%+%1)>) ) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+2
+3
+6
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( (%newVar%+%1) ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+5: Clock( %1 ) ▶₀ #vr.6
+6: !KU( h(<'authbc', $S, %last, link, ~data, (%1%+%1)>) ) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+2
+3
+6
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: !Ltk( $S, sk.1 ) ▶₀ #s.1
+5: (%t.2%+%1%+%1) ⊏ (%now%+%1)
+6: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+7: Clock( %t.1 ) ▶₀ #vr.6
+8: !KU( h(<'authbc', $S, %last, link, ~data, (%t.1%+%1)>) ) @ #vk.12
+9: %t.1 ⊏ (%t.2%+%1%+%1)
+10: (%t.1%+%1) ⊏ (%now%+%1)
+11: %t.1 ⊏ (%now%+%1)
+12: Clock( %t.2 ) ▶₀ #vr.7
+13:  (¬(#vr.7 < #vr.5))  ∥ (¬((%t.1%+%1) ⊏ (%t.2%+%1)))
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+13
+4
+5
+6
+7
+9
+10
+11
+12
+2
+3
+8
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: !Ltk( $S, sk.1 ) ▶₀ #s.1
+5: (%t.2%+%1%+%1) ⊏ (%now%+%1)
+6: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+7: Clock( %t.1 ) ▶₀ #vr.6
+8: !KU( h(<'authbc', $S, %last, link, ~data, (%t.1%+%1)>) ) @ #vk.12
+9: %t.1 ⊏ (%t.2%+%1%+%1)
+10: (%t.1%+%1) ⊏ (%now%+%1)
+11: %t.1 ⊏ (%now%+%1)
+12: Clock( %t.2 ) ▶₀ #vr.7
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+6
+7
+9
+10
+11
+12
+2
+3
+8
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: !Ltk( $S, sk.1 ) ▶₀ #s.1
+5: (%t.2%+%1%+%1) ⊏ (%now%+%1)
+6: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+7: Clock( %t.1 ) ▶₀ #vr.6
+8: !KU( h(<'authbc', $S, %last, link, ~data, (%t.1%+%1)>) ) @ #vk.12
+9: %t.1 ⊏ (%t.2%+%1%+%1)
+10: (%t.1%+%1) ⊏ (%now%+%1)
+11: %t.1 ⊏ (%now%+%1)
+12: Clock( %t.2 ) ▶₀ #vr.7
+13: %t.2 ⊏ (%t.1%+%1)
+14: %t.2 ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+6
+7
+9
+10
+11
+12
+13
+14
+2
+3
+8
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: (%t.2%+%1%+%1) ⊏ (%now%+%1)
+5: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+6: Clock( %t.1 ) ▶₀ #vr.6
+7: !KU( h(<'authbc', $S, %last, link, ~data, (%t.1%+%1)>) ) @ #vk.12
+8: %t.1 ⊏ (%t.2%+%1%+%1)
+9: (%t.1%+%1) ⊏ (%now%+%1)
+10: %t.1 ⊏ (%now%+%1)
+11: Clock( %t.2 ) ▶₀ #vr.7
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+6
+8
+9
+10
+11
+2
+3
+7
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: (%t.2%+%1%+%1) ⊏ (%now%+%1)
+5: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+6: Clock( %t.1 ) ▶₀ #vr.6
+7: !KU( h(<'authbc', $S, %last, link, ~data, (%t.1%+%1)>) ) @ #vk.12
+8: %t.1 ⊏ (%t.2%+%1%+%1)
+9: (%t.1%+%1) ⊏ (%now%+%1)
+10: %t.1 ⊏ (%now%+%1)
+11: Clock( %t.2 ) ▶₀ #vr.7
+12: %t.2 ⊏ (%t.1%+%1)
+13: %t.2 ⊏ (%now%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+6
+8
+9
+10
+11
+12
+13
+2
+3
+7
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: !Ltk( $S, sk.1 ) ▶₀ #s.1
+5: (%1%+%1) ⊏ (%now%+%1)
+6: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+7: Clock( %1 ) ▶₀ #vr.6
+8: !KU( h(<'authbc', $S, %last, link, ~data, (%1%+%1)>) ) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+6
+7
+2
+3
+8
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: !Ltk( $S, sk.1 ) ▶₀ #s.1
+5: (%t.1%+%1%+%1) ⊏ (%now%+%1)
+6: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+7: Clock( (%t.1%+%1) ) ▶₀ #vr.6
+8: !KU( h(<'authbc', $S, %last, link, ~data, (%t.1%+%1%+%1)>)) @ #vk.12
+9: (%t.1%+%1) ⊏ (%now%+%1)
+10: Clock( %t.1 ) ▶₀ #vr.7
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+6
+7
+9
+10
+2
+3
+8
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: (%1%+%1) ⊏ (%now%+%1)
+5: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+6: Clock( %1 ) ▶₀ #vr.6
+7: !KU( h(<'authbc', $S, %last, link, ~data, (%1%+%1)>) ) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+6
+2
+3
+7
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( (%newVar%+%1) ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+5: Clock( %1 ) ▶₀ #vr.6
+6: !KU( h(<'authbc', $S, %last, link, ~data, (%1%+%1)>) ) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+2
+3
+6
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( (%newVar%+%1) ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+5: Clock( %1 ) ▶₀ #vr.6
+6: !KU( h(<'authbc', $S, %last, link, ~data, (%1%+%1)>) ) @ #vk.12
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+2
+3
+6
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: !Ltk( $S, sk.1 ) ▶₀ #s.1
+5: (%t.1%+%1%+%1) ⊏ (%now%+%1)
+6: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+7: Clock( (%t.1%+%1) ) ▶₀ #vr.6
+8: !KU( h(<'authbc', $S, %last, link, ~data, (%t.1%+%1%+%1)>)) @ #vk.12
+9: (%t.1%+%1) ⊏ (%now%+%1)
+10: Clock( %t.1 ) ▶₀ #vr.7
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+6
+7
+9
+10
+2
+3
+8
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: (%t.1%+%1%+%1) ⊏ (%now%+%1)
+5: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+6: Clock( (%t.1%+%1) ) ▶₀ #vr.6
+7: !KU( h(<'authbc', $S, %last, link, ~data, (%t.1%+%1%+%1)>)) @ #vk.12
+8: (%t.1%+%1) ⊏ (%now%+%1)
+9: Clock( %t.1 ) ▶₀ #vr.7
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+6
+8
+9
+2
+3
+7
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(~sk) ) ▶₂ #i
+1: !Time( (%newVar%+%t.1%+%1) ) ▶₃ #i
+2: !KU( sign(<'authbc', $S, %last, l1, d1, %t>, ~sk) ) @ #vk.23
+3: !KU( ~data.1 ) @ #vk.14
+4: Snd( ~sid, $S, %last, link ) ▶₀ #vr.5
+5: Clock( (%t.1%+%1) ) ▶₀ #vr.6
+6: !KU( h(<'authbc', $S, %last, link, ~data, (%t.1%+%1%+%1)>)) @ #vk.12
+7: Clock( %t.1 ) ▶₀ #vr.7
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+5
+7
+2
+3
+6
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: Snd( ~sid, $S, %last, l1 ) ▶₀ #vr.2
+3: !KU( ~data ) @ #vk.22
+4: !Ltk( $S, sk.1 ) ▶₀ #s.1
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+4
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~sk ) @ #vk.25
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.1 ) @ #vk.22
+3: !Ltk( $S, sk.1 ) ▶₀ #s.1
+4: Snd( ~sid, $S, %seq, link ) ▶₀ #vr.4
+5: !KU( h(<'authbc', $S, %seq, link, ~data, %1>) ) @ #vk.20
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+4
+2
+5
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data ) @ #vk.22
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.1 ) @ #vk.22
+3: Snd( ~sid, $S, %seq, link ) ▶₀ #vr.4
+4: !KU( h(<'authbc', $S, %seq, link, ~data, %1>) ) @ #vk.20
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+2
+4
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.2 ) @ #vk.22
+3: !KU( h(<'authbc', $S, (%seq%+%1),         h(<'authbc', $S, %seq, link, ~data, %1>), ~data.1, %1>)) @ #vk.20
+4: Snd( ~sid, $S, %seq, link ) ▶₀ #vr.5
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.1 ) @ #vk.22
+3: !KU( h(<'authbc', $S, %1, 'genesis', ~data, %1>) ) @ #vk.20
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.3 ) @ #vk.22
+3: !KU( h(<'authbc', $S, (%seq%+%1%+%1),         h(<'authbc', $S, (%seq%+%1),            h(<'authbc', $S, %seq, link, ~data, %1>), ~data.1, %1>),         ~data.2, %1>)) @ #vk.20
+4: Snd( ~sid, $S, %seq, link ) ▶₀ #vr.6
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.2 ) @ #vk.22
+3: !KU( h(<'authbc', $S, (%1%+%1),         h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>)) @ #vk.20
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.4 ) @ #vk.22
+3: !KU( h(<'authbc', $S, (%seq%+%1%+%1%+%1),         h(<'authbc', $S, (%seq%+%1%+%1),            h(<'authbc', $S, (%seq%+%1),               h(<'authbc', $S, %seq, link, ~data, %1>), ~data.1, %1>),            ~data.2, %1>),         ~data.3, %1>)) @ #vk.20
+4: Snd( ~sid, $S, %seq, link ) ▶₀ #vr.7
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.3 ) @ #vk.22
+3: !KU( h(<'authbc', $S, (%1%+%1%+%1),         h(<'authbc', $S, (%1%+%1),            h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>),         ~data.2, %1>)) @ #vk.20
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.5 ) @ #vk.22
+3: !KU( h(<'authbc', $S, (%seq%+%1%+%1%+%1%+%1),         h(<'authbc', $S, (%seq%+%1%+%1%+%1),            h(<'authbc', $S, (%seq%+%1%+%1),               h(<'authbc', $S, (%seq%+%1),                  h(<'authbc', $S, %seq, link, ~data, %1>), ~data.1, %1>),               ~data.2, %1>),            ~data.3, %1>),         ~data.4, %1>)) @ #vk.20
+4: Snd( ~sid, $S, %seq, link ) ▶₀ #vr.8
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.4 ) @ #vk.22
+3: !KU( h(<'authbc', $S, (%1%+%1%+%1%+%1),         h(<'authbc', $S, (%1%+%1%+%1),            h(<'authbc', $S, (%1%+%1),               h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>),            ~data.2, %1>),         ~data.3, %1>)) @ #vk.20
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.6 ) @ #vk.22
+3: !KU( h(<'authbc', $S, (%seq%+%1%+%1%+%1%+%1%+%1),         h(<'authbc', $S, (%seq%+%1%+%1%+%1%+%1),            h(<'authbc', $S, (%seq%+%1%+%1%+%1),               h(<'authbc', $S, (%seq%+%1%+%1),                  h(<'authbc', $S, (%seq%+%1),                     h(<'authbc', $S, %seq, link, ~data, %1>), ~data.1, %1>),                  ~data.2, %1>),               ~data.3, %1>),            ~data.4, %1>),         ~data.5, %1>)) @ #vk.20
+4: Snd( ~sid, $S, %seq, link ) ▶₀ #vr.9
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+4
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.5 ) @ #vk.22
+3: !KU( h(<'authbc', $S, (%1%+%1%+%1%+%1%+%1),         h(<'authbc', $S, (%1%+%1%+%1%+%1),            h(<'authbc', $S, (%1%+%1%+%1),               h(<'authbc', $S, (%1%+%1),                  h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>),               ~data.2, %1>),            ~data.3, %1>),         ~data.4, %1>)) @ #vk.20
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( h(<'authbc', $S, (%1%+%1%+%1%+%1),         h(<'authbc', $S, (%1%+%1%+%1),            h(<'authbc', $S, (%1%+%1),               h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>),            ~data.2, %1>),         ~data.3, %1>)) @ #vk.21
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( h(<'authbc', $S, (%1%+%1%+%1),         h(<'authbc', $S, (%1%+%1),            h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>),         ~data.2, %1>)) @ #vk.21
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: Snd( ~sid.1, $S.1, %seq,     h(<'authbc', $S, (%1%+%1%+%1),         h(<'authbc', $S, (%1%+%1),            h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>),         ~data.2, %1>)) ▶₀ #vr.13
+3: !Ltk( $S.1, sk.2 ) ▶₀ #s.2
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( h(<'authbc', $S, (%1%+%1),         h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>)) @ #vk.31
+3: !KU( ~data.2 ) @ #vk.32
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( h(<'authbc', $S, (%1%+%1),         h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>)) @ #vk.21
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: Snd( ~sid.1, $S.1, %seq,     h(<'authbc', $S, (%1%+%1),         h(<'authbc', $S, %1, 'genesis', ~data, %1>), ~data.1, %1>)) ▶₀ #vr.12
+3: !Ltk( $S.1, sk.2 ) ▶₀ #s.2
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( h(<'authbc', $S, %1, 'genesis', ~data, %1>) ) @ #vk.31
+3: !KU( ~data.1 ) @ #vk.32
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Time( %now ) ▶₃ #i
+1: !KU( ~sk ) @ #vk.24
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+1
+0
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.1 ) @ #vk.32
+3: Snd( ~sid.1, $S.1, %seq,     h(<'authbc', $S, %1, 'genesis', ~data, %1>)) ▶₀ #vr.12
+4: !Ltk( $S.1, sk.2 ) ▶₀ #s.2
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+4
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.1 ) @ #vk.36
+3: !KU( ~data ) @ #vk.39
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data.1 ) @ #vk.32
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( h(<'authbc', $S, %1, 'genesis', ~data, %1>) ) @ #vk.21
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: Snd( ~sid.1, $S.1, %seq,     h(<'authbc', $S, %1, 'genesis', ~data, %1>)) ▶₀ #vr.11
+3: !Ltk( $S.1, sk.2 ) ▶₀ #s.2
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+3
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+2: !KU( ~data ) @ #vk.31
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+2
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Time( %now ) ▶₃ #i
+1: !KU( ~sk ) @ #vk.24
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+1
+0
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Time( %now ) ▶₃ #i
+1: !KU( ~sk ) @ #vk.30
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+1
+0
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Pk( $S, pk(x) ) ▶₂ #i
+1: !Time( %now ) ▶₃ #i
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+1
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Time( %now ) ▶₃ #i
+1: !KU( ~sk ) @ #vk.23
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+1
+0
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !Time( %now ) ▶₃ #i
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+

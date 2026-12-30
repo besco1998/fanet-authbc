@@ -1028,15 +1028,19 @@ another folder is named.
 ### 8.5 Security
 
 **E27 — Formal proofs in Tamarin** (A6) [proof]
-* *How:* `formal/*.spthy`, `formal/prove_each.sh`.
-* *Result:* origin and integrity, replay, injective agreement, equivocation, gap detection
-  (`formal/authbc_counters.spthy`) and continuity are proven; delayed frames: an attack without
-  the window, refused with it (`formal/authbc_time.spthy`). One model with everything
-  (`formal/authbc_full.spthy`) did not terminate.
-* *Registration:* `predictions/A6.md` — the registered model settled 3 of 9 lemmas; 15 of 19
-  predicted verdicts missed. Two of the three successful models were made after registration
-  (`docs/revision/STATUS.md`, A6; `thesis/appB_preregistrations.tex`).
-* *Limits:* the three models are not composed; canonical encoding is assumed injective.
+* *How:* `formal/authbc_one.spthy`, `formal/prove_one.sh`; `formal/check_mutants.py` breaks the model
+  on purpose; the output is in `formal/proofs/`.
+* *Result:* origin and integrity, replay, injective agreement, equivocation, continuity, gap detection
+  and bounded-delay freshness are proven in one model with the sequence numbers, the chain and the
+  clock (F153). Without the window a delayed frame is accepted. The link's own part: two receivers
+  that hold the same frame, each taken directly after its predecessor, hold the same predecessor,
+  even when the sender's key is revealed.
+* *Registration:* `predictions/A6b.md`, a confirmation of an exploration. Before it, `predictions/A6.md`:
+  the registered model settled 3 of 9 lemmas, 15 of 19 predicted verdicts missed, and the properties
+  were proven across three models, two of them made after registration.
+* *Limits:* perfect cryptography, one global clock, whole frames and not records, one session per key;
+  key and delta records and the group MAC are not modeled. A proof about the model is not a proof
+  about the code. Gap detection and the one-tick bound follow closely from the receiver's own checks.
 
 **E28 — The timestamp acceptance window** (A5) [simulated clocks, real frames]
 * *How:* `analysis/replay_window.py` → `results/raw/replay_window.csv`; 72 000 honest frames per
@@ -1302,8 +1306,8 @@ hid three errors until it was built (`docs/LOGBOOK.md` 2026-10-06).
   and radio energy are modelled.
 * **Security scope:** no confidentiality, availability or key management; an insider holding the
   group key can still flood; the time window holds while GNSS time is available, and through an
-  outage for half an hour to 15 h depending on the oscillator; the three Tamarin models are not
-  composed; the encoding is proven injective.
+  outage for half an hour to 15 h depending on the oscillator; the proofs are
+  about a model that works on whole frames, not about the code; the encoding is proven injective.
 * **Post-quantum:** ML-DSA's 2 420 B signature cannot travel in one frame at any batch size.
 * **Multi-hop:** relays are implemented but not measured.
 
