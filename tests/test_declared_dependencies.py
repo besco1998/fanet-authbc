@@ -6,7 +6,8 @@ been installed by hand for an earlier measurement and never declared. `make all`
 kind of defect from inside the environment that has it, so this test reads the declarations and
 the import statements instead of trying an import.
 
-What is scanned: `src/`, `analysis/`, `tests/` and the drivers directly under `ns3/`. What is not:
+What is scanned: `src/`, `analysis/`, `tests/`, `formal/` (since 2026-12-30, when a test began to
+import its scripts) and the drivers directly under `ns3/`. What is not:
 `hw/`, whose scripts run on the boards with the packages `hw/SETUP.md` installs there, and the
 vendored ns-3 trees.
 """
@@ -19,7 +20,7 @@ import tomllib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-SCANNED = ("src", "analysis", "tests")
+SCANNED = ("src", "analysis", "tests", "formal")
 # A distribution whose import name is not its own name.
 IMPORT_NAME = {"pyyaml": "yaml"}
 # Imported by one tool that the test suite never runs, inside the function that needs it. Each
