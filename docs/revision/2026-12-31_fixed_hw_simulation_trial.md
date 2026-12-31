@@ -25,6 +25,10 @@ Tests: `tests/test_hw_sim_fixed.py`. Table: `results/raw/hw_sim_fixed.csv`.
 
 ## The answer
 
+> **Read with `2026-12-31_two_board_mismatch.md`, written later the same day.** The radios' frames
+> wait longer than this simulation's. When that is corrected the pairs come into range but the three
+> boards leave it, so the 17 of 19 below was partly errors cancelling.
+
 * **The fixes do what the diagnosis said for three boards.** With them, the measured loss lies inside
   the simulation's 4–15 µs range at **17 of 19** points of V1a and V1b. The exceptions are A22 (the
   simulation is above at every δ, +6 … +65 %) and A40 (below at every δ, −14 … −5 %).

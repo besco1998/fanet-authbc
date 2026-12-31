@@ -55,6 +55,8 @@ class StationRule:
     p_post: tuple[float, ...]             # counter drawn after the station's own frame
     early_countdown: bool = False         # also decremented at the end of the wait (DIFS boundary)
     d_rx_s: float | None = None           # the wait after another station's frame; None: d_s (C2)
+    p_post_second: tuple[float, ...] | None = None   # drawn after a frame that itself followed the
+    #                                       station's own frame with no backoff; None: p_post
 
 
 @dataclass(frozen=True)
@@ -83,14 +85,17 @@ def _sampler(dist: Sequence[float], rng: random.Random):  # noqa: ANN202 - a sma
 
 def run(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *, slot_s: float,
         delta_s: float, sim_time_s: float = 20.0, seed: int = 1, warmup_s: float = 1.0,
-        tie_collides: bool = False,
+        tie_collides: bool = False, rates: Sequence[float] | None = None,
         trace: list[tuple[int, float, float, bool]] | None = None) -> Result:
-    """One run of len(rules) stations, each sending frames_per_s frames of airtime_s.
+    """One run of len(rules) stations, each sending frames_per_s frames of airtime_s, or station j
+    sending rates[j] (a stand-in for other networks' traffic).
 
     With `trace`, every frame sent after the warm-up is appended to it as (station, arrival, start,
     lost): the record a sniffer and the senders' logs give, for testing C2's classifier
     (`analysis/c2_frames.py`) against this simulation's own labels. Tracing makes no random draw."""
     n = len(rules)
+    if rates is not None and len(rates) != n:
+        raise ValueError("one rate per station")
     if n < 1 or frames_per_s <= 0 or airtime_s <= 0 or slot_s <= 0 or delta_s < 0:
         raise ValueError("bad arguments")
     rng = random.Random(seed)
@@ -98,9 +103,10 @@ def run(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *, 
     collided: dict[tuple[int, tuple[int, ...]], int] = {}
     draw_defer = [_sampler(r.p_defer, rng) for r in rules]
     draw_post = [_sampler(r.p_post, rng) for r in rules]
-    period = 1.0 / frames_per_s
-    arrivals = sorted((k * period + rng.random() * period, j)
-                      for j in range(n) for k in range(int(sim_time_s / period)))
+    draw_second = [_sampler(r.p_post_second or r.p_post, rng) for r in rules]
+    periods = [1.0 / f for f in (rates or [frames_per_s] * n)]
+    arrivals = sorted((k * p + rng.random() * p, j)
+                      for j, p in enumerate(periods) for k in range(int(sim_time_s / p)))
     queued = [0] * n
     pending: list[deque[float]] = [deque() for _ in range(n)]   # arrival times, traced only
     counter: list[int | None] = [None] * n
@@ -237,7 +243,10 @@ def run(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *, 
                 if lost:
                     who = (k, tuple(sorted(senders)))
                     collided[who] = collided.get(who, 0) + 1
-            counter[k], drawn_in[k], deferred[k] = draw_post[k](), busy, False   # post-backoff
+            second = own_last[k] and k in held and round(
+                (s - idle_since - wait(k)) / slot_s) == 0
+            draw = draw_second[k] if second else draw_post[k]
+            counter[k], drawn_in[k], deferred[k] = draw(), busy, False   # post-backoff
         idle_since = max(senders.values()) + airtime_s
         own_last = [len(senders) == 1 and k in senders for k in range(n)]
     return Result(sum(frames_by), sum(lost_by), tuple(frames_by), tuple(lost_by), tie_same,
