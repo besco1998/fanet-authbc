@@ -20,6 +20,11 @@ The rule, otherwise the standard's for broadcast (no ACK, no retransmission, the
   slot of a fresh one is max(c − 1, 0).
 * Every station whose start falls within the detection window δ of the first start also sends,
   having not heard it. Frames that overlap are lost at every receiver (equal power, no capture).
+  A start *exactly* δ after the first is decided by floating-point rounding, which C2's calibration
+  makes a common case (F144). With `tie_collides` it collides, whatever the rounding: a radio
+  cannot have sensed what began δ ago. The default keeps every registered prediction bit for bit.
+* Who overlapped with whom is counted per sender (`Result.collisions`), so a caller can apply a
+  capture rule at the boards that were listening; counting makes no random draw.
 
 Sources are periodic: each frame at an instant drawn anew in its period (the designated source).
 
@@ -41,6 +46,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 
+TIE_S = 1e-9                              # rounding margin of `tie_collides`: far under any wait
+
+
 @dataclass(frozen=True)
 class StationRule:
     d_s: float                            # fixed wait after the medium turns idle
@@ -59,6 +67,7 @@ class Result:
     tie_same: int = 0                     # lost with a counter drawn in the same busy period
     tie_other: int = 0                    # lost only with counters drawn in other busy periods
     slots: tuple[tuple[int, str, int, int], ...] = ()   # (station, kind, observed slot, frames)
+    collisions: tuple[tuple[int, tuple[int, ...], int], ...] = ()   # (sender, all senders, frames)
 
     @property
     def loss(self) -> float:
@@ -75,6 +84,7 @@ def _sampler(dist: Sequence[float], rng: random.Random):  # noqa: ANN202 - a sma
 
 def run(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *, slot_s: float,
         delta_s: float, sim_time_s: float = 20.0, seed: int = 1, warmup_s: float = 1.0,
+        tie_collides: bool = False,
         trace: list[tuple[int, float, float, bool]] | None = None) -> Result:
     """One run of len(rules) stations, each sending frames_per_s frames of airtime_s.
 
@@ -85,6 +95,8 @@ def run(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *, 
     if n < 1 or frames_per_s <= 0 or airtime_s <= 0 or slot_s <= 0 or delta_s < 0:
         raise ValueError("bad arguments")
     rng = random.Random(seed)
+    window = delta_s + TIE_S if tie_collides else delta_s
+    collided: dict[tuple[int, tuple[int, ...]], int] = {}
     draw_defer = [_sampler(r.p_defer, rng) for r in rules]
     draw_post = [_sampler(r.p_post, rng) for r in rules]
     period = 1.0 / frames_per_s
@@ -160,9 +172,9 @@ def run(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *, 
             if k in senders or c is None or not queued[k]:
                 continue
             s = start_of(k, c)
-            if s < first + delta_s:
+            if s < first + window:
                 senders[k] = s
-        while i < len(arrivals) and arrivals[i][0] < first + delta_s:
+        while i < len(arrivals) and arrivals[i][0] < first + window:
             t, k = arrivals[i]
             i += 1
             queued[k] += 1
@@ -177,7 +189,7 @@ def run(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *, 
                 else:
                     continue
             s = max(t, idle_since + wait(k))
-            if s < first + delta_s:
+            if s < first + window:
                 senders[k], drawn_in[k] = s, None
             else:                         # it will find the medium busy: a deferral counter
                 counter[k], drawn_in[k], deferred[k] = draw_defer[k](), busy, True
@@ -185,7 +197,7 @@ def run(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *, 
         for k, c in enumerate(counter):
             if k in senders or c is None:
                 continue
-            if not queued[k] and start_of(k, c) < first + delta_s:
+            if not queued[k] and start_of(k, c) < first + window:
                 # a post-backoff that ran out before the medium was sensed busy (the sender rule's
                 # threshold), a counter of 0 at the end of the wait included: no counter is left
                 # for a later frame to wait behind (fixed 2026-11-30, LOGBOOK)
@@ -223,11 +235,15 @@ def run(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *, 
             if s >= warmup_s:
                 frames_by[k] += 1
                 lost_by[k] += lost
+                if lost:
+                    who = (k, tuple(sorted(senders)))
+                    collided[who] = collided.get(who, 0) + 1
             counter[k], drawn_in[k], deferred[k] = draw_post[k](), busy, False   # post-backoff
         idle_since = max(senders.values()) + airtime_s
         own_last = [len(senders) == 1 and k in senders for k in range(n)]
     return Result(sum(frames_by), sum(lost_by), tuple(frames_by), tuple(lost_by), tie_same,
-                  tie_other, tuple(sorted((k, kd, sl, c) for (k, kd, sl), c in slot_count.items())))
+                  tie_other, tuple(sorted((k, kd, sl, c) for (k, kd, sl), c in slot_count.items())),
+                  tuple((k, who, c) for (k, who), c in sorted(collided.items())))
 
 
 def mean_loss(rules: Sequence[StationRule], frames_per_s: float, airtime_s: float, *,
