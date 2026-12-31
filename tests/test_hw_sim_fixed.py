@@ -13,9 +13,9 @@ sys.path[:0] = [str(REPO / "analysis"), str(REPO / "src"), str(REPO / "tests")]
 
 import c2_calibrate as cc  # noqa: E402
 import hw_sim_fixed as hf  # noqa: E402
-import test_v1b_diagnose as tv  # noqa: E402
 import v1b  # noqa: E402
 
+import test_v1b_diagnose as tv  # noqa: E402
 from authbc.models import phy  # noqa: E402
 from authbc.models import unified_capacity as uc  # noqa: E402
 from authbc.sim import dcf_matched as dm  # noqa: E402
@@ -70,3 +70,10 @@ def test_nobody_listens_in_a_three_way_collision() -> None:
     w = dict.fromkeys([(u, s, 6 - u - s) for u in (1, 2, 3) for s in (1, 2, 3) if s != u], 1.0)
     got = hf.link_losses({1: 10, 2: 10, 3: 10}, {(s, (1, 2, 3)): 5 for s in (1, 2, 3)}, w)
     assert set(got.values()) == {0.5}
+
+
+def test_pair_rates_recovered_from_the_collisions() -> None:
+    co = {(1, (1, 2)): 30, (2, (1, 2)): 30, (1, (1, 3)): 50, (3, (1, 3)): 50,
+          (2, (2, 3)): 70, (3, (2, 3)): 70}
+    fr = dict.fromkeys((1, 2, 3), 1000)
+    assert [hf.pair_rate(fr, co, p) for p in hf.PAIRS] == pytest.approx([0.03, 0.05, 0.07])

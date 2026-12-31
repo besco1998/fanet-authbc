@@ -45,7 +45,6 @@ from collections import deque
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-
 TIE_S = 1e-9                              # rounding margin of `tie_collides`: far under any wait
 
 

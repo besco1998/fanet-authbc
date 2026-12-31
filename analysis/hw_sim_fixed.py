@@ -55,6 +55,7 @@ SIM_S = 120.0
 TARGET_FRAMES = 1_000_000             # simulated per point and variant, over seeds 1, 2, …
 OUT = REPO / "results" / "raw" / "hw_sim_fixed.csv"
 
+PAIRS = ((1, 2), (1, 3), (2, 3))
 Winners = dict[tuple[int, int, int], float]      # (listener u, decoded s, other t) -> probability
 Group = tuple[int, ...]
 
@@ -62,7 +63,7 @@ Group = tuple[int, ...]
 def capture_from(t: vd.Tally, b: float) -> Winners:
     """w_u(s | s, t) for the trio, each clipped to [0, 1], from one session's loss counts."""
     d = vd.decompose(t, b)
-    c = {frozenset(p): d[f"C{p[0]}{p[1]}"] for p in ((1, 2), (1, 3), (2, 3))}
+    c = {frozenset(p): d[f"C{p[0]}{p[1]}"] for p in PAIRS}
     out = {}
     for (s, u), lost in t.pair.items():
         o = 6 - s - u
@@ -120,6 +121,15 @@ def measure(t: vd.Tally, b: float) -> tuple[float, float]:
     return loss, loss
 
 
+def pair_rate(frames: dict[int, int], collisions: dict[tuple[int, Group], int],
+              pair: tuple[int, int]) -> float:
+    """The simulation's C_st as `v1b_diagnose.decompose` takes it from the radios: half of the two
+    senders' collision rates less the third's."""
+    c = {s: sum(n for (x, _w), n in collisions.items() if x == s) / frames[s] for s in frames}
+    o = 6 - sum(pair)
+    return (c[pair[0]] + c[pair[1]] - c[o]) / 2
+
+
 def _job(job: tuple[Group, float, int, float | str, int]
          ) -> tuple[dict[int, int], dict[tuple[int, Group], int]]:
     nodes, fps, frame, variant, seed = job
@@ -171,10 +181,16 @@ def rows(workers: int = 4) -> list[dict[str, Any]]:
                 lo, hi = t_interval([e[i] for e in each])
                 row[f"{key}_ci95"] = round((hi - lo) / 2, 5)
             trio = len(p["nodes"]) == 3
+            if trio:
+                d = vd.decompose(p["tally"], b)
+                row |= {f"hw_C{s}{t}": round(d[f"C{s}{t}"], 5) for s, t in PAIRS}
             for v in (OLD, *DELTAS_US):
                 fr, co = sims[((p["nodes"], fps, p["frame"]), v)]
                 tag = OLD if v == OLD else f"d{v:g}"
                 row[f"C_{tag}"] = round(sum(co.values()) / sum(fr.values()), 5)
+                if trio:
+                    row |= {f"C{s}{t}_{tag}": round(pair_rate(fr, co, (s, t)), 5)
+                            for s, t in PAIRS}
                 if trio and name in SAME_LAYOUT:
                     ll = link_losses(fr, co, None if v == OLD else winners)
                     row[f"loss_{tag}"] = round(st.mean(ll.values()), 5)
